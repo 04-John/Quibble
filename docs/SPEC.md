@@ -731,10 +731,17 @@ The largest risk is that the reference price is too noisy in thin pools to suppo
 
 ### Open questions
 
-- [ ] Does wallet trades return Solana swaps, and one row per pool leg for routed swaps?
-- [ ] Does trades-by-range return trades in a stable order, and how are several trades in one transaction represented?
-- [ ] How far back does trades-by-range reach for Solana pools?
-- [ ] How often is `pool_fee_percentage` empty across the tracked pools?
+Answers below were checked with real calls on 3 Dec 2026; the saved responses are in `tests/fixtures/coingecko/`.
+
+- [x] Does wallet trades return Solana swaps, and one row per pool leg for routed swaps?
+  **Yes to both.** `/networks/solana/wallets/{address}/trades` returns Solana swaps (`wallet-trades.json`: 195 rows, 138 transactions). Each row carries `pool_address` and `pool_dex`. A routed swap appears as one row per pool leg under the same `tx_hash`: 48 of the 138 transactions have two or three rows, each in a different pool. The fourth segment of the trade `id` (`solana_{block}_{tx}_{n}_{unix}`) is an index inside the transaction and gives leg order. Each row has `is_anomalous`. No Helius ingestion module is needed.
+- [x] Does trades-by-range return trades in a stable order, and how are several trades in one transaction represented?
+  **Newest first, by descending block number** in every sample, with cursor paging (`meta.next_cursor`, `null` on the last page). `from` and `to` accept UNIX seconds. Over the same 70-second window, 292 of the 300 trades from the rolling feed also came back from the range endpoint, which returned a further page by cursor; the other eight fall at the window edge. Several trades in one transaction are separate rows with the same `tx_hash` and a different index in the `id`; the pair key in SPEC 7.2 still holds. Rows inside one block carry no position in the block.
+- [x] How far back does trades-by-range reach for Solana pools?
+  **At least 120 days** for the Orca SOL/USDC pool (`pool-trades-range-120d.json`; that pool was created 1 May 2026). Each request is still limited to a 30-day window.
+- [x] How often is `pool_fee_percentage` empty across the tracked pools?
+  The tracked list is not chosen yet (Phase 2), so this was measured on a sample: the 20 busiest Solana pools from megafilter plus the 20 top SOL pools, 37 distinct (`pool-fee-sample.json`). **The fee was empty for 35 of 37.** The two that had it were Raydium CLMM pools whose name also carries the tier ("SOL / USDC 0.01%"). Every Orca, Meteora, PumpSwap, Raydium AMM and PancakeSwap pool in the sample had no fee. Megafilter and top-pools have no fee field at all. Re-measure on the tracked list in Phase 2.
+- Further finding: several "top pools" for SOL report reserves above USD 2 billion with fewer than 300 traders a day (for example `8cMgHPCdGTUxRgxtbBWss47dVK7Qeqi6F6Y4sPmDkatZ`). Reserve alone cannot be used to choose tracked pools or liquidity tiers.
 - [ ] What is the exact submission deadline hour on 15 Dec?
 - [ ] Would the organisers treat a separate index entry in the Analytics track as a different project?
 - [ ] Which scheduler will run the collector every 5 minutes on a free tier?
