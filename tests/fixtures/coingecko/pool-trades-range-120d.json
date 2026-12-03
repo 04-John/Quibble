@@ -1,0 +1,36 @@
+{
+  "_meta": {
+    "request": "/onchain/networks/solana/pools/Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE/trades/range?from=1785957134&to=1785957194&per_page=300",
+    "status": 200,
+    "fetched_at": "2026-12-03T19:12:31.427Z",
+    "note": "Raw CoinGecko response saved by scripts/probe-coingecko.mjs. Real data, unedited."
+  },
+  "response": {
+    "data": [
+      {
+        "id": "solana_437436448_3YQjyBcnKymMr4e58qPTqmnmWs9TuisPj2TUPrvDiYcVvingZyf9qWySFgXB8f5mZ5smHPMCzP9CL9yX8tgomWew_218_1785957174",
+        "type": "trade",
+        "attributes": {
+          "block_number": 437436448,
+          "block_timestamp": "2026-08-05T19:12:46Z",
+          "tx_hash": "3YQjyBcnKymMr4e58qPTqmnmWs9TuisPj2TUPrvDiYcVvingZyf9qWySFgXB8f5mZ5smHPMCzP9CL9yX8tgomWew",
+          "tx_from_address": "DrTxQXytX8FFBfTyu8tt1PBj92JLpSKSDRX126Vs35ve",
+          "kind": "buy",
+          "from_token_address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "to_token_address": "So11111111111111111111111111111111111111112",
+          "from_token_amount": "1986.719184",
+          "to_token_amount": "26.667680382",
+          "price_from_in_usd": "0.99973118651634039830769063358923170387209962",
+          "price_to_in_usd": "74.479110992935078807896737609",
+          "price_from_in_currency_token": "0.0134229742163702",
+          "price_to_in_currency_token": "1.0",
+          "volume_in_usd": "1986.18512709509559879209011648884140190370739741311008",
+          "is_anomalous": false
+        }
+      }
+    ],
+    "meta": {
+      "next_cursor": null
+    }
+  }
+}

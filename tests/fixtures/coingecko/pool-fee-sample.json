@@ -1,0 +1,343 @@
+{
+  "_meta": {
+    "request": "(pool records for megafilter, token-pools)",
+    "status": 200,
+    "fetched_at": "2026-12-03T19:15:11.825Z",
+    "note": "Raw CoinGecko response saved by scripts/probe-coingecko.mjs. Real data, unedited."
+  },
+  "response": [
+    {
+      "address": "DJNtGuBGEQiUCWE8F981M2C3ZghZt2XLD8f2sQdZ6rsZ",
+      "status": 200,
+      "dex": "pancakeswap-v3-solana",
+      "name": "SOL / USDC",
+      "pool_name": "SOL / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "2178840.2869"
+    },
+    {
+      "address": "43gS1ZQJAFQYhnJcunkWrKxENaDgQYaPm1aCVTKBRC5R",
+      "status": 200,
+      "dex": "pumpswap",
+      "name": "MARS / SOL",
+      "pool_name": "MARS / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "55543.5778"
+    },
+    {
+      "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "status": 200,
+      "dex": "orca",
+      "name": "SOL / USDC",
+      "pool_name": "SOL / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "17014231.4065"
+    },
+    {
+      "address": "5BQCndqT4ZHv4PDqVX4kXD2rZNLfDb64akKd1ATrVwsz",
+      "status": 200,
+      "dex": "orca",
+      "name": "STONK / USDC",
+      "pool_name": "STONK / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "115354.2642"
+    },
+    {
+      "address": "3nMFwZXwY1s1M5s8vYAHqd4wGs4iSxXE4LRoUMMYqEgF",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "SOL / USDT 0.01%",
+      "pool_name": "SOL / USDT",
+      "pool_fee_percentage": "0.01",
+      "reserve_in_usd": "544978.3224"
+    },
+    {
+      "address": "zxTpi4BtaWX3mgdAPoezkMD1hxx8CdeCfrqXMWvSCLX",
+      "status": 200,
+      "dex": "meteora",
+      "name": "STONK / SOL",
+      "pool_name": "STONK / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "580533.1813"
+    },
+    {
+      "address": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+      "status": 200,
+      "dex": "orca",
+      "name": "WBTC / SOL",
+      "pool_name": "WBTC / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "1364232.0907"
+    },
+    {
+      "address": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "SOL / USDC",
+      "pool_name": "SOL / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "5220540.3617"
+    },
+    {
+      "address": "HTvjzsfX3yU6BUodCjZ5vZkUrAxMDTrBs3CJaq43ashR",
+      "status": 200,
+      "dex": "meteora",
+      "name": "SOL / USDC",
+      "pool_name": "SOL / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "164804.6124"
+    },
+    {
+      "address": "8sLbNZoA1cfnvMJLPfp98ZLAnFSYCFApfJKMbiXNLwxj",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "SOL / USDC 0.01%",
+      "pool_name": "SOL / USDC",
+      "pool_fee_percentage": "0.01",
+      "reserve_in_usd": "307605.7319"
+    },
+    {
+      "address": "GhDZwoGGFveRbwbJtAWBNj3n4bPtXi3gAFyUqz5bx3Uc",
+      "status": 200,
+      "dex": "pumpswap",
+      "name": "VIDA / SOL",
+      "pool_name": "VIDA / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "1369359.6583"
+    },
+    {
+      "address": "FJs4LN9SpSUW5gdePMbBitncsLfh7ZvE7r4XaVUQ7LXt",
+      "status": 200,
+      "dex": "meteora",
+      "name": "ANT / USDC",
+      "pool_name": "ANT / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "437008.7122"
+    },
+    {
+      "address": "BJ95wP5e4RmLJVcGd1KCG2L8k4tsSCQuik9DhBTGaGwv",
+      "status": 200,
+      "dex": "pumpswap",
+      "name": "ABR / SOL",
+      "pool_name": "ABR / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "102860.1115"
+    },
+    {
+      "address": "CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "SOL / USDC",
+      "pool_name": "SOL / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "253186.485"
+    },
+    {
+      "address": "23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT",
+      "status": 200,
+      "dex": "byreal",
+      "name": "USDT / USDC",
+      "pool_name": "USDT / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "1066711.4174"
+    },
+    {
+      "address": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+      "status": 200,
+      "dex": "orca",
+      "name": "cbBTC / USDC",
+      "pool_name": "cbBTC / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "3241804.02"
+    },
+    {
+      "address": "EQp1nZgMJPkbvoYeCkrFpAUdhfzM65TvxtXdBc2BjGN5",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "QTC / USDC",
+      "pool_name": "QTC / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "1409979.4266"
+    },
+    {
+      "address": "FmqxfJ7kW6qUmyAj5JL6C9VgRBJhrnVvWfRS3q41wWDH",
+      "status": 200,
+      "dex": "pumpswap",
+      "name": "GOTF / SOL",
+      "pool_name": "GOTF / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "686372.2128"
+    },
+    {
+      "address": "ASAxmEaTT1HFe3mVC3zbKDE4tuB28W7732XQrEMBM5W2",
+      "status": 200,
+      "dex": "orca",
+      "name": "SPCXx / USDC",
+      "pool_name": "SPCXx / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "143063.0622"
+    },
+    {
+      "address": "GUWFT7bbLphGrcpAPnnEnBbe1uErv9e6LLC2qPx2wZy1",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "BIRB / USDC",
+      "pool_name": "BIRB / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "1465484.6075"
+    },
+    {
+      "address": "8cMgHPCdGTUxRgxtbBWss47dVK7Qeqi6F6Y4sPmDkatZ",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "MONERO / SOL",
+      "pool_name": "MONERO / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "2130114458.9487"
+    },
+    {
+      "address": "EmcrVz9WW3pWc6Zty1QMQ76RCjHnSdNpj54Muv6NMvNp",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "MONERO / SOL",
+      "pool_name": "MONERO / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "2163514563.363"
+    },
+    {
+      "address": "BuUSrDuiEm6a2ARqvyuFeJLXBa33Hokj4mAHFBWYuHay",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "MONERO / SOL",
+      "pool_name": "MONERO / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "2167838051.2675"
+    },
+    {
+      "address": "2rf6SFCnqczznYW4ZZyF4xotCEkytbCDXuiZjM3XCgY5",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "XMR / SOL",
+      "pool_name": "XMR / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "2182133190.0345"
+    },
+    {
+      "address": "9wMeqFAU2S3ac9qkzgfiVcw2T6d8NsEhpwQWkpwmqh9b",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "XRP / SOL",
+      "pool_name": "XRP / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "745822910.9447"
+    },
+    {
+      "address": "A4zagFTqXkJhgz1PA6VDoxXuV1JqnS1K7uWNA9DoXLeY",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "hbar / SOL",
+      "pool_name": "hbar / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "163573883.6481"
+    },
+    {
+      "address": "EqkK73VceziKT5Y1ZwY4MEp8ggMNFSkRDUUHQVSDZUt1",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "NNGT / SOL",
+      "pool_name": "NNGT / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "163615800.7312"
+    },
+    {
+      "address": "3RmdxKBiVTj76sUQ49vdTYX9zzo1uyVPsWNgioiwrfQD",
+      "status": 200,
+      "dex": "pumpswap",
+      "name": "NOF / SOL",
+      "pool_name": "NOF / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "287193400.9199"
+    },
+    {
+      "address": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+      "status": 200,
+      "dex": "orca",
+      "name": "WETH / SOL",
+      "pool_name": "WETH / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "3774835.2486"
+    },
+    {
+      "address": "5gD85Cqv6QMiY9S5JwcRHQb7Eps6LCpzJi9yFiCheSsD",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "MOONBOY / SOL",
+      "pool_name": "MOONBOY / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "163624082.5008"
+    },
+    {
+      "address": "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6",
+      "status": 200,
+      "dex": "meteora",
+      "name": "SOL / USDC",
+      "pool_name": "SOL / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "2365805.5069"
+    },
+    {
+      "address": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+      "status": 200,
+      "dex": "raydium",
+      "name": "SOL / USDC",
+      "pool_name": "SOL / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "10152629.3547"
+    },
+    {
+      "address": "528RWpJhymsHWNVWiVkckeZVv9595drEJrFUYK7DH6u8",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "KAS / SOL",
+      "pool_name": "KAS / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "163517050.7034"
+    },
+    {
+      "address": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+      "status": 200,
+      "dex": "orca",
+      "name": "ZEC / SOL",
+      "pool_name": "ZEC / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "2483179.9144"
+    },
+    {
+      "address": "CeaZcxBNLpJWtxzt58qQmfMBtJY8pQLvursXTJYGQpbN",
+      "status": 200,
+      "dex": "orca",
+      "name": "cbBTC / SOL",
+      "pool_name": "cbBTC / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "4088782.1227"
+    },
+    {
+      "address": "BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y",
+      "status": 200,
+      "dex": "meteora",
+      "name": "SOL / USDC",
+      "pool_name": "SOL / USDC",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "2670740.8237"
+    },
+    {
+      "address": "BJbkkbFao2ePCptuoMoRCeqJhLbFxXNF1QsGBQi3eh37",
+      "status": 200,
+      "dex": "raydium-clmm",
+      "name": "jimmy / SOL",
+      "pool_name": "jimmy / SOL",
+      "pool_fee_percentage": null,
+      "reserve_in_usd": "62336105.3997"
+    }
+  ]
+}

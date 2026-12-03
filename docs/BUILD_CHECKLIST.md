@@ -15,7 +15,7 @@ Order matters: finish each phase before starting the next.
 
 ## Phase 1: verify the data (SPEC 5, 13)
 
-- [ ] Every endpoint in SPEC 5 called with the real key; one response per endpoint saved under `tests/fixtures/`
+- [x] Every endpoint in SPEC 5 called with the real key; one response per endpoint saved under `tests/fixtures/`
 - [ ] Confirmed whether wallet trades returns Solana swaps, and one row per pool leg
 - [ ] If not: Helius ingestion module written that returns the same shape
 - [ ] Confirmed how far back trades-by-range reaches for Solana pools
