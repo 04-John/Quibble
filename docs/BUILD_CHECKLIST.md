@@ -18,9 +18,9 @@ Order matters: finish each phase before starting the next.
 - [x] Every endpoint in SPEC 5 called with the real key; one response per endpoint saved under `tests/fixtures/`
 - [x] Confirmed whether wallet trades returns Solana swaps, and one row per pool leg
 - [x] If not: Helius ingestion module written that returns the same shape (not needed: wallet trades returns Solana swaps, one row per leg; SPEC 13)
-- [ ] Confirmed how far back trades-by-range reaches for Solana pools
-- [ ] Confirmed how often `pool_fee_percentage` is empty across the tracked pools
-- [ ] Answers to the open questions written into SPEC 13
+- [x] Confirmed how far back trades-by-range reaches for Solana pools
+- [ ] Confirmed how often `pool_fee_percentage` is empty across the tracked pools (blocked: tracked pools are chosen in Phase 2. On a 37-pool sample it was empty for 35; see SPEC 13)
+- [ ] Answers to the open questions written into SPEC 13 (data questions answered; deadline hour, the second-track question and the scheduler need the owner)
 - [ ] 20 real swaps hand-calculated in a notebook and saved as expected values (SPEC 10.1)
 
 ## Phase 2: data layer (SPEC 7.2, 7.3, 7.6)
