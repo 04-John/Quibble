@@ -9,7 +9,7 @@ Order matters: finish each phase before starting the next.
 - [ ] Analyst API key requested through the hackathon form (closes 12 Dec 2026, 23:59 UTC)
 - [ ] Name is quibble; domain and X handle checked and secured
 - [ ] New public GitHub repo created, first commit dated on or after 1 Dec 2026
-- [ ] `.env.local` created locally; `.env.example` holds names only
+- [x] `.env.local` created locally; `.env.example` holds names only
 - [ ] Secret scanner (gitleaks) running in pre-commit
 - [ ] The five variables in `.env.example` set locally and on the host; only `NEXT_PUBLIC_SITE_URL` reaches the browser
 
