@@ -1,0 +1,170 @@
+# Build checklist
+
+Everything agreed for this project, as one list. Tick an item only when it works end to end and its check passes. Section numbers refer to `docs/SPEC.md`. Screen numbers refer to the Screen map in `DESIGN.md`.
+
+Order matters: finish each phase before starting the next.
+
+## Phase 0: before any code
+
+- [ ] Analyst API key requested through the hackathon form (closes 12 Dec 2026, 23:59 UTC)
+- [ ] Name is quibble; domain and X handle checked and secured
+- [ ] New public GitHub repo created, first commit dated on or after 1 Dec 2026
+- [ ] `.env.local` created locally; `.env.example` holds names only
+- [ ] Secret scanner (gitleaks) running in pre-commit
+- [ ] The five variables in `.env.example` set locally and on the host; only `NEXT_PUBLIC_SITE_URL` reaches the browser
+
+## Phase 1: verify the data (SPEC 5, 13)
+
+- [ ] Every endpoint in SPEC 5 called with the real key; one response per endpoint saved under `tests/fixtures/`
+- [ ] Confirmed whether wallet trades returns Solana swaps, and one row per pool leg
+- [ ] If not: Helius ingestion module written that returns the same shape
+- [ ] Confirmed how far back trades-by-range reaches for Solana pools
+- [ ] Confirmed how often `pool_fee_percentage` is empty across the tracked pools
+- [ ] Answers to the open questions written into SPEC 13
+- [ ] 20 real swaps hand-calculated in a notebook and saved as expected values (SPEC 10.1)
+
+## Phase 2: data layer (SPEC 7.2, 7.3, 7.6)
+
+- [ ] Database schema: pools, tokens, trades, pool_fits, audits, index_daily, collector_state
+- [ ] Typed CoinGecko client: one function per endpoint, Zod-validated, decimal parsing
+- [ ] Rate limiter under 300 requests a minute; retry on 429 and 5xx
+- [ ] Call counter that tracks usage against the 500,000 allowance
+- [ ] Tracked pool list chosen (about 150, across DEXes and three liquidity tiers) and committed
+- [ ] Collector route with secret header, cursor paging, insert-ignore-on-conflict
+- [ ] 14-day backfill run
+- [ ] Collector scheduled and running; busy pools every 5 minutes, quiet pools every 30
+- [ ] Hourly job: pool fits, pool fee and reserve refresh
+- [ ] Daily job: index aggregates
+- [ ] Collector stays under 20,000 calls a day (SPEC 7.8); measured, not assumed
+
+## Phase 3: cost engine (SPEC 4)
+
+- [ ] Reference price: prior trade, second candle, minute candle, in that order (4.2)
+- [ ] Fee removed from the reference trade's price; oversized prior trades skipped
+- [ ] Total cost for buys and sells, in the pool's quote token (4.3)
+- [ ] Pool fee with fallback order: pool record, pool name, per-DEX default (4.4)
+- [ ] Expected impact from a robust fit over the prior 6 hours, minimum 20 trades (4.4)
+- [ ] Constant-product fallback, labelled as an estimate (4.4)
+- [ ] Unexplained cost = total minus fee minus expected impact; negatives kept
+- [ ] Peer group and rank, with the 2-hour widening and the "no peer group" case (4.5)
+- [ ] Confidence levels; low confidence excluded from totals (4.6)
+- [ ] Grades on unexplained cost (4.7)
+- [ ] Routed swaps grouped by transaction and audited leg by leg
+- [ ] Priority fees and tips reported separately, never inside unexplained cost (4.10)
+- [ ] Engine has no network, database or clock access
+- [ ] All 20 hand-checked swaps reproduced to within 0.01 percentage points
+- [ ] Unit tests for every engine module, running in CI
+
+## Phase 4: API (SPEC 7.4, 7.5)
+
+- [ ] `GET /api/audit` returning summary, DEX breakdown and legs in the SPEC 7.5 shape
+- [ ] Saved audits reused for 10 minutes; index and pre-trade responses cached 5 minutes (SPEC 7.7)
+- [ ] `GET /api/index` with groups by DEX, liquidity tier and trade size
+- [ ] `GET /api/pretrade` with fee, expected impact, typical range and trade count per pool
+- [ ] `GET /api/health` reporting the collector's last successful run
+- [ ] Every route validates input and returns a typed error
+- [ ] Rate limit on `/api/audit` per IP; 100-leg cap with a visible notice
+- [ ] Saved-audits-only mode when the daily call threshold is passed
+
+## Phase 5: validation (SPEC 10)
+
+- [ ] Property checks script runs over the database and prints a report (10.2)
+- [ ] All five properties pass, or the failure is investigated and fixed
+- [ ] Cross-check of 200 legs between prior-trade and second-candle references (10.3)
+- [ ] Grade cut-offs reset from the real distribution
+- [ ] Share of legs at each confidence level computed
+- [ ] Published in the repo: the hand-checked table with transaction links, the property results and the cross-check agreement rate, each with the date computed (10.5)
+
+## Phase 6: interface, desktop (DESIGN.md, screens 01 to 19)
+
+- [ ] Tailwind theme and global stylesheet ported from `design/ui.css`
+- [ ] Fonts loaded: Bricolage Grotesque and Google Sans Flex, Inter fallback
+- [ ] quibble logo from `design/logo/` in the top bar, side menu, mobile header, share card, favicon and app icon; bars black and green on every background
+- [ ] Shared parts: top bar, side menu, footer with attribution, hero card, cost bar, chips, avatars, grades, confidence marker, table rows, dialog, toast
+- [ ] 01 Home
+- [ ] 02 Home, invalid address
+- [ ] 03 Connect wallet dialog (public key only, nothing signed)
+- [ ] 04 Audit in progress, with a live count of swaps processed
+- [ ] 05 Wallet report: hero, findings, by DEX, per-swap chart, swap list, filters, export toast
+- [ ] 06 Swap evidence: cost split, reference and fill, peer table, verdict, next step
+- [ ] 08 Share report dialog
+- [ ] 09 Shared report card
+- [ ] 10 Execution index
+- [ ] 11 Pre-trade check, pick a token
+- [ ] 12 Pre-trade check, result
+- [ ] 14 Method, including the four known limits from SPEC 4.10 stated openly
+- [ ] 15 Validation results, filled from the real Phase 5 output
+- [ ] 16 No swaps found
+- [ ] 17 Data unavailable, with the last saved audit
+- [ ] 18 Too many requests
+- [ ] 19 Page not found
+- [ ] Plain-language findings built from fixed templates and the wallet's own figures
+- [ ] Motion: row stagger, bar growth, dialog, toast, reduced-motion off switch
+- [ ] The swap transition on every route change: old page leaves one way, new page arrives from the other, two bars cross at the top edge, logo bars trade places once
+- [ ] Logo bars swap on hover; two-bar loader component
+- [ ] 20 Wallet report skeleton
+- [ ] 21 Swap evidence skeleton
+- [ ] 22 Execution index skeleton
+- [ ] 23 Pre-trade check skeleton
+- [ ] Every other data route has a skeleton in its own layout; no route ever shows a blank screen
+- [ ] Works at phone width: side menu collapses, tables scroll inside their card
+
+## Phase 7: interface, mobile (screens M1 to M13)
+
+- [ ] M1 Home
+- [ ] M2 Connect wallet sheet
+- [ ] M3 Audit in progress
+- [ ] M4 Report
+- [ ] M5 Swaps
+- [ ] M6 Swap evidence
+- [ ] M7 Share sheet
+- [ ] M8 Index
+- [ ] M9 Pick a token
+- [ ] M10 Pre-trade result
+- [ ] M12 Method
+- [ ] M13 No swaps found
+- [ ] M14 Report skeleton
+- [ ] M15 Swaps skeleton
+- [ ] Mobile swap transition between screens and tabs
+- [ ] Mobile versions of the states not yet drawn: validation, data unavailable, rate limit, not found
+- [ ] Tab bar, fixed footer actions, sheets; content scrolls but no scroll bar is ever visible
+
+## Phase 8: live site (SPEC 11)
+
+- [ ] Deployed to a public URL
+- [ ] Database on a hosted Postgres; row rate measured and within the tier
+- [ ] Collector schedule confirmed running in production
+- [ ] Three real sample wallets chosen from collected data, their audits saved
+- [ ] Index headline figures computed from real data and shown on Home and Index
+- [ ] No placeholder such as `[X.XX]` or "Illustrative" left on the live site
+
+## Phase 9: stretch, only if everything above is stable
+
+In this order. Skip any that cannot be finished cleanly.
+
+- [ ] Trade hand-off to Jupiter (screens 13 and M11); current link or widget option confirmed first
+- [ ] Probable sandwich flag with block-order confirmation (SPEC 4.8; screen 07)
+- [ ] Best-pool comparison
+- [ ] CSV export
+- [ ] Report-card Blink, or a share image if the Blink feels like a gimmick
+
+## Phase 10: submission (SPEC 14)
+
+- [ ] Feature freeze on 13 Dec
+- [ ] README: what it is, setup steps, `.env.example`
+- [ ] README section "How CoinGecko API is used", naming each endpoint
+- [ ] README section "How Solana is used"
+- [ ] Two to four screenshots or GIFs
+- [ ] Fresh-clone test passes on a clean machine
+- [ ] CoinGecko attribution on every screen that shows data
+- [ ] No API key anywhere in the repo history
+- [ ] Demo video, 3 minutes or less, public
+- [ ] Submitted on the Trading track listing only
+- [ ] Live link, repo and video opened in a private window to confirm they are public
+
+## Never cut
+
+- The hand-checked tests
+- Confidence flags and "Not judged"
+- The Method page and published validation
+- Attribution

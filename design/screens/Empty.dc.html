@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>No swaps found</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="app page shell" data-theme="{{theme}}">
+<header class="nav"><div class="wrap"><a class="logo" href="Home.dc.html"><b class="qb" role="img" aria-label="quibble"><i></i></b></a><nav><a class="on" href="Home.dc.html">Audit</a><a href="Index.dc.html">Index</a><a href="Tokens.dc.html">Pre-trade check</a><a href="Method.dc.html">Method</a></nav><a class="btn" href="Connect.dc.html">Connect wallet</a></div></header>
+
+<main class="wrap stack g8 pt16 pb16 enter">
+<div class="stack g2"><span class="label">Wallet report</span><h1 class="num-lg">3fGh…Zt6w</h1></div>
+<section class="card dots stack g5" style="padding: 72px 40px; align-items: flex-start">
+<span class="num-xl ink3">0</span>
+<div class="stack g2" style="max-width: 520px">
+<h2 class="h1">No swaps in the last 30 days</h2>
+<p class="lg ink2">This wallet has not swapped on a Solana DEX we cover since 3 Nov 2026. Transfers and other activity are not audited.</p>
+</div>
+<div class="row g2"><a class="btn pri" href="Home.dc.html">Try another wallet</a><a class="btn" href="Main.dc.html">Open a sample report</a><a class="btn quiet" href="Tokens.dc.html">Check a trade before making it</a></div>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><span style="align-self: center">Estimates from public onchain trades. Not financial advice.</span><span class="row g4"><a href="https://www.geckoterminal.com">On-chain data provided by GeckoTerminal</a><a href="https://www.coingecko.com/en/api/">Powered by CoinGecko API</a></span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

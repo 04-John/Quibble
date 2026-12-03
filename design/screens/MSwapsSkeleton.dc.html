@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Swaps, loading</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+</style>
+</helmet>
+<div class="app loading" data-theme="{{theme}}" style="background: transparent; width: 412px; height: 866px; overflow: hidden">
+<div class="phone"><div class="screen"><div class="island"></div>
+
+<header class="mtop"><div class="stack grow g3"><span class="skel" style="width: 130px; height: 11px"></span><span class="skel b" style="width: 150px; height: 22px"></span></div><span class="swapl" aria-hidden="true"></span></header>
+
+<main class="mbody push" aria-busy="true" aria-label="Loading">
+<div class="row g2"><span class="skel" style="width: 70px; height: 38px"></span><span class="skel" style="width: 110px; height: 38px"></span><span class="skel" style="width: 90px; height: 38px"></span></div><div><div class="mrow"><span class="skel o" style="width: 36px; height: 36px"></span><span class="stack grow g2"><span class="skel" style="width: 55%; height: 11px"></span><span class="skel" style="width: 34%; height: 9px"></span></span><span class="skel" style="width: 54px; height: 11px"></span></div><div class="mrow"><span class="skel o" style="width: 36px; height: 36px"></span><span class="stack grow g2"><span class="skel" style="width: 49%; height: 11px"></span><span class="skel" style="width: 39%; height: 9px"></span></span><span class="skel" style="width: 54px; height: 11px"></span></div><div class="mrow"><span class="skel o" style="width: 36px; height: 36px"></span><span class="stack grow g2"><span class="skel" style="width: 43%; height: 11px"></span><span class="skel" style="width: 34%; height: 9px"></span></span><span class="skel" style="width: 54px; height: 11px"></span></div><div class="mrow"><span class="skel o" style="width: 36px; height: 36px"></span><span class="stack grow g2"><span class="skel" style="width: 55%; height: 11px"></span><span class="skel" style="width: 39%; height: 9px"></span></span><span class="skel" style="width: 54px; height: 11px"></span></div><div class="mrow"><span class="skel o" style="width: 36px; height: 36px"></span><span class="stack grow g2"><span class="skel" style="width: 49%; height: 11px"></span><span class="skel" style="width: 34%; height: 9px"></span></span><span class="skel" style="width: 54px; height: 11px"></span></div><div class="mrow"><span class="skel o" style="width: 36px; height: 36px"></span><span class="stack grow g2"><span class="skel" style="width: 43%; height: 11px"></span><span class="skel" style="width: 39%; height: 9px"></span></span><span class="skel" style="width: 54px; height: 11px"></span></div><div class="mrow"><span class="skel o" style="width: 36px; height: 36px"></span><span class="stack grow g2"><span class="skel" style="width: 55%; height: 11px"></span><span class="skel" style="width: 34%; height: 9px"></span></span><span class="skel" style="width: 54px; height: 11px"></span></div></div>
+</main>
+
+<nav class="tabbar" aria-label="Sections">
+<a class="on" href="MHome.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>Audit</a>
+<a href="MIndex.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>Index</a>
+<a href="MTokens.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Check</a>
+<a href="MMethod.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l4 4v12H6z"/><path d="M9 12h6M9 16h6"/></svg>Method</a>
+</nav>
+<div class="home-ind"></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":412,"height":866}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

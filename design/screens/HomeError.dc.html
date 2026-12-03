@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home, invalid address</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="app page" data-theme="{{theme}}">
+<header class="nav"><div class="wrap"><a class="logo" href="Home.dc.html"><b class="qb" role="img" aria-label="quibble"><i></i></b></a><nav><a class="on" href="Home.dc.html">Audit</a><a href="Index.dc.html">Index</a><a href="Tokens.dc.html">Pre-trade check</a><a href="Method.dc.html">Method</a></nav><a class="btn" href="Connect.dc.html">Connect wallet</a></div></header>
+
+<main class="wrap stack g16 pt24 pb16">
+<section class="stack g6" style="max-width: 640px">
+<span class="label">Solana · execution audit</span>
+<h1 class="display">What did your swaps really cost?</h1>
+<form class="stack g2">
+<label class="label" for="w">Solana wallet address</label>
+<div class="row g2">
+<div class="grow" style="min-width: 260px"><input id="w" class="input bad" type="text" value="7xKp9fQz-not-an-address" aria-invalid="true" aria-describedby="err"></div>
+<a class="btn pri big" href="Loading.dc.html">Audit wallet</a>
+</div>
+<div id="err" role="alert" class="row g2 reveal" style="align-items: flex-start; padding-top: 4px">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="margin-top: 3px"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4M8 11v.2"/></svg>
+<span class="grow"><b style="font-weight: 600">That is not a Solana address.</b> <span class="ink2">An address is 32 to 44 letters and numbers, with no dashes or spaces. Check it and try again, or connect your wallet.</span></span>
+</div>
+</form>
+<div class="row g2">
+<a class="btn" href="Home.dc.html">Clear</a>
+<a class="btn" href="Connect.dc.html">Connect wallet instead</a>
+<a class="btn quiet" href="Main.dc.html">Open a sample report</a>
+</div>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><span style="align-self: center">Estimates from public onchain trades. Not financial advice.</span><span class="row g4"><a href="https://www.geckoterminal.com">On-chain data provided by GeckoTerminal</a><a href="https://www.coingecko.com/en/api/">Powered by CoinGecko API</a></span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

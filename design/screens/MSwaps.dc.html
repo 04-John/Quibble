@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile swaps</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+</style>
+</helmet>
+<div class="app" data-theme="{{theme}}" style="background: transparent; width: 412px; height: 866px; overflow: hidden">
+<div class="phone"><div class="screen"><div class="island"></div>
+
+<header class="mtop" style="padding-left: 8px"><div class="row g1" style="flex-wrap: nowrap"><a class="ico" href="MReport.dc.html" aria-label="Back to the report"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg></a><div class="stack"><span class="label">7xKp…9fQz</span><span class="h2">Swaps</span></div></div><span class="mono sm ink3" style="padding-right: 8px">40</span></header>
+
+<main class="mbody push" style="gap: 12px">
+<div class="row g2" style="flex-wrap: nowrap; overflow: hidden"><button class="btn on">All</button><button class="btn">Worst first</button><button class="btn">High confidence</button></div>
+<div class="stack rows">
+<a class="mrow" href="MSwap.dc.html"><span class="grow stack"><span class="row g2"><span class="h3">ZEAL / SOL</span><span class="tag solid">Sandwich?</span></span><span class="mono cap ink2">24 Nov 16:03 · DEX A · $4,100</span></span><span class="stack r"><span class="mono sm" style="font-weight: 500">+2.08%</span><span class="mono cap ink2">$85.28</span></span><span class="grade bad">F</span></a>
+<a class="mrow" href="MSwap.dc.html"><span class="grow stack"><span class="h3">NOVA / SOL</span><span class="mono cap ink2">2 Dec 14:32 · DEX A · $1,240</span></span><span class="stack r"><span class="mono sm" style="font-weight: 500">+1.28%</span><span class="mono cap ink2">$15.87</span></span><span class="grade bad">D</span></a>
+<a class="mrow" href="MSwap.dc.html"><span class="grow stack"><span class="h3">KOI / SOL</span><span class="mono cap ink2">30 Nov 21:47 · DEX C · $2,900</span></span><span class="stack r"><span class="mono sm" style="font-weight: 500">+0.65%</span><span class="mono cap ink2">$18.85</span></span><span class="grade">C</span></a>
+<a class="mrow" href="MSwap.dc.html"><span class="grow stack"><span class="h3">PIXL / USDC</span><span class="mono cap ink2">26 Nov 07:58 · DEX B · $1,500</span></span><span class="stack r"><span class="mono sm" style="font-weight: 500">+0.25%</span><span class="mono cap ink2">$3.75</span></span><span class="grade good">B</span></a>
+<a class="mrow" href="MSwap.dc.html"><span class="grow stack"><span class="h3">NOVA / SOL</span><span class="mono cap ink2">29 Nov 11:05 · DEX A · $810</span></span><span class="stack r"><span class="mono sm" style="font-weight: 500">+0.04%</span><span class="mono cap ink2">$0.32</span></span><span class="grade good">A</span></a>
+<a class="mrow" href="MSwap.dc.html"><span class="grow stack"><span class="h3">PIXL / USDC</span><span class="mono cap ink2">1 Dec 09:10 · DEX B · $560</span></span><span class="stack r"><span class="mono sm sig" style="font-weight: 500">−0.02%</span><span class="mono cap ink2">−$0.11</span></span><span class="grade good">A</span></a>
+<a class="mrow" href="MSwap.dc.html" style="opacity: .6"><span class="grow stack"><span class="h3">EMBR / SOL</span><span class="mono cap ink2">27 Nov 18:20 · DEX B · $330</span></span><span class="stack r"><span class="sm ink2">Not judged</span><span class="cap ink3">Low confidence</span></span><span class="grade">–</span></a>
+</div>
+</main>
+
+<nav class="tabbar" aria-label="Sections">
+<a class="on" href="MHome.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>Audit</a>
+<a href="MIndex.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 16V9M10 16V4M16 16v-5"/></svg>Index</a>
+<a href="MTokens.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></svg>Check</a>
+<a href="MMethod.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h7l3 3v10H5z"/><path d="M8 10h4M8 13h4"/></svg>Method</a>
+</nav>
+<div class="home-ind"></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":412,"height":866}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

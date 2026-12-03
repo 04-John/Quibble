@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile share</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+</style>
+</helmet>
+<div class="app" data-theme="{{theme}}" style="background: transparent; width: 412px; height: 866px; overflow: hidden">
+<div class="phone"><div class="screen"><div class="island"></div>
+
+<header class="mtop"><div class="stack"><span class="label">Wallet report · 30 days</span><span class="num-md">7xKp…9fQz</span></div></header>
+<div class="mbody" aria-hidden="true">
+<span class="label">Unexplained cost</span>
+<span class="num-xl" style="font-size: 64px; line-height: 68px">$184.20</span>
+<span class="skel" style="width: 280px"></span><span class="skel" style="width: 200px"></span>
+</div>
+
+<a class="mscrim" href="MReport.dc.html" aria-label="Close"></a>
+<div class="sheet stack g4" role="dialog" aria-modal="true" aria-labelledby="t">
+<h2 class="h1" id="t">Share this report</h2>
+<div class="card dots stack g2">
+<span class="row between"><span class="logo" style="min-height: 0"><b class="qb" role="img" aria-label="quibble"><i></i></b></span><span class="mono cap ink2">7xKp…9fQz</span></span>
+<span class="num-lg">$184.20</span>
+<span class="row between sm ink2"><span>Unexplained, 40 swaps</span><span class="mono">Rank 71 / 100</span></span>
+</div>
+<div class="stack g2">
+<button class="btn pri m full" onClick="{{ copy }}">{{copyLabel}}</button>
+<a class="btn m full" href="#image">Save as an image</a>
+<a class="btn quiet m full" href="MReport.dc.html">Close</a>
+</div>
+<p class="cap ink3 c">A wallet address is public. Anyone with the link can see this report.</p>
+</div>
+<div class="home-ind"></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":412,"height":866}}'>
+class Component extends DCLogic {
+state = { copied: false };
+renderVals() {
+var self = this;
+return { theme: this.props.theme ?? 'light', copyLabel: this.state.copied ? 'Link copied' : 'Copy link',
+copy: function () { self.setState({ copied: true }); setTimeout(function () { self.setState({ copied: false }); }, 2000); } };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pre-trade check, result</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="app page shell" data-theme="{{theme}}">
+<header class="nav"><div class="wrap"><a class="logo" href="Home.dc.html"><i></i>[Name]</a><nav><a href="Home.dc.html">Audit</a><a href="Index.dc.html">Index</a><a class="on" href="Tokens.dc.html">Pre-trade check</a><a href="Method.dc.html">Method</a></nav><a class="btn" href="Connect.dc.html">Connect wallet</a></div></header>
+
+<main class="wrap stack g10 pt10 pb16 enter">
+
+<a class="link" href="Tokens.dc.html" style="color: var(--ink2) !important; align-self: flex-start"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7H2M6 3L2 7l4 4"/></svg>All tokens</a>
+
+<div class="row between end g4">
+<div class="stack g2"><span class="row g2"><span class="label">Pre-trade check · mint Nv4q…k2Hd</span><span class="tag">Illustrative</span></span><h1 class="title">NOVA</h1></div>
+<form class="row g3 end">
+<div class="stack g2"><span class="label">Side</span><div class="seg"><button type="button" class="on" aria-pressed="true">Buy</button><button type="button" aria-pressed="false">Sell</button></div></div>
+<div class="stack g2"><label class="label" for="s">Size, USD</label><input id="s" class="input" style="height: 44px; width: 150px" type="text" value="1,000"></div>
+<div class="row g2"><button type="button" class="btn">$100</button><button type="button" class="btn on">$1,000</button><button type="button" class="btn">$10,000</button></div>
+</form>
+</div>
+
+<section class="split g6 end" aria-label="Headline">
+<div class="side stack g2">
+<span class="label">Likely cost in the cheapest pool</span>
+<span class="num-xl" style="font-size: 72px; line-height: 76px">$4.40<span class="ink3"> – </span>$6.00</span>
+<p class="ink2">To buy $1,000 of NOVA. An estimate, not a quote.</p>
+</div>
+<div class="main card stack g3">
+<span class="label">How to read this</span>
+<p class="lg">The deepest pool is not the cheapest here. DEX A has the lowest fee and impact, but trades there have recently paid more beyond both.</p>
+</div>
+</section>
+
+<section class="card flush" aria-label="Likely cost by pool">
+<div class="head row between g3"><h2 class="h2">Likely cost by pool</h2><span class="sm ink2">From the last 24 hours of trades</span></div>
+<div class="scroll">
+<div class="tr th c-pools label"><span>Pool</span><span class="r">Liquidity</span><span class="r">Fee</span><span class="r">Impact</span><span>Likely total, 0% to 2%</span><span class="r">Range</span><span class="r">Trades</span><span></span></div>
+<div class="rows">
+<div class="tr c-pools sel" style="min-height: 68px"><span class="stack"><span class="h3">DEX B · NOVA / SOL</span><span class="cap sig">Lowest likely cost</span></span><span class="mono sm r ink2">$412k</span><span class="mono sm r ink2">0.30%</span><span class="mono sm r ink2">0.12%</span><span class="bar range" style="height: 10px" role="img" aria-label="0.44 to 0.60 percent"><i class="sig" style="left: 22%; width: 8%"></i></span><span class="mono sm r" style="font-weight: 500">0.44–0.60%</span><span class="mono sm r ink2">186</span><span style="justify-self: end"><a class="btn pri" href="Handoff.dc.html">Trade on Jupiter</a></span></div>
+<div class="tr c-pools" style="min-height: 68px"><span class="stack"><span class="h3">DEX A · NOVA / SOL</span><span class="cap ink3">Deepest pool</span></span><span class="mono sm r ink2">$1.2M</span><span class="mono sm r ink2">0.25%</span><span class="mono sm r ink2">0.05%</span><span class="bar range" style="height: 10px" role="img" aria-label="0.40 to 1.04 percent"><i style="left: 20%; width: 32%"></i></span><span class="mono sm r" style="font-weight: 500">0.40–1.04%</span><span class="mono sm r ink2">512</span><span style="justify-self: end"><a class="btn" href="Handoff.dc.html">Trade on Jupiter</a></span></div>
+<div class="tr c-pools" style="min-height: 68px"><span class="stack"><span class="h3">DEX C · NOVA / USDC</span><span class="cap ink3">Thin pool</span></span><span class="mono sm r ink2">$88k</span><span class="mono sm r ink2">1.00%</span><span class="mono sm r ink2">0.57%</span><span class="bar range" style="height: 10px" role="img" aria-label="1.62 to 1.87 percent"><i style="left: 81%; width: 12.5%"></i></span><span class="mono sm r" style="font-weight: 500">1.62–1.87%</span><span class="mono sm r ink2">41</span><span style="justify-self: end"><a class="btn" href="Handoff.dc.html">Trade on Jupiter</a></span></div>
+</div>
+</div>
+<p class="head sm ink3" style="border-bottom: 0; border-top: 1px solid var(--line)">Range = pool fee + expected impact of this size + the middle half of what similar trades paid beyond that.</p>
+</section>
+
+<div class="split g6">
+<section class="main card stack g5" aria-label="Median unexplained cost by trade size">
+<div class="row between"><h2 class="h2">Unexplained cost by trade size</h2><span class="sm ink2">All NOVA pools, 7 days</span></div>
+<div class="stack g4">
+<div class="stack g2"><div class="row between"><span>Under $100</span><span class="mono">0.08%</span></div><span class="bar"><i style="width: 9%"></i></span></div>
+<div class="stack g2"><div class="row between"><span>$100 to $1,000</span><span class="mono">0.14%</span></div><span class="bar"><i style="width: 15%"></i></span></div>
+<div class="stack g2"><div class="row between"><span>$1,000 to $10,000</span><span class="mono">0.41%</span></div><span class="bar"><i style="width: 44%"></i></span></div>
+<div class="stack g2"><div class="row between"><span>Over $10,000</span><span class="mono">0.93%</span></div><span class="bar"><i style="width: 100%"></i></span></div>
+</div>
+</section>
+<section class="side card stack g3" aria-label="After you trade">
+<span class="label">After you trade</span>
+<p class="ink2">Come back and audit your wallet. The swap you just made will be measured the same way, so you can see how the estimate held up.</p>
+<a class="link" href="Home.dc.html">Audit a wallet</a>
+</section>
+</div>
+
+</main>
+<footer class="foot"><div class="wrap"><span style="align-self: center">Estimates from public onchain trades. Not financial advice.</span><span class="row g4"><a href="https://www.geckoterminal.com">On-chain data provided by GeckoTerminal</a><a href="https://www.coingecko.com/en/api/">Powered by CoinGecko API</a></span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

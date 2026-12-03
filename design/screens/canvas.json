@@ -1,0 +1,488 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-03T09:00:00Z"
+ },
+ "title": "quibble: Screens",
+ "launch": {
+  "view": "canvas",
+  "page": "desktop"
+ },
+ "pages": [
+  {
+   "id": "desktop",
+   "name": "Desktop"
+  },
+  {
+   "id": "mobile",
+   "name": "Mobile"
+  },
+  {
+   "id": "system",
+   "name": "Design system"
+  }
+ ],
+ "boards": {
+  "Home.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1360,
+   "title": "01 Home",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "HomeError.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "02 Home, invalid address",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Connect.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "03 Connect wallet",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Loading.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "04 Audit in progress",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 2600,
+   "w": 1440,
+   "h": 1500,
+   "title": "05 Wallet report",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "desktop"
+  },
+  "SwapDetail.dc.html": {
+   "x": 1520,
+   "y": 2600,
+   "w": 1440,
+   "h": 1300,
+   "title": "06 Swap evidence",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Sandwich.dc.html": {
+   "x": 3040,
+   "y": 2600,
+   "w": 1440,
+   "h": 1300,
+   "title": "07 Probable sandwich",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Share.dc.html": {
+   "x": 4560,
+   "y": 2600,
+   "w": 1440,
+   "h": 900,
+   "title": "08 Share report",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Shared.dc.html": {
+   "x": 6080,
+   "y": 2600,
+   "w": 1440,
+   "h": 1000,
+   "title": "09 Shared report card",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Index.dc.html": {
+   "x": 0,
+   "y": 5000,
+   "w": 1440,
+   "h": 1460,
+   "title": "10 Execution index",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Tokens.dc.html": {
+   "x": 1520,
+   "y": 5000,
+   "w": 1440,
+   "h": 1000,
+   "title": "11 Pre-trade check, pick a token",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Token.dc.html": {
+   "x": 3040,
+   "y": 5000,
+   "w": 1440,
+   "h": 1300,
+   "title": "12 Pre-trade check, result",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Handoff.dc.html": {
+   "x": 4560,
+   "y": 5000,
+   "w": 1440,
+   "h": 900,
+   "title": "13 Leaving for Jupiter",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Method.dc.html": {
+   "x": 0,
+   "y": 7000,
+   "w": 1440,
+   "h": 1500,
+   "title": "14 Method",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Validation.dc.html": {
+   "x": 1520,
+   "y": 7000,
+   "w": 1440,
+   "h": 1200,
+   "title": "15 Validation results",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Empty.dc.html": {
+   "x": 3040,
+   "y": 7000,
+   "w": 1440,
+   "h": 900,
+   "title": "16 No swaps found",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Unavailable.dc.html": {
+   "x": 4560,
+   "y": 7000,
+   "w": 1440,
+   "h": 900,
+   "title": "17 Data unavailable",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "Limit.dc.html": {
+   "x": 6080,
+   "y": 7000,
+   "w": 1440,
+   "h": 900,
+   "title": "18 Too many requests",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "NotFound.dc.html": {
+   "x": 7600,
+   "y": 7000,
+   "w": 1440,
+   "h": 900,
+   "title": "19 Page not found",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "MHome.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 412,
+   "h": 866,
+   "title": "M1 Home",
+   "radius": 58,
+   "page": "mobile"
+  },
+  "MConnect.dc.html": {
+   "x": 492,
+   "y": 0,
+   "w": 412,
+   "h": 866,
+   "title": "M2 Connect wallet",
+   "radius": 58,
+   "page": "mobile"
+  },
+  "MLoading.dc.html": {
+   "x": 984,
+   "y": 0,
+   "w": 412,
+   "h": 866,
+   "title": "M3 Audit in progress",
+   "radius": 58,
+   "page": "mobile"
+  },
+  "MReport.dc.html": {
+   "x": 1476,
+   "y": 0,
+   "w": 412,
+   "h": 866,
+   "title": "M4 Report",
+   "radius": 58,
+   "page": "mobile"
+  },
+  "MSwaps.dc.html": {
+   "x": 1968,
+   "y": 0,
+   "w": 412,
+   "h": 866,
+   "title": "M5 Swaps",
+   "radius": 58,
+   "page": "mobile"
+  },
+  "MSwap.dc.html": {
+   "x": 2460,
+   "y": 0,
+   "w": 412,
+   "h": 866,
+   "title": "M6 Swap evidence",
+   "radius": 58,
+   "page": "mobile"
+  },
+  "MShare.dc.html": {
+   "x": 2952,
+   "y": 0,
+   "w": 412,
+   "h": 866,
+   "title": "M7 Share",
+   "radius": 58,
+   "page": "mobile"
+  },
+  "MIndex.dc.html": {
+   "x": 0,
+   "y": 1200,
+   "w": 412,
+   "h": 866,
+   "title": "M8 Index",
+   "radius": 58,
+   "page": "mobile"
+  },
+  "MTokens.dc.html": {
+   "x": 492,
+   "y": 1200,
+   "w": 412,
+   "h": 866,
+   "title": "M9 Pick a token",
+   "radius": 58,
+   "page": "mobile"
+  },
+  "MToken.dc.html": {
+   "x": 984,
+   "y": 1200,
+   "w": 412,
+   "h": 866,
+   "title": "M10 Pre-trade result",
+   "radius": 58,
+   "page": "mobile"
+  },
+  "MHandoff.dc.html": {
+   "x": 1476,
+   "y": 1200,
+   "w": 412,
+   "h": 866,
+   "title": "M11 Leaving for Jupiter",
+   "radius": 58,
+   "page": "mobile"
+  },
+  "MMethod.dc.html": {
+   "x": 1968,
+   "y": 1200,
+   "w": 412,
+   "h": 866,
+   "title": "M12 Method",
+   "radius": 58,
+   "page": "mobile"
+  },
+  "MEmpty.dc.html": {
+   "x": 2460,
+   "y": 1200,
+   "w": 412,
+   "h": 866,
+   "title": "M13 No swaps found",
+   "radius": 58,
+   "page": "mobile"
+  },
+  "System.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2200,
+   "title": "Design system",
+   "expand": "fill",
+   "page": "system"
+  },
+  "ReportSkeleton.dc.html": {
+   "x": 0,
+   "y": 9000,
+   "w": 1440,
+   "h": 1100,
+   "title": "20 Wallet report, loading",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "SwapSkeleton.dc.html": {
+   "x": 1520,
+   "y": 9000,
+   "w": 1440,
+   "h": 1000,
+   "title": "21 Swap evidence, loading",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "IndexSkeleton.dc.html": {
+   "x": 3040,
+   "y": 9000,
+   "w": 1440,
+   "h": 1000,
+   "title": "22 Execution index, loading",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "TokenSkeleton.dc.html": {
+   "x": 4560,
+   "y": 9000,
+   "w": 1440,
+   "h": 1000,
+   "title": "23 Pre-trade check, loading",
+   "expand": "fill",
+   "page": "desktop"
+  },
+  "MReportSkeleton.dc.html": {
+   "x": 0,
+   "y": 2400,
+   "w": 412,
+   "h": 866,
+   "title": "M14 Report, loading",
+   "radius": 58,
+   "page": "mobile"
+  },
+  "MSwapsSkeleton.dc.html": {
+   "x": 492,
+   "y": 2400,
+   "w": 412,
+   "h": 866,
+   "title": "M15 Swaps, loading",
+   "radius": 58,
+   "page": "mobile"
+  }
+ },
+ "order": [
+  "Home.dc.html",
+  "HomeError.dc.html",
+  "Connect.dc.html",
+  "Loading.dc.html",
+  "Main.dc.html",
+  "SwapDetail.dc.html",
+  "Sandwich.dc.html",
+  "Share.dc.html",
+  "Shared.dc.html",
+  "Index.dc.html",
+  "Tokens.dc.html",
+  "Token.dc.html",
+  "Handoff.dc.html",
+  "Method.dc.html",
+  "Validation.dc.html",
+  "Empty.dc.html",
+  "Unavailable.dc.html",
+  "Limit.dc.html",
+  "NotFound.dc.html",
+  "MHome.dc.html",
+  "MConnect.dc.html",
+  "MLoading.dc.html",
+  "MReport.dc.html",
+  "MSwaps.dc.html",
+  "MSwap.dc.html",
+  "MShare.dc.html",
+  "MIndex.dc.html",
+  "MTokens.dc.html",
+  "MToken.dc.html",
+  "MHandoff.dc.html",
+  "MMethod.dc.html",
+  "MEmpty.dc.html",
+  "ReportSkeleton.dc.html",
+  "SwapSkeleton.dc.html",
+  "IndexSkeleton.dc.html",
+  "TokenSkeleton.dc.html",
+  "MReportSkeleton.dc.html",
+  "MSwapsSkeleton.dc.html",
+  "System.dc.html"
+ ],
+ "notes": {
+  "r1": {
+   "x": 0,
+   "y": -300,
+   "text": "Entry: home, errors, connect, loading",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "desktop"
+  },
+  "r2": {
+   "x": 0,
+   "y": 2300,
+   "text": "Audit: report, evidence, share",
+   "kind": "title1",
+   "maxW": 7520,
+   "page": "desktop"
+  },
+  "r3": {
+   "x": 0,
+   "y": 4700,
+   "text": "Index and pre-trade check",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "desktop"
+  },
+  "r4": {
+   "x": 0,
+   "y": 6700,
+   "text": "Method and states",
+   "kind": "title1",
+   "maxW": 9040,
+   "page": "desktop"
+  },
+  "m1": {
+   "x": 0,
+   "y": -300,
+   "text": "Mobile: audit flow",
+   "kind": "title1",
+   "maxW": 3364,
+   "page": "mobile"
+  },
+  "m2": {
+   "x": 0,
+   "y": 900,
+   "text": "Mobile: index, pre-trade, method",
+   "kind": "title1",
+   "maxW": 2872,
+   "page": "mobile"
+  },
+  "r5": {
+   "x": 0,
+   "y": 8700,
+   "text": "Loading: skeletons for every data page",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "desktop"
+  },
+  "m3": {
+   "x": 0,
+   "y": 2100,
+   "text": "Mobile: loading skeletons",
+   "kind": "title1",
+   "maxW": 904,
+   "page": "mobile"
+  }
+ },
+ "designSystems": []
+}

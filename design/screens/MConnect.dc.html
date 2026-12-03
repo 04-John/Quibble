@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile connect wallet</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+</style>
+</helmet>
+<div class="app" data-theme="{{theme}}" style="background: transparent; width: 412px; height: 866px; overflow: hidden">
+<div class="phone"><div class="screen"><div class="island"></div>
+
+<header class="mtop"><span class="logo"><b class="qb" role="img" aria-label="quibble"><i></i></b></span></header>
+<div class="mbody" aria-hidden="true">
+<span class="label">Solana · execution audit</span>
+<span class="title">What did your swaps really cost?</span>
+<span class="skel" style="width: 280px"></span><span class="skel" style="width: 200px"></span>
+</div>
+
+<a class="mscrim" href="MHome.dc.html" aria-label="Close"></a>
+<div class="sheet stack g4" role="dialog" aria-modal="true" aria-labelledby="t">
+<div class="stack g2"><h2 class="h1" id="t">Connect a wallet</h2><p class="ink2">We read your public address and nothing else. Nothing is signed.</p></div>
+<div class="card flush rows">
+<a class="opt" href="MLoading.dc.html"><b>P</b><span class="grow h3">Phantom</span><span class="tag sig">Installed</span></a>
+<a class="opt" href="MLoading.dc.html"><b>S</b><span class="grow h3">Solflare</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5l4.5 4.5L5 11.5"/></svg></a>
+<a class="opt" href="MLoading.dc.html"><b>B</b><span class="grow h3">Backpack</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5l4.5 4.5L5 11.5"/></svg></a>
+</div>
+<a class="btn m full" href="MHome.dc.html">Paste an address instead</a>
+</div>
+<div class="home-ind"></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":412,"height":866}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

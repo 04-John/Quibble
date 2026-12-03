@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile pick a token</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+</style>
+</helmet>
+<div class="app" data-theme="{{theme}}" style="background: transparent; width: 412px; height: 866px; overflow: hidden">
+<div class="phone"><div class="screen"><div class="island"></div>
+
+<header class="mtop"><div class="stack"><span class="label">Before you trade</span><span class="h2">Pre-trade check</span></div></header>
+
+<main class="mbody push">
+<div class="stack g3">
+<h1 class="h1">What will this trade cost?</h1>
+<p class="ink2">Pick a token and a size. See the likely cost in each of its pools.</p>
+<label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Token name or mint address</label>
+<input id="q" class="input" type="text" placeholder="Token or mint address">
+</div>
+<div class="stack">
+<span class="row between" style="padding-bottom: 4px"><span class="label">Tracked tokens</span><span class="tag">Illustrative</span></span>
+<div class="rows">
+<a class="mrow" href="MToken.dc.html"><span class="grow stack"><span class="h3">NOVA</span><span class="mono cap ink2">3 pools · $1.2M</span></span><span class="mono sm">0.33%</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink3)"><path d="M5 2.5l4.5 4.5L5 11.5"/></svg></a>
+<a class="mrow" href="MToken.dc.html"><span class="grow stack"><span class="h3">PIXL</span><span class="mono cap ink2">2 pools · $412k</span></span><span class="mono sm">0.11%</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink3)"><path d="M5 2.5l4.5 4.5L5 11.5"/></svg></a>
+<a class="mrow" href="MToken.dc.html"><span class="grow stack"><span class="h3">ZEAL</span><span class="mono cap ink2">4 pools · $640k</span></span><span class="mono sm">0.19%</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink3)"><path d="M5 2.5l4.5 4.5L5 11.5"/></svg></a>
+<a class="mrow" href="MToken.dc.html"><span class="grow stack"><span class="h3">KOI</span><span class="mono cap ink2">1 pool · $88k</span></span><span class="mono sm">0.58%</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink3)"><path d="M5 2.5l4.5 4.5L5 11.5"/></svg></a>
+<a class="mrow" href="MToken.dc.html"><span class="grow stack"><span class="h3">EMBR</span><span class="mono cap ink2">1 pool · $38k</span></span><span class="mono sm">0.94%</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink3)"><path d="M5 2.5l4.5 4.5L5 11.5"/></svg></a>
+</div>
+<span class="cap ink3" style="padding-top: 8px">The figure is each token's median unexplained cost.</span>
+</div>
+</main>
+
+<nav class="tabbar" aria-label="Sections">
+<a href="MHome.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>Audit</a>
+<a href="MIndex.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 16V9M10 16V4M16 16v-5"/></svg>Index</a>
+<a class="on" href="MTokens.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></svg>Check</a>
+<a href="MMethod.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h7l3 3v10H5z"/><path d="M8 10h4M8 13h4"/></svg>Method</a>
+</nav>
+<div class="home-ind"></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":412,"height":866}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

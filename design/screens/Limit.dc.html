@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Too many requests</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="app page shell" data-theme="{{theme}}">
+<header class="nav"><div class="wrap"><a class="logo" href="Home.dc.html"><b class="qb" role="img" aria-label="quibble"><i></i></b></a><nav><a class="on" href="Home.dc.html">Audit</a><a href="Index.dc.html">Index</a><a href="Tokens.dc.html">Pre-trade check</a><a href="Method.dc.html">Method</a></nav><a class="btn" href="Connect.dc.html">Connect wallet</a></div></header>
+
+<main class="wrap stack g8 pt16 pb16 enter">
+<section class="card dots stack g5" style="padding: 72px 40px; align-items: flex-start">
+<span class="row g3"><span class="pulse"></span><span class="num-xl">00:42</span></span>
+<div class="stack g2" style="max-width: 520px">
+<h1 class="h1">A short wait before the next audit</h1>
+<p class="lg ink2">Each new audit loads a lot of trade data, so we limit how many one visitor can start in a minute. You can run another when the timer reaches zero.</p>
+</div>
+<div class="row g2"><button class="btn pri" disabled style="opacity: .5; cursor: not-allowed">Audit wallet</button><a class="btn" href="Main.dc.html">Open a sample report</a><a class="btn quiet" href="Index.dc.html">Browse the index meanwhile</a></div>
+<p class="sm ink3">Reports you have already opened still load at once.</p>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><span style="align-self: center">Estimates from public onchain trades. Not financial advice.</span><span class="row g4"><a href="https://www.geckoterminal.com">On-chain data provided by GeckoTerminal</a><a href="https://www.coingecko.com/en/api/">Powered by CoinGecko API</a></span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

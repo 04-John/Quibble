@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pre-trade check, pick a token</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="app page shell" data-theme="{{theme}}">
+<header class="nav"><div class="wrap"><a class="logo" href="Home.dc.html"><b class="qb" role="img" aria-label="quibble"><i></i></b></a><nav><a href="Home.dc.html">Audit</a><a href="Index.dc.html">Index</a><a class="on" href="Tokens.dc.html">Pre-trade check</a><a href="Method.dc.html">Method</a></nav><a class="btn" href="Connect.dc.html">Connect wallet</a></div></header>
+
+<main class="wrap stack g10 pt24 pb16 enter">
+<section class="stack g6" style="max-width: 680px">
+<span class="label">Pre-trade check</span>
+<h1 class="title">What will this trade cost before you make it?</h1>
+<p class="lg ink2">Pick a token and a size. See the likely cost in each of its pools, from what similar trades paid in the last 24 hours.</p>
+<form class="row g2">
+<label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Token name or mint address</label>
+<div class="grow" style="min-width: 260px"><input id="q" class="input" type="text" placeholder="Token name or mint address"></div>
+<a class="btn pri big" href="Token.dc.html">Check</a>
+</form>
+</section>
+
+<section class="stack g5" aria-label="Tracked tokens">
+<div class="row between g3"><h2 class="h1">Tracked tokens</h2><span class="tag">Illustrative</span></div>
+<div class="grid4 g3 rows">
+<a class="card hov stack g3" href="Token.dc.html"><span class="row between"><span class="h2">NOVA</span><span class="label">3 pools</span></span><span class="stack"><span class="kv"><span>Liquidity</span><i></i><span>$1.2M</span></span><span class="kv"><span>Median unexplained</span><i></i><span>0.33%</span></span></span></a>
+<a class="card hov stack g3" href="Token.dc.html"><span class="row between"><span class="h2">PIXL</span><span class="label">2 pools</span></span><span class="stack"><span class="kv"><span>Liquidity</span><i></i><span>$412k</span></span><span class="kv"><span>Median unexplained</span><i></i><span>0.11%</span></span></span></a>
+<a class="card hov stack g3" href="Token.dc.html"><span class="row between"><span class="h2">ZEAL</span><span class="label">4 pools</span></span><span class="stack"><span class="kv"><span>Liquidity</span><i></i><span>$640k</span></span><span class="kv"><span>Median unexplained</span><i></i><span>0.19%</span></span></span></a>
+<a class="card hov stack g3" href="Token.dc.html"><span class="row between"><span class="h2">KOI</span><span class="label">1 pool</span></span><span class="stack"><span class="kv"><span>Liquidity</span><i></i><span>$88k</span></span><span class="kv"><span>Median unexplained</span><i></i><span>0.58%</span></span></span></a>
+</div>
+<a class="link" href="Index.dc.html">See every tracked token in the index</a>
+</section>
+
+<section class="card row g4" aria-label="Untracked tokens">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4M8 4.8v.2"/></svg>
+<p class="grow ink2">A token that is not tracked can still be checked. The first check takes longer, because its recent trades are fetched on request.</p>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><span style="align-self: center">Estimates from public onchain trades. Not financial advice.</span><span class="row g4"><a href="https://www.geckoterminal.com">On-chain data provided by GeckoTerminal</a><a href="https://www.coingecko.com/en/api/">Powered by CoinGecko API</a></span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,791 @@
+# Long Tail Hackathon: Full Build Specification
+
+Dec 2, 2026 · @John
+
+## 1. Summary and decision
+
+Build **quibble** (first drafted as the Execution-Quality Reporter) for the Trading & Financial Markets track. It tells a Solana trader what each swap really cost, how that compares with other traders in the same pool at the same moment, and what a trade will likely cost before they make it.
+
+The product has three parts that share one engine:
+
+1. **Wallet audit.** Paste or connect any Solana wallet and get a cost breakdown for each recent swap, with evidence a judge can check.
+2. **Peer benchmark and public index.** Every swap is ranked against similar-sized trades in the same pool. The same data, aggregated, becomes a live index of execution cost by token, DEX, liquidity tier and trade size.
+3. **Pre-trade check.** Enter a token and a size and see the expected cost in each of its top pools right now.
+
+### Why this idea and not another
+
+I searched for what other teams are submitting and re-read the CoinGecko docs. Three things came out of it.
+
+- **The crowded ideas are elsewhere.** Public repos for this hackathon already include several token-safety "guard" agents, long-tail radars and screeners, and a narrative rotation tracker. I found no public entry doing realised execution cost for a wallet. That is a search result, not proof nobody is building one.
+- **The data supports it better than the first spec assumed.** CoinGecko has a trades-by-time-range endpoint with sender address and block number on every trade, and a wallet trades endpoint. Both are Analyst-plan features, which is the plan the hackathon gives you.
+- **It fits your background.** The track is judged on whether the numbers are right. The hard part is measurement method, not interface code.
+
+| Idea considered | Why it lost |
+| --- | --- |
+| Token safety or due-diligence agent | At least four public entries already; hard to stand out |
+| Long-tail screener or radar | Close to the Builder Kit recipe, which the rules exclude if only re-skinned |
+| Narrative rotation tracker | Listed starter idea, already built publicly by another team |
+| Launchpad survival study | Listed starter idea; strong, but a read-only dashboard with weaker Solana integration |
+| Backtester without survivorship bias | Good fit for the track, but two weeks is short for a trustworthy backtest engine |
+
+The execution-quality report is also a listed starter idea, so assume a few teams will attempt the basic version. The peer benchmark and the index are what separate this build from those.
+
+## 2. Rules and judging that shape the design
+
+The track's own lens is "are the numbers right, and is the risk handled?", so correctness and honest uncertainty outrank feature count. Facts below are from the [Trading track listing](https://superteam.fun/earn/listing/long-tail-trading-and-financial-markets-with-coingecko-data).
+
+| Rule or criterion | What it means for this build |
+| --- | --- |
+| Usefulness: "would someone use it next week?" | The pre-trade check exists for this. An audit alone is a one-time visit. |
+| CoinGecko data must drive the product | Swaps, reference prices, peer trades and pool depth all come from CoinGecko. Helius is a fallback only. |
+| Execution: a judge can run it from the README | Live site, three one-click sample wallets, and a local setup that works with only an API key. |
+| Meaningful Solana use | Solana onchain trade data, wallet connect, and a Blink for the report card. |
+| Design and a 3-minute story | One headline number per screen. The video opens with a finding from the index. |
+| Built from 1 Dec; no re-skinned Builder Kit recipe | New repo, dated commits. The kit's Trading recipe is a screener, which this is not. |
+| Fabricated results disqualify | No unsourced claims. Every figure on screen traces to trades the reader can open. |
+| Leaked API keys disqualify | Keys live only in server environment variables; `.env.example` holds names, not values. |
+| One project, one track | Enter Trading only. Do not submit the index separately unless the organisers confirm it counts as a different project. |
+| Attribution required wherever data is shown | CoinGecko attribution in the footer, on the Blink image and on exported files. |
+
+Submission needs a live link, a public GitHub repo, a demo video of up to 3 minutes, and a README with setup steps, "How CoinGecko API is used", "How Solana is used" and two to four screenshots.
+
+Two dates matter beyond the deadline. The form for the complimentary Analyst key closes 12 Dec, 23:59 UTC. The key stops working on 31 Dec, after winners are announced on 22 Dec.
+
+## 3. Product
+
+The user is an active Solana trader who swaps long-tail tokens and wants to know whether their execution is costing them money. A second audience is anyone curious about which DEXes and tokens are expensive to trade, which the index serves.
+
+### What the user can do
+
+| Feature | What it answers | Scope |
+| --- | --- | --- |
+| Wallet audit | "What did my last swaps really cost?" | Core |
+| Cost breakdown per swap | "How much was fee, how much was my size, how much is unexplained?" | Core |
+| Peer benchmark | "Did I do worse than others trading then?" | Core |
+| Confidence flag | "How sure is this number?" | Core |
+| Plain-language findings | "What is the short version?" | Core |
+| Execution index | "Which tokens and DEXes are expensive to trade?" | Core |
+| Pre-trade check | "What will this trade cost me now?" | Core |
+| Trade hand-off to Jupiter | "Take me to the cheapest pool for this trade." | Stretch, first |
+| Probable sandwich flag | "Was I front-run?" | Stretch |
+| Best-pool comparison | "Would another pool have been cheaper?" | Stretch |
+| Shareable report card (Blink) | "Show others my result." | Stretch |
+| CSV export | "Give me the raw audit." | Stretch |
+
+### Screens
+
+1. **Home (`/`).** A search box for a wallet address, a connect-wallet button, three sample wallets, and the headline index figure with a link to the index.
+2. **Wallet report (`/wallet/[address]`).** A summary strip, a cost-over-time chart, a DEX comparison, and the swap table. Each row expands to show the evidence.
+3. **Swap detail (inside the expanded row).** The reference trade, the fee, the expected impact, the unexplained remainder, the peer ranking, and links to the transaction on Solscan.
+4. **Index (`/index`).** Median unexplained cost by DEX, by liquidity tier and by trade size, plus a table of tracked tokens.
+5. **Token page (`/token/[mint]`).** That token's top pools, recent execution cost by size, and the pre-trade check.
+6. **Method (`/method`).** How every number is calculated, in plain words, with one worked example.
+
+### What the summary strip shows
+
+- Total unexplained cost in USD across the audited swaps.
+- Median unexplained cost as a percentage.
+- Peer rank: the share of comparable trades that executed better than this wallet.
+- Coverage: how many swaps were audited at high confidence out of the total found.
+
+Coverage is shown on purpose. A report that says "31 of 40 swaps audited at high confidence" is more believable than one that silently grades everything.
+
+### Scope decisions: what was left out, and what happens to each
+
+Every item that was left out or pushed late is listed here with the reason and a decision. Two are now added, four are built last, and three stay out because adding them would weaken the entry.
+
+| Item | Why it was left out | Decision |
+| --- | --- | --- |
+| Trading from inside the app | Building and signing swaps is a second product, and a failed swap in an app about execution quality would be damaging | **Added as a hand-off.** The pre-trade check gets a button that opens the cheapest pool's trade in Jupiter with the size filled in. The app builds no transactions. This closes the loop: check, trade, then audit that trade |
+| Written commentary | AI-written text can state things the data does not support, which this track punishes | **Added without AI.** Each report gets two or three sentences built from fixed templates and the wallet's own figures, such as where most of the unexplained cost came from |
+| Probable sandwich flag | False positives are likely until validated | **Built last**, after the core is stable |
+| Best-pool comparison | Needs the same engine run across several pools per swap | **Built last** |
+| Report-card Blink | Needs a transaction to sign, which is hard to make meaningful | **Built last**, and dropped if it feels like a gimmick |
+| CSV export | Useful but adds nothing to the judging criteria | **Built last**; it is an hour of work |
+| History older than 30 days | The API allows 30 days per request | **Stays at 30 days.** A "load older" control can come after the hackathon |
+| Accounts, saved wallets and alerts | Needs sign-up, stored user data, and webhooks that the hackathon key does not include | **Stays out.** Wallet addresses are public, so nothing is lost by not storing users |
+| A second entry in another track | Splits a solo build in two, and the same project in two tracks is disqualified | **Stays out** unless the organisers confirm it counts as a different project and the first entry is finished |
+
+Nothing a judge scores is missing from the core. The five criteria are usefulness, CoinGecko data at work, execution, Solana integration and design; each maps to a core feature in section 2.
+
+A missing extra costs little. A feature that is present but broken, or a number that is wrong, costs a great deal in a track judged on correctness. That is why the late items are gated on the core being stable, not dropped.
+
+## 4. Methodology
+
+Each swap's cost is measured against the pool's price just before the trade, then split into pool fee, expected price impact and an unexplained remainder. Only the remainder is reported as the cost of poor execution. This section is the heart of the project; build and test it before any interface.
+
+### 4.1 Terms
+
+- **Leg.** One swap in one pool. A routed swap through an aggregator can have several legs under one transaction hash. Each leg is audited on its own and the legs are summed.
+- **Fill price.** What the trader actually paid: quote tokens given divided by base tokens received (inverted for a sell). It is measured in the pool's quote token, not USD.
+- **Reference price.** The pool's price immediately before the trade.
+- **Size.** The leg's value in USD, taken from the trade record.
+
+Working in the pool's own quote token avoids a second source of error. USD is used only for display and for totals.
+
+### 4.2 Reference price
+
+Use the first rule in this list that applies.
+
+1. **Prior trade.** The most recent trade in the same pool from an earlier block, no more than 60 seconds old. Remove the pool fee from its price, because a buy fills above the pool's mid price and a sell below it.
+2. **Second-level candle.** The close of the last 1-second candle that ended before the trade's timestamp.
+3. **Minute candle.** The close of the previous 1-minute candle. Swaps that fall to this rule are marked low confidence.
+
+Prefer a small prior trade. A large one has moved the price, so its average fill sits away from the price it left behind. If the nearest prior trade is more than 10 times the pool's median trade size, step back to the one before it.
+
+Never use the candle that contains the trade itself. In a thin pool the trader's own swap sets that candle's high or low.
+
+### 4.3 Total cost
+
+```latex
+c_{total} = \frac{p_{fill} - p_{ref}}{p_{ref}} \quad \text{(buy)} \qquad c_{total} = \frac{p_{ref} - p_{fill}}{p_{ref}} \quad \text{(sell)}
+```
+
+A positive value means the trader did worse than the reference price. A negative value means they did better, which happens and must be shown, not clipped to zero.
+
+### 4.4 The three parts
+
+```latex
+c_{total} = f + i_{expected} + u
+```
+
+| Part | Meaning | How it is obtained |
+| --- | --- | --- |
+| f, pool fee | The fee every trader in that pool pays | `pool_fee_percentage` from the pool record; if empty, the fee tier in the pool name; if neither, a per-DEX default table kept in the repo |
+| i, expected impact | The price move this size should cause in this pool | Fitted from the pool's own recent trades (below) |
+| u, unexplained | What remains after fee and expected impact | Calculated |
+
+**Fitting expected impact.** Take the pool's trades from the 6 hours before the swap. For each, compute its own total cost against its own reference price. Fit a straight line of cost against size, with the intercept fixed at the fee:
+
+```latex
+c_j = f + k \cdot size_j
+```
+
+Use a robust fit (the median of the per-trade slopes) so a few sandwiched trades do not bend the line. The trader's expected impact is then k times their size. Require at least 20 trades for the fit; with fewer, mark the swap medium confidence and use the constant-product estimate below.
+
+**Constant-product fallback.** For a standard two-token pool, the average price impact of a trade equals its input amount divided by the pool's reserve of that input token. This needs the reserve at the time of the trade, which the API gives only for the present. Use it for recent swaps only, and label it an estimate.
+
+The fitted line is preferred because it works for every pool type, including concentrated-liquidity pools where the simple reserve formula is wrong.
+
+### 4.5 Peer benchmark
+
+The peer group for a leg is every other trade that matches all four conditions:
+
+- same pool;
+- same side (buy or sell);
+- within 30 minutes before or after;
+- size between half and double the trader's size.
+
+Compute the total cost of each peer the same way. The trader's **peer rank** is the share of peers with a lower cost. A rank of 80 means 80% of comparable trades executed better.
+
+Require at least 10 peers. If there are fewer, widen the window to 2 hours. If there are still fewer, show "no peer group" for that swap and leave it out of the wallet's overall rank.
+
+### 4.6 Confidence
+
+| Level | Conditions | Treatment |
+| --- | --- | --- |
+| High | Reference from a prior trade no more than 15 seconds old, and impact fitted from 20 or more trades | Counted in all totals |
+| Medium | Reference up to 60 seconds old or from a second-level candle, or impact from the fallback | Counted in totals, shown with a marker |
+| Low | Reference from a minute candle, or pool fee unknown, or fewer than 5 trades in the pool that hour | Shown in the table, excluded from totals and grades |
+
+### 4.7 Grade
+
+Grades are set on the unexplained remainder, so a large trade in a thin pool is not punished for costs it could not avoid.
+
+| Grade | Unexplained cost |
+| --- | --- |
+| A | up to 0.10% |
+| B | 0.11% to 0.50% |
+| C | 0.51% to 1.00% |
+| D | 1.01% to 2.50% |
+| F | above 2.50% |
+
+These cut-offs are provisional. Once the collector has a few thousand trades, reset them to the quartiles of the real distribution and state on the Method page that this was done.
+
+### 4.8 Probable sandwich (stretch)
+
+Flag a leg only when all of these hold:
+
+1. Another wallet traded the same pool in the same direction as the trader, in the same block.
+2. That wallet traded the opposite direction in the same block or within the next two blocks.
+3. The two amounts are within 10% of each other.
+
+The trade record carries the block number but not the position inside the block. For flagged candidates only, fetch the block from a Solana RPC to confirm the order: other wallet first, trader second, other wallet third. Show all three transactions as evidence and use the word "probable".
+
+### 4.9 Pre-trade check and index
+
+Both reuse the pieces above; neither needs new maths.
+
+- **Pre-trade check.** For a token and a size, list its top pools. For each, show fee plus fitted impact at that size from the last 24 hours, and the middle half of the unexplained cost that similar-sized trades actually paid.
+- **Index.** The median unexplained cost across all collected trades, grouped by DEX, by liquidity tier and by size band. Always show the number of trades behind each figure.
+
+### 4.10 Known limits to state openly
+
+- A prior trade's price is an approximation of the pool's mid price, not the mid price itself.
+- The fitted impact line assumes cost grows in proportion to size, which is a simplification for concentrated-liquidity pools.
+- A routed swap is judged leg by leg. The audit does not judge whether the route itself was the best one, except through the best-pool comparison.
+- Priority fees and tips are reported separately and are not part of the unexplained cost.
+
+## 5. Data sources and endpoints
+
+Every endpoint the design depends on exists in the CoinGecko docs, and all are covered by the Analyst plan. I read the reference pages on 2 Dec 2026; none has been called with a real key yet, so the first build day tests each one.
+
+Base URL: `https://pro-api.coingecko.com/api/v3`. Header: `x-cg-pro-api-key`. Solana's network id is `solana`.
+
+| Endpoint (under `/onchain`) | Used for | Plan | Key facts from the docs |
+| --- | --- | --- | --- |
+| [`/networks/solana/wallets/{address}/trades`](https://docs.coingecko.com/reference/wallet-trades) | A wallet's swaps | Analyst and above | `from` and `to` given together, 30-day maximum window, default last 7 days; `per_page` up to 300; cursor paging. Returns pool address, DEX, block number, timestamp, tx hash, amounts, USD prices, volume |
+| [`/networks/solana/pools/{pool}/trades/range`](https://docs.coingecko.com/reference/pool-trades-contract-address-range) | Reference trade, peer group, impact fit, sandwich check | Analyst and above | `from` and `to` required, inclusive, 30-day maximum window; `per_page` up to 300; returns `tx_from_address` and `block_number` |
+| [`/networks/solana/pools/{pool}/trades`](https://docs.coingecko.com/reference/pool-trades-contract-address) | Collector's rolling feed | All paid plans | Last 300 trades from the past 24 hours by default; `trading_period` of 1d, 7d or 30d on Analyst and above |
+| [`/networks/solana/pools/{pool}/ohlcv/{timeframe}`](https://docs.coingecko.com/reference/pool-ohlcv-contract-address) | Fallback reference price; charts | All paid plans | Timeframes day, hour, minute, second; second aggregates 1, 15, 30; `limit` up to 1000; `before_timestamp` includes the candle containing it |
+| [`/networks/solana/pools/{address}`](https://docs.coingecko.com/reference/pool-address) | Pool fee and depth | All paid plans | `pool_fee_percentage` (can be empty), `reserve_in_usd`, and token balances with `include_composition=true` |
+| [`/networks/solana/tokens/{mint}/pools`](https://docs.coingecko.com/reference/top-pools-contract-address) | A token's top pools | All paid plans | Up to 20 pools a page; includes `reserve_in_usd`; no fee field |
+| `/networks/solana/tokens/{mint}/info` | Symbol, image, name | All paid plans | Token metadata |
+| `/pools/megafilter` | Choosing which long-tail pools to track | Analyst and above | Filters pools across networks; parameters not yet read |
+
+Sources: the [endpoint overview](https://docs.coingecko.com/reference/endpoint-overview) and the reference pages linked in the table.
+
+### Details that change the design
+
+- **The 30-day window sets the audit depth.** A wallet audit covers the last 30 days by default. Older swaps need further requests, one window at a time.
+- **Wallet trades may not cover Solana.** The page's examples use Ethereum and it does not list supported networks. Test this first. If Solana is not supported, ingest swaps from the Helius enhanced transactions API as in the original spec.
+- **`before_timestamp` is inclusive of the candle that contains it.** To get the candle that closed before a trade, pass the trade's timestamp minus one candle length.
+- **Pool fee can be empty.** The docs example shows it empty for a pump.fun pool, hence the fallback order in section 4.4.
+- **No position inside a block.** Trades carry `block_number` only, which is why the sandwich check confirms order through an RPC call.
+- **`is_anomalous` flag.** Trades are returned with anomalous ones excluded by default. Keep that default for fits and peers, and say so on the Method page.
+
+### Other services
+
+| Service | Role | Needed when |
+| --- | --- | --- |
+| Solana RPC (Helius free tier or similar) | Confirm transaction order inside a block; fallback swap ingestion | Sandwich flag, or if wallet trades lack Solana |
+| Postgres (Neon or Supabase free tier) | Store collected trades, fits and audit results | Always |
+| Solscan | Links for every transaction shown | Always, links only |
+
+## 6. System architecture
+
+The system is one Next.js application, one Postgres database and one scheduled collector. All cost maths lives in a single engine module that the audit, the index and the pre-trade check call.
+
+```text
+Web app (Next.js)  -->  API routes  -->  CoinGecko API
+                           |                  ^
+                           v                  |
+                      Cost engine  -->  Solana RPC (order inside a block)
+                           ^
+                           v
+                       Postgres  <--  Collector (scheduled) --> CoinGecko API
+```
+
+The web app talks only to the API routes. The routes call CoinGecko for a wallet's swaps and hand them to the engine, which reads and writes Postgres. The collector fills Postgres from CoinGecko on a schedule, independent of any visitor.
+
+### What happens during a wallet audit
+
+1. The browser requests `/api/audit?address=...`.
+2. The route checks Postgres for a saved audit of that wallet newer than 10 minutes and returns it if found.
+3. Otherwise it fetches the wallet's trades for the last 30 days from CoinGecko and groups them by transaction hash into legs.
+4. For each pool involved, it loads the surrounding trades from Postgres. If the collector does not track that pool, it fetches them from the trades-by-range endpoint and stores them.
+5. The engine computes reference price, cost split, peer rank, confidence and grade for every leg.
+6. The route saves the result and returns it as JSON. The page renders the summary first and the table as rows arrive.
+
+### Why a collector and not only on-demand calls
+
+- The index needs trades from every tracked pool, not just pools some visitor happened to trade.
+- Audits of tracked pools become fast, because the peer trades are already stored.
+- It builds a history that outlives the 30-day request window, which matters if the product continues after the hackathon.
+
+### Design rules
+
+- **The engine has no network or database calls.** It takes trades and pool data as arguments and returns numbers. This makes it testable with fixed inputs.
+- **Closed data is stored once.** A trade or a closed candle never changes, so it is written to Postgres and never fetched again.
+- **The API key never reaches the browser.** Only server routes and the collector call CoinGecko.
+
+## 7. Backend engineering
+
+The backend is TypeScript throughout: Next.js route handlers for the API, a scheduled function for the collector, and Postgres through Drizzle or Prisma. One language keeps the engine importable by both the API and the collector.
+
+### 7.1 Repository layout
+
+```text
+/src
+  app/
+    page.tsx                     Home
+    wallet/[address]/page.tsx    Wallet report
+    token/[mint]/page.tsx        Token page and pre-trade check
+    index/page.tsx               Execution index
+    method/page.tsx              Method
+    api/
+      audit/route.ts             Wallet audit
+      pretrade/route.ts          Pre-trade check
+      index/route.ts             Index aggregates
+      collect/route.ts           Collector entry point (called by cron)
+      actions/report/route.ts    Blink for the report card
+  engine/
+    reference.ts                 Reference price rules
+    cost.ts                      Total cost and the three parts
+    impact.ts                    Impact fit and fallback
+    peers.ts                     Peer group and rank
+    confidence.ts                Confidence level and grade
+    sandwich.ts                  Probable sandwich check
+    audit.ts                     Runs the above for one wallet
+  data/
+    coingecko.ts                 Typed client, retry, rate limit
+    rpc.ts                       Block order lookup
+    db.ts                        Database client and queries
+    schema.ts                    Table definitions
+  types/                         Shared types
+  components/                    Interface components
+/tests
+  engine/                        Unit tests with fixed inputs
+  fixtures/                      Saved API responses and hand-checked swaps
+/notebooks                       Validation notebooks
+```
+
+### 7.2 Database tables
+
+| Table | One row is | Main columns | Key |
+| --- | --- | --- | --- |
+| `pools` | A pool | address, dex, base mint, quote mint, fee percent, fee source, reserve USD, tracked flag, updated at | address |
+| `tokens` | A token | mint, symbol, name, image, decimals | mint |
+| `trades` | One trade in one pool | pool address, tx hash, block number, timestamp, sender, side, base amount, quote amount, price in quote, volume USD | pool address + tx hash + side + base amount |
+| `pool_fits` | An impact fit for a pool and an hour | pool address, hour, slope k, trade count, median trade size | pool address + hour |
+| `audits` | A saved wallet audit | wallet, created at, window start, window end, summary JSON, legs JSON | wallet + created at |
+| `index_daily` | One index figure for a day and a group | date, group type, group value, median unexplained, trade count | date + group type + group value |
+| `collector_state` | Paging position for a pool | pool address, last timestamp fetched, last run at | pool address |
+
+Index `trades` on pool address plus timestamp, since nearly every query is "trades in this pool around this time". One transaction can touch the same pool more than once, so the transaction hash alone is not a safe key.
+
+### 7.3 Collector
+
+- **What it tracks.** A fixed list of about 150 Solana pools, chosen once with the megafilter endpoint: spread across the main DEXes and across three liquidity tiers. Keep the list in the repo so the index is reproducible.
+- **How it runs.** A cron job calls `/api/collect` every 5 minutes with a secret header. Each run works through as many pools as fit in 50 seconds, oldest-fetched first.
+- **What each pool run does.** Fetch trades by range from the pool's last stored timestamp to now, follow the cursor until empty, insert with "do nothing on conflict", and update `collector_state`.
+- **Backfill.** On first run, fetch the previous 14 days for each pool. This gives the index real depth by submission day.
+- **Hourly job.** Recompute `pool_fits` for the last 6 hours and refresh pool fee and reserve.
+- **Daily job.** Recompute `index_daily`.
+
+Start the collector on day 2, before the interface exists. Every day it runs adds data the index will need.
+
+### 7.4 API routes
+
+| Route | Input | Output |
+| --- | --- | --- |
+| `GET /api/audit` | `address`, optional `days` (default 30, maximum 30) | Summary, DEX breakdown, list of audited legs |
+| `GET /api/pretrade` | `mint`, `sizeUsd`, `side` | Per pool: fee, expected impact, typical unexplained range, trade count |
+| `GET /api/index` | optional `group` (dex, tier or size) | Median unexplained cost and trade count per group, plus the date range covered |
+| `GET /api/collect` | secret header | Count of trades inserted |
+| `GET` and `POST /api/actions/report` | `address` | Blink metadata and transaction (section 9) |
+
+Every route validates its input with Zod and returns a typed error body. An invalid address returns 400 with a plain message, not a stack trace.
+
+### 7.5 Shape of an audited leg
+
+```ts
+interface AuditedLeg {
+  txHash: string;
+  blockNumber: number;
+  timestamp: number;
+  poolAddress: string;
+  dex: string;
+  side: 'buy' | 'sell';
+  baseMint: string;
+  quoteMint: string;
+  sizeUsd: number;
+  fillPrice: number;            // in quote token
+  reference: {
+    price: number;              // in quote token
+    source: 'prior_trade' | 'second_candle' | 'minute_candle';
+    ageSeconds: number;
+    txHash?: string;            // the prior trade, when used
+  };
+  totalCostPct: number;
+  feePct: number | null;
+  feeSource: 'pool' | 'name' | 'default' | 'unknown';
+  expectedImpactPct: number | null;
+  impactSource: 'fit' | 'constant_product' | 'none';
+  unexplainedPct: number | null;
+  unexplainedUsd: number | null;
+  peers: { count: number; rank: number | null; windowMinutes: number };
+  confidence: 'high' | 'medium' | 'low';
+  grade: 'A' | 'B' | 'C' | 'D' | 'F' | null;
+  sandwich: { probable: boolean; frontTx?: string; backTx?: string };
+}
+```
+
+Nulls are intentional. A leg the engine cannot judge carries nulls and a low confidence level; it never carries a guessed number.
+
+### 7.6 CoinGecko client
+
+- One function per endpoint, each returning parsed and validated data. Amounts and prices arrive as strings; convert them with a decimal library, not floating-point parsing, before any division.
+- A shared limiter holds the app under 300 requests a minute, leaving headroom below the plan's 500.
+- Retry on 429 and 5xx with backoff, three attempts. Fail the single leg, not the whole audit.
+- Log every call's endpoint and status to a counter, so usage against the 500,000-call allowance is visible.
+
+### 7.7 Caching
+
+| Data | Where | Lifetime |
+| --- | --- | --- |
+| Trades and closed candles | Postgres | Permanent |
+| Pool fee, reserve, token metadata | Postgres | Refreshed hourly |
+| A wallet's audit | Postgres | 10 minutes, then recomputed on request |
+| Index and pre-trade responses | Next.js route cache | 5 minutes |
+
+Postgres replaces the Redis layer in the original spec. One store is simpler to run and the data needs to persist anyway.
+
+### 7.8 Call budget
+
+A wallet audit of 40 legs across 15 pools needs roughly 1 wallet call, 15 to 45 trade-range calls and 15 pool calls: under 100 calls when nothing is cached. The collector at 150 pools every 5 minutes uses about 43,000 calls a day if each pool needs one page. That is about 560,000 over 13 days, which would exceed the 500,000 allowance on its own.
+
+So budget the collector deliberately: poll busy pools every 5 minutes and quiet pools every 30. Aim for under 20,000 collector calls a day, leaving room for audits and testing.
+
+## 8. Frontend and design
+
+The interface is a dense, flat data product: Next.js App Router, TypeScript, Tailwind, and Recharts for charts. The look is set out in the Design direction part of this section and drawn in the screen designs.
+
+### Stack
+
+| Concern | Choice |
+| --- | --- |
+| Framework | Next.js (App Router) with TypeScript |
+| Styling | Tailwind CSS |
+| Charts | Recharts; TradingView Lightweight Charts only if a candle view is added |
+| Data fetching | Server components for first load; SWR for the audit while it runs |
+| Wallet | `@solana/wallet-adapter-react` with Phantom and Solflare |
+| Fonts | Bricolage Grotesque for titles, Google Sans Flex for text, tabular figures |
+
+### Wallet report layout
+
+1. **Header.** Shortened address, date range audited, export button, share button.
+2. **Summary strip.** Four figures: total unexplained cost, median unexplained cost, peer rank, coverage.
+3. **Two charts side by side.** Left: unexplained cost per swap over time, as bars about zero. Right: median unexplained cost by DEX.
+4. **Swap table.** Time, pair, DEX, size, total cost, fee, expected impact, unexplained, peer rank, confidence, grade.
+5. **Expanded row.** A small stacked bar of the three cost parts, the reference trade with its age and Solscan link, the peer group size and window, and the sandwich evidence if flagged.
+
+### Rules for showing numbers
+
+- Percentages to two decimals; USD to the cent below 100 dollars and to the dollar above.
+- A negative unexplained cost is shown in green with a minus sign. It is a real result.
+- Low-confidence rows are greyed and carry no grade. A tooltip says why.
+- Every figure that came from a fallback carries a small marker that names the fallback.
+- Colour never carries meaning alone; grades also show their letter and confidence shows its word.
+
+### States every screen must handle
+
+| State | What the user sees |
+| --- | --- |
+| Loading | The summary skeleton, then rows filling in, with a count of swaps processed |
+| No swaps in 30 days | A plain message and the three sample wallets |
+| Invalid address | An inline error under the search box |
+| Some legs failed | The report, plus a line stating how many legs could not be fetched |
+| CoinGecko unavailable | The last saved audit if one exists, labelled with its time; otherwise a retry message |
+
+### Palette
+
+Superseded by the Design direction below. The original green, amber and red set is replaced, for the reasons given there.
+
+### Sample wallets
+
+Pick three real wallets from the collected data, one each with good, average and poor execution. Save their audits so they load instantly, and show the saved time. Do not invent wallets or label them with names you cannot support, such as "MEV victim", unless the audit shows it.
+
+### Design direction
+
+The screens are drawn in [Execution-Quality Reporter: Screens](https://claude.ai/artifact/MmRjvCquuVyWe9U5qD2ZPX): 23 desktop screens and 15 mobile screens in an iPhone frame (including the loading skeletons), and a design system board. Where this section and `DESIGN.md` differ on a design detail, `DESIGN.md` is the newer of the two and wins. The numbers in them are illustrative. The repo file `DESIGN.md` holds the same rules as tokens for Claude Code.
+
+Version 3 of the screens carries over the look of your Trade Pools project (the agri-investment app screens): friendly, heavy and round. It replaces the black-and-green draft.
+
+- **One dark hero card per screen.** Near-black with a 28px radius, holding the figure the user came for, a pill cost bar, chips and round quick actions.
+- **Everything is a pill.** Buttons, chips, filters, inputs, bar segments and chart columns have fully round ends.
+- **White cards on a soft grey ground,** with no borders and no shadows.
+- **Green is the one action; yellow is the highlight.** Cost is drawn in black, or in yellow on the hero card. There is no red.
+- **App pages use a side menu** with pill items; public pages use a top bar.
+- **What was adapted:** where Trade Pools shows funding slots, this shows the three parts of a cost; where it shows a deal, this shows a wallet or a swap.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| Ground | `#F4F5F6` | Page |
+| Card | `#FFFFFF` | Cards, side menu, sheets |
+| Soft | `#EBEDEF` | Secondary buttons, filters, chips |
+| Line | `#E5E7EB` | Row dividers, bar tracks |
+| Ink | `#0C110E` | Text, hero card, selected state |
+| Muted | `#5F6673` | Supporting text (`#A3ABA6` on the hero card) |
+| Green | `#16B35A` | Primary button; text `#0E7F3F` on wash `#E3F6EA` |
+| Yellow | `#FFCD36` | Key figure, avatars, sticker; wash `#FFF4CF` |
+
+**Type.** Bricolage Grotesque for titles and the few large figures; Google Sans Flex for everything else, with tabular figures and Inter as the fallback. The scale is compact: 14 body, 13 tables, 12 captions, headings at 14, 15 and 17, a 26 page title, and one 40 figure per screen. The landing headline, at 46, is the only larger text. No weight above 700.
+
+**Shape and spacing.** Radius 22 for the hero card and dialogs, 18 for cards, 16 for mobile cards, fully round for every control. 18 between sections on app pages, 56 on the landing page, 16 between cards, 20 inside a card. Buttons are 40 tall on desktop and 48 on mobile. The side menu is 212 wide.
+
+**Primary action.** One green pill per screen, with black text. Everything else is a soft grey pill or a text link.
+
+**Motion.** One easing curve, `cubic-bezier(.16, 1, .3, 1)`, and three durations: 140 ms for hover and press, 280 ms for rows and dialogs, 520 ms for page entry, bars and mobile sheets. Numbers never count up and nothing loops except loading.
+
+### CoinGecko attribution
+
+The [attribution guide](https://brand.coingecko.com/resources/attribution-guide) gives fixed wording. Use these two lines in the footer of every screen that shows data, each as a link:
+
+- "On-chain data provided by GeckoTerminal", linking to `https://www.geckoterminal.com`
+- "Powered by CoinGecko API", linking to `https://www.coingecko.com/en/api/`
+
+Put the same line under any chart or table that is exported or shared as an image. If you add their logo, download it from their brand kit and do not recolour or redraw it. Do not write that CoinGecko partners with or endorses the product.
+
+## 9. Solana integration
+
+The eligibility rule is met by two core features: the product runs entirely on Solana onchain trade data, and a user can connect a Solana wallet. The Blink is an optional third use that adds a signed transaction.
+
+| Use | What it does | Scope |
+| --- | --- | --- |
+| Solana onchain data | Every audited swap, peer trade and pool is Solana DEX activity | Core |
+| Wallet connect | Reads the connected wallet's public address and runs the audit on it; nothing is signed | Core |
+| Transaction evidence | Each swap and each reference trade links to its Solana transaction | Core |
+| Block order check | Reads a block from an RPC to confirm a probable sandwich | Stretch |
+| Report-card Blink | A shareable link that shows the wallet's result and lets the viewer audit their own wallet | Stretch |
+
+### Wallet connect
+
+- Use the standard wallet adapter with auto-connect off.
+- Request only the public key. Say on the button that nothing is signed and no funds can move.
+- Pasting an address must work as well as connecting, since judges may not want to connect a wallet.
+
+### Report-card Blink
+
+A Blink needs an Action: an endpoint that describes itself on GET and returns a transaction to sign on POST. The outline below is from my knowledge of the Actions specification, not from a fresh read, so check it against the [current Solana Actions docs](https://solana.com/docs/advanced/actions) before building.
+
+1. `GET /api/actions/report?address=...` returns a title, a description with the wallet's headline figures, an image of the report card, and a button label.
+2. `POST` receives the viewer's account and returns a small transaction for them to sign.
+3. An `actions.json` file at the site root maps the report URL to the Action, and the routes send the required cross-origin headers.
+
+The transaction has to do something honest. The simplest option is a memo transaction that records the hash of the viewer's own audit onchain, described plainly as "stamp my report". If that feels like a gimmick once built, drop the Blink and share an ordinary link with a preview image instead. The rule is already met without it.
+
+### Trade hand-off to Jupiter
+
+The pre-trade check ends with a button that opens Jupiter with the token pair and size already filled in. The user reviews and signs there, in their own wallet.
+
+- The app never builds, holds or signs a transaction, so it carries none of the risk of a failed swap.
+- After the trade, the wallet report picks the swap up and audits it, which shows the full loop in the demo: check, trade, audit.
+- Jupiter has offered both link parameters and an embeddable swap widget. I have not checked the current options, so confirm which one exists before building. A plain link is enough.
+- Label the button clearly as leaving the site, and state that the estimate is not a quote.
+
+## 10. Testing and validating the numbers
+
+The numbers are validated in three ways before any interface is built: by hand, by known properties, and against a second method. Publish the results on the Method page; showing your checking is itself a differentiator in this track.
+
+### 10.1 Hand-checked set
+
+- Pick 20 real swaps: a mix of DEXes, sizes, and liquid and thin pools, including at least three routed swaps.
+- For each, work out the reference price and total cost by hand in a notebook, from the raw trade records.
+- Save the raw API responses as fixtures and the hand results as expected values.
+- The engine must reproduce every expected value to within 0.01 percentage points. These become permanent unit tests.
+
+### 10.2 Property checks
+
+These hold for any correct implementation and are run across the whole collected dataset.
+
+| Property | Why it should hold |
+| --- | --- |
+| Median total cost in a liquid pool is close to that pool's fee | Small trades in deep pools pay little more than the fee |
+| Median unexplained cost across all trades is near zero | The fit is centred on typical trades by construction |
+| Cost rises with size within a pool | Larger trades move the price more |
+| Buys and sells in the same pool have similar median cost | A systematic gap means the fee adjustment or the direction logic is wrong |
+| Fee plus impact plus unexplained equals total cost for every leg | The split is an identity |
+
+A failed property is a bug in the method, not a finding. Investigate before trusting any output.
+
+### 10.3 Cross-check against a second method
+
+For a sample of 200 legs, compute the reference price both from the prior trade and from the second-level candle. Report how often the two agree within 0.1%. Large disagreement on a pool means that pool's legs should be low confidence.
+
+### 10.4 Software tests
+
+- **Unit tests** for each engine module, using the fixtures. Run on every commit in GitHub Actions.
+- **Client tests** that parse saved responses from each CoinGecko endpoint, so a changed field name fails loudly.
+- **One end-to-end test** that audits a saved wallet from fixtures and compares the full output to a stored result.
+- **Edge cases to cover:** a wallet with no swaps, a pool with one trade, a leg with an empty pool fee, a transaction with three legs, two legs in the same pool in one transaction, and string amounts with 18 or more digits.
+
+### 10.5 What to publish
+
+- The hand-checked set as a table in the repo, with transaction links.
+- The property results and the agreement rate from the cross-check, with the date computed.
+- The share of legs at each confidence level across the dataset.
+
+## 11. Deployment, cost and operations
+
+The whole system can run on free tiers for the hackathon period. I have not checked each provider's current limits, so confirm them on day 1, especially for scheduled jobs.
+
+| Part | Suggested host | To confirm |
+| --- | --- | --- |
+| Web app and API routes | Vercel | Function time limit; an audit of an uncached wallet may need 30 to 60 seconds |
+| Collector schedule | GitHub Actions scheduled workflow or an external cron service calling `/api/collect` | Vercel's free plan may not allow 5-minute cron jobs |
+| Database | Neon or Supabase Postgres | Storage limit; estimate below |
+| Solana RPC | Helius free tier | Request allowance for block lookups |
+| Error tracking | Sentry free tier, or structured logs only | Optional |
+
+### Storage estimate
+
+A trade row is roughly 200 bytes with indexes. If 150 pools average 2,000 trades a day, that is 300,000 rows and about 60 MB a day, or roughly 1.6 GB over a 14-day backfill plus 13 days of collection. That may exceed a free database tier. If it does, track fewer pools or keep only the columns the engine needs. Measure the real row rate on day 2 before committing to the pool list.
+
+### Environment variables
+
+```text
+COINGECKO_API_KEY=
+DATABASE_URL=
+SOLANA_RPC_URL=
+COLLECT_SECRET=
+NEXT_PUBLIC_SITE_URL=
+```
+
+Only `NEXT_PUBLIC_SITE_URL` may reach the browser. Add a pre-commit secret scanner such as gitleaks; a leaked key disqualifies the entry.
+
+### Protecting the live site
+
+- Limit `/api/audit` to a few requests a minute per IP address, since each uncached audit spends API calls.
+- Cap an audit at 100 legs and say so on the page when the cap applies.
+- If the day's call counter passes a set threshold, serve saved audits only and show a notice.
+- A `/api/health` route reports the collector's last successful run, so a stalled collector is noticed the same day.
+
+### After the hackathon
+
+The complimentary key ends on 31 Dec 2026. The 4th and 5th place prize is a one-year Analyst plan, which this design runs on. The 1st to 3rd place prize is a one-year Lite plan, which the CoinGecko docs list among the plans that include the Analyst-and-above endpoints. Without a prize, continuing means paying for a plan or reducing the product to what a lower plan allows.
+
+## 12. Build schedule
+
+The plan puts the maths first, the interface second and the extras last, and it submits a day early. The listing's countdown points to a deadline of 15 Dec; confirm the exact hour on the listing.
+
+| Dates (Dec 2026) | Phase |
+| --- | --- |
+| 2 to 3 | Verify data, start collector |
+| 4 to 7 | Cost engine and tests |
+| 8 to 10 | Interface and live site |
+| 11 to 12 | Stretch and index study |
+| 13 | Freeze and README |
+| 14 | Video and submit |
+| 15 | Deadline |
+
+The first two days decide whether the method works. Nothing after them should start until the hand-checked swaps pass.
+
+### 2 to 3 Dec: verify data and start the collector
+
+- [ ] Submit the Analyst key form (closes Dec 12, 2026)
+- [ ] Call every endpoint in section 5 with the real key and save the responses as fixtures
+- [ ] Confirm wallet trades works for Solana; if not, switch ingestion to Helius
+- [ ] Hand-check 20 swaps in a notebook (section 10.1)
+- [ ] Create the repo, database and schema
+- [ ] Choose the tracked pools and start the collector with its backfill
+- [ ] Ask in the builders Telegram whether a separate index entry in Analytics would count as a different project
+
+### 4 to 7 Dec: cost engine and tests
+
+- [ ] Reference price, total cost and fee logic, passing the hand-checked set
+- [ ] Impact fit and the hourly fit job
+- [ ] Peer group, rank, confidence and grade
+- [ ] `/api/audit` returning a full report for a real wallet
+- [ ] Property checks run on the collected data (section 10.2)
+- [ ] Unit tests running in GitHub Actions
+
+### 8 to 10 Dec: interface and live site
+
+- [ ] Home, wallet report and expanded swap row
+- [ ] Index page and daily index job
+- [ ] Token page with the pre-trade check
+- [ ] Wallet connect
+- [ ] Deployed to the live URL, with rate limiting and the health route
+
+### 11 to 12 Dec: stretch and the index study
+
+- [ ] Compute the headline index findings, reset the grade cut-offs from real data, and write the templates for the plain-language findings
+- [ ] Pick and save the three sample wallets
+- [ ] Probable sandwich flag, only if the core is stable
+- [ ] Trade hand-off to Jupiter from the pre-trade check, then the Blink or a share image if time remains
+- [ ] Method page with the validation results
+
+### 13 Dec: freeze
+
+- [ ] No new features from this day
+- [ ] README with setup, the two required sections and screenshots
+- [ ] Fresh-clone test: follow the README on a clean machine
+- [ ] Attribution checked on every screen
+
+### 14 Dec: video and submit
+
+- [ ] Record the 3-minute video
+- [ ] Submit on Superteam Earn
+- [ ] Open the live link, repo and video in a private window to confirm all three are public
+
+### What to cut if behind
+
+Cut in this order: Blink, sandwich flag, best-pool comparison, CSV export, trade hand-off, token page charts. Never cut the hand-checked tests, the confidence flags or the Method page.
+
+## 13. Risks and open questions
+
+The largest risk is that the reference price is too noisy in thin pools to support a per-swap verdict. The confidence flags are the answer: the product reports fewer swaps honestly instead of all swaps doubtfully.
+
+| Risk | Likelihood | What to do |
+| --- | --- | --- |
+| Reference price too noisy for thin pools | High for the thinnest pools | Low-confidence flag; exclude from totals; publish the coverage rate |
+| Wallet trades endpoint does not cover Solana | Unknown until tested | Helius ingestion as in the original spec; CoinGecko still supplies all pricing and peer data |
+| Call allowance of 500,000 runs out | Medium if the collector is not budgeted | Tiered polling, a daily counter, and saved audits when near the limit |
+| Database free tier too small | Medium | Measure row rate on day 2; reduce pools or columns |
+| Another team ships the same idea with a nicer interface | Medium | Compete on verified numbers, the peer benchmark and the index, which are hard to copy in two weeks |
+| Pool fee missing for many pools | Medium | Fallback order in 4.4; legs with unknown fee are low confidence |
+| Sandwich flag gives false positives | Medium | Three strict conditions, order confirmed by RPC, wording "probable"; drop the feature if it cannot be validated |
+| Solo build alongside a job | High | The cut order in section 12; freeze on 13 Dec |
+| Pre-trade check resembles another entry | Low | A public entry in the AI Agents track checks a quote before a trade. This build differs by using realised costs from past trades, and it is a secondary feature here |
+
+### Open questions
+
+- [ ] Does wallet trades return Solana swaps, and one row per pool leg for routed swaps?
+- [ ] Does trades-by-range return trades in a stable order, and how are several trades in one transaction represented?
+- [ ] How far back does trades-by-range reach for Solana pools?
+- [ ] How often is `pool_fee_percentage` empty across the tracked pools?
+- [ ] What is the exact submission deadline hour on 15 Dec?
+- [ ] Would the organisers treat a separate index entry in the Analytics track as a different project?
+- [ ] Which scheduler will run the collector every 5 minutes on a free tier?
+
+### A note on expectations
+
+This design gives a strong entry, not a guaranteed prize. Only three places in the track pay cash, and the field is unknown. The part within your control is that every number shown can be checked by a judge in under a minute.
+
+## 14. Submission checklist
+
+The entry is complete when each item below is true and has been checked in a private browser window.
+
+- [ ] Live site loads, and each sample wallet opens a full report in one click
+- [ ] A pasted wallet address that is not a sample returns a report
+- [ ] Public GitHub repo, with commit history starting on or after 1 Dec 2026
+- [ ] README: what it is, setup steps, `.env.example` with names only
+- [ ] README section "How CoinGecko API is used", naming each endpoint and what it feeds
+- [ ] README section "How Solana is used"
+- [ ] Two to four screenshots or GIFs in the README
+- [ ] Demo video of 3 minutes or less, public on YouTube, Loom or X
+- [ ] CoinGecko attribution wherever data is shown, following their attribution guide
+- [ ] No API key anywhere in the repo history
+- [ ] Method page and validation results published
+- [ ] Submitted on the Trading track listing, and in no other track
+
+### Video outline
+
+| Time | Content |
+| --- | --- |
+| 0:00 to 0:25 | One finding from the index, with its trade count. Then the question: what did your swaps really cost? |
+| 0:25 to 1:30 | Audit a sample wallet. Open one swap and walk through fee, expected impact, unexplained cost and peer rank. Click through to the reference trade |
+| 1:30 to 2:10 | The index, then the pre-trade check on a long-tail token |
+| 2:10 to 2:40 | How the numbers were validated: hand-checked swaps, property checks, coverage rate |
+| 2:40 to 3:00 | Which CoinGecko endpoints power it, how Solana is used, and the live link |
+
+## Sources
+
+Read on 2 Dec 2026.
+
+- [Long Tail: Trading & Financial Markets listing](https://superteam.fun/earn/listing/long-tail-trading-and-financial-markets-with-coingecko-data)
+- [Long Tail: Analytics, Data & Media listing](https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data)
+- [CoinGecko API endpoint overview](https://docs.coingecko.com/reference/endpoint-overview)
+- [Trades by wallet address](https://docs.coingecko.com/reference/wallet-trades)
+- [Pool trades by time range](https://docs.coingecko.com/reference/pool-trades-contract-address-range)
+- [Pool trades](https://docs.coingecko.com/reference/pool-trades-contract-address)
+- [Pool OHLCV](https://docs.coingecko.com/reference/pool-ohlcv-contract-address)
+- [Specific pool data](https://docs.coingecko.com/reference/pool-address)
+- [Top pools by token address](https://docs.coingecko.com/reference/top-pools-contract-address)
+- [QuoteGuard, a public entry in the AI Agents track](https://glama.ai/mcp/servers/GBMRAFLI/quoteguard-solana)
+- [Original specification: Solana Execution-Quality Reporter](https://docs.google.com/document/d/1xML4e0msVNAgVE33GOiCY7UjPZQbBNxEbIgKZR6qM44/edit)
+
+The list of other public entries in section 1 comes from search result titles only; I did not open those repositories.
+
+Design sources, read on 3 Dec 2026: the [CoinGecko brand guidelines](https://brand.coingecko.com/llms-full.txt), the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide), the [DESIGN.md format specification](https://raw.githubusercontent.com/google-labs-code/design.md/main/docs/spec.md), and a [third-party description of Linear's interface](https://cdn.jsdelivr.net/npm/oh-my-opencode@4.18.2/dist/skills/frontend/references/design/linear.app.md), which is not Linear's own guide.

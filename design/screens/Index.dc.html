@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Execution index</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="app page shell" data-theme="{{theme}}">
+<header class="nav"><div class="wrap"><a class="logo" href="Home.dc.html"><b class="qb" role="img" aria-label="quibble"><i></i></b></a><nav><a href="Home.dc.html">Audit</a><a class="on" href="Index.dc.html">Index</a><a href="Tokens.dc.html">Pre-trade check</a><a href="Method.dc.html">Method</a></nav><a class="btn" href="Connect.dc.html">Connect wallet</a></div></header>
+
+<main class="wrap stack g10 pt16 pb16 enter">
+
+<div class="stack g3">
+<span class="row g2"><span class="label">Execution index · 19 Nov to 3 Dec 2026 · updated daily</span><span class="tag">Illustrative</span></span>
+<h1 class="title" style="max-width: 760px">What long-tail swaps on Solana cost beyond fees and size</h1>
+</div>
+
+<section class="split g6 end" aria-label="Headline">
+<div class="side stack g2">
+<span class="label">01 / Median unexplained cost</span>
+<span class="num-xl" style="font-size: 88px; line-height: 88px">0.31%</span>
+<p class="ink2">Across every tracked long-tail pool.</p>
+</div>
+<div class="main card flush grid4">
+<div class="stat stack g2"><span class="label">02 / Trades</span><span class="num-lg">412,380</span><span class="sm ink2">Analysed in 14 days</span></div>
+<div class="stat stack g2"><span class="label">03 / Pools</span><span class="num-lg">150</span><span class="sm ink2">Four DEXes, three liquidity tiers</span></div>
+<div class="stat stack g2"><span class="label">04 / High confidence</span><span class="num-lg">74%</span><span class="sm ink2">Reference under 15 seconds old</span></div>
+</div>
+</section>
+
+<div class="grid3 g6">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+<section class="card stack g5" aria-label="{{g.title}}">
+<div class="row between"><h2 class="h2">{{g.title}}</h2><span class="label">{{g.no}}</span></div>
+<div class="stack g4">
+<sc-for list="{{g.items}}" as="d" hint-placeholder-count="4"><div class="stack g2"><div class="row between"><span>{{d.name}} <span class="cap ink3">· {{d.count}}</span></span><span class="mono">{{d.value}}</span></div><span class="bar"><i style="width: {{d.width}}"></i></span></div></sc-for>
+</div>
+<p class="sm ink2">{{g.note}}</p>
+</section>
+</sc-for>
+</div>
+
+<section class="card flush" aria-label="Tracked tokens">
+<div class="head row between g3"><h2 class="h2">Tracked tokens</h2><span class="sm ink2">Highest median unexplained cost first</span></div>
+<div class="scroll">
+<div class="tr th c-tokens label"><span>Token</span><span>Main DEX</span><span class="r">Liquidity</span><span class="r">Trades, 7 d</span><span class="r">Median total</span><span class="r">Median unexplained</span><span></span></div>
+<div class="rows">
+<sc-for list="{{tokens}}" as="t" hint-placeholder-count="5">
+<a class="tr c-tokens" href="Token.dc.html" aria-label="{{t.aria}}"><span class="h3">{{t.name}}</span><span class="sm ink2">{{t.dex}}</span><span class="mono sm r ink2">{{t.liq}}</span><span class="mono sm r ink2">{{t.trades}}</span><span class="mono sm r">{{t.total}}</span><span class="mono sm r" style="font-weight: 500">{{t.unexplained}}</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink3); justify-self: end"><path d="M5 2.5l4.5 4.5L5 11.5"/></svg></a>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section class="card row between g6" aria-label="How these numbers were checked">
+<div class="stack g2" style="max-width: 380px"><h2 class="h2">How these numbers were checked</h2><p class="ink2">Every figure comes from public trades anyone can open.</p></div>
+<div class="stack g1"><span class="num-md">20 of 20</span><span class="sm ink2">Hand-calculated swaps reproduced</span></div>
+<div class="stack g1"><span class="num-md">5 of 5</span><span class="sm ink2">Property checks passing</span></div>
+<a class="btn" href="Validation.dc.html">See the validation</a>
+</section>
+
+</main>
+<footer class="foot"><div class="wrap"><span style="align-self: center">Estimates from public onchain trades. Not financial advice.</span><span class="row g4"><a href="https://www.geckoterminal.com">On-chain data provided by GeckoTerminal</a><a href="https://www.coingecko.com/en/api/">Powered by CoinGecko API</a></span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":1460}}'>
+class Component extends DCLogic {
+renderVals() {
+var groups = [
+{ title: 'By DEX', no: 'A', note: 'The same token can cost different amounts on different venues.', items: [
+{ name: 'DEX A', count: '148k trades', value: '0.44%', width: '100%' },
+{ name: 'DEX C', count: '61k trades', value: '0.36%', width: '82%' },
+{ name: 'DEX B', count: '173k trades', value: '0.21%', width: '48%' },
+{ name: 'DEX D', count: '30k trades', value: '0.12%', width: '27%' } ] },
+{ title: 'By pool liquidity', no: 'B', note: 'Thin pools cost more even after size is accounted for.', items: [
+{ name: 'Under $50k', count: '52k trades', value: '0.82%', width: '100%' },
+{ name: '$50k to $500k', count: '201k trades', value: '0.37%', width: '45%' },
+{ name: 'Over $500k', count: '159k trades', value: '0.14%', width: '17%' } ] },
+{ title: 'By trade size', no: 'C', note: 'Larger trades pay more beyond their expected impact.', items: [
+{ name: 'Under $100', count: '188k trades', value: '0.09%', width: '10%' },
+{ name: '$100 to $1,000', count: '164k trades', value: '0.17%', width: '19%' },
+{ name: '$1,000 to $10,000', count: '54k trades', value: '0.39%', width: '44%' },
+{ name: 'Over $10,000', count: '6k trades', value: '0.88%', width: '100%' } ] }
+];
+var tokens = [
+{ name: 'EMBR', dex: 'DEX B', liq: '$38k', trades: '2,104', total: '2.41%', unexplained: '0.94%' },
+{ name: 'KOI', dex: 'DEX C', liq: '$88k', trades: '5,870', total: '1.92%', unexplained: '0.58%' },
+{ name: 'NOVA', dex: 'DEX A', liq: '$1.2M', trades: '31,442', total: '0.71%', unexplained: '0.33%' },
+{ name: 'ZEAL', dex: 'DEX A', liq: '$640k', trades: '12,960', total: '0.52%', unexplained: '0.19%' },
+{ name: 'PIXL', dex: 'DEX B', liq: '$412k', trades: '18,305', total: '0.47%', unexplained: '0.11%' }
+].map(function (t) { return Object.assign({ aria: 'Open ' + t.name }, t); });
+return { theme: this.props.theme ?? 'light', groups: groups, tokens: tokens };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile index</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+</style>
+</helmet>
+<div class="app" data-theme="{{theme}}" style="background: transparent; width: 412px; height: 866px; overflow: hidden">
+<div class="phone"><div class="screen"><div class="island"></div>
+
+<header class="mtop"><div class="stack"><span class="label">19 Nov to 3 Dec 2026</span><span class="h2">Execution index</span></div><span class="tag" style="margin-right: 8px">Illustrative</span></header>
+
+<main class="mbody push">
+<div class="stack g2">
+<span class="label">Median unexplained cost</span>
+<span class="num-xl" style="font-size: 64px; line-height: 68px">0.31%</span>
+<p class="ink2">What long-tail swaps on Solana cost beyond fees and size.</p>
+</div>
+<div class="card stack" style="padding: 4px 16px">
+<div class="kv"><span>Trades analysed</span><i></i><span>412,380</span></div>
+<div class="kv"><span>Pools tracked</span><i></i><span>150</span></div>
+<div class="kv"><span>High confidence</span><i></i><span>74%</span></div>
+</div>
+<div class="card stack g4">
+<span class="h3">By DEX</span>
+<div class="stack g2"><div class="row between"><span>DEX A</span><span class="mono">0.44%</span></div><span class="bar"><i style="width: 100%"></i></span></div>
+<div class="stack g2"><div class="row between"><span>DEX C</span><span class="mono">0.36%</span></div><span class="bar"><i style="width: 82%"></i></span></div>
+<div class="stack g2"><div class="row between"><span>DEX B</span><span class="mono">0.21%</span></div><span class="bar"><i style="width: 48%"></i></span></div>
+<div class="stack g2"><div class="row between"><span>DEX D</span><span class="mono">0.12%</span></div><span class="bar"><i style="width: 27%"></i></span></div>
+</div>
+<div class="stack">
+<span class="label" style="padding-bottom: 4px">Tracked tokens</span>
+<div class="rows">
+<a class="mrow" href="MToken.dc.html"><span class="grow stack"><span class="h3">EMBR</span><span class="mono cap ink2">DEX B · $38k</span></span><span class="mono sm" style="font-weight: 500">0.94%</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink3)"><path d="M5 2.5l4.5 4.5L5 11.5"/></svg></a>
+<a class="mrow" href="MToken.dc.html"><span class="grow stack"><span class="h3">KOI</span><span class="mono cap ink2">DEX C · $88k</span></span><span class="mono sm" style="font-weight: 500">0.58%</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink3)"><path d="M5 2.5l4.5 4.5L5 11.5"/></svg></a>
+<a class="mrow" href="MToken.dc.html"><span class="grow stack"><span class="h3">NOVA</span><span class="mono cap ink2">DEX A · $1.2M</span></span><span class="mono sm" style="font-weight: 500">0.33%</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink3)"><path d="M5 2.5l4.5 4.5L5 11.5"/></svg></a>
+</div>
+</div>
+</main>
+
+<nav class="tabbar" aria-label="Sections">
+<a href="MHome.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>Audit</a>
+<a class="on" href="MIndex.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 16V9M10 16V4M16 16v-5"/></svg>Index</a>
+<a href="MTokens.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></svg>Check</a>
+<a href="MMethod.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h7l3 3v10H5z"/><path d="M8 10h4M8 13h4"/></svg>Method</a>
+</nav>
+<div class="home-ind"></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":412,"height":866}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

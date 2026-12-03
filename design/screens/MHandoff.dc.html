@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile leaving for Jupiter</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+</style>
+</helmet>
+<div class="app" data-theme="{{theme}}" style="background: transparent; width: 412px; height: 866px; overflow: hidden">
+<div class="phone"><div class="screen"><div class="island"></div>
+
+<header class="mtop"><div class="stack"><span class="label">Pre-trade check</span><span class="h2">NOVA</span></div></header>
+<div class="mbody" aria-hidden="true">
+<span class="label">Likely cost, cheapest pool</span>
+<span class="num-xl" style="font-size: 44px; line-height: 50px">$4.40 – $6.00</span>
+<span class="skel" style="width: 280px"></span><span class="skel" style="width: 200px"></span>
+</div>
+
+<a class="mscrim" href="MToken.dc.html" aria-label="Close"></a>
+<div class="sheet stack g4" role="dialog" aria-modal="true" aria-labelledby="t">
+<div class="stack g2"><h2 class="h1" id="t">You are leaving for Jupiter</h2><p class="ink2">Jupiter opens with this trade filled in. You review and sign it there, in your own wallet.</p></div>
+<div class="card stack" style="padding: 4px 16px">
+<div class="kv"><span>Trade</span><i></i><span>Buy $1,000 NOVA</span></div>
+<div class="kv"><span>Pool estimated</span><i></i><span>DEX B</span></div>
+<div class="kv"><span>Our estimate</span><i></i><span>0.44–0.60%</span></div>
+</div>
+<p class="cap ink3">An estimate from past trades, not a quote. Jupiter may route differently and the price can move before you sign.</p>
+<div class="stack g2">
+<a class="btn pri m full" href="https://jup.ag">Continue to Jupiter</a>
+<a class="btn m full" href="MToken.dc.html">Stay here</a>
+</div>
+</div>
+<div class="home-ind"></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":412,"height":866}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

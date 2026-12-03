@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Validation results</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="app page shell" data-theme="{{theme}}">
+<header class="nav"><div class="wrap"><a class="logo" href="Home.dc.html"><b class="qb" role="img" aria-label="quibble"><i></i></b></a><nav><a href="Home.dc.html">Audit</a><a href="Index.dc.html">Index</a><a href="Tokens.dc.html">Pre-trade check</a><a class="on" href="Method.dc.html">Method</a></nav><a class="btn" href="Connect.dc.html">Connect wallet</a></div></header>
+
+<main class="wrap stack g10 pt10 pb16 enter">
+<a class="link" href="Method.dc.html" style="color: var(--ink2) !important; align-self: flex-start"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7H2M6 3L2 7l4 4"/></svg>Method</a>
+<section class="stack g3" style="max-width: 720px">
+<span class="row g2"><span class="label">Validation · run on [DATE]</span><span class="tag">Illustrative</span></span>
+<h1 class="title">How we checked the numbers</h1>
+<p class="lg ink2">Three independent checks, published so anyone can repeat them.</p>
+</section>
+
+<section class="card flush grid4" aria-label="Summary">
+<div class="stat stack g2"><span class="label">01 / By hand</span><span class="num-lg">20 <span class="num-md ink3">of 20</span></span><span class="sm ink2">Hand-calculated swaps reproduced</span></div>
+<div class="stat stack g2"><span class="label">02 / Properties</span><span class="num-lg">5 <span class="num-md ink3">of 5</span></span><span class="sm ink2">Checks passing on the full dataset</span></div>
+<div class="stat stack g2"><span class="label">03 / Second method</span><span class="num-lg">[XX]%</span><span class="sm ink2">Agreement between two reference methods</span></div>
+</section>
+
+<div class="split g6">
+<section class="main card flush" aria-label="Hand-checked swaps">
+<div class="head row between g3"><h2 class="h2">Hand-checked swaps</h2><a class="link" href="https://github.com" style="min-height: 0">Open the full table in the repo</a></div>
+<div class="scroll">
+<div class="tr th c-checks label"><span>Swap</span><span>By hand → engine</span><span class="r">Result</span></div>
+<div class="rows">
+<div class="tr c-checks"><span class="stack"><span class="h3">NOVA / SOL · buy · $1,240</span><span class="mono cap ink2">5Kt9…mQ2x</span></span><span class="mono sm">1.84% → 1.84%</span><span class="r"><span class="tag sig">Match</span></span></div>
+<div class="tr c-checks"><span class="stack"><span class="h3">PIXL / USDC · sell · $560</span><span class="mono cap ink2">2Ld7…Vb8n</span></span><span class="mono sm">0.34% → 0.34%</span><span class="r"><span class="tag sig">Match</span></span></div>
+<div class="tr c-checks"><span class="stack"><span class="h3">KOI / SOL · buy · $2,900 · routed, 2 legs</span><span class="mono cap ink2">8Wq3…tR5c</span></span><span class="mono sm">3.10% → 3.10%</span><span class="r"><span class="tag sig">Match</span></span></div>
+<div class="tr c-checks"><span class="stack"><span class="h3">ZEAL / SOL · buy · $4,100</span><span class="mono cap ink2">9Yh1…aK6d</span></span><span class="mono sm">2.95% → 2.95%</span><span class="r"><span class="tag sig">Match</span></span></div>
+</div>
+</div>
+<div class="head sm ink3" style="border-bottom: 0; border-top: 1px solid var(--line)">4 of 20 shown. A match means within 0.01 percentage points.</div>
+</section>
+
+<section class="side card stack g4" aria-label="Property checks">
+<h2 class="h2">Property checks</h2>
+<div class="stack">
+<div class="step done"><b><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2 2 4-4.4"/></svg></b><span class="grow">Median total cost in deep pools is close to the pool fee</span></div>
+<div class="step done"><b><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2 2 4-4.4"/></svg></b><span class="grow">Median unexplained cost across all trades is near zero</span></div>
+<div class="step done"><b><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2 2 4-4.4"/></svg></b><span class="grow">Cost rises with size within a pool</span></div>
+<div class="step done"><b><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2 2 4-4.4"/></svg></b><span class="grow">Buys and sells in a pool have similar median cost</span></div>
+<div class="step done"><b><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2 2 4-4.4"/></svg></b><span class="grow">Fee + impact + unexplained equals total, for every swap</span></div>
+</div>
+</section>
+</div>
+
+<section class="card stack g5" aria-label="Confidence across the dataset">
+<div class="row between"><h2 class="h2">Confidence across all trades</h2><span class="sm ink2">Share of trades at each level</span></div>
+<div class="grid3 g6">
+<div class="stack g2"><div class="row between"><span class="conf">High</span><span class="mono">74%</span></div><span class="bar"><i class="sig" style="width: 74%"></i></span></div>
+<div class="stack g2"><div class="row between"><span class="conf med">Medium</span><span class="mono">17%</span></div><span class="bar"><i style="width: 17%"></i></span></div>
+<div class="stack g2"><div class="row between"><span class="conf low">Low, not judged</span><span class="mono">9%</span></div><span class="bar"><i style="width: 9%"></i></span></div>
+</div>
+</section>
+</main>
+<footer class="foot"><div class="wrap"><span style="align-self: center">Estimates from public onchain trades. Not financial advice.</span><span class="row g4"><a href="https://www.geckoterminal.com">On-chain data provided by GeckoTerminal</a><a href="https://www.coingecko.com/en/api/">Powered by CoinGecko API</a></span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

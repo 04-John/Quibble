@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Probable sandwich</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="app page shell" data-theme="{{theme}}">
+<header class="nav"><div class="wrap"><a class="logo" href="Home.dc.html"><b class="qb" role="img" aria-label="quibble"><i></i></b></a><nav><a class="on" href="Home.dc.html">Audit</a><a href="Index.dc.html">Index</a><a href="Tokens.dc.html">Pre-trade check</a><a href="Method.dc.html">Method</a></nav><a class="btn" href="Connect.dc.html">Connect wallet</a></div></header>
+
+<main class="wrap stack g8 pt10 pb16 enter">
+
+<div class="row between g3">
+<a class="link" href="Main.dc.html" style="color: var(--ink2) !important"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7H2M6 3L2 7l4 4"/></svg>Report for 7xKp…9fQz</a>
+<div class="row g2"><span class="sm ink3 mono">Swap 7 of 40</span><a class="btn" href="SwapDetail.dc.html">Previous</a><a class="btn" href="Main.dc.html">Next swap</a></div>
+</div>
+
+<div class="row between end g4">
+<div class="stack g2">
+<span class="row g2"><span class="label">Buy · DEX A · 24 Nov 2026, 16:03:41 UTC</span><span class="tag solid">Probable sandwich</span><span class="tag">Illustrative</span></span>
+<h1 class="title">ZEAL / SOL</h1>
+<span class="ink2">$4,100 swapped · high confidence</span>
+</div>
+<div class="row g4"><div class="stack g1 r"><span class="label">Unexplained</span><span class="num-lg">+2.08%</span></div><span class="grade bad" style="width: 34px; height: 34px; font-size: 14px">F</span></div>
+</div>
+
+<div class="split g6">
+<div class="main stack g6">
+
+<section class="card flush" aria-label="Evidence">
+<div class="head stack g1"><h2 class="h2">Three trades, one block</h2><span class="sm ink2">The same wallet bought just before you and sold just after, in block 312,884,019.</span></div>
+<div class="rows">
+<div class="tr" style="grid-template-columns: 40px minmax(160px, 1fr) 120px 110px 120px 44px; min-height: 68px"><span class="num-md ink3">14</span><span class="stack"><span class="h3">Other wallet buys</span><span class="mono cap ink2">Rk7d…Wq2m</span></span><span class="mono sm r">61.2 SOL</span><span class="mono sm r ink2">Price +1.9%</span><span class="sm ink2">Before you</span><a class="ico" href="https://solscan.io" aria-label="Open this transaction on Solscan"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h6v6M11 3L3 11"/></svg></a></div>
+<div class="tr sel" style="grid-template-columns: 40px minmax(160px, 1fr) 120px 110px 120px 44px; min-height: 68px"><span class="num-md">15</span><span class="stack"><span class="h3">You buy</span><span class="mono cap ink2">7xKp…9fQz</span></span><span class="mono sm r">22.8 SOL</span><span class="mono sm r">Filled 2.95% high</span><span class="sm">Your swap</span><a class="ico" href="https://solscan.io" aria-label="Open your transaction on Solscan"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h6v6M11 3L3 11"/></svg></a></div>
+<div class="tr" style="grid-template-columns: 40px minmax(160px, 1fr) 120px 110px 120px 44px; min-height: 68px"><span class="num-md ink3">16</span><span class="stack"><span class="h3">Same wallet sells</span><span class="mono cap ink2">Rk7d…Wq2m</span></span><span class="mono sm r">61.9 SOL</span><span class="mono sm r ink2">Price −2.3%</span><span class="sm ink2">After you</span><a class="ico" href="https://solscan.io" aria-label="Open this transaction on Solscan"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h6v6M11 3L3 11"/></svg></a></div>
+</div>
+<div class="head sm ink3" style="border-bottom: 0; border-top: 1px solid var(--line)">The first column is each trade's position inside the block, confirmed from the block itself.</div>
+</section>
+
+<section class="card stack g5" aria-label="Where the cost went">
+<div class="row between"><h2 class="h2">Where the cost went</h2><span class="mono ink2">Total 2.95% · $120.95</span></div>
+<span class="costbar" style="height: 20px" role="img" aria-label="Pool fee 0.25 percent, expected impact 0.62 percent, unexplained 2.08 percent"><i class="k-fee" style="width: 8.5%"></i><i class="k-imp" style="width: 21%"></i><i class="k-un" style="width: 70.5%"></i></span>
+<div class="stack">
+<div class="kv"><span><span class="sw k-fee"></span>Pool fee</span><i></i><span>0.25% · $10.25</span></div>
+<div class="kv"><span><span class="sw k-imp"></span>Expected impact of $4,100 in this pool</span><i></i><span>0.62% · $25.42</span></div>
+<div class="kv"><span style="color: var(--ink)"><span class="sw k-un"></span>Unexplained</span><i></i><span style="font-weight: 500">2.08% · $85.28</span></div>
+</div>
+</section>
+</div>
+
+<aside class="side stack g6">
+<section class="card stack g4 dots" aria-label="Verdict">
+<span class="label">In plain words</span>
+<p class="lg">This looks like a sandwich. Another wallet pushed the price up just before your buy and sold straight after it. Most of the $85.28 unexplained cost is likely the result.</p>
+<div class="stack">
+<div class="kv"><span>Same block</span><i></i><span>Yes</span></div>
+<div class="kv"><span>Same wallet, both sides</span><i></i><span>Yes</span></div>
+<div class="kv"><span>Amounts match</span><i></i><span>Within 1.2%</span></div>
+</div>
+<p class="sm ink3">We say "probable" because intent cannot be proven from trades alone.</p>
+</section>
+<section class="card stack g3" aria-label="Why it matters">
+<span class="label">What affects this</span>
+<p class="ink2">Sandwiches depend on how a trade is routed and how much price movement it allows. Many wallets and aggregators offer protected routing.</p>
+<a class="link" href="Method.dc.html">How the sandwich check works</a>
+</section>
+</aside>
+</div>
+
+</main>
+<footer class="foot"><div class="wrap"><span style="align-self: center">Estimates from public onchain trades. Not financial advice.</span><span class="row g4"><a href="https://www.geckoterminal.com">On-chain data provided by GeckoTerminal</a><a href="https://www.coingecko.com/en/api/">Powered by CoinGecko API</a></span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

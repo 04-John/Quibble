@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="app page" data-theme="{{theme}}" style="background: var(--bg1)">
+<header class="nav"><div class="wrap"><a class="logo" href="Home.dc.html"><b class="qb" role="img" aria-label="quibble"><i></i></b></a><nav><a href="#how">How it works</a><a href="Index.dc.html">Index</a><a href="Tokens.dc.html">Pre-trade check</a><a href="Method.dc.html">Method</a></nav><a class="btn quiet" href="Main.dc.html">Sample report</a><a class="btn pri" href="Connect.dc.html">Connect wallet</a></div></header>
+
+<main class="wrap stack pb16" style="gap: 56px; padding-top: 40px">
+
+<section class="row" style="gap: 32px 48px; align-items: center">
+<div class="stack enter" style="flex: 1 1 440px; max-width: 520px; gap: 16px">
+<span class="tag" style="align-self: flex-start">Solana execution audit</span>
+<h1 class="display">See what your swaps really cost.</h1>
+<p class="lg ink2" style="max-width: 440px">Paste a Solana wallet. We measure every swap against the trade just before it, take out the fee and your size, and show what is left.</p>
+<form class="row g2" style="padding-top: 4px">
+<label for="w" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Solana wallet address</label>
+<div class="grow" style="min-width: 240px"><input id="w" class="input" style="background: var(--bg0)" type="text" placeholder="Solana wallet address"></div>
+<a class="btn pri big" href="Loading.dc.html">Audit wallet</a>
+</form>
+<div class="row g3"><span class="cap ink2">Read-only. Nothing is signed.</span><a class="link" style="min-height: 0; font-size: 12px" href="Index.dc.html">See the index</a><a class="link" style="min-height: 0; font-size: 12px; color: var(--ink2)" href="HomeError.dc.html">Error state</a></div>
+</div>
+
+<div class="stack" style="flex: 1 1 340px; align-items: flex-end">
+<a class="hero stack enter" href="Main.dc.html" style="gap: 14px; width: 100%; max-width: 380px">
+<span class="row g3" style="flex-wrap: nowrap"><span class="avatar">7xK</span><span class="stack grow"><span class="h3">Sample wallet</span><span class="cap ink2">7xKp…9fQz, 40 swaps</span></span><span class="tag sig">Illustrative</span></span>
+<span class="stack g1"><span class="num-xl hi">$184.20</span><span class="sm ink2">unexplained cost, last 30 days</span></span>
+<span class="costbar" role="img" aria-label="Fee 14 percent, expected impact 17 percent, unexplained 69 percent"><i class="k-fee" style="width: 14%"></i><i class="k-imp" style="width: 17%"></i><i class="k-un" style="width: 69%; background: var(--hi)"></i></span>
+<span class="row between cap"><span class="ink2">Fee, expected impact, unexplained</span><span style="font-weight: 600">Peer rank 71 / 100</span></span>
+<span class="btn pri full">Open the report</span>
+</a>
+<div style="align-self: flex-start; margin: -14px 0 0 -12px; position: relative"><div class="sticker row g3" style="flex-wrap: nowrap"><span class="avatar k" style="width: 30px; height: 30px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="stack"><span class="h3">Every figure links to its trades</span><span class="cap">Open any swap on Solscan and check it</span></span></div></div>
+</div>
+</section>
+
+<section id="how" class="stack g6">
+<div class="stack g2"><span class="label">How it works</span><h2 class="title">How the number is made</h2></div>
+<div class="grid3 g5 rows">
+<div class="card stack g3" style="background: var(--bg0)"><span class="avatar k" style="width: 28px; height: 28px; font-size: 12px">1</span><h3 class="h2">Measure against the trade before yours</h3><p class="sm ink2">Each fill is compared with the pool's price just before it, not a one-minute average.</p></div>
+<div class="card stack g3" style="background: var(--bg0)"><span class="avatar k" style="width: 28px; height: 28px; font-size: 12px">2</span><h3 class="h2">Take out what you could not avoid</h3><p class="sm ink2">The pool fee and the price impact of your size come out. What is left is the unexplained cost.</p></div>
+<div class="card stack g3" style="background: var(--bg0)"><span class="avatar k" style="width: 28px; height: 28px; font-size: 12px">3</span><h3 class="h2">Rank you against your peers</h3><p class="sm ink2">Similar-sized trades in the same pool, within the same half hour.</p></div>
+</div>
+<a class="link" style="align-self: flex-start" href="Method.dc.html">Read the full method<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</section>
+
+<section class="hero big row" style="gap: 20px 40px; align-items: center" aria-label="Execution index">
+<div class="stack g1" style="flex: 1 1 280px"><span class="tag hi" style="align-self: flex-start; margin-bottom: 6px">Execution index</span><span class="num-xl hi">[X.XX]%</span><span class="sm ink2">Median unexplained cost, long-tail Solana pools</span></div>
+<div class="stack"><span class="num-lg">[COUNT]</span><span class="cap ink2">Trades analysed</span></div>
+<div class="stack"><span class="num-lg">[COUNT]</span><span class="cap ink2">Pools tracked</span></div>
+<a class="btn pri" href="Index.dc.html">Open the index</a>
+</section>
+
+<section class="stack g6" aria-label="Sample reports">
+<div class="row between g3"><div class="stack g2"><span class="label">Try it</span><h2 class="title">Open a sample report</h2></div><span class="tag">Illustrative</span></div>
+<div class="grid3 g5 rows">
+<a class="card hov stack g4" style="background: var(--bg0)" href="Main.dc.html"><span class="row g3" style="flex-wrap: nowrap"><span class="avatar g">4mT</span><span class="stack grow"><span class="h3">4mTz…w8Lk</span><span class="cap ink2">Low cost</span></span><span class="grade good">A</span></span><span class="row between end"><span class="num-lg">0.06%</span><span class="cap ink2">median unexplained · rank 22</span></span></a>
+<a class="card hov stack g4" style="background: var(--bg0)" href="Main.dc.html"><span class="row g3" style="flex-wrap: nowrap"><span class="avatar b">9aR</span><span class="stack grow"><span class="h3">9aRc…2vNe</span><span class="cap ink2">Typical</span></span><span class="grade">C</span></span><span class="row between end"><span class="num-lg">0.21%</span><span class="cap ink2">median unexplained · rank 49</span></span></a>
+<a class="card hov stack g4" style="background: var(--bg0)" href="Main.dc.html"><span class="row g3" style="flex-wrap: nowrap"><span class="avatar">7xK</span><span class="stack grow"><span class="h3">7xKp…9fQz</span><span class="cap ink2">High cost</span></span><span class="grade bad">D</span></span><span class="row between end"><span class="num-lg">0.42%</span><span class="cap ink2">median unexplained · rank 71</span></span></a>
+</div>
+</section>
+
+</main>
+<footer class="foot"><div class="wrap" style="max-width: 1120px"><span style="align-self: center">Estimates from public onchain trades. Not financial advice.</span><span class="row g5"><a href="https://www.geckoterminal.com">On-chain data provided by GeckoTerminal</a><a href="https://www.coingecko.com/en/api/">Powered by CoinGecko API</a></span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1360}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wallet report</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="app page shell" data-theme="{{theme}}">
+<header class="nav"><div class="wrap"><a class="logo" href="Home.dc.html"><b class="qb" role="img" aria-label="quibble"><i></i></b></a><nav><a class="on" href="Main.dc.html">Audit</a><a href="Index.dc.html">Index</a><a href="Tokens.dc.html">Pre-trade check</a><a href="Method.dc.html">Method</a></nav><a class="btn" href="Connect.dc.html">Connect wallet</a></div></header>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+<div class="toast" role="status"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Saved audit-7xKp9fQz.csv</div>
+</sc-if>
+
+<main class="wrap stack pb16 enter" style="gap: 18px">
+
+<div class="row g3">
+<div class="stack grow"><span class="label">7xKp…9fQz · 3 Nov to 3 Dec 2026</span><h1 class="title">Wallet report</h1></div>
+<span class="tag">Illustrative</span>
+<a class="ico" href="Home.dc.html" aria-label="Audit another wallet"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></a>
+<a class="ico" href="Share.dc.html" aria-label="Share report"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 8l4-4 4 4M5 14v5h14v-5"/></svg></a>
+<span class="avatar" style="font-size: 14px">7x</span>
+</div>
+
+<section class="hero big stack" style="gap: 18px" aria-label="Headline">
+<div class="row end" style="gap: 20px">
+<div class="stack" style="gap: 4px; flex: 1 1 300px"><span class="sm ink2">Unexplained cost, 40 swaps</span><span class="num-xl">$184.20</span></div>
+<div class="stack" style="gap: 2px"><span class="sm ink2">Peer rank</span><span class="num-lg hi">71 / 100</span><span class="sm ink2">71% of similar trades did better</span></div>
+</div>
+<span class="costbar" style="height: 44px" role="img" aria-label="Fee 14 percent, expected impact 17 percent, unexplained 69 percent"><i class="k-fee" style="width: 14%"></i><i class="k-imp" style="width: 17%"></i><i class="k-un" style="width: 69%; background: var(--hi)"></i></span>
+<div class="row g2"><span class="tag" style="background: var(--bg3); color: #fff"><span class="sw k-fee"></span>Pool fees</span><span class="tag" style="background: var(--bg3); color: #fff"><span class="sw k-imp"></span>Expected impact</span><span class="tag hi">Unexplained</span><span class="grow"></span><span class="tag sig">0.42% median</span><span class="tag" style="background: var(--bg3); color: #fff">31 of 40 judged</span></div>
+<div class="row" style="gap: 14px">
+<a class="qa" href="Share.dc.html"><span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 8l4-4 4 4M5 14v5h14v-5"/></svg></span>Share</a>
+<button class="qa" onClick="{{ exportCsv }}"><span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></svg></span>Export</button>
+<a class="qa" href="Tokens.dc.html"><span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>Pre-trade</a>
+<a class="qa" href="Method.dc.html"><span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l4 4v12H6z"/><path d="M9 12h6M9 16h6"/></svg></span>Method</a>
+</div>
+</section>
+
+<div class="grid2 g5">
+<section class="card stack" style="gap: 18px" aria-label="What stands out">
+<div class="row g2"><h2 class="h1 grow">What stands out</h2><span class="tag" style="background: var(--hiwash)">3 findings</span></div>
+<div class="row g3 top" style="flex-wrap: nowrap"><span class="avatar">NOV</span><span class="stack grow" style="gap: 2px"><span class="h3">Three NOVA swaps drive the cost</span><span class="sm ink2">62% of the unexplained cost comes from them.</span></span></div>
+<hr class="hair">
+<div class="row g3 top" style="flex-wrap: nowrap"><span class="avatar s">$1k</span><span class="stack grow" style="gap: 2px"><span class="h3">Bigger swaps cost three times more</span><span class="sm ink2">Above $1,000, beyond fees and impact.</span></span></div>
+<hr class="hair">
+<div class="row g3 top" style="flex-wrap: nowrap"><span class="avatar s">9</span><span class="stack grow" style="gap: 2px"><span class="h3">Nine swaps could not be judged</span><span class="sm ink2">They are left out of the totals.</span></span></div>
+</section>
+
+<section class="card stack" style="gap: 18px" aria-label="Median unexplained cost by DEX">
+<div class="row g2"><h2 class="h1 grow">By DEX</h2><span class="sm ink2">Median unexplained</span></div>
+<sc-for list="{{dexes}}" as="d" hint-placeholder-count="4"><div class="stack g2"><div class="row between"><span style="font-weight: 700">{{d.name}} <span class="cap ink2" style="font-weight: 500">{{d.count}} swaps</span></span><span style="font-weight: 800">{{d.value}}</span></div><span class="bar"><i style="width: {{d.width}}"></i></span></div></sc-for>
+</section>
+</div>
+
+<section class="card stack g5" aria-label="Unexplained cost per swap">
+<div class="row between g3"><h2 class="h1">Unexplained cost per swap</h2><span class="row g4 sm ink2"><span><span class="sw k-un"></span>Worse than expected</span><span><span class="sw k-good"></span>Better</span></span></div>
+<div class="cols" role="img" aria-label="Bar chart of unexplained cost for each audited swap, oldest first">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="16"><span><span class="up"><i style="height: {{b.up}}"></i></span><span class="dn"><i style="height: {{b.down}}"></i></span></span></sc-for>
+</div>
+<div class="row between sm ink2"><span>3 Nov</span><span>18 Nov</span><span>3 Dec</span></div>
+</section>
+
+<section class="stack g4" aria-label="Swaps">
+<div class="row g3"><h2 class="h1 grow">Your swaps</h2><div class="seg"><button class="{{clsAll}}" onClick="{{ setAll }}">All</button><button class="{{clsWorst}}" onClick="{{ setWorst }}">Worst first</button><button class="{{clsHigh}}" onClick="{{ setHigh }}">High confidence</button></div></div>
+<div class="card flush">
+<div class="scroll"><div style="min-width: 900px" class="rows">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+<a class="tr {{r.rowCls}}" style="grid-template-columns: 44px minmax(190px, 1.5fr) 84px 72px 110px 80px 100px 26px; min-height: 56px" href="{{r.href}}" aria-label="{{r.aria}}">
+<span class="avatar {{r.av}}">{{r.code}}</span>
+<span class="stack" style="gap: 2px"><span class="row g2" style="flex-wrap: nowrap"><span class="h3">{{r.pair}}</span><sc-if value="{{ r.flag }}" hint-placeholder-val="{{ false }}"><span class="tag solid">Sandwich?</span></sc-if></span><span class="cap ink2">{{r.meta}}</span></span>
+<span class="stack r" style="gap: 2px"><span style="font-weight: 700">{{r.size}}</span><span class="cap ink2">size</span></span>
+<span class="stack r" style="gap: 2px"><span style="font-weight: 700">{{r.total}}</span><span class="cap ink2">total</span></span>
+<span class="stack r" style="gap: 2px"><span class="{{r.uCls}}" style="font-weight: 800">{{r.unexplained}}</span><span class="cap ink2">{{r.usd}}</span></span>
+<span class="stack r" style="gap: 2px"><span style="font-weight: 700">{{r.rank}}</span><span class="cap ink2">peer rank</span></span>
+<span class="conf {{r.cCls}}">{{r.conf}}</span>
+<span class="grade {{r.gCls}}">{{r.grade}}</span>
+</a>
+</sc-for>
+</div></div>
+<div class="head row between" style="border-bottom: 0; border-top: 1px solid var(--line)"><span class="sm ink2">{{shown}} of 40 swaps</span><a class="link" href="#all">Show all swaps</a></div>
+</div>
+</section>
+
+</main>
+<footer class="foot"><div class="wrap"><span style="align-self: center">Estimates from public onchain trades. Not financial advice.</span><span class="row g4"><a href="https://www.geckoterminal.com">On-chain data provided by GeckoTerminal</a><a href="https://www.coingecko.com/en/api/">Powered by CoinGecko API</a></span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+state = { filter: 'all', toast: false };
+renderVals() {
+var self = this, f = this.state.filter;
+var raw = [
+{ code: 'NOV', av: '', pair: 'NOVA / SOL', meta: 'Buy · DEX A · 2 Dec 14:32', size: '$1,240', total: '1.84%', unexplained: '+1.28%', usd: '$15.87', u: 1.28, rank: '88', conf: 'High', grade: 'D' },
+{ code: 'PIX', av: 'g', pair: 'PIXL / USDC', meta: 'Sell · DEX B · 1 Dec 09:10', size: '$560', total: '0.34%', unexplained: '−0.02%', usd: '−$0.11', u: -0.02, rank: '41', conf: 'High', grade: 'A' },
+{ code: 'KOI', av: 'b', pair: 'KOI / SOL', meta: 'Buy · DEX C · 30 Nov 21:47', size: '$2,900', total: '3.10%', unexplained: '+0.65%', usd: '$18.85', u: 0.65, rank: '63', conf: 'Medium', grade: 'C' },
+{ code: 'NOV', av: '', pair: 'NOVA / SOL', meta: 'Sell · DEX A · 29 Nov 11:05', size: '$810', total: '0.49%', unexplained: '+0.04%', usd: '$0.32', u: 0.04, rank: '37', conf: 'High', grade: 'A' },
+{ code: 'EMB', av: 's', pair: 'EMBR / SOL', meta: 'Buy · DEX B · 27 Nov 18:20', size: '$330', total: '4.20%', unexplained: 'Not judged', usd: 'no reference', u: -9, rank: 'n/a', conf: 'Low', grade: '–' },
+{ code: 'PIX', av: 'g', pair: 'PIXL / USDC', meta: 'Buy · DEX B · 26 Nov 07:58', size: '$1,500', total: '0.71%', unexplained: '+0.25%', usd: '$3.75', u: 0.25, rank: '58', conf: 'High', grade: 'B' },
+{ code: 'ZEA', av: 'k', pair: 'ZEAL / SOL', meta: 'Buy · DEX A · 24 Nov 16:03', size: '$4,100', total: '2.95%', unexplained: '+2.08%', usd: '$85.28', u: 2.08, rank: '97', conf: 'High', grade: 'F', flag: true }
+];
+var list = raw.slice();
+if (f === 'worst') list.sort(function (a, b) { return b.u - a.u; });
+if (f === 'high') list = list.filter(function (r) { return r.conf === 'High'; });
+var rows = list.map(function (r) {
+var low = r.conf === 'Low';
+return Object.assign({}, r, {
+href: r.flag ? 'Sandwich.dc.html' : 'SwapDetail.dc.html',
+aria: 'Open the evidence for the ' + r.pair + ' swap',
+rowCls: low ? 'dim' : '',
+uCls: low ? 'ink2' : (r.u < 0 ? 'sig' : ''),
+cCls: r.conf === 'Medium' ? 'med' : (low ? 'low' : ''),
+gCls: (r.grade === 'A' || r.grade === 'B') ? 'good' : ((r.grade === 'D' || r.grade === 'F') ? 'bad' : '')
+});
+});
+var vals = [0.3, 0.1, -0.1, 0.6, 0.2, 1.1, 0.0, -0.2, 0.4, 2.08, 0.25, 0.1, 0.04, 0.65, -0.02, 1.28];
+var bars = vals.map(function (v) { return { up: (v > 0 ? Math.round(v / 2.1 * 118) : 0) + 'px', down: (v < 0 ? Math.round(-v / 0.3 * 40) : 0) + 'px' }; });
+var dexes = [
+{ name: 'DEX A', count: 14, value: '0.61%', width: '100%' },
+{ name: 'DEX C', count: 6, value: '0.48%', width: '79%' },
+{ name: 'DEX B', count: 9, value: '0.22%', width: '36%' },
+{ name: 'DEX D', count: 2, value: '0.09%', width: '15%' }
+];
+return {
+theme: this.props.theme ?? 'light', rows: rows, bars: bars, dexes: dexes, shown: rows.length, toast: this.state.toast,
+clsAll: f === 'all' ? 'on' : '', clsWorst: f === 'worst' ? 'on' : '', clsHigh: f === 'high' ? 'on' : '',
+setAll: function () { self.setState({ filter: 'all' }); },
+setWorst: function () { self.setState({ filter: 'worst' }); },
+setHigh: function () { self.setState({ filter: 'high' }); },
+exportCsv: function () { self.setState({ toast: true }); setTimeout(function () { self.setState({ toast: false }); }, 2600); }
+};
+}
+}
+</script>
+</body>
+</html>

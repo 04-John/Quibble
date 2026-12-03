@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leaving for Jupiter</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="app page shell" data-theme="{{theme}}">
+<header class="nav"><div class="wrap"><a class="logo" href="Home.dc.html"><b class="qb" role="img" aria-label="quibble"><i></i></b></a><nav><a href="Home.dc.html">Audit</a><a href="Index.dc.html">Index</a><a class="on" href="Tokens.dc.html">Pre-trade check</a><a href="Method.dc.html">Method</a></nav><a class="btn" href="Connect.dc.html">Connect wallet</a></div></header>
+
+<main class="wrap stack g6 pt16 pb16" aria-hidden="true">
+<span class="label">Pre-trade check</span><span class="title">NOVA</span>
+<span class="num-xl">$4.40 – $6.00</span>
+<span class="skel" style="width: 520px"></span><span class="skel" style="width: 380px"></span>
+</main>
+
+<div class="scrim">
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="t">
+<div class="row between head" style="padding-right: 8px"><h2 class="h2" id="t">You are leaving for Jupiter</h2><a class="ico" href="Token.dc.html" aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></a></div>
+<div class="pad stack g4">
+<p class="ink2">Jupiter opens in a new tab with this trade filled in. You review and sign it there, in your own wallet. We never build or sign a transaction.</p>
+<div class="stack">
+<div class="kv"><span>Trade</span><i></i><span>Buy $1,000 of NOVA</span></div>
+<div class="kv"><span>Pool we estimated</span><i></i><span>DEX B · NOVA / SOL</span></div>
+<div class="kv"><span>Our estimate</span><i></i><span>0.44–0.60%</span></div>
+</div>
+<p class="sm ink3">Our figure is an estimate from past trades, not a quote. Jupiter may route through a different pool, and the price can move before you sign.</p>
+</div>
+<div class="row g2 pad" style="border-top: 1px solid var(--line); justify-content: flex-end"><a class="btn" href="Token.dc.html">Stay here</a><a class="btn pri" href="https://jup.ag">Continue to Jupiter<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h6v6M11 3L3 11"/></svg></a></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

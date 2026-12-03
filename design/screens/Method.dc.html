@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Method</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="app page shell" data-theme="{{theme}}">
+<header class="nav"><div class="wrap"><a class="logo" href="Home.dc.html"><b class="qb" role="img" aria-label="quibble"><i></i></b></a><nav><a href="Home.dc.html">Audit</a><a href="Index.dc.html">Index</a><a href="Tokens.dc.html">Pre-trade check</a><a class="on" href="Method.dc.html">Method</a></nav><a class="btn" href="Connect.dc.html">Connect wallet</a></div></header>
+
+<main class="wrap stack g10 pt24 pb16 enter">
+<section class="stack g4" style="max-width: 720px">
+<span class="label">Method</span>
+<h1 class="title">How every number is made</h1>
+<p class="lg ink2">Each swap is measured against the pool's price just before it. The pool fee and the expected price impact of the trade's size are taken out. What remains is the unexplained cost.</p>
+</section>
+
+<div class="split g10">
+<nav class="side stack" aria-label="On this page" style="flex: 0 1 220px; align-self: flex-start; position: sticky; top: 84px">
+<span class="label" style="padding-bottom: 8px">On this page</span>
+<a class="kv" href="#ref"><span>Reference price</span><i></i><span>01</span></a>
+<a class="kv" href="#parts"><span>The three parts</span><i></i><span>02</span></a>
+<a class="kv" href="#peers"><span>Peer rank</span><i></i><span>03</span></a>
+<a class="kv" href="#conf"><span>Confidence</span><i></i><span>04</span></a>
+<a class="kv" href="#grade"><span>Grades</span><i></i><span>05</span></a>
+<a class="kv" href="#limits"><span>Limits</span><i></i><span>06</span></a>
+<a class="btn full" href="Validation.dc.html" style="margin-top: 16px">See the validation</a>
+</nav>
+
+<div class="main stack g10" style="max-width: 760px">
+
+<section id="ref" class="stack g4"><span class="num-md ink3">01</span><h2 class="h1">Reference price</h2>
+<p class="ink2">The reference is the most recent trade in the same pool from an earlier block, no more than 60 seconds old, with the pool fee removed. If there is none, the close of the last one-second candle is used. We never use the candle that contains your own trade.</p></section>
+<hr class="hair">
+
+<section id="parts" class="stack g4"><span class="num-md ink3">02</span><h2 class="h1">The three parts</h2>
+<div class="card mono sm" style="background: var(--bg0)">total cost = (fill price − reference price) ÷ reference price<br>total cost = pool fee + expected impact + unexplained</div>
+<div class="stack">
+<div class="kv"><span><span class="sw k-fee"></span>Pool fee</span><i></i><span>Read from the pool</span></div>
+<div class="kv"><span><span class="sw k-imp"></span>Expected impact</span><i></i><span>Fitted from the pool's last 6 hours</span></div>
+<div class="kv"><span style="color: var(--ink)"><span class="sw k-un"></span>Unexplained</span><i></i><span>What remains</span></div>
+</div>
+<div class="card stack g3"><span class="label">Worked example · illustrative</span>
+<span class="costbar" style="height: 16px" role="img" aria-label="Fee 0.25, impact 0.31, unexplained 1.28 percent"><i class="k-fee" style="width: 13.6%"></i><i class="k-imp" style="width: 16.8%"></i><i class="k-un" style="width: 69.6%"></i></span>
+<p class="ink2">A $1,240 buy filled 1.84% above the reference. The pool fee is 0.25% and a trade of that size normally moves this pool 0.31%. The unexplained cost is 1.84 − 0.25 − 0.31 = 1.28%.</p></div></section>
+<hr class="hair">
+
+<section id="peers" class="stack g4"><span class="num-md ink3">03</span><h2 class="h1">Peer rank</h2>
+<p class="ink2">Your swap is compared with other trades in the same pool, on the same side, within 30 minutes, between half and double your size. The rank is the share of those peers who paid less. At least 10 peers are needed; otherwise the swap shows no rank.</p></section>
+<hr class="hair">
+
+<section id="conf" class="stack g4"><span class="num-md ink3">04</span><h2 class="h1">Confidence</h2>
+<div class="card flush">
+<div class="tr" style="grid-template-columns: 120px 1fr"><span class="conf">High</span><span class="ink2">Reference under 15 seconds old and impact fitted from 20 or more trades. Counted in totals.</span></div>
+<div class="tr" style="grid-template-columns: 120px 1fr"><span class="conf med">Medium</span><span class="ink2">Reference up to 60 seconds old, or impact from a fallback estimate. Counted, and marked.</span></div>
+<div class="tr" style="grid-template-columns: 120px 1fr"><span class="conf low">Low</span><span class="ink2">No reliable reference or unknown fee. Shown as "Not judged" and left out of totals.</span></div>
+</div></section>
+<hr class="hair">
+
+<section id="grade" class="stack g4"><span class="num-md ink3">05</span><h2 class="h1">Grades</h2>
+<p class="ink2">A grade is set on the unexplained cost only, so a large trade in a thin pool is not marked down for costs it could not avoid.</p>
+<div class="row g5"><span class="row g2"><span class="grade good">A</span><span class="mono sm">≤ 0.10%</span></span><span class="row g2"><span class="grade good">B</span><span class="mono sm">≤ 0.50%</span></span><span class="row g2"><span class="grade">C</span><span class="mono sm">≤ 1.00%</span></span><span class="row g2"><span class="grade bad">D</span><span class="mono sm">≤ 2.50%</span></span><span class="row g2"><span class="grade bad">F</span><span class="mono sm">above</span></span></div></section>
+<hr class="hair">
+
+<section id="limits" class="stack g4"><span class="num-md ink3">06</span><h2 class="h1">Limits</h2>
+<p class="ink2">A prior trade approximates the pool's mid price; it is not the mid price itself. The impact fit assumes cost grows in proportion to size. A routed swap is judged leg by leg. Priority fees and tips are not included. A sandwich is only ever called "probable".</p></section>
+</div>
+</div>
+</main>
+<footer class="foot"><div class="wrap"><span style="align-self: center">Estimates from public onchain trades. Not financial advice.</span><span class="row g4"><a href="https://www.geckoterminal.com">On-chain data provided by GeckoTerminal</a><a href="https://www.coingecko.com/en/api/">Powered by CoinGecko API</a></span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

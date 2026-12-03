@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Audit in progress</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="app page shell" data-theme="{{theme}}">
+<header class="nav"><div class="wrap"><a class="logo" href="Home.dc.html"><b class="qb" role="img" aria-label="quibble"><i></i></b></a><nav><a class="on" href="Home.dc.html">Audit</a><a href="Index.dc.html">Index</a><a href="Tokens.dc.html">Pre-trade check</a><a href="Method.dc.html">Method</a></nav><a class="btn" href="Connect.dc.html">Connect wallet</a></div></header>
+<div class="prog" role="progressbar" aria-label="Audit in progress"><i></i></div>
+
+<main class="wrap stack g10 pt16 pb16 enter">
+<div class="row between end g4">
+<div class="stack g2"><span class="label">Auditing wallet</span><h1 class="num-lg">7xKp…9fQz</h1></div>
+<div class="row g2"><a class="btn" href="Home.dc.html">Cancel</a><a class="btn quiet" href="Main.dc.html">Skip to the finished report</a></div>
+</div>
+
+<div class="split g6">
+<section class="side card stack g4" aria-label="Progress">
+<div class="row g3"><span class="pulse"></span><span class="num-xl">23<span class="num-md ink3"> / 40</span></span></div>
+<p class="ink2">Swaps processed. Results appear as each one is measured.</p>
+<div class="stack">
+<div class="step done"><b><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2 2 4-4.4"/></svg></b><span class="grow"><span class="h3">Find your swaps</span><br><span class="sm ink2">40 swaps in the last 30 days</span></span></div>
+<div class="step done"><b><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2 2 4-4.4"/></svg></b><span class="grow"><span class="h3">Load the trades around each one</span><br><span class="sm ink2">15 pools</span></span></div>
+<div class="step now"><b></b><span class="grow"><span class="h3">Measure each swap</span><br><span class="sm ink2">Reference price, fee, expected impact</span></span></div>
+<div class="step wait"><b></b><span class="grow"><span class="h3">Rank against peers</span><br><span class="sm">Waiting</span></span></div>
+</div>
+</section>
+
+<section class="main card flush" aria-label="Swaps so far">
+<div class="head row between"><h2 class="h2">Swaps</h2><span class="label">Filling in</span></div>
+<div class="rows">
+<div class="tr" style="grid-template-columns: 112px 1fr 90px 110px 44px"><span class="mono sm ink2">2 Dec 14:32</span><span class="h3">NOVA / SOL</span><span class="mono sm r">$1,240</span><span class="mono sm r">+1.28%</span><span class="grade bad">D</span></div>
+<div class="tr" style="grid-template-columns: 112px 1fr 90px 110px 44px"><span class="mono sm ink2">1 Dec 09:10</span><span class="h3">PIXL / USDC</span><span class="mono sm r">$560</span><span class="mono sm r sig">−0.02%</span><span class="grade good">A</span></div>
+<div class="tr" style="grid-template-columns: 112px 1fr 90px 110px 44px"><span class="mono sm ink2">30 Nov 21:47</span><span class="h3">KOI / SOL</span><span class="mono sm r">$2,900</span><span class="mono sm r">+0.65%</span><span class="grade">C</span></div>
+<div class="tr" style="grid-template-columns: 112px 1fr 90px 110px 44px"><span class="skel" style="width: 80px"></span><span class="skel" style="width: 120px"></span><span class="skel"></span><span class="skel"></span><span class="skel" style="width: 26px"></span></div>
+<div class="tr" style="grid-template-columns: 112px 1fr 90px 110px 44px"><span class="skel" style="width: 80px"></span><span class="skel" style="width: 96px"></span><span class="skel"></span><span class="skel"></span><span class="skel" style="width: 26px"></span></div>
+<div class="tr" style="grid-template-columns: 112px 1fr 90px 110px 44px"><span class="skel" style="width: 80px"></span><span class="skel" style="width: 132px"></span><span class="skel"></span><span class="skel"></span><span class="skel" style="width: 26px"></span></div>
+<div class="tr" style="grid-template-columns: 112px 1fr 90px 110px 44px"><span class="skel" style="width: 80px"></span><span class="skel" style="width: 104px"></span><span class="skel"></span><span class="skel"></span><span class="skel" style="width: 26px"></span></div>
+</div>
+</section>
+</div>
+<p class="sm ink3">Illustrative data. A first audit of a busy wallet can take up to a minute. A repeat visit loads at once.</p>
+</main>
+<footer class="foot"><div class="wrap"><span style="align-self: center">Estimates from public onchain trades. Not financial advice.</span><span class="row g4"><a href="https://www.geckoterminal.com">On-chain data provided by GeckoTerminal</a><a href="https://www.coingecko.com/en/api/">Powered by CoinGecko API</a></span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

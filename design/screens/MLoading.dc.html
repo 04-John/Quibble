@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile audit in progress</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+</style>
+</helmet>
+<div class="app" data-theme="{{theme}}" style="background: transparent; width: 412px; height: 866px; overflow: hidden">
+<div class="phone"><div class="screen"><div class="island"></div>
+
+<header class="mtop"><div class="stack"><span class="label">Auditing</span><span class="num-md">7xKp…9fQz</span></div><a class="btn quiet" href="MHome.dc.html">Cancel</a></header>
+<div class="prog" role="progressbar" aria-label="Audit in progress"><i></i></div>
+
+<main class="mbody push">
+<div class="stack g2">
+<span class="row g3"><span class="pulse"></span><span class="num-xl">23<span class="num-md ink3"> / 40</span></span></span>
+<p class="ink2">Swaps processed. Results appear as each one is measured.</p>
+</div>
+<div class="card stack" style="padding: 4px 16px">
+<div class="step done"><b><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2 2 4-4.4"/></svg></b><span class="grow"><span class="h3">Find your swaps</span><br><span class="sm ink2">40 in the last 30 days</span></span></div>
+<div class="step done"><b><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.2l2 2 4-4.4"/></svg></b><span class="grow"><span class="h3">Load surrounding trades</span><br><span class="sm ink2">15 pools</span></span></div>
+<div class="step now"><b></b><span class="grow"><span class="h3">Measure each swap</span><br><span class="sm ink2">Reference, fee, expected impact</span></span></div>
+<div class="step wait"><b></b><span class="grow"><span class="h3">Rank against peers</span><br><span class="sm">Waiting</span></span></div>
+</div>
+<div class="stack g3"><span class="skel" style="width: 100%"></span><span class="skel" style="width: 82%"></span><span class="skel" style="width: 64%"></span></div>
+</main>
+
+<div class="mfoot"><a class="btn m full" href="MReport.dc.html">Skip to the finished report</a></div>
+<div class="home-ind"></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":412,"height":866}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

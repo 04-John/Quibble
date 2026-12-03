@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shared report card</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="app page" data-theme="{{theme}}">
+<header class="nav"><div class="wrap"><a class="logo" href="Home.dc.html"><b class="qb" role="img" aria-label="quibble"><i></i></b></a><nav></nav><a class="btn pri" href="Home.dc.html">Audit your own wallet</a></div></header>
+
+<main class="wrap narrow stack g8 pt16 pb16 enter">
+<div class="stack g2 c" style="align-items: center">
+<span class="row g2"><span class="label">Shared report · 30 days to 3 Dec 2026</span><span class="tag">Illustrative</span></span>
+<h1 class="num-lg">7xKp…9fQz</h1>
+</div>
+
+<section class="card dots stack g5" style="padding: 40px" aria-label="Report card">
+<span class="label">Unexplained cost</span>
+<span class="num-xl" style="font-size: 96px; line-height: 96px">$184.20</span>
+<p class="lg ink2">Paid beyond pool fees and expected price impact, across 40 swaps on Solana.</p>
+<span class="costbar" style="height: 16px" role="img" aria-label="Fee 14 percent, expected impact 17 percent, unexplained 69 percent"><i class="k-fee" style="width: 14%"></i><i class="k-imp" style="width: 17%"></i><i class="k-un" style="width: 69%"></i></span>
+<div class="row g5 cap ink2"><span><span class="sw k-fee"></span>Pool fees</span><span><span class="sw k-imp"></span>Expected impact</span><span><span class="sw k-un"></span>Unexplained</span></div>
+</section>
+
+<section class="card flush grid4" aria-label="Summary">
+<div class="stat stack g2"><span class="label">Median</span><span class="num-lg">0.42%</span><span class="sm ink2">Unexplained, per swap</span></div>
+<div class="stat stack g2"><span class="label">Peer rank</span><span class="num-lg">71<span class="num-md ink3"> / 100</span></span><span class="sm ink2">Share of peers who did better</span></div>
+<div class="stat stack g2"><span class="label">Coverage</span><span class="num-lg">31<span class="num-md ink3"> of 40</span></span><span class="sm ink2">Swaps that could be judged</span></div>
+</section>
+
+<section class="card flush" aria-label="Costliest swaps">
+<div class="head"><h2 class="h2">Costliest swaps</h2></div>
+<div class="rows">
+<div class="tr" style="grid-template-columns: 112px 1fr 130px 44px"><span class="mono sm ink2">24 Nov 16:03</span><span class="h3">ZEAL / SOL</span><span class="mono sm r">+2.08% · $85.28</span><span class="grade bad">F</span></div>
+<div class="tr" style="grid-template-columns: 112px 1fr 130px 44px"><span class="mono sm ink2">30 Nov 21:47</span><span class="h3">KOI / SOL</span><span class="mono sm r">+0.65% · $18.85</span><span class="grade">C</span></div>
+<div class="tr" style="grid-template-columns: 112px 1fr 130px 44px"><span class="mono sm ink2">2 Dec 14:32</span><span class="h3">NOVA / SOL</span><span class="mono sm r">+1.28% · $15.87</span><span class="grade bad">D</span></div>
+</div>
+</section>
+
+<div class="stack g3 c" style="align-items: center">
+<h2 class="h1">What did your swaps cost?</h2>
+<div class="row g2 center"><a class="btn pri big" href="Home.dc.html">Audit your wallet</a><a class="btn big" href="Method.dc.html">How this is calculated</a></div>
+</div>
+</main>
+<footer class="foot"><div class="wrap"><span style="align-self: center">Estimates from public onchain trades. Not financial advice.</span><span class="row g4"><a href="https://www.geckoterminal.com">On-chain data provided by GeckoTerminal</a><a href="https://www.coingecko.com/en/api/">Powered by CoinGecko API</a></span></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

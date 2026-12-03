@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile method</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+</style>
+</helmet>
+<div class="app" data-theme="{{theme}}" style="background: transparent; width: 412px; height: 866px; overflow: hidden">
+<div class="phone"><div class="screen"><div class="island"></div>
+
+<header class="mtop"><div class="stack"><span class="label">How it works</span><span class="h2">Method</span></div></header>
+
+<main class="mbody push">
+<div class="stack g2">
+<h1 class="h1">How every number is made</h1>
+<p class="ink2">Each swap is measured against the pool's price just before it. Fee and expected impact come out. What remains is the unexplained cost.</p>
+</div>
+<div class="card mono cap" style="background: var(--bg0); line-height: 20px">total = fee + expected impact + unexplained</div>
+<div class="stack">
+<div class="step"><b>1</b><span class="grow"><span class="h3">Reference price</span><br><span class="sm ink2">The last trade in the same pool before yours, under 60 seconds old.</span></span></div>
+<div class="step"><b>2</b><span class="grow"><span class="h3">Take out fee and impact</span><br><span class="sm ink2">The pool's fee, and what a trade of your size normally moves that pool.</span></span></div>
+<div class="step"><b>3</b><span class="grow"><span class="h3">Rank against peers</span><br><span class="sm ink2">Same pool, same side, within 30 minutes, half to double your size.</span></span></div>
+<div class="step"><b>4</b><span class="grow"><span class="h3">Say how sure we are</span><br><span class="sm ink2">A swap with no reliable reference is shown as "Not judged".</span></span></div>
+</div>
+<div class="card stack g3">
+<span class="h3">Grades, on unexplained cost</span>
+<div class="row g3"><span class="row g1"><span class="grade good">A</span><span class="mono cap">≤0.10</span></span><span class="row g1"><span class="grade good">B</span><span class="mono cap">≤0.50</span></span><span class="row g1"><span class="grade">C</span><span class="mono cap">≤1.00</span></span><span class="row g1"><span class="grade bad">D</span><span class="mono cap">≤2.50</span></span><span class="row g1"><span class="grade bad">F</span></span></div>
+</div>
+<p class="cap ink3">On-chain data provided by GeckoTerminal · Powered by CoinGecko API</p>
+</main>
+
+<nav class="tabbar" aria-label="Sections">
+<a href="MHome.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>Audit</a>
+<a href="MIndex.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 16V9M10 16V4M16 16v-5"/></svg>Index</a>
+<a href="MTokens.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></svg>Check</a>
+<a class="on" href="MMethod.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h7l3 3v10H5z"/><path d="M8 10h4M8 13h4"/></svg>Method</a>
+</nav>
+<div class="home-ind"></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":412,"height":866}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

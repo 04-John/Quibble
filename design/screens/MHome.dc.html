@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile home</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+</style>
+</helmet>
+<div class="app" data-theme="{{theme}}" style="background: transparent; width: 412px; height: 866px; overflow: hidden">
+<div class="phone"><div class="screen" style="background: var(--bg1)"><div class="island"></div>
+
+<header class="mtop"><a class="logo" href="MHome.dc.html"><b class="qb" role="img" aria-label="quibble"><i></i></b></a><a class="ico" style="background: var(--bg2)" href="MConnect.dc.html" aria-label="Connect wallet"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M4 8V6a2 2 0 012-2h10M16 14h.5"/></svg></a></header>
+
+<main class="mbody push" style="gap: 20px">
+<h1 class="title">See what your swaps really cost.</h1>
+<p class="ink2">Paste a Solana wallet. We take out the fee and your size, and show what is left.</p>
+<form class="stack" style="gap: 10px">
+<label for="w" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Solana wallet address</label>
+<input id="w" class="input" style="background: var(--bg0)" type="text" placeholder="Solana wallet address">
+<a class="btn pri m full" href="MLoading.dc.html">Audit wallet</a>
+<a class="btn m full" href="MConnect.dc.html">Connect wallet</a>
+<span class="cap ink2 c">Read-only. Nothing is signed.</span>
+</form>
+<a class="hero stack" href="MReport.dc.html" style="gap: 16px">
+<span class="row g3" style="flex-wrap: nowrap"><span class="avatar" style="width: 40px; height: 40px">7xK</span><span class="stack grow" style="gap: 2px"><span class="h3">Sample wallet</span><span class="cap ink2">7xKp…9fQz, 40 swaps</span></span><span class="tag sig">Sample</span></span>
+<span class="stack" style="gap: 6px"><span class="num-xl hi">$184.20</span><span class="sm ink2">unexplained cost, last 30 days</span></span>
+<span class="costbar" role="img" aria-label="Fee 14 percent, expected impact 17 percent, unexplained 69 percent"><i class="k-fee" style="width: 14%"></i><i class="k-imp" style="width: 17%"></i><i class="k-un" style="width: 69%; background: var(--hi)"></i></span>
+<span class="cap ink2">Fee, expected impact, unexplained · illustrative</span>
+</a>
+</main>
+
+<nav class="tabbar" aria-label="Sections">
+<a class="on" href="MHome.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>Audit</a>
+<a href="MIndex.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>Index</a>
+<a href="MTokens.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Check</a>
+<a href="MMethod.dc.html"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l4 4v12H6z"/><path d="M9 12h6M9 16h6"/></svg>Method</a>
+</nav>
+<div class="home-ind"></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":412,"height":866}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>

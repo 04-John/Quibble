@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile swap evidence</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+</style>
+</helmet>
+<div class="app" data-theme="{{theme}}" style="background: transparent; width: 412px; height: 866px; overflow: hidden">
+<div class="phone"><div class="screen"><div class="island"></div>
+
+<header class="mtop" style="padding-left: 8px"><div class="row g1" style="flex-wrap: nowrap"><a class="ico" href="MSwaps.dc.html" aria-label="Back to swaps"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4.5L7 10l5.5 5.5"/></svg></a><div class="stack"><span class="label">Buy · DEX A · 2 Dec 14:32</span><span class="h2">NOVA / SOL</span></div></div><span class="grade bad" style="margin-right: 8px; width: 32px; height: 32px; font-size: 14px">D</span></header>
+
+<main class="mbody push">
+<div class="stack g2">
+<span class="row between"><span class="label">Unexplained</span><span class="conf">High</span></span>
+<span class="num-xl" style="font-size: 64px; line-height: 68px">+1.28%</span>
+<p class="ink2">$15.87 on a $1,240 swap. 21 of 24 similar trades did better.</p>
+</div>
+<div class="card stack g3">
+<span class="row between"><span class="h3">Where the cost went</span><span class="mono cap ink2">Total 1.84%</span></span>
+<span class="costbar" style="height: 16px" role="img" aria-label="Fee 0.25, impact 0.31, unexplained 1.28 percent"><i class="k-fee" style="width: 13.6%"></i><i class="k-imp" style="width: 16.8%"></i><i class="k-un" style="width: 69.6%"></i></span>
+<div class="stack">
+<div class="kv"><span><span class="sw k-fee"></span>Pool fee</span><i></i><span>0.25%</span></div>
+<div class="kv"><span><span class="sw k-imp"></span>Expected impact</span><i></i><span>0.31%</span></div>
+<div class="kv"><span style="color: var(--ink)"><span class="sw k-un"></span>Unexplained</span><i></i><span>1.28%</span></div>
+</div>
+</div>
+<div class="card stack g2">
+<span class="h3">Reference and fill</span>
+<div class="stack">
+<div class="kv"><span>Price before</span><i></i><span>0.004120 SOL</span></div>
+<div class="kv"><span>Source</span><i></i><span>Trade 4 s earlier</span></div>
+<div class="kv"><span>Your fill</span><i></i><span>0.004196 SOL</span></div>
+<div class="kv"><span>Peer rank</span><i></i><span>88 / 100</span></div>
+</div>
+<a class="link" href="https://solscan.io">View on Solscan</a>
+</div>
+</main>
+
+<div class="mfoot"><a class="btn pri m full" href="MToken.dc.html">Check NOVA before trading</a></div>
+<div class="home-ind"></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"light"},"$preview":{"width":412,"height":866}}'>
+class Component extends DCLogic {
+renderVals() { return { theme: this.props.theme ?? 'light' }; }
+}
+</script>
+</body>
+</html>
