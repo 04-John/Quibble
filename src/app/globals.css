@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens from DESIGN.md, defined once. Values match design/ui.css.
+ * The full port of design/ui.css (classes, keyframes, dark theme) is
+ * BUILD_CHECKLIST Phase 6; do not add one-off values here.
+ */
+@theme {
+  --color-ground: #f4f5f6;
+  --color-card: #ffffff;
+  --color-soft: #f1f2f4;
+  --color-soft-strong: #ebedef;
+  --color-line: #e5e7eb;
+  --color-line-strong: #c9ced6;
+  --color-ink: #0c110e;
+  --color-muted: #5f6673;
+  --color-mid: #8c949c;
+  --color-primary: #16b35a;
+  --color-on-primary: #0c110e;
+  --color-primary-ink: #0e7f3f;
+  --color-primary-wash: #e3f6ea;
+  --color-highlight: #ffcd36;
+  --color-highlight-wash: #fff4cf;
+  --color-hero: #0c110e;
+  --color-on-hero: #ffffff;
+  --color-on-hero-muted: #a3aba6;
+  --color-on-hero-green: #4ade80;
+
+  --font-sans: var(--font-google-sans-flex), var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: var(--font-bricolage), var(--font-google-sans-flex), var(--font-inter), system-ui, sans-serif;
+
+  --radius-logo: 9px;
+  --radius-card-sm: 16px;
+  --radius-card: 18px;
+  --radius-hero: 22px;
+
+  --spacing-container: 1120px;
+  --spacing-sidebar: 212px;
+
+  --ease-quibble: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 140ms;
+  --duration-med: 280ms;
+  --duration-slow: 520ms;
+}
+
+html {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

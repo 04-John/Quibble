@@ -1,0 +1,18 @@
+# Block any commit that stages a secret. A leaked key disqualifies the entry.
+if command -v gitleaks >/dev/null 2>&1; then
+  GL=gitleaks
+elif [ -x "$HOME/.local/bin/gitleaks" ]; then
+  GL="$HOME/.local/bin/gitleaks"
+else
+  echo "pre-commit: gitleaks is not installed. Install it (https://github.com/gitleaks/gitleaks) before committing." >&2
+  exit 1
+fi
+"$GL" git --staged --no-banner --redact -v || {
+  echo "pre-commit: gitleaks found a possible secret in the staged changes. Commit blocked." >&2
+  exit 1
+}
+# Belt and braces: refuse any staged env file other than .env.example.
+if git diff --cached --name-only | grep -E '(^|/)\.env' | grep -v '^\.env\.example$'; then
+  echo "pre-commit: an env file is staged. Only .env.example may be committed." >&2
+  exit 1
+fi

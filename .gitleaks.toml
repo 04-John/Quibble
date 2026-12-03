@@ -1,0 +1,12 @@
+# gitleaks config: the default rules, plus one narrow allowlist.
+# CoinGecko trade records name public Solana mint addresses in fields called
+# from_token_address / to_token_address; the generic-api-key rule reads the
+# word "token" as a secret keyword. Only those two field names are allowed.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public Solana mint addresses in CoinGecko trade fixtures"
+regexTarget = "match"
+regexes = ['''^(from|to)_token_address"\s*:\s*"[1-9A-HJ-NP-Za-km-z]{32,44}"$''']
+paths = ['''^tests/fixtures/''']
