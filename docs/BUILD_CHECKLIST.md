@@ -10,7 +10,7 @@ Order matters: finish each phase before starting the next.
 - [ ] Name is quibble; domain and X handle checked and secured
 - [ ] New public GitHub repo created, first commit dated on or after 1 Dec 2026
 - [x] `.env.local` created locally; `.env.example` holds names only
-- [ ] Secret scanner (gitleaks) running in pre-commit
+- [x] Secret scanner (gitleaks) running in pre-commit
 - [ ] The five variables in `.env.example` set locally and on the host; only `NEXT_PUBLIC_SITE_URL` reaches the browser
 
 ## Phase 1: verify the data (SPEC 5, 13)
