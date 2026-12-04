@@ -8,7 +8,7 @@ Order matters: finish each phase before starting the next.
 
 - [x] Analyst API key requested through the hackathon form (closes 12 Dec 2026, 23:59 UTC)
 - [ ] Name is quibble; domain and X handle checked and secured
-- [ ] New public GitHub repo created, first commit dated on or after 1 Dec 2026 (local repo and first commit on 3 Dec 2026 done; waiting on the owner to create the GitHub repo)
+- [x] New public GitHub repo created, first commit dated on or after 1 Dec 2026 (github.com/04-John/Quibble; first commit 3 Dec 2026)
 - [x] `.env.local` created locally; `.env.example` holds names only
 - [x] Secret scanner (gitleaks) running in pre-commit
 - [ ] The five variables in `.env.example` set locally and on the host; only `NEXT_PUBLIC_SITE_URL` reaches the browser (blocked: no host until Phase 8; DATABASE_URL, SOLANA_RPC_URL and COLLECT_SECRET not yet needed)
