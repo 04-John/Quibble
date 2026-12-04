@@ -6,7 +6,7 @@ Order matters: finish each phase before starting the next.
 
 ## Phase 0: before any code
 
-- [ ] Analyst API key requested through the hackathon form (closes 12 Dec 2026, 23:59 UTC)
+- [x] Analyst API key requested through the hackathon form (closes 12 Dec 2026, 23:59 UTC)
 - [ ] Name is quibble; domain and X handle checked and secured
 - [ ] New public GitHub repo created, first commit dated on or after 1 Dec 2026 (local repo and first commit on 3 Dec 2026 done; waiting on the owner to create the GitHub repo)
 - [x] `.env.local` created locally; `.env.example` holds names only
