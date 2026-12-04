@@ -1,0 +1,17 @@
+# Scan the full git history for secrets before anything leaves this machine.
+if command -v gitleaks >/dev/null 2>&1; then
+  GL=gitleaks
+elif [ -x "$HOME/.local/bin/gitleaks" ]; then
+  GL="$HOME/.local/bin/gitleaks"
+else
+  echo "pre-push: gitleaks is not installed. Push blocked." >&2
+  exit 1
+fi
+"$GL" git . --no-banner --redact -v || {
+  echo "pre-push: gitleaks found a possible secret in the history. Push blocked." >&2
+  exit 1
+}
+if git log --all --format= --name-only | grep -E '(^|/)\.env' | grep -qv '^\.env\.example$'; then
+  echo "pre-push: an env file other than .env.example is in the history. Push blocked." >&2
+  exit 1
+fi
