@@ -70,6 +70,7 @@ Order matters: finish each phase before starting the next.
 - [ ] Property checks script runs over the database and prints a report (10.2)
 - [ ] All five properties pass, or the failure is investigated and fixed
 - [ ] Cross-check of 200 legs between prior-trade and second-candle references (10.3)
+- [ ] Fee convention check (`notebooks/fee_convention_check.py`) rerun on at least 5 pools and 50 blocks from collected data; if it fails, stop and tell the owner (SPEC 4.2)
 - [ ] Grade cut-offs reset from the real distribution
 - [ ] Share of legs at each confidence level computed
 - [ ] Published in the repo: the hand-checked table with transaction links, the property results and the cross-check agreement rate, each with the date computed (10.5)

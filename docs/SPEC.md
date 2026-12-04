@@ -136,7 +136,7 @@ Use the first rule in this list that applies.
 - after a **buy** (quote in, base out), pool price = `p × (1 − f)`;
 - after a **sell** (base in, quote out), pool price = `p ÷ (1 − f)`.
 
-This convention is checked against real fixtures before it is coded (see `notebooks/`).
+This convention was checked against real trades on 4 Dec 2026 in two Orca pools (fees 0.04% and 0.16%): removing the fee this way closed the gap between small buys and sells in the same block to within 0.0005%. `notebooks/fee_convention_check.py` is kept as a permanent check. In Phase 5 it is rerun on at least 5 pools and 50 blocks from collected data; if it fails there, work stops and the owner is told.
 
 Prefer a small prior trade. A large one has moved the price, so its average fill sits away from the price it left behind. If the nearest prior trade is more than 10 times the pool's median trade size, step back to the one before it. **The median trade size is taken over the same 6-hour window before the swap that the impact fit uses (4.4). Keep stepping back while the candidate is still within 60 seconds of the swap; if none qualifies, fall to the second-level candle (rule 2).**
 
@@ -170,9 +170,15 @@ c_{total} = f + i_{expected} + u
 4. A per-DEX default from a table in the repo, **only for DEXes whose fee is truly fixed** for every pool. A DEX with per-pool fee tiers never gets a default.
 5. Otherwise the fee is unknown and the leg is low confidence (4.6).
 
+**Effect of the fee source on confidence (decided 4 Dec 2026).**
+
+- Fee read from CoinGecko, the pool name or the chain (sources 1 to 3): no effect on confidence.
+- A DEX with a truly fixed fee, using the default (source 4): the leg is **medium at most**, shown as "fee estimated".
+- A DEX where the fee varies per pool (Orca, Raydium CLMM, Meteora) and no fee could be read: the leg is **low confidence**, shown as "Not judged: pool fee unknown". A default is never applied there.
+
 **Meteora dynamic-fee pools** use the pool's base fee, read on chain. The real fee can only be higher, so it is shown as "at least" that value, and the leg's confidence is capped at medium.
 
-The on-chain readers are timeboxed to one day of work. If they are not done by then, fall back to option (b): those pools take the per-DEX default, and their confidence is lowered. The exact level is to be set by the owner if the fallback is used. Section 13 records the outcome.
+The on-chain readers are timeboxed to one day of work. The Orca Whirlpool and Raydium CLMM readers were finished on 4 Dec 2026 (`scripts/probe-onchain-fee.mjs`, fixtures in `tests/fixtures/onchain/`). If the Meteora base-fee reader is not done within its timebox, Meteora swaps fall under "no fee could be read" above: low confidence, "Not judged: pool fee unknown". Section 13 records the outcome.
 
 `feeSource` (7.5) gains the value `'onchain'`, and a leg carries `feeIsLowerBound: true` when its fee is a Meteora base fee.
 
@@ -213,7 +219,7 @@ Require at least 10 peers. If there are fewer, widen the window to **2 hours bef
 | Medium | Reference up to 60 seconds old or from a second-level candle, or impact from the fallback | Counted in totals, shown with a marker |
 | Low | Reference from a minute candle, or pool fee unknown, or no impact estimate (4.4), or fewer than 5 trades in the pool in the 60 minutes before the swap (not the clock hour) | Shown in the table, excluded from totals and grades |
 
-Caps: a Meteora base fee ("at least") and the constant-product fallback each cap a leg at medium.
+Caps: a Meteora base fee ("at least"), a per-DEX default fee ("fee estimated") and the constant-product fallback each cap a leg at medium. A pool whose fee varies per pool and could not be read is low ("Not judged: pool fee unknown"); see "Effect of the fee source on confidence" in 4.4.
 
 ### 4.7 Grade
 
