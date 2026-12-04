@@ -28,11 +28,12 @@ Twenty real Solana swaps, worked out by hand from the raw CoinGecko trade record
 6. The fee is removed from the prior trade's fill (SPEC 4.2): after a buy, pool price = `p × (1 − f)`; after a sell, `p ÷ (1 − f)`.
 7. **Total cost** (SPEC 4.3): `(fill − ref) ÷ ref` for a buy, `(ref − fill) ÷ ref` for a sell, in percent.
 
-Readings of the spec used here, to be confirmed by the owner (listed again at the end):
+Rules decided by the owner on 4 Dec 2026 and written into SPEC 4.2, 4.4 and 4.7 (listed again at the end):
 
-* "The 6 hours before the swap" is read as trades in blocks before the swap's block with a timestamp at or after `T − 21600`, where `T` is the swap's timestamp. The median of an even count is the mean of the two middle values.
-* "No more than 60 seconds old" is read as `T − t ≤ 60`.
-* Rows inside one block carry no order (SPEC 13). When the nearest block holds **one** trade that is not oversized, the choice is unambiguous whatever the order. When it holds **two or more** trades that are not oversized, the spec does not say which is "most recent", so that leg is marked **pending** and no reference is chosen for it.
+* The 6-hour window holds trades in blocks before the swap's block with a timestamp at or after `T − 21600`; a prior trade or 1-second candle qualifies when `T − t ≤ 60`. The median of an even count is the mean of the two middle values.
+* When the nearest block holds several normal-sized trades, the fee is removed from each; if the pool prices are within 0.05% of each other, the reference is their median, otherwise the block order from the Solana RPC decides.
+* A candle close is used as it is, with the pool fee as its uncertainty; a 1-second candle more than 60 seconds old means "Not judged: no recent price".
+* Orca adaptive-fee pools: base fee, shown as "at least", medium confidence at most.
 
 Arithmetic uses Python's `decimal` at 50 significant digits. API amounts are strings and are parsed directly, never through floating point. Numbers are printed to 12 to 16 significant digits; the expected values file keeps more.
 
@@ -55,6 +56,7 @@ FIX = ROOT / "tests" / "fixtures"
 HC = FIX / "handcheck"
 RAW = HC / "raw"
 SPEC = json.loads((HC / "swaps.json").read_text())
+BLOCK_ORDER = {b["slot"]: b["signatures"] for b in json.loads((FIX / "onchain" / "block-order-handcheck.json").read_text())["blocks"]}
 ONCHAIN = {}
 for name in SPEC["onchain_fee_files"]:
     ONCHAIN.update({p["pool"]: p for p in json.loads((FIX / "onchain" / name).read_text())["pools"]})
@@ -211,7 +213,11 @@ def audit_leg(leg_ref, candles=None):
         if t["block_number"] < B and T - t["unix"] <= MAX_AGE:
             by_block[t["block_number"]].append(t)
     print(f"Step 5  earlier-block trades no more than 60 s old: {sum(map(len, by_block.values()))} in {len(by_block)} blocks; walk from the newest block:")
-    chosen = None
+    def pool_price(t):
+        p, _ = fill_price(t, base, quote)
+        return (p * (1 - f), p, "x (1 - f)") if t["kind"] == "buy" else (p / (1 - f), p, "/ (1 - f)")
+
+    chosen, ref = None, None
     for blk in sorted(by_block, reverse=True):
         rows = by_block[blk]
         small = []
@@ -225,34 +231,58 @@ def audit_leg(leg_ref, candles=None):
             chosen = small[0]
             note = " (the block's other trades are oversized, so the choice does not depend on order in the block)" if len(rows) > 1 else ""
             print(f"        -> prior trade: {chosen['id']}{note}")
+            pp, praw, op = pool_price(chosen)
+            ref = pp
+            print(f"Step 6  prior trade was a {chosen['kind']}: reference = p {op} = {s(praw)} {op.replace('f', s(f))} = {s(ref)}")
+            out["reference"] = {"price": ref, "source": "prior_trade", "age_seconds": T - chosen["unix"], "trade_id": chosen["id"],
+                                "tx_hash": chosen["tx_hash"], "prior_fill": praw, "prior_side": chosen["kind"]}
             break
         if len(small) > 1:
-            print(f"        -> block {blk} holds {len(small)} trades that are not oversized; the spec gives no order inside a block. PENDING owner decision.")
-            out["status"] = "pending: several eligible trades in the nearest block"
-            out["pending_block"] = blk
-            return out
+            print(f"        -> block {blk} holds {len(small)} normal-sized trades; the API gives no order inside a block (SPEC 4.2, 'Several trades in the nearest block')")
+            print("Step 6  remove the fee from each, then compare:")
+            prices = []
+            for t in small:
+                pp, praw, op = pool_price(t)
+                prices.append(pp)
+                print(f"          {t['kind']:<4} fill {s(praw)} {op.replace('f', s(f))} = {s(pp)}   ({t['tx_hash'][:12]}..)")
+            lo, hi = min(prices), max(prices)
+            spread = (hi - lo) / lo
+            print(f"        spread = (max - min) / min = ({s(hi)} - {s(lo)}) / {s(lo)} = {pct(spread, 6)}   limit 0.05%")
+            if BLOCK_ORDER.get(blk):
+                order = BLOCK_ORDER[blk]
+                pos = sorted((order.index(t["tx_hash"]), t["tx_hash"][:12]) for t in small)
+                print(f"        (cross-check only: RPC getBlock order of these trades in block {blk}: " + ", ".join(f"position {i} of {len(order)} {h}.." for i, h in pos) + ")")
+            if spread > D("0.0005"):
+                print("        -> spread over 0.05%: the block order from the RPC decides (last normal-sized trade in the block)")
+                order = BLOCK_ORDER[blk]
+                chosen = max(small, key=lambda t: order.index(t["tx_hash"]))
+                ref, praw, _ = pool_price(chosen)
+                out["reference"] = {"price": ref, "source": "prior_trade", "age_seconds": T - chosen["unix"], "trade_id": chosen["id"],
+                                    "tx_hash": chosen["tx_hash"], "block_order_used": True, "spread_pct": spread * 100}
+            else:
+                ref, how = median(prices)
+                print(f"        -> within 0.05%: reference = median of the {len(prices)} pool prices; {how}")
+                print(f"           reference = {s(ref)}")
+                chosen = small[0]
+                out["reference"] = {"price": ref, "source": "prior_block_median", "age_seconds": T - chosen["unix"], "block": blk,
+                                    "trade_ids": [t["id"] for t in small], "spread_pct": spread * 100}
+            break
     if chosen is None:
-        print("        -> no prior trade qualifies: rule 2 (second-level candle) applies. PENDING owner decision on candle rules.")
-        if candles:
-            c = json.loads((RAW / candles).read_text())
-            sec = c["second"]["data"]["attributes"]["ohlcv_list"][0]
-            mins = c["minute"]["data"]["attributes"]["ohlcv_list"][0]
-            print(f"        last 1-second candle before T: starts {sec[0]}, {T - sec[0]} s before the swap, close {sec[4]}")
-            print(f"        previous 1-minute candle: starts {mins[0]}, close {mins[4]}")
-            print("        (candle values arrive as JSON numbers, not strings; the close is a trade's fill price, fee included)")
-        out["status"] = "pending: falls to the second-level candle"
-        return out
-
-    p, how = fill_price(chosen, base, quote)
-    if chosen["kind"] == "buy":
-        ref = p * (1 - f)
-        print(f"Step 6  prior trade was a buy: reference = p x (1 - f) = {s(p)} x (1 - {s(f)}) = {s(ref)}")
-    else:
-        ref = p / (1 - f)
-        print(f"Step 6  prior trade was a sell: reference = p / (1 - f) = {s(p)} / (1 - {s(f)}) = {s(ref)}")
-    age = T - chosen["unix"]
-    out["reference"] = {"price": ref, "source": "prior_trade", "age_seconds": age, "trade_id": chosen["id"], "tx_hash": chosen["tx_hash"],
-                        "prior_fill": p, "prior_side": chosen["kind"]}
+        print("        -> no prior trade qualifies: rule 2, the second-level candle (SPEC 4.2)")
+        c = json.loads((RAW / candles).read_text())
+        sec = c["second"]["data"]["attributes"]["ohlcv_list"][0]
+        age = T - sec[0]
+        print(f"        last 1-second candle before T: starts {sec[0]}, T - start = {T} - {sec[0]} = {age} s, close {sec[4]}")
+        if age > MAX_AGE:
+            print(f"        -> {age} s > 60 s: the price is stale. Not judged: no recent price (low confidence; reference and cost are null).")
+            out["reference"] = None
+            out["total_cost_pct"] = None
+            out["status"] = "not judged: no recent price"
+            out["confidence_note"] = "low"
+            return out
+        ref = D(str(sec[4]))
+        print(f"        -> close used as it is, with no fee adjustment; the pool fee {pct(f, 4)} is the uncertainty on this reference")
+        out["reference"] = {"price": ref, "source": "second_candle", "age_seconds": age, "uncertainty_pct": f * 100}
 
     if a["kind"] == "buy":
         c = (fill - ref) / ref
@@ -262,10 +292,12 @@ def audit_leg(leg_ref, candles=None):
         print(f"Step 7  sell: total cost = (ref - fill) / ref = ({s(ref)} - {s(fill)}) / {s(ref)} = {pct(c)}")
     out["total_cost_pct"] = c * 100
     out["status"] = "computed"
+    out["fee_is_lower_bound"] = source == "onchain_base_fee"
     if source == "onchain_base_fee":
-        out["status"] = "computed with the base fee; pending owner decision on adaptive-fee pools"
-        print("        NOTE: adaptive-fee pool. The base fee was used, as SPEC 4.4 does for Meteora; the owner has not ruled on Orca adaptive fees.")
-    print(f"        reference age {age} s")
+        out["fee_source"] = "onchain"
+        out["confidence_note"] = "medium at most: Orca adaptive-fee pool, fee shown as 'at least' (SPEC 4.4)"
+        print(f"        Orca adaptive-fee pool: fee shown as 'at least {pct(f, 4)}', confidence medium at most (SPEC 4.4)")
+    print(f"        reference age {out['reference']['age_seconds']} s")
     return out
 
 
@@ -290,7 +322,7 @@ def routed_summary(swap_id):
     rows = {l["trade_id"]: next(t for t in TRADES[l["pool"]] if t["id"] == l["trade_id"]) for l in legs}
     outs = {r["to_token_address"] for r in rows.values()}
     ins = {r["from_token_address"] for r in rows.values()}
-    print("Routed swap (proposed reading, pending the owner):")
+    print("Routed swap (SPEC 4.7):")
     print("  leg cost in USD = total cost % x leg size in USD; the swap's input = the legs whose input token is not produced by another leg")
     total_cost_usd, input_usd, judged = D(0), D(0), True
     for l in legs:
@@ -298,7 +330,7 @@ def routed_summary(swap_id):
         is_input = r["from_token_address"] not in outs
         if is_input:
             input_usd += D(r["volume_in_usd"])
-        if "total_cost_pct" not in l:
+        if l.get("total_cost_pct") is None:
             judged = False
             print(f"  {l['pool_name']:<14} {l['side']:<4} size ${s(D(l['size_usd']), 8):>10}  {'input leg' if is_input else 'inner leg'}  {l.get('status')}")
             continue
@@ -315,7 +347,7 @@ def routed_summary(swap_id):
         return
     sp = total_cost_usd / input_usd
     print(f"  swap % = ${s(total_cost_usd, 10)} / ${s(input_usd, 10)} = {pct(sp, 6)}")
-    RESULTS[swap_id]["swap"] = {"status": "pending owner confirmation of the definition", "total_cost_usd": total_cost_usd,
+    RESULTS[swap_id]["swap"] = {"status": "computed", "total_cost_usd": total_cost_usd,
                                 "input_usd": input_usd, "swap_cost_pct": sp * 100}
 '''
 
@@ -330,16 +362,17 @@ rows = []
 for sw in RESULTS.values():
     for i, l in enumerate(sw["legs"], 1):
         rows.append((sw["id"] + (f".{i}" if len(sw["legs"]) > 1 else ""), l["pool_name"], l["side"], s(D(l["size_usd"]), 6),
-                     pct(l["fee_pct"] / 100, 2) if l["fee_pct"] is not None else "-", l["fee_source"],
-                     s(l.get("reference", {}).get("price"), 10), str(l.get("reference", {}).get("age_seconds", "-")),
-                     pct(l["total_cost_pct"] / 100, 6) if "total_cost_pct" in l else "-", l["status"]))
-w = [max(len(str(r[i])) for r in rows + [("swap", "pool", "side", "size $", "fee", "source", "reference", "age", "total cost", "status")]) for i in range(10)]
-head = ("swap", "pool", "side", "size $", "fee", "source", "reference", "age", "total cost", "status")
+                     ("at least " if l.get("fee_is_lower_bound") else "") + (pct(l["fee_pct"] / 100, 2) if l["fee_pct"] is not None else "-"), l["fee_source"],
+                     (l.get("reference") or {}).get("source", "-"),
+                     s((l.get("reference") or {}).get("price"), 10), str((l.get("reference") or {}).get("age_seconds", "-")),
+                     pct(l["total_cost_pct"] / 100, 6) if l.get("total_cost_pct") is not None else "-", l["status"]))
+w = [max(len(str(r[i])) for r in rows + [("swap", "pool", "side", "size $", "fee", "fee source", "reference rule", "reference", "age s", "total cost", "status")]) for i in range(11)]
+head = ("swap", "pool", "side", "size $", "fee", "fee source", "reference rule", "reference", "age s", "total cost", "status")
 print("  ".join(h.ljust(w[i]) for i, h in enumerate(head)))
 for r in rows:
     print("  ".join(str(c).ljust(w[i]) for i, c in enumerate(r)))
 computed = sum(1 for r in rows if r[-1] == "computed")
-print(f"\n{len(RESULTS)} swaps, {len(rows)} legs: {computed} computed and final, {len(rows) - computed} waiting on an owner decision")
+print(f"\n{len(RESULTS)} swaps, {len(rows)} legs: {computed} with a reference and total cost, {len(rows) - computed} not judged")
 
 
 def clean(o):
@@ -358,7 +391,7 @@ expected = {
         "made_by": "notebooks/handcheck.ipynb",
         "tolerance_pct_points": "0.01",
         "units": "fill and reference prices in quote token per base token; fee_pct and total_cost_pct in percent (1.28 means 1.28%)",
-        "note": "Legs with status other than 'computed' have no expected reference or cost yet: they wait on the owner's decisions listed in the notebook.",
+        "note": "A leg with status 'not judged: ...' has null reference and cost; the engine must return the same nulls and reason.",
     },
     "swaps": clean(list(RESULTS.values())),
 }
@@ -378,7 +411,7 @@ def build():
         cells.append(nbformat.v4.new_code_cell(f"audit_swap(SPEC['swaps'][{swaps.index(sw)}])"))
     cells.append(nbformat.v4.new_markdown_cell("## Summary and expected values"))
     cells.append(nbformat.v4.new_code_cell(SUMMARY.strip()))
-    cells.append(nbformat.v4.new_markdown_cell((HERE / "handcheck_open_questions.md").read_text().strip()))
+    cells.append(nbformat.v4.new_markdown_cell((HERE / "handcheck_decisions.md").read_text().strip()))
     nb.cells = cells
     NotebookClient(nb, timeout=600, kernel_name="python3", resources={"metadata": {"path": str(HERE)}}).execute()
     nbformat.write(nb, HERE / "handcheck.ipynb")

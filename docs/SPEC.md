@@ -128,7 +128,7 @@ Working in the pool's own quote token avoids a second source of error. USD is us
 Use the first rule in this list that applies.
 
 1. **Prior trade.** The most recent trade in the same pool from an earlier block, no more than 60 seconds old. Remove the pool fee from its price, because a buy fills above the pool's mid price and a sell below it.
-2. **Second-level candle.** The close of the last 1-second candle that ended before the trade's timestamp.
+2. **Second-level candle.** The close of the last 1-second candle that ended before the trade's timestamp, **no more than 60 seconds old** (`T − candle start ≤ 60`).
 3. **Minute candle.** The close of the previous 1-minute candle. Swaps that fall to this rule are marked low confidence.
 
 **Removing the fee from a prior trade (decided 4 Dec 2026).** The fee is taken from the input token. With the prior trade's fill price `p` (quote per base) and the pool fee `f` as a fraction:
@@ -139,6 +139,20 @@ Use the first rule in this list that applies.
 This convention was checked against real trades on 4 Dec 2026 in two Orca pools (fees 0.04% and 0.16%): removing the fee this way closed the gap between small buys and sells in the same block to within 0.0005%. `notebooks/fee_convention_check.py` is kept as a permanent check. In Phase 5 it is rerun on at least 5 pools and 50 blocks from collected data; if it fails there, work stops and the owner is told.
 
 Prefer a small prior trade. A large one has moved the price, so its average fill sits away from the price it left behind. If the nearest prior trade is more than 10 times the pool's median trade size, step back to the one before it. **The median trade size is taken over the same 6-hour window before the swap that the impact fit uses (4.4). Keep stepping back while the candidate is still within 60 seconds of the swap; if none qualifies, fall to the second-level candle (rule 2).**
+
+**Window edges (decided 4 Dec 2026).** With `T` the swap's timestamp, the 6-hour window holds trades in blocks before the swap's block with a timestamp at or after `T − 21600`. A prior trade, or a 1-second candle, qualifies when `T − t ≤ 60`.
+
+**Several trades in the nearest block (decided 4 Dec 2026).** The API gives no order inside a block. When the nearest earlier block holds two or more normal-sized trades (not over 10 times the median), remove the fee from each as above:
+
+- If the resulting pool prices are within 0.05% of each other (`(max − min) ÷ min ≤ 0.0005`), the reference is their median. No RPC call is made.
+- If the spread is wider, fetch the transaction order of that block from the Solana RPC (`getBlock` with `transactionDetails: "signatures"` and `rewards: false`: signatures only, no transaction bodies) and use the normal-sized trade that comes last in the block. CoinGecko's `block_number` is the slot; tested on 4 Dec 2026 on three blocks: one call per block, 0.3 to 1.3 seconds, 39 to 100 KB (`tests/fixtures/onchain/block-order-handcheck.json`).
+- If the RPC lookup fails, use the median, cap the leg at medium confidence, and record the spread.
+
+If exactly one trade in the block is normal-sized, it is the prior trade whatever the order.
+
+**Candle closes (decided 4 Dec 2026).** A candle close is a trade's fill price with the fee still in it, and the candle does not say whether that trade was a buy or a sell. It is used as it is, with no fee adjustment, and the pool fee is recorded as the uncertainty on that reference. A second-level candle reference is medium confidence at most, and low if the pool fee is above 0.30%.
+
+**Stale price (decided 4 Dec 2026).** If no prior trade qualifies and the last 1-second candle with a trade is more than 60 seconds old, the price is stale: the leg is low confidence, shown as "Not judged: no recent price", with nulls for reference and cost.
 
 Never use the candle that contains the trade itself. In a thin pool the trader's own swap sets that candle's high or low.
 
@@ -168,6 +182,11 @@ c_{total} = f + i_{expected} + u
 2. The fee tier parsed from the pool name (for example "SOL / USDC 0.01%").
 3. An on-chain read of the pool account through the Solana RPC, for **Orca Whirlpool** and **Raydium CLMM** pools.
 4. A per-DEX default from a table in the repo, **only for DEXes whose fee is truly fixed** for every pool. A DEX with per-pool fee tiers never gets a default.
+
+**Raydium (decided 4 Dec 2026).** CoinGecko's dex id `raydium` covers two programs, so one on-chain read of the pool account tells them apart by its owning program:
+
+- **AMM v4** (`675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8`): 0.25%, `feeSource: 'program-fixed'`, no confidence penalty. Verified 4 Dec 2026 from Raydium's documentation, https://docs.raydium.io/products/amm-v4/fees.md ("Gross trade fee on AMM-path swaps: 0.25% of input volume"; AMM v4 has no `AmmConfig` account, and fees are stored on each pool's `AmmInfo.fees` and fixed at pool creation), and from the program source, https://github.com/raydium-io/raydium-amm/blob/master/program/src/state.rs (`Fees::initialize`: `swap_fee_numerator = 25`, `swap_fee_denominator = 10000`). Three AMM v4 pools read on chain all hold 25/10000 (`tests/fixtures/onchain/raydium-amm-v4-fees.json`). Caveat from the same docs page: an admin `SetParams` instruction could in principle change a pool's fee, though Raydium states it has not done so for any live pool.
+- **CPMM** (`CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C`): the fee is set per `AmmConfig` and must be read per pool. With no reading, the leg is "Not judged: pool fee unknown".
 5. Otherwise the fee is unknown and the leg is low confidence (4.6).
 
 **Effect of the fee source on confidence (decided 4 Dec 2026).**
@@ -177,6 +196,8 @@ c_{total} = f + i_{expected} + u
 - A DEX where the fee varies per pool (Orca, Raydium CLMM, Meteora) and no fee could be read: the leg is **low confidence**, shown as "Not judged: pool fee unknown". A default is never applied there.
 
 **Meteora dynamic-fee pools** use the pool's base fee, read on chain. The real fee can only be higher, so it is shown as "at least" that value, and the leg's confidence is capped at medium.
+
+**Orca adaptive-fee pools (decided 4 Dec 2026)** follow the same rule. A Whirlpool whose `fee_tier_index_seed` (u16 at byte 43) differs from its `tick_spacing` (u16 at byte 41) has adaptive fees, and its `fee_rate` is only the base fee: shown as "at least", medium confidence at most.
 
 The on-chain readers are timeboxed to one day of work. The Orca Whirlpool and Raydium CLMM readers were finished on 4 Dec 2026 (`scripts/probe-onchain-fee.mjs`, fixtures in `tests/fixtures/onchain/`). If the Meteora base-fee reader is not done within its timebox, Meteora swaps fall under "no fee could be read" above: low confidence, "Not judged: pool fee unknown". Section 13 records the outcome.
 
@@ -216,10 +237,10 @@ Require at least 10 peers. If there are fewer, widen the window to **2 hours bef
 | Level | Conditions | Treatment |
 | --- | --- | --- |
 | High | Reference from a prior trade no more than 15 seconds old, and impact fitted from 20 or more trades | Counted in all totals |
-| Medium | Reference up to 60 seconds old or from a second-level candle, or impact from the fallback | Counted in totals, shown with a marker |
-| Low | Reference from a minute candle, or pool fee unknown, or no impact estimate (4.4), or fewer than 5 trades in the pool in the 60 minutes before the swap (not the clock hour) | Shown in the table, excluded from totals and grades |
+| Medium | Reference up to 60 seconds old or from a second-level candle, or impact from the fallback, or the median of a block whose order could not be fetched (4.2) | Counted in totals, shown with a marker |
+| Low | Reference from a minute candle, or a second-level candle in a pool with a fee above 0.30%, or no recent price (4.2), or pool fee unknown, or no impact estimate (4.4), or fewer than 5 trades in the pool in the 60 minutes before the swap (not the clock hour) | Shown in the table, excluded from totals and grades |
 
-Caps: a Meteora base fee ("at least"), a per-DEX default fee ("fee estimated") and the constant-product fallback each cap a leg at medium. A pool whose fee varies per pool and could not be read is low ("Not judged: pool fee unknown"); see "Effect of the fee source on confidence" in 4.4.
+Caps: a Meteora or Orca adaptive base fee ("at least"), a per-DEX default fee ("fee estimated") and the constant-product fallback each cap a leg at medium. A pool whose fee varies per pool and could not be read is low ("Not judged: pool fee unknown"); see "Effect of the fee source on confidence" in 4.4.
 
 ### 4.7 Grade
 
@@ -235,7 +256,7 @@ Grades are set on the unexplained remainder, so a large trade in a thin pool is 
 
 Read the bands as A ≤ 0.10 < B ≤ 0.50 < C ≤ 1.00 < D ≤ 2.50 < F. A negative unexplained cost is an A.
 
-**Routed swaps.** Each leg keeps its own grade. A swap's percentage is its summed leg cost in USD divided by the swap's input value in USD. A swap gets a grade only when every leg is judged; otherwise it reads "Partly judged". Wallet totals are summed per leg.
+**Routed swaps.** Each leg keeps its own grade. A swap's percentage is its summed leg cost in USD divided by the swap's input value in USD. **(Decided 4 Dec 2026.)** A leg's cost in USD is its total cost % × its `volume_in_usd`. The swap's input is the sum of `volume_in_usd` over the legs whose input token is not produced by another leg of the same transaction: legs of a split route add up, and a two-hop route counts only its first hop. A swap gets a grade only when every leg is judged; otherwise it reads "Partly judged". Wallet totals are summed per leg.
 
 These cut-offs are provisional until Phase 5. Once the collector has a few thousand trades, reset them to the quartiles of the real distribution and state on the Method page that this was done.
 
@@ -440,14 +461,16 @@ interface AuditedLeg {
   fillPrice: number;            // in quote token
   reference: {
     price: number;              // in quote token
-    source: 'prior_trade' | 'second_candle' | 'minute_candle';
+    source: 'prior_trade' | 'prior_block_median' | 'second_candle' | 'minute_candle';
+    spreadPct?: number;         // the block's spread, when the median of several trades is used
+    uncertaintyPct?: number;    // for a candle close: the pool fee (4.2)
     ageSeconds: number;
     txHash?: string;            // the prior trade, when used
   };
   totalCostPct: number;
   feePct: number | null;
-  feeSource: 'pool' | 'name' | 'onchain' | 'default' | 'unknown';
-  feeIsLowerBound: boolean;     // true for a Meteora dynamic-fee pool's base fee ("at least")
+  feeSource: 'pool' | 'name' | 'onchain' | 'program-fixed' | 'default' | 'unknown';
+  feeIsLowerBound: boolean;     // true for a Meteora dynamic-fee or Orca adaptive-fee pool's base fee ("at least")
   expectedImpactPct: number | null;
   impactSource: 'fit' | 'constant_product' | 'none';
   unexplainedPct: number | null;

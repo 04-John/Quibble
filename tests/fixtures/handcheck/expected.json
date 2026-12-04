@@ -4,7 +4,7 @@
   "made_by": "notebooks/handcheck.ipynb",
   "tolerance_pct_points": "0.01",
   "units": "fill and reference prices in quote token per base token; fee_pct and total_cost_pct in percent (1.28 means 1.28%)",
-  "note": "Legs with status other than 'computed' have no expected reference or cost yet: they wait on the owner's decisions listed in the notebook."
+  "note": "A leg with status 'not judged: ...' has null reference and cost; the engine must return the same nulls and reason."
  },
  "swaps": [
   {
@@ -35,7 +35,8 @@
       "prior_side": "buy"
      },
      "total_cost_pct": "0.045041707268486607616249179983771154437975753342703",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     },
     {
      "trade_id": "solana_477438043_p216Ji6Fd7gtaqufGiaoQU2LvWiMU2Z3G9mfmDkcMrsbMcQBzGV42K23XZ5JTVmXXR4we1SJG5ax2LUUGvYXtDh_24_1796401077",
@@ -50,12 +51,27 @@
      "fee_pct": "0.1600",
      "fee_source": "onchain",
      "median_size_usd": "287.77275616279620579798676732758064431",
-     "status": "pending: several eligible trades in the nearest block",
-     "pending_block": 477438029
+     "reference": {
+      "price": "14.052137088783704500589087809119124432151407241224",
+      "source": "prior_block_median",
+      "age_seconds": 3,
+      "block": 477438029,
+      "trade_ids": [
+       "solana_477438029_4ZD8kfj67dFaU4ezwCRZdqcJGEUNWZ79Yfcqia8VTtuv7GuwJ4mSiU8RZmduH3baf7vLNPtD8Sbv2hXWYez7Qctz_20_1796401076",
+       "solana_477438029_4rLU8ZDUYuPATgYqCCjpho3KGiNE9HbzwxEs2dHbMQQwwLmu4hrofzPHFTuHCJySCoXj7GJt9K69uh4Ksq3r1Gew_20_1796401076"
+      ],
+      "spread_pct": "0.0082264960499500544968160460517264081196078787359423"
+     },
+     "total_cost_pct": "0.20907658737989259917358825900550701045815067331340",
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ],
    "swap": {
-    "status": "pending: a leg waits on an owner decision"
+    "status": "computed",
+    "total_cost_usd": "3.4468856881934950069967815360889373239600007257768",
+    "input_usd": "1356.4098928661998238074648009296349216533597475974",
+    "swap_cost_pct": "0.25411829464837925160825841310520018381425317848808"
    }
   },
   {
@@ -86,7 +102,8 @@
       "prior_side": "buy"
      },
      "total_cost_pct": "0.045865743530370642560517622782581641168974683548316",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     },
     {
      "trade_id": "solana_477438046_1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj_13_1796401077",
@@ -111,11 +128,12 @@
       "prior_side": "buy"
      },
      "total_cost_pct": "0.16142108092240458371639186860225192899515635638528",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ],
    "swap": {
-    "status": "pending owner confirmation of the definition",
+    "status": "computed",
     "total_cost_usd": "0.20718201914142678069659882561967564601577389108801",
     "input_usd": "99.949439472757072085450206698999773983",
     "swap_cost_pct": "0.20728682445277522627690949138483357016413103993359"
@@ -137,7 +155,7 @@
      "size_usd": "57.0402476854245261784288562710251506126585639193594",
      "fill_price": "0.99964770033486734797021523949852185367093423256573",
      "fee_pct": "0.0100",
-     "fee_source": "onchain_base_fee",
+     "fee_source": "onchain",
      "median_size_usd": "9.971758413208372115788563634718226748469948172192",
      "reference": {
       "price": "0.99974763096501186306192444462739643961212037784319",
@@ -149,7 +167,9 @@
       "prior_side": "sell"
      },
      "total_cost_pct": "0.0099955855907411858506775699907733096564903833148810",
-     "status": "computed with the base fee; pending owner decision on adaptive-fee pools"
+     "status": "computed",
+     "fee_is_lower_bound": true,
+     "confidence_note": "medium at most: Orca adaptive-fee pool, fee shown as 'at least' (SPEC 4.4)"
     },
     {
      "trade_id": "solana_477437570_5jysp6FvdQ1wwHH48zkuomGp1m6ikuumHbMjBRFXn2sAkPBEDkfmA7StT4miVEazCeyz5Ypdm3CUkTq3SzEvGdLW_26_1796400974",
@@ -164,8 +184,20 @@
      "fee_pct": "0.0200",
      "fee_source": "onchain",
      "median_size_usd": "24.082901259704408227050428213786534096",
-     "status": "pending: several eligible trades in the nearest block",
-     "pending_block": 477437569
+     "reference": {
+      "price": "64.46587067291566126393212946794502944659468708550",
+      "source": "prior_block_median",
+      "age_seconds": 0,
+      "block": 477437569,
+      "trade_ids": [
+       "solana_477437569_4AukNSu1nuKSGECpVSs4LJuyv2P4VZMk6SA9Msf2vceq55Wr3v85L23ShhAr9V1sWcQfRCorZ1U1VvWFox18edP4_25_1796400975",
+       "solana_477437569_3xUxpsaS3fccibiwvssbcY4xGENZ7AVWtMuVoRi4SwEBxXz2xJ15MorLQKvC4AuLQbQfrRo5qJm3V34AuKT83nPt_20_1796400975"
+      ],
+      "spread_pct": "0.014620776455750940170327868361341291565651236879849"
+     },
+     "total_cost_pct": "0.014113044642396199347242163664267393730575528926180",
+     "status": "computed",
+     "fee_is_lower_bound": false
     },
     {
      "trade_id": "solana_477437570_5jysp6FvdQ1wwHH48zkuomGp1m6ikuumHbMjBRFXn2sAkPBEDkfmA7StT4miVEazCeyz5Ypdm3CUkTq3SzEvGdLW_29_1796400974",
@@ -190,11 +222,15 @@
       "prior_side": "sell"
      },
      "total_cost_pct": "0.036028317736175891203131529480381673052809584046261",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ],
    "swap": {
-    "status": "pending: a leg waits on an owner decision"
+    "status": "computed",
+    "total_cost_usd": "0.051868998524692082371656505837536809591400086796637",
+    "input_usd": "57.040247685424526178428856271025150612658563919359",
+    "swap_cost_pct": "0.090934034527248640908468734858658707323042502779228"
    }
   },
   {
@@ -225,7 +261,8 @@
       "prior_side": "sell"
      },
      "total_cost_pct": "0.15640743449909093085092204571543411408340166286271",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     },
     {
      "trade_id": "solana_477437754_3hbshz1nY4n4pdoPrbmwKi3cRpMHqEPMTtzs2Z8aBwjaTZ4saCShFUgL5qWiAsCSFM8pCVuT78u6N9RpSogEu1Cv_14_1796401013",
@@ -250,11 +287,12 @@
       "prior_side": "buy"
      },
      "total_cost_pct": "0.0087874484890515831583596369422793509996908789951608",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ],
    "swap": {
-    "status": "pending owner confirmation of the definition",
+    "status": "computed",
     "total_cost_usd": "0.015170903363668786777665312438138329552292530379232",
     "input_usd": "9.183640007032019023228063346054908804446585833052",
     "swap_cost_pct": "0.16519488298814251408526239090010033765049324175756"
@@ -288,7 +326,8 @@
       "prior_side": "sell"
      },
      "total_cost_pct": "0.040373129134087446238529491951631448439991794003739",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   },
@@ -320,7 +359,8 @@
       "prior_side": "buy"
      },
      "total_cost_pct": "0.060748953384785423834660776211525794192076840943978",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   },
@@ -352,7 +392,8 @@
       "prior_side": "buy"
      },
      "total_cost_pct": "0.055871923815968058868826000694521840812220723031964",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   },
@@ -384,7 +425,8 @@
       "prior_side": "sell"
      },
      "total_cost_pct": "-0.0061046277781659522520452455302330480898115002319964",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   },
@@ -416,7 +458,8 @@
       "prior_side": "sell"
      },
      "total_cost_pct": "0.037747168897366012538319529084635434999160956495021",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   },
@@ -448,7 +491,8 @@
       "prior_side": "sell"
      },
      "total_cost_pct": "0.021248504726137881886990859902506271470220986986942",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   },
@@ -480,7 +524,8 @@
       "prior_side": "buy"
      },
      "total_cost_pct": "0.16905423857209663105880793483189653781380471770361",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   },
@@ -512,7 +557,8 @@
       "prior_side": "buy"
      },
      "total_cost_pct": "0.062803021912964851903539866313547989037300391607681",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   },
@@ -544,7 +590,8 @@
       "prior_side": "buy"
      },
      "total_cost_pct": "0.056117095790384291255276929487197649000501678422241",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   },
@@ -566,7 +613,10 @@
      "fee_pct": "0.0500",
      "fee_source": "onchain",
      "median_size_usd": "348.7031699084832253548344",
-     "status": "pending: falls to the second-level candle"
+     "reference": null,
+     "total_cost_pct": null,
+     "status": "not judged: no recent price",
+     "confidence_note": "low"
     }
    ]
   },
@@ -586,7 +636,7 @@
      "size_usd": "25.20743000875890419732759496553355670952709716758246",
      "fill_price": "0.99964760138390626141209735638286908234534563957648",
      "fee_pct": "0.0100",
-     "fee_source": "onchain_base_fee",
+     "fee_source": "onchain",
      "median_size_usd": "9.971512629081772568953041291262477585225507898",
      "reference": {
       "price": "0.99974683310468221478538083792460246555623768081024",
@@ -598,7 +648,9 @@
       "prior_side": "sell"
      },
      "total_cost_pct": "0.0099256849324335840595347236642067251736990913695335",
-     "status": "computed with the base fee; pending owner decision on adaptive-fee pools"
+     "status": "computed",
+     "fee_is_lower_bound": true,
+     "confidence_note": "medium at most: Orca adaptive-fee pool, fee shown as 'at least' (SPEC 4.4)"
     }
    ]
   },
@@ -630,7 +682,8 @@
       "prior_side": "sell"
      },
      "total_cost_pct": "-0.090788040344915500111913983432913860486054426670342",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   },
@@ -662,7 +715,8 @@
       "prior_side": "sell"
      },
      "total_cost_pct": "0.083831311549068080075682871403782525303650688359219",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   },
@@ -694,7 +748,8 @@
       "prior_side": "buy"
      },
      "total_cost_pct": "0.053315301241196660787668434548554135039695852984885",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   },
@@ -716,8 +771,20 @@
      "fee_pct": "0.0400",
      "fee_source": "onchain",
      "median_size_usd": "300.20318105749989173896767408099863944722117045564",
-     "status": "pending: several eligible trades in the nearest block",
-     "pending_block": 477437765
+     "reference": {
+      "price": "51249.98623251892164523108416708205539271879957786",
+      "source": "prior_block_median",
+      "age_seconds": 10,
+      "block": 477437765,
+      "trade_ids": [
+       "solana_477437765_WG7deT95XMtJzrM3ADeR5tya4ARtJuu58FSrJbabYZaAhaYyHjfWz2ghLMtcErbdDhAGU9xSLSSK86tw5jwCoQ4_30_1796401020",
+       "solana_477437765_39wN6x9X77qWqSNp2irA7M1fXpsidAmJ9PbztHinLcDsGG53PJGDEVVdqn6xgWEMVjPBK7fiMdfQ7HjY3wWZ466Q_40_1796401021"
+      ],
+      "spread_pct": "0.0041524111125046290867143724139346852949675228436392"
+     },
+     "total_cost_pct": "0.048182442514061476023861143454393092165724479192311",
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   },
@@ -749,7 +816,8 @@
       "prior_side": "sell"
      },
      "total_cost_pct": "0.32432281737110029841469541128059650661949794838850",
-     "status": "computed"
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   }
