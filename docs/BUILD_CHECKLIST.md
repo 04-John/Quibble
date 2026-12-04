@@ -7,7 +7,7 @@ Order matters: finish each phase before starting the next.
 ## Phase 0: before any code
 
 - [x] Analyst API key requested through the hackathon form (closes 12 Dec 2026, 23:59 UTC)
-- [ ] Name is quibble; domain and X handle checked and secured
+- [ ] Name is quibble; domain and X handle checked and secured (owner to do)
 - [x] New public GitHub repo created, first commit dated on or after 1 Dec 2026 (github.com/04-John/Quibble; first commit 3 Dec 2026)
 - [x] `.env.local` created locally; `.env.example` holds names only
 - [x] Secret scanner (gitleaks) running in pre-commit
