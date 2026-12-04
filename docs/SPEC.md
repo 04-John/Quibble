@@ -76,9 +76,9 @@ The user is an active Solana trader who swaps long-tail tokens and wants to know
 
 1. **Home (`/`).** A search box for a wallet address, a connect-wallet button, three sample wallets, and the headline index figure with a link to the index.
 2. **Wallet report (`/wallet/[address]`).** A summary strip, a cost-over-time chart, a DEX comparison, and the swap table. Each row expands to show the evidence.
-3. **Swap detail (inside the expanded row).** The reference trade, the fee, the expected impact, the unexplained remainder, the peer ranking, and links to the transaction on Solscan.
+3. **Swap evidence (`/wallet/[address]/swap/[signature]`).** Its own page, per the DESIGN.md screen map. The reference trade, the fee, the expected impact, the unexplained remainder, the peer ranking, and links to the transaction on Solscan.
 4. **Index (`/index`).** Median unexplained cost by DEX, by liquidity tier and by trade size, plus a table of tracked tokens.
-5. **Token page (`/token/[mint]`).** That token's top pools, recent execution cost by size, and the pre-trade check.
+5. **Pre-trade check (`/check` to pick a token, `/check/[mint]` for the result).** That token's top pools, recent execution cost by size, and the pre-trade check. Routes follow the DESIGN.md screen map (decided 4 Dec 2026).
 6. **Method (`/method`).** How every number is calculated, in plain words, with one worked example.
 
 ### What the summary strip shows
@@ -131,7 +131,14 @@ Use the first rule in this list that applies.
 2. **Second-level candle.** The close of the last 1-second candle that ended before the trade's timestamp.
 3. **Minute candle.** The close of the previous 1-minute candle. Swaps that fall to this rule are marked low confidence.
 
-Prefer a small prior trade. A large one has moved the price, so its average fill sits away from the price it left behind. If the nearest prior trade is more than 10 times the pool's median trade size, step back to the one before it.
+**Removing the fee from a prior trade (decided 4 Dec 2026).** The fee is taken from the input token. With the prior trade's fill price `p` (quote per base) and the pool fee `f` as a fraction:
+
+- after a **buy** (quote in, base out), pool price = `p × (1 − f)`;
+- after a **sell** (base in, quote out), pool price = `p ÷ (1 − f)`.
+
+This convention is checked against real fixtures before it is coded (see `notebooks/`).
+
+Prefer a small prior trade. A large one has moved the price, so its average fill sits away from the price it left behind. If the nearest prior trade is more than 10 times the pool's median trade size, step back to the one before it. **The median trade size is taken over the same 6-hour window before the swap that the impact fit uses (4.4). Keep stepping back while the candidate is still within 60 seconds of the swap; if none qualifies, fall to the second-level candle (rule 2).**
 
 Never use the candle that contains the trade itself. In a thin pool the trader's own swap sets that candle's high or low.
 
@@ -151,9 +158,23 @@ c_{total} = f + i_{expected} + u
 
 | Part | Meaning | How it is obtained |
 | --- | --- | --- |
-| f, pool fee | The fee every trader in that pool pays | `pool_fee_percentage` from the pool record; if empty, the fee tier in the pool name; if neither, a per-DEX default table kept in the repo |
+| f, pool fee | The fee every trader in that pool pays | In the order set out under "Pool fee source" below |
 | i, expected impact | The price move this size should cause in this pool | Fitted from the pool's own recent trades (below) |
 | u, unexplained | What remains after fee and expected impact | Calculated |
+
+**Pool fee source (decided 4 Dec 2026).** On 3 Dec, `pool_fee_percentage` was empty for 35 of 37 sampled Solana pools (section 13), so the fee is found in this order:
+
+1. `pool_fee_percentage` from the CoinGecko pool record.
+2. The fee tier parsed from the pool name (for example "SOL / USDC 0.01%").
+3. An on-chain read of the pool account through the Solana RPC, for **Orca Whirlpool** and **Raydium CLMM** pools.
+4. A per-DEX default from a table in the repo, **only for DEXes whose fee is truly fixed** for every pool. A DEX with per-pool fee tiers never gets a default.
+5. Otherwise the fee is unknown and the leg is low confidence (4.6).
+
+**Meteora dynamic-fee pools** use the pool's base fee, read on chain. The real fee can only be higher, so it is shown as "at least" that value, and the leg's confidence is capped at medium.
+
+The on-chain readers are timeboxed to one day of work. If they are not done by then, fall back to option (b): those pools take the per-DEX default, and their confidence is lowered. The exact level is to be set by the owner if the fallback is used. Section 13 records the outcome.
+
+`feeSource` (7.5) gains the value `'onchain'`, and a leg carries `feeIsLowerBound: true` when its fee is a Meteora base fee.
 
 **Fitting expected impact.** Take the pool's trades from the 6 hours before the swap. For each, compute its own total cost against its own reference price. Fit a straight line of cost against size, with the intercept fixed at the fee:
 
@@ -163,7 +184,9 @@ c_j = f + k \cdot size_j
 
 Use a robust fit (the median of the per-trade slopes) so a few sandwiched trades do not bend the line. The trader's expected impact is then k times their size. Require at least 20 trades for the fit; with fewer, mark the swap medium confidence and use the constant-product estimate below.
 
-**Constant-product fallback.** For a standard two-token pool, the average price impact of a trade equals its input amount divided by the pool's reserve of that input token. This needs the reserve at the time of the trade, which the API gives only for the present. Use it for recent swaps only, and label it an estimate.
+**Constant-product fallback.** For a standard two-token pool, the average price impact of a trade equals its input amount divided by the pool's reserve of that input token. This needs the reserve at the time of the trade, which the API gives only for the present. **It applies only to constant-product pools, and only when the reserve snapshot is under 1 hour older than the swap.** It is labelled an estimate and caps the leg at medium confidence. It is never used for concentrated-liquidity pools.
+
+**No impact estimate.** When there are fewer than 20 trades for the fit and the constant-product fallback does not apply, the leg is low confidence. `expectedImpactPct`, `unexplainedPct` and `unexplainedUsd` are null; total cost and fee are still shown.
 
 The fitted line is preferred because it works for every pool type, including concentrated-liquidity pools where the simple reserve formula is wrong.
 
@@ -178,7 +201,9 @@ The peer group for a leg is every other trade that matches all four conditions:
 
 Compute the total cost of each peer the same way. The trader's **peer rank** is the share of peers with a lower cost. A rank of 80 means 80% of comparable trades executed better.
 
-Require at least 10 peers. If there are fewer, widen the window to 2 hours. If there are still fewer, show "no peer group" for that swap and leave it out of the wallet's overall rank.
+Require at least 10 peers. If there are fewer, widen the window to **2 hours before or after (±2 hours)**. If there are still fewer, show "no peer group" for that swap and leave it out of the wallet's overall rank.
+
+**Wallet peer rank.** The median of the per-leg ranks, over judged legs that have a peer group. It is always shown with the number of legs it covers.
 
 ### 4.6 Confidence
 
@@ -186,7 +211,9 @@ Require at least 10 peers. If there are fewer, widen the window to 2 hours. If t
 | --- | --- | --- |
 | High | Reference from a prior trade no more than 15 seconds old, and impact fitted from 20 or more trades | Counted in all totals |
 | Medium | Reference up to 60 seconds old or from a second-level candle, or impact from the fallback | Counted in totals, shown with a marker |
-| Low | Reference from a minute candle, or pool fee unknown, or fewer than 5 trades in the pool that hour | Shown in the table, excluded from totals and grades |
+| Low | Reference from a minute candle, or pool fee unknown, or no impact estimate (4.4), or fewer than 5 trades in the pool in the 60 minutes before the swap (not the clock hour) | Shown in the table, excluded from totals and grades |
+
+Caps: a Meteora base fee ("at least") and the constant-product fallback each cap a leg at medium.
 
 ### 4.7 Grade
 
@@ -200,7 +227,11 @@ Grades are set on the unexplained remainder, so a large trade in a thin pool is 
 | D | 1.01% to 2.50% |
 | F | above 2.50% |
 
-These cut-offs are provisional. Once the collector has a few thousand trades, reset them to the quartiles of the real distribution and state on the Method page that this was done.
+Read the bands as A ≤ 0.10 < B ≤ 0.50 < C ≤ 1.00 < D ≤ 2.50 < F. A negative unexplained cost is an A.
+
+**Routed swaps.** Each leg keeps its own grade. A swap's percentage is its summed leg cost in USD divided by the swap's input value in USD. A swap gets a grade only when every leg is judged; otherwise it reads "Partly judged". Wallet totals are summed per leg.
+
+These cut-offs are provisional until Phase 5. Once the collector has a few thousand trades, reset them to the quartiles of the real distribution and state on the Method page that this was done.
 
 ### 4.8 Probable sandwich (stretch)
 
@@ -224,7 +255,7 @@ Both reuse the pieces above; neither needs new maths.
 - A prior trade's price is an approximation of the pool's mid price, not the mid price itself.
 - The fitted impact line assumes cost grows in proportion to size, which is a simplification for concentrated-liquidity pools.
 - A routed swap is judged leg by leg. The audit does not judge whether the route itself was the best one, except through the best-pool comparison.
-- Priority fees and tips are reported separately and are not part of the unexplained cost.
+- Priority fees and tips are reported separately and are not part of the unexplained cost. They are not fetched during the audit. When a user opens a swap's evidence page, one Solana RPC call fetches that transaction's priority fee and tip, shown on their own. The Method page states that network fees are outside the unexplained cost.
 
 ## 5. Data sources and endpoints
 
@@ -305,19 +336,28 @@ The backend is TypeScript throughout: Next.js route handlers for the API, a sche
 
 ### 7.1 Repository layout
 
+Page routes follow the DESIGN.md screen map (decided 4 Dec 2026); screen numbers are given beside each.
+
 ```text
 /src
   app/
-    page.tsx                     Home
-    wallet/[address]/page.tsx    Wallet report
-    token/[mint]/page.tsx        Token page and pre-trade check
-    index/page.tsx               Execution index
-    method/page.tsx              Method
+    page.tsx                     Home (01)
+    wallet/[address]/page.tsx    Wallet report (05), with audit progress (04), empty (16) and error (17) states
+    wallet/[address]/swap/[signature]/page.tsx   Swap evidence (06, 07)
+    r/[address]/page.tsx         Shared report card (09)
+    index/page.tsx               Execution index (10)
+    check/page.tsx               Pre-trade check, pick a token (11)
+    check/[mint]/page.tsx        Pre-trade check, result (12)
+    method/page.tsx              Method (14)
+    method/validation/page.tsx   Validation results (15)
+    not-found.tsx                Page not found (19)
     api/
       audit/route.ts             Wallet audit
       pretrade/route.ts          Pre-trade check
       index/route.ts             Index aggregates
       collect/route.ts           Collector entry point (called by cron)
+      health/route.ts            Collector's last successful run
+      swap-fees/route.ts         Priority fee and tip for one transaction, fetched when its evidence page opens
       actions/report/route.ts    Blink for the report card
   engine/
     reference.ts                 Reference price rules
@@ -357,7 +397,8 @@ Index `trades` on pool address plus timestamp, since nearly every query is "trad
 ### 7.3 Collector
 
 - **What it tracks.** A fixed list of about 150 Solana pools, chosen once with the megafilter endpoint: spread across the main DEXes and across three liquidity tiers. Keep the list in the repo so the index is reproducible.
-- **How it runs.** A cron job calls `/api/collect` every 5 minutes with a secret header. Each run works through as many pools as fit in 50 seconds, oldest-fetched first.
+- **How pools are chosen (decided 4 Dec 2026).** Reserve figures are unreliable (section 13), so pools are chosen by 24-hour volume and transaction count, not by reserve. A pool counts toward a liquidity tier only when it has at least a minimum number of trades; the threshold is proposed with the pool list in Phase 2.
+- **How it runs.** Until the site is deployed, the collector runs locally (`npm run collect` on a local schedule). After deployment, a cron job calls `/api/collect` every 5 minutes with a secret header. Each run works through as many pools as fit in 50 seconds, oldest-fetched first.
 - **What each pool run does.** Fetch trades by range from the pool's last stored timestamp to now, follow the cursor until empty, insert with "do nothing on conflict", and update `collector_state`.
 - **Backfill.** On first run, fetch the previous 14 days for each pool. This gives the index real depth by submission day.
 - **Hourly job.** Recompute `pool_fits` for the last 6 hours and refresh pool fee and reserve.
@@ -399,7 +440,8 @@ interface AuditedLeg {
   };
   totalCostPct: number;
   feePct: number | null;
-  feeSource: 'pool' | 'name' | 'default' | 'unknown';
+  feeSource: 'pool' | 'name' | 'onchain' | 'default' | 'unknown';
+  feeIsLowerBound: boolean;     // true for a Meteora dynamic-fee pool's base fee ("at least")
   expectedImpactPct: number | null;
   impactSource: 'fit' | 'constant_product' | 'none';
   unexplainedPct: number | null;
@@ -458,7 +500,7 @@ The interface is a dense, flat data product: Next.js App Router, TypeScript, Tai
 2. **Summary strip.** Four figures: total unexplained cost, median unexplained cost, peer rank, coverage.
 3. **Two charts side by side.** Left: unexplained cost per swap over time, as bars about zero. Right: median unexplained cost by DEX.
 4. **Swap table.** Time, pair, DEX, size, total cost, fee, expected impact, unexplained, peer rank, confidence, grade.
-5. **Expanded row.** A small stacked bar of the three cost parts, the reference trade with its age and Solscan link, the peer group size and window, and the sandwich evidence if flagged.
+5. **Swap evidence page** (a row opens `/wallet/[address]/swap/[signature]`, per DESIGN.md; it was first drawn as an expanded row). A small stacked bar of the three cost parts, the reference trade with its age and Solscan link, the peer group size and window, and the sandwich evidence if flagged.
 
 ### Rules for showing numbers
 
@@ -571,7 +613,7 @@ The numbers are validated in three ways before any interface is built: by hand, 
 ### 10.1 Hand-checked set
 
 - Pick 20 real swaps: a mix of DEXes, sizes, and liquid and thin pools, including at least three routed swaps.
-- For each, work out the reference price and total cost by hand in a notebook, from the raw trade records.
+- For each, work out the reference price and total cost by hand in a Python/Jupyter notebook under `notebooks/`, from the raw trade records, with every step shown so the owner can check the arithmetic. The notebook is separate from the TypeScript engine, so it is an independent check.
 - Save the raw API responses as fixtures and the hand results as expected values.
 - The engine must reproduce every expected value to within 0.01 percentage points. These become permanent unit tests.
 
@@ -647,7 +689,7 @@ The complimentary key ends on 31 Dec 2026. The 4th and 5th place prize is a one-
 
 ## 12. Build schedule
 
-The plan puts the maths first, the interface second and the extras last, and it submits a day early. The listing's countdown points to a deadline of 15 Dec; confirm the exact hour on the listing.
+The plan puts the maths first, the interface second and the extras last, and it submits a day early. The deadline is 15 Dec 2026, 23:59 UTC (confirmed by the owner).
 
 | Dates (Dec 2026) | Phase |
 | --- | --- |
@@ -742,9 +784,9 @@ Answers below were checked with real calls on 3 Dec 2026; the saved responses ar
 - [x] How often is `pool_fee_percentage` empty across the tracked pools?
   The tracked list is not chosen yet (Phase 2), so this was measured on a sample: the 20 busiest Solana pools from megafilter plus the 20 top SOL pools, 37 distinct (`pool-fee-sample.json`). **The fee was empty for 35 of 37.** The two that had it were Raydium CLMM pools whose name also carries the tier ("SOL / USDC 0.01%"). Every Orca, Meteora, PumpSwap, Raydium AMM and PancakeSwap pool in the sample had no fee. Megafilter and top-pools have no fee field at all. Re-measure on the tracked list in Phase 2.
 - Further finding: several "top pools" for SOL report reserves above USD 2 billion with fewer than 300 traders a day (for example `8cMgHPCdGTUxRgxtbBWss47dVK7Qeqi6F6Y4sPmDkatZ`). Reserve alone cannot be used to choose tracked pools or liquidity tiers.
-- [ ] What is the exact submission deadline hour on 15 Dec?
-- [ ] Would the organisers treat a separate index entry in the Analytics track as a different project?
-- [ ] Which scheduler will run the collector every 5 minutes on a free tier?
+- [x] What is the exact submission deadline hour on 15 Dec? **15 Dec 2026, 23:59 UTC** (owner, 4 Dec 2026).
+- [x] Would the organisers treat a separate index entry in the Analytics track as a different project? **Not pursued.** One entry only, in the Trading track (owner, 4 Dec 2026).
+- [ ] Which scheduler will run the collector every 5 minutes on a free tier? **Until deployment the collector runs locally;** the production scheduler is chosen in Phase 8.
 
 ### A note on expectations
 
