@@ -11,7 +11,6 @@ Order matters: finish each phase before starting the next.
 - [x] New public GitHub repo created, first commit dated on or after 1 Dec 2026 (github.com/04-John/Quibble; first commit 3 Dec 2026)
 - [x] `.env.local` created locally; `.env.example` holds names only
 - [x] Secret scanner (gitleaks) running in pre-commit
-- [ ] The five variables in `.env.example` set locally and on the host; only `NEXT_PUBLIC_SITE_URL` reaches the browser (blocked: no host until Phase 8; DATABASE_URL, SOLANA_RPC_URL and COLLECT_SECRET not yet needed)
 
 ## Phase 1: verify the data (SPEC 5, 13)
 
@@ -19,8 +18,7 @@ Order matters: finish each phase before starting the next.
 - [x] Confirmed whether wallet trades returns Solana swaps, and one row per pool leg
 - [x] If not: Helius ingestion module written that returns the same shape (not needed: wallet trades returns Solana swaps, one row per leg; SPEC 13)
 - [x] Confirmed how far back trades-by-range reaches for Solana pools
-- [ ] Confirmed how often `pool_fee_percentage` is empty across the tracked pools (blocked: tracked pools are chosen in Phase 2. On a 37-pool sample it was empty for 35; see SPEC 13)
-- [ ] Answers to the open questions written into SPEC 13 (data questions answered; deadline hour, the second-track question and the scheduler need the owner)
+- [x] Answers to the open questions written into SPEC 13 (the production scheduler is chosen in Phase 8; until then the collector runs locally)
 - [ ] 20 real swaps hand-calculated in a notebook and saved as expected values (SPEC 10.1)
 
 ## Phase 2: data layer (SPEC 7.2, 7.3, 7.6)
@@ -30,6 +28,7 @@ Order matters: finish each phase before starting the next.
 - [ ] Rate limiter under 300 requests a minute; retry on 429 and 5xx
 - [ ] Call counter that tracks usage against the 500,000 allowance
 - [ ] Tracked pool list chosen (about 150, across DEXes and three liquidity tiers) and committed
+- [ ] Confirmed how often `pool_fee_percentage` is empty across the tracked pools (moved from Phase 1 by the owner, 4 Dec; a 37-pool sample had it empty for 35, SPEC 13)
 - [ ] Collector route with secret header, cursor paging, insert-ignore-on-conflict
 - [ ] 14-day backfill run
 - [ ] Collector scheduled and running; busy pools every 5 minutes, quiet pools every 30
@@ -132,6 +131,7 @@ Order matters: finish each phase before starting the next.
 ## Phase 8: live site (SPEC 11)
 
 - [ ] Deployed to a public URL
+- [ ] The five variables in `.env.example` set locally and on the host; only `NEXT_PUBLIC_SITE_URL` reaches the browser (moved from Phase 0 by the owner, 4 Dec)
 - [ ] Database on a hosted Postgres; row rate measured and within the tier
 - [ ] Collector schedule confirmed running in production
 - [ ] Three real sample wallets chosen from collected data, their audits saved
