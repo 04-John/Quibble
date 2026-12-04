@@ -1,0 +1,145 @@
+{
+ "_meta": {
+  "requests": [
+   "/onchain/networks/solana/pools/2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C?include=base_token%2Cquote_token%2Cdex"
+  ],
+  "fetched_at": "2026-12-04T16:39:48.598Z",
+  "note": "Raw pool record. Real data, unedited."
+ },
+ "response": {
+  "data": {
+   "id": "solana_2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "888.8412216689067439571417182724582741995413",
+    "base_token_price_native_currency": "13.8478906142702",
+    "quote_token_price_usd": "64.192749883877423730377428782",
+    "quote_token_price_native_currency": "1.0",
+    "base_token_price_quote_token": "13.8478906143",
+    "quote_token_price_base_token": "0.07221316429",
+    "address": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+    "name": "ZEC / SOL",
+    "pool_name": "ZEC / SOL",
+    "pool_fee_percentage": null,
+    "pool_created_at": "2026-05-09T02:35:31Z",
+    "fdv_usd": "96838095.1584264",
+    "market_cap_usd": "96844955.0464677",
+    "price_change_percentage": {
+     "m5": "-0.26",
+     "m15": "-1.421",
+     "m30": "-1.055",
+     "h1": "-1.687",
+     "h6": "-4.529",
+     "h24": "-1.202"
+    },
+    "transactions": {
+     "m5": {
+      "buys": 1194,
+      "sells": 899,
+      "buyers": 595,
+      "sellers": 557,
+      "unique_traders": 771
+     },
+     "m15": {
+      "buys": 3471,
+      "sells": 2570,
+      "buyers": 1349,
+      "sellers": 1101,
+      "unique_traders": 1470
+     },
+     "m30": {
+      "buys": 3676,
+      "sells": 2714,
+      "buyers": 1402,
+      "sellers": 1121,
+      "unique_traders": 1519
+     },
+     "h1": {
+      "buys": 4015,
+      "sells": 3065,
+      "buyers": 1440,
+      "sellers": 1174,
+      "unique_traders": 1591
+     },
+     "h6": {
+      "buys": 8596,
+      "sells": 7039,
+      "buyers": 1875,
+      "sellers": 1611,
+      "unique_traders": 2203
+     },
+     "h24": {
+      "buys": 28303,
+      "sells": 30270,
+      "buyers": 3918,
+      "sellers": 4374,
+      "unique_traders": 5464
+     }
+    },
+    "volume_usd": {
+     "m5": "120698.620670392",
+     "m15": "368650.640714869",
+     "m30": "546289.159831354",
+     "h1": "862636.752367552",
+     "h6": "4910779.93018459",
+     "h24": "22364512.8611598"
+    },
+    "reserve_in_usd": "3501440.7524",
+    "locked_liquidity_percentage": "0.0"
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "orca",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  "included": [
+   {
+    "id": "solana_A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+    "type": "token",
+    "attributes": {
+     "address": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+     "name": "Zcash",
+     "symbol": "ZEC",
+     "decimals": 8,
+     "image_url": "https://coin-images.coingecko.com/coins/images/70472/large/zcash.png?1762156993",
+     "coingecko_coin_id": "omnibridge-bridged-zcash-solana"
+    }
+   },
+   {
+    "id": "solana_So11111111111111111111111111111111111111112",
+    "type": "token",
+    "attributes": {
+     "address": "So11111111111111111111111111111111111111112",
+     "name": "Wrapped SOL",
+     "symbol": "SOL",
+     "decimals": 9,
+     "image_url": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989",
+     "coingecko_coin_id": "wrapped-solana"
+    }
+   },
+   {
+    "id": "orca",
+    "type": "dex",
+    "attributes": {
+     "name": "Orca"
+    }
+   }
+  ]
+ }
+}

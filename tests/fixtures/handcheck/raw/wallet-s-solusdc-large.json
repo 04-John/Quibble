@@ -1,0 +1,41 @@
+{
+ "_meta": {
+  "requests": [
+   "/onchain/networks/solana/wallets/7dr5Lhv7jKB1iMfgiBVa7HtYp6oR6FvScsGxQumkkeEy/trades?from=1796401069&to=1796401075&per_page=300"
+  ],
+  "fetched_at": "2026-12-04T16:52:10.167Z",
+  "note": "Raw wallet trades pages. Real data, unedited."
+ },
+ "pages": [
+  {
+   "data": [
+    {
+     "id": "solana_477438040_4RvXyjt92rQbubsFVeHDPrR1Lg1ShWJ8hi8mSAki8x5DBELJ3YkrNEdNDbANhRpJEWxTe7BS5Rf9DHsksrfHW1GT_20_1796401077",
+     "type": "trade",
+     "attributes": {
+      "pool_address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "pool_dex": "orca",
+      "block_number": 477438040,
+      "block_timestamp": "2026-12-04T16:17:52Z",
+      "tx_hash": "4RvXyjt92rQbubsFVeHDPrR1Lg1ShWJ8hi8mSAki8x5DBELJ3YkrNEdNDbANhRpJEWxTe7BS5Rf9DHsksrfHW1GT",
+      "tx_from_address": "7dr5Lhv7jKB1iMfgiBVa7HtYp6oR6FvScsGxQumkkeEy",
+      "kind": "buy",
+      "from_token_address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "to_token_address": "So11111111111111111111111111111111111111112",
+      "from_token_amount": "4689.557802",
+      "to_token_amount": "72.568655533",
+      "price_from_in_usd": "0.99977647099919023303263250584052155091605011",
+      "price_to_in_usd": "64.607915296132462002884677631",
+      "price_from_in_currency_token": "0.0154745199007998",
+      "price_to_in_currency_token": "1.0",
+      "volume_in_usd": "4688.50954983027929300037988836322840684750304037345822",
+      "is_anomalous": false
+     }
+    }
+   ],
+   "meta": {
+    "next_cursor": null
+   }
+  }
+ ]
+}

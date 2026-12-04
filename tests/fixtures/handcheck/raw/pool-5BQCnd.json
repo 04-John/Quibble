@@ -1,0 +1,145 @@
+{
+ "_meta": {
+  "requests": [
+   "/onchain/networks/solana/pools/5BQCndqT4ZHv4PDqVX4kXD2rZNLfDb64akKd1ATrVwsz?include=base_token%2Cquote_token%2Cdex"
+  ],
+  "fetched_at": "2026-12-04T16:39:56.672Z",
+  "note": "Raw pool record. Real data, unedited."
+ },
+ "response": {
+  "data": {
+   "id": "solana_5BQCndqT4ZHv4PDqVX4kXD2rZNLfDb64akKd1ATrVwsz",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "0.0469996152283479557718079149230261900592785995",
+    "base_token_price_native_currency": "0.000726998388073543",
+    "quote_token_price_usd": "0.9999984459005733872080162508049841886689921",
+    "quote_token_price_native_currency": "0.0155718610035953",
+    "base_token_price_quote_token": "0.04668667335",
+    "quote_token_price_base_token": "21.4193886246",
+    "address": "5BQCndqT4ZHv4PDqVX4kXD2rZNLfDb64akKd1ATrVwsz",
+    "name": "STONK / USDC",
+    "pool_name": "STONK / USDC",
+    "pool_fee_percentage": null,
+    "pool_created_at": "2026-10-04T05:57:40Z",
+    "fdv_usd": "35791208.4557231",
+    "market_cap_usd": "35798069.1803604",
+    "price_change_percentage": {
+     "m5": "0.624",
+     "m15": "-0.116",
+     "m30": "-2.924",
+     "h1": "-6.415",
+     "h6": "-13.335",
+     "h24": "-17.887"
+    },
+    "transactions": {
+     "m5": {
+      "buys": 29,
+      "sells": 42,
+      "buyers": 24,
+      "sellers": 30,
+      "unique_traders": 49
+     },
+     "m15": {
+      "buys": 768,
+      "sells": 368,
+      "buyers": 176,
+      "sellers": 143,
+      "unique_traders": 256
+     },
+     "m30": {
+      "buys": 1078,
+      "sells": 547,
+      "buyers": 239,
+      "sellers": 210,
+      "unique_traders": 372
+     },
+     "h1": {
+      "buys": 2365,
+      "sells": 1107,
+      "buyers": 394,
+      "sellers": 328,
+      "unique_traders": 612
+     },
+     "h6": {
+      "buys": 6854,
+      "sells": 5325,
+      "buyers": 1240,
+      "sellers": 1187,
+      "unique_traders": 2012
+     },
+     "h24": {
+      "buys": 28351,
+      "sells": 25344,
+      "buyers": 6219,
+      "sellers": 6295,
+      "unique_traders": 9559
+     }
+    },
+    "volume_usd": {
+     "m5": "952.9453704587",
+     "m15": "17840.9605779589",
+     "m30": "24708.3359165697",
+     "h1": "50396.7509866718",
+     "h6": "273417.012500252",
+     "h24": "1268781.54720441"
+    },
+    "reserve_in_usd": "74107.4908",
+    "locked_liquidity_percentage": null
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "orca",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  "included": [
+   {
+    "id": "solana_6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+    "type": "token",
+    "attributes": {
+     "address": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+     "name": "STONK",
+     "symbol": "STONK",
+     "decimals": 9,
+     "image_url": "https://coin-images.coingecko.com/coins/images/102175239/large/tscmgapqpfx5j4hu8gbs3aj85s7a.?1785895603",
+     "coingecko_coin_id": "stonk-3"
+    }
+   },
+   {
+    "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "type": "token",
+    "attributes": {
+     "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+     "name": "USD Coin",
+     "symbol": "USDC",
+     "decimals": 6,
+     "image_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
+     "coingecko_coin_id": "usd-coin"
+    }
+   },
+   {
+    "id": "orca",
+    "type": "dex",
+    "attributes": {
+     "name": "Orca"
+    }
+   }
+  ]
+ }
+}

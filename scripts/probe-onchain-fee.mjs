@@ -16,6 +16,7 @@ if (!RPC) {
 }
 const WHIRLPOOL_PROGRAM = "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc";
 const RAYDIUM_CLMM_PROGRAM = "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK";
+const RAYDIUM_AMM_V4_PROGRAM = "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8";
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
 function base58(bytes) {
@@ -73,6 +74,15 @@ for (const pool of pools) {
     row.amm_config_data_base64 = cfg.data.toString("base64");
     row.tick_spacing = cfg.data.readUInt16LE(51);
     row.fee_rate_millionths = cfg.data.readUInt32LE(47);
+  } else if (acc.owner === RAYDIUM_AMM_V4_PROGRAM) {
+    // Not a fee source (SPEC 4.4 reads Orca and Raydium CLMM only): evidence for whether the
+    // AMM v4 fee is fixed, which decides if a per-DEX default is allowed.
+    // AmmInfo: 16 u64 fields (128 bytes), then Fees: min_separate num/den, trade_fee num/den @144/152,
+    // pnl num/den, swap_fee num/den @176/184.
+    row.program = "raydium-amm-v4";
+    row.trade_fee = `${acc.data.readBigUInt64LE(144)}/${acc.data.readBigUInt64LE(152)}`;
+    row.swap_fee = `${acc.data.readBigUInt64LE(176)}/${acc.data.readBigUInt64LE(184)}`;
+    row.fee_rate_millionths = Number((acc.data.readBigUInt64LE(176) * 1000000n) / acc.data.readBigUInt64LE(184));
   } else {
     row.program = "unsupported";
   }

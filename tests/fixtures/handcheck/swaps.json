@@ -1,0 +1,361 @@
+{
+ "_meta": {
+  "spec": "SPEC 10.1",
+  "chosen": "4 Dec 2026",
+  "note": "Each swap's full list of legs was checked against the wallet trades endpoint (wallet_check file): the legs listed are all the rows the wallet has under that transaction."
+ },
+ "onchain_fee_files": [
+  "handcheck-pool-fees.json",
+  "pool-fee-AW5pj7.json"
+ ],
+ "pools": {
+  "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE": {
+   "trades": "scan-Czfq3x.json",
+   "sizes": "sizes-Czfq3x.json.gz",
+   "record": "pool-Czfq3x.json"
+  },
+  "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C": {
+   "trades": "scan-2TAgfo.json",
+   "sizes": "sizes-2TAgfo.json.gz",
+   "record": "pool-2TAgfo.json"
+  },
+  "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv": {
+   "trades": "scan-3ucNos.json",
+   "sizes": "sizes-3ucNos.json.gz",
+   "record": "pool-3ucNos.json"
+  },
+  "3wijQvPKm6jHQrAkfPpok5o8WjCWPm1DGG17NmeW8q1w": {
+   "trades": "scan-3wijQv.json",
+   "sizes": "sizes-3wijQv.json.gz",
+   "record": "pool-3wijQv.json"
+  },
+  "CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq": {
+   "trades": "scan-CYbD9R.json",
+   "sizes": "sizes-CYbD9R.json.gz",
+   "record": "pool-CYbD9R.json"
+  },
+  "3nMFwZXwY1s1M5s8vYAHqd4wGs4iSxXE4LRoUMMYqEgF": {
+   "trades": "scan-3nMFwZ.json",
+   "sizes": "sizes-3nMFwZ.json.gz",
+   "record": "pool-3nMFwZ.json"
+  },
+  "8sLbNZoA1cfnvMJLPfp98ZLAnFSYCFApfJKMbiXNLwxj": {
+   "trades": "scan-8sLbNZ.json",
+   "sizes": "sizes-8sLbNZ.json.gz",
+   "record": "pool-8sLbNZ.json"
+  },
+  "GUWFT7bbLphGrcpAPnnEnBbe1uErv9e6LLC2qPx2wZy1": {
+   "trades": "scan-GUWFT7.json",
+   "sizes": "sizes-GUWFT7.json.gz",
+   "record": "pool-GUWFT7.json"
+  },
+  "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA": {
+   "trades": "scan-B5EwJV.json",
+   "sizes": "sizes-B5EwJV.json.gz",
+   "record": "pool-B5EwJV.json"
+  },
+  "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF": {
+   "trades": "scan-HktfL7.json",
+   "sizes": "sizes-HktfL7.json.gz",
+   "record": "pool-HktfL7.json"
+  },
+  "5BQCndqT4ZHv4PDqVX4kXD2rZNLfDb64akKd1ATrVwsz": {
+   "trades": "scan-5BQCnd.json",
+   "sizes": "sizes-5BQCnd.json.gz",
+   "record": "pool-5BQCnd.json"
+  },
+  "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM": {
+   "trades": "scan-HxA6SK.json",
+   "sizes": "sizes-HxA6SK.json.gz",
+   "record": "pool-HxA6SK.json"
+  },
+  "AW5pj7g38mRAkgBdJbkeoEHUmUwxYc7HLYdrF7m1FsHC": {
+   "trades": "scan-AW5pj7.json",
+   "sizes": "sizes-AW5pj7.json.gz",
+   "record": "pool-AW5pj7.json"
+  }
+ },
+ "swaps": [
+  {
+   "id": "R1",
+   "label": "Routed, 2 hops: USDC to SOL (Orca SOL/USDC) to ZEC (Orca ZEC/SOL), $1,356",
+   "tx_hash": "p216Ji6Fd7gtaqufGiaoQU2LvWiMU2Z3G9mfmDkcMrsbMcQBzGV42K23XZ5JTVmXXR4we1SJG5ax2LUUGvYXtDh",
+   "why": "routed swap; two Orca pools with static fees read on chain; large size",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-r1.json",
+   "legs": [
+    {
+     "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+     "trade_id": "solana_477438043_p216Ji6Fd7gtaqufGiaoQU2LvWiMU2Z3G9mfmDkcMrsbMcQBzGV42K23XZ5JTVmXXR4we1SJG5ax2LUUGvYXtDh_20_1796401077"
+    },
+    {
+     "pool": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+     "trade_id": "solana_477438043_p216Ji6Fd7gtaqufGiaoQU2LvWiMU2Z3G9mfmDkcMrsbMcQBzGV42K23XZ5JTVmXXR4we1SJG5ax2LUUGvYXtDh_24_1796401077"
+    }
+   ]
+  },
+  {
+   "id": "R2",
+   "label": "Routed across DEXes: Raydium CLMM SOL/USDC then Orca ZEC/SOL, $100",
+   "tx_hash": "1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj",
+   "why": "routed swap across two DEXes (Raydium CLMM and Orca)",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-r2.json",
+   "legs": [
+    {
+     "pool": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+     "trade_id": "solana_477438046_1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj_10_1796401077"
+    },
+    {
+     "pool": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+     "trade_id": "solana_477438046_1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj_13_1796401077"
+    }
+   ]
+  },
+  {
+   "id": "R3",
+   "label": "Routed, 3 legs: split across two Raydium CLMM SOL/USDC pools plus Orca CASH/USDC",
+   "tx_hash": "5jysp6FvdQ1wwHH48zkuomGp1m6ikuumHbMjBRFXn2sAkPBEDkfmA7StT4miVEazCeyz5Ypdm3CUkTq3SzEvGdLW",
+   "why": "routed swap with a split route and three legs; one leg is in an Orca adaptive-fee pool",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-r3.json",
+   "legs": [
+    {
+     "pool": "3wijQvPKm6jHQrAkfPpok5o8WjCWPm1DGG17NmeW8q1w",
+     "trade_id": "solana_477437570_5jysp6FvdQ1wwHH48zkuomGp1m6ikuumHbMjBRFXn2sAkPBEDkfmA7StT4miVEazCeyz5Ypdm3CUkTq3SzEvGdLW_20_1796400974"
+    },
+    {
+     "pool": "CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq",
+     "trade_id": "solana_477437570_5jysp6FvdQ1wwHH48zkuomGp1m6ikuumHbMjBRFXn2sAkPBEDkfmA7StT4miVEazCeyz5Ypdm3CUkTq3SzEvGdLW_26_1796400974"
+    },
+    {
+     "pool": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+     "trade_id": "solana_477437570_5jysp6FvdQ1wwHH48zkuomGp1m6ikuumHbMjBRFXn2sAkPBEDkfmA7StT4miVEazCeyz5Ypdm3CUkTq3SzEvGdLW_29_1796400974"
+    }
+   ]
+  },
+  {
+   "id": "R4",
+   "label": "Routed, 2 hops: ZEC to SOL (Orca ZEC/SOL) then SOL to USDT (Raydium CLMM SOL/USDT), $9",
+   "tx_hash": "3hbshz1nY4n4pdoPrbmwKi3cRpMHqEPMTtzs2Z8aBwjaTZ4saCShFUgL5qWiAsCSFM8pCVuT78u6N9RpSogEu1Cv",
+   "why": "routed swap, small; the Raydium leg's fee comes from the CoinGecko pool record (source 1)",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-zec-small.json",
+   "legs": [
+    {
+     "pool": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+     "trade_id": "solana_477437754_3hbshz1nY4n4pdoPrbmwKi3cRpMHqEPMTtzs2Z8aBwjaTZ4saCShFUgL5qWiAsCSFM8pCVuT78u6N9RpSogEu1Cv_5_1796401014"
+    },
+    {
+     "pool": "3nMFwZXwY1s1M5s8vYAHqd4wGs4iSxXE4LRoUMMYqEgF",
+     "trade_id": "solana_477437754_3hbshz1nY4n4pdoPrbmwKi3cRpMHqEPMTtzs2Z8aBwjaTZ4saCShFUgL5qWiAsCSFM8pCVuT78u6N9RpSogEu1Cv_14_1796401013"
+    }
+   ]
+  },
+  {
+   "id": "S01",
+   "label": "Orca SOL/USDC, sell $0.42",
+   "tx_hash": "3aBqm3uMzZMeJK8cRii7yXBQKccfsSe6AZ3PtVvdSvw6cFA6eC4J4NxqopeajRzFCuBdt538uFbfb22ycwRr4SP4",
+   "why": "liquid pool, tiny size",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-solusdc-small.json",
+   "legs": [
+    {
+     "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+     "trade_id": "solana_477437694_3aBqm3uMzZMeJK8cRii7yXBQKccfsSe6AZ3PtVvdSvw6cFA6eC4J4NxqopeajRzFCuBdt538uFbfb22ycwRr4SP4_20_1796400999"
+    }
+   ]
+  },
+  {
+   "id": "S02",
+   "label": "Orca SOL/USDC, buy $4,689",
+   "tx_hash": "4RvXyjt92rQbubsFVeHDPrR1Lg1ShWJ8hi8mSAki8x5DBELJ3YkrNEdNDbANhRpJEWxTe7BS5Rf9DHsksrfHW1GT",
+   "why": "liquid pool, the largest single trade in the set",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-solusdc-large.json",
+   "legs": [
+    {
+     "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+     "trade_id": "solana_477438040_4RvXyjt92rQbubsFVeHDPrR1Lg1ShWJ8hi8mSAki8x5DBELJ3YkrNEdNDbANhRpJEWxTe7BS5Rf9DHsksrfHW1GT_20_1796401077"
+    }
+   ]
+  },
+  {
+   "id": "S03",
+   "label": "Raydium CLMM SOL/USDC (0.04%), buy $1,091",
+   "tx_hash": "3ZyZzTqsRAtXovZ3TnQfapsT94NAaZaEdKJvCKw7h9HVxeYaCgWWzNGruwqysjg3bVnZKTmvRY4jMPA74nEfpZE2",
+   "why": "liquid Raydium CLMM pool, large size",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-3ucnos-large.json",
+   "legs": [
+    {
+     "pool": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+     "trade_id": "solana_477437812_3ZyZzTqsRAtXovZ3TnQfapsT94NAaZaEdKJvCKw7h9HVxeYaCgWWzNGruwqysjg3bVnZKTmvRY4jMPA74nEfpZE2_20_1796401025"
+    }
+   ]
+  },
+  {
+   "id": "S04",
+   "label": "Raydium CLMM SOL/USDC (0.01%), buy $0.64",
+   "tx_hash": "2uptkBLfoR9xBzH76BX37CVQxpjERS6RZQ5qCoo6imvvzbVXfzvv5TNEutPgDGSjM6XXdsuKkDdaQUtsVqYykE3i",
+   "why": "fee from the CoinGecko pool record (source 1); tiny size",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-8slb.json",
+   "legs": [
+    {
+     "pool": "8sLbNZoA1cfnvMJLPfp98ZLAnFSYCFApfJKMbiXNLwxj",
+     "trade_id": "solana_477437577_2uptkBLfoR9xBzH76BX37CVQxpjERS6RZQ5qCoo6imvvzbVXfzvv5TNEutPgDGSjM6XXdsuKkDdaQUtsVqYykE3i_35_1796400976"
+    }
+   ]
+  },
+  {
+   "id": "S05",
+   "label": "Raydium CLMM SOL/USDC (0.02%), sell $74",
+   "tx_hash": "3TnGen2XVUCrPKi3wW8JdDzcagRYD1YotowfzCGWCDpr9Uu62YPZpsaakEeHgv8H4LT6sJ4JVwfuL5LB59KmQeQB",
+   "why": "third fee tier on Raydium CLMM; a sell",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-cybd9.json",
+   "legs": [
+    {
+     "pool": "CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq",
+     "trade_id": "solana_477437533_3TnGen2XVUCrPKi3wW8JdDzcagRYD1YotowfzCGWCDpr9Uu62YPZpsaakEeHgv8H4LT6sJ4JVwfuL5LB59KmQeQB_20_1796400965"
+    }
+   ]
+  },
+  {
+   "id": "S06",
+   "label": "Raydium CLMM BIRB/USDC, sell $110",
+   "tx_hash": "9LTx2eDsFSHpVRj9oXdfcEa99rcrW7BRfjKftiA9BU3uBA4BMbqPh6WfBUYFas83n6eE163hVAN8jvmRsYkw7hY",
+   "why": "a token other than SOL on Raydium CLMM; a sell",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-birb.json",
+   "legs": [
+    {
+     "pool": "GUWFT7bbLphGrcpAPnnEnBbe1uErv9e6LLC2qPx2wZy1",
+     "trade_id": "solana_477437534_9LTx2eDsFSHpVRj9oXdfcEa99rcrW7BRfjKftiA9BU3uBA4BMbqPh6WfBUYFas83n6eE163hVAN8jvmRsYkw7hY_30_1796400964"
+    }
+   ]
+  },
+  {
+   "id": "S07",
+   "label": "Orca ZEC/SOL (0.16%), buy $2,105",
+   "tx_hash": "598NmMVCh1kP7ETJ3R71SxyKUQDUEX6tpEY11YGfMB77WFnMNnDiihVqo7DDfWHsqaixyvuee5ck2thjkbMdYfci",
+   "why": "SOL-quoted pool with a higher fee tier; large size",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-zec-large.json",
+   "legs": [
+    {
+     "pool": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+     "trade_id": "solana_477438014_598NmMVCh1kP7ETJ3R71SxyKUQDUEX6tpEY11YGfMB77WFnMNnDiihVqo7DDfWHsqaixyvuee5ck2thjkbMdYfci_20_1796401068"
+    }
+   ]
+  },
+  {
+   "id": "S08",
+   "label": "Orca WBTC/SOL, buy $824",
+   "tx_hash": "5Avi8rvoRsJgXGxaFkzgYvz6G9juTpRWKB6F2iNYxK6U4LnziochW3orkHEeK1pANMDxJcbqREcvYvtVjUrRYjBY",
+   "why": "mid-liquidity SOL-quoted pool",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-wbtc-large.json",
+   "legs": [
+    {
+     "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+     "trade_id": "solana_477437896_5Avi8rvoRsJgXGxaFkzgYvz6G9juTpRWKB6F2iNYxK6U4LnziochW3orkHEeK1pANMDxJcbqREcvYvtVjUrRYjBY_40_1796401043"
+    }
+   ]
+  },
+  {
+   "id": "S09",
+   "label": "Orca WETH/SOL, buy $1,628",
+   "tx_hash": "52jqtVFeU9QC4kw3KqBdM6LLMURWeeTEAjEZRyPs8fv6pngXfGajJYspafLqLTxFQdPRbK5fgVmfD2oaD4fnbrVd",
+   "why": "quiet pool (3 trades in the 3-minute scan)",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-weth-large.json",
+   "legs": [
+    {
+     "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+     "trade_id": "solana_477437897_52jqtVFeU9QC4kw3KqBdM6LLMURWeeTEAjEZRyPs8fv6pngXfGajJYspafLqLTxFQdPRbK5fgVmfD2oaD4fnbrVd_20_1796401043"
+    }
+   ]
+  },
+  {
+   "id": "S10",
+   "label": "Orca WETH/SOL, buy $500",
+   "tx_hash": "2hBdhbfa8VGHox9aTK2X5NYJ4mTwTzZegL5JNr6fG95BZwUT9PYBrkAHcKxjApp1JAy9um7KrWmLAUbeUgSApE7M",
+   "why": "quiet pool with no prior trade in 60 s: falls to rule 2",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-weth-rule2.json",
+   "legs": [
+    {
+     "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+     "trade_id": "solana_477437896_2hBdhbfa8VGHox9aTK2X5NYJ4mTwTzZegL5JNr6fG95BZwUT9PYBrkAHcKxjApp1JAy9um7KrWmLAUbeUgSApE7M_40_1796401044"
+    }
+   ],
+   "candles": "candles-S10.json"
+  },
+  {
+   "id": "S11",
+   "label": "Orca CASH/USDC, sell $25",
+   "tx_hash": "5CQn4FThK54ArEn7WppxctkKwGHtBeRTsbg8Q9G5m9ej9v3uCxuN3Nvvef3bZ5sxKzPear33sNrjmubSpSoLmH1s",
+   "why": "the thinnest pool in the set (about 1,300 trades in 6 hours); adaptive fee; the nearest prior trade is oversized, so the walk steps back",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-cash-step2.json",
+   "legs": [
+    {
+     "pool": "3wijQvPKm6jHQrAkfPpok5o8WjCWPm1DGG17NmeW8q1w",
+     "trade_id": "solana_477437671_5CQn4FThK54ArEn7WppxctkKwGHtBeRTsbg8Q9G5m9ej9v3uCxuN3Nvvef3bZ5sxKzPear33sNrjmubSpSoLmH1s_30_1796400998"
+    }
+   ]
+  },
+  {
+   "id": "S12",
+   "label": "Orca STONK/USDC, buy $9.99",
+   "tx_hash": "5xZX9se8avMCpEHj12jEGiswPZ7kqH9vTPBBDKZiFebXJzhLhsTuwDbPW2MqjZVc3pei2paZJWDsVBBHwRZgkzDd",
+   "why": "the nearest prior trade is oversized, so the walk steps back",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-stonk-step.json",
+   "legs": [
+    {
+     "pool": "5BQCndqT4ZHv4PDqVX4kXD2rZNLfDb64akKd1ATrVwsz",
+     "trade_id": "solana_477437631_5xZX9se8avMCpEHj12jEGiswPZ7kqH9vTPBBDKZiFebXJzhLhsTuwDbPW2MqjZVc3pei2paZJWDsVBBHwRZgkzDd_20_1796400987"
+    }
+   ]
+  },
+  {
+   "id": "S13",
+   "label": "Orca STONK/USDC, buy $4.91",
+   "tx_hash": "3qrhn19zeHYhDDhoQaNYhRun3JBnwks9eSVQFSUBDsppXjEcHmWwGnnQyMH3LJLTtwkkVtCQwjf8buGefUgpMT6G",
+   "why": "small trade in a small pool",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-stonk.json",
+   "legs": [
+    {
+     "pool": "5BQCndqT4ZHv4PDqVX4kXD2rZNLfDb64akKd1ATrVwsz",
+     "trade_id": "solana_477437815_3qrhn19zeHYhDDhoQaNYhRun3JBnwks9eSVQFSUBDsppXjEcHmWwGnnQyMH3LJLTtwkkVtCQwjf8buGefUgpMT6G_0_1796401025"
+    }
+   ]
+  },
+  {
+   "id": "S14",
+   "label": "Orca cbBTC/USDC, buy $707",
+   "tx_hash": "o5KJ95vZjCWs3JGKGGeRkEV7463PdVvTkrz797NoB9aMaedKoKeLZeEAVjJWXn1DaZRCHEF2rHWS6vCtcLKzvFy",
+   "why": "USDC-quoted bitcoin pool",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-cbbtc-large.json",
+   "legs": [
+    {
+     "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+     "trade_id": "solana_477437884_o5KJ95vZjCWs3JGKGGeRkEV7463PdVvTkrz797NoB9aMaedKoKeLZeEAVjJWXn1DaZRCHEF2rHWS6vCtcLKzvFy_20_1796401041"
+    }
+   ]
+  },
+  {
+   "id": "S15",
+   "label": "Orca cbBTC/USDC, buy $373",
+   "tx_hash": "4t82Yfy9GAyUW6WmnY31h9v3Sc83RaZ4bhbhUA1zRwzrJEibndR6ZRNUAWi7uMfrioqNtUj8MmvDxean6BbH6HbB",
+   "why": "the nearest earlier block holds several eligible trades",
+   "wallet_check": "tests/fixtures/handcheck/raw/wallet-s-cbbtc-ambig.json",
+   "legs": [
+    {
+     "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+     "trade_id": "solana_477437811_4t82Yfy9GAyUW6WmnY31h9v3Sc83RaZ4bhbhUA1zRwzrJEibndR6ZRNUAWi7uMfrioqNtUj8MmvDxean6BbH6HbB_20_1796401023"
+    }
+   ]
+  },
+  {
+   "id": "S16",
+   "label": "Orca memecoin pool (0.25%), buy $1.45 on 20 Nov",
+   "tx_hash": "ubwDJCAhQLgvGNWtYxgUkZHJkGv4W9HXo1KkziDgS4U7LjTmuoy5yVERwUaN8J891UCEGGAjEyJ7YH4BhXr91qL",
+   "why": "a swap by the wallet used in Phase 1, two weeks old; memecoin pool with a high fee tier",
+   "wallet_check": "tests/fixtures/coingecko/wallet-trades.json",
+   "legs": [
+    {
+     "pool": "AW5pj7g38mRAkgBdJbkeoEHUmUwxYc7HLYdrF7m1FsHC",
+     "trade_id": "solana_471644727_ubwDJCAhQLgvGNWtYxgUkZHJkGv4W9HXo1KkziDgS4U7LjTmuoy5yVERwUaN8J891UCEGGAjEyJ7YH4BhXr91qL_10_1795157809"
+    }
+   ]
+  }
+ ]
+}

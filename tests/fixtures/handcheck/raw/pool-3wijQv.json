@@ -1,0 +1,145 @@
+{
+ "_meta": {
+  "requests": [
+   "/onchain/networks/solana/pools/3wijQvPKm6jHQrAkfPpok5o8WjCWPm1DGG17NmeW8q1w?include=base_token%2Cquote_token%2Cdex"
+  ],
+  "fetched_at": "2026-12-04T16:39:54.613Z",
+  "note": "Raw pool record. Real data, unedited."
+ },
+ "response": {
+  "data": {
+   "id": "solana_3wijQvPKm6jHQrAkfPpok5o8WjCWPm1DGG17NmeW8q1w",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "0.99990469919715289621636429671491762531666092",
+    "base_token_price_native_currency": "0.0155741328193706",
+    "quote_token_price_usd": "1.0002585706742855533842648285149793690291042",
+    "quote_token_price_native_currency": "0.0155765257282143",
+    "base_token_price_quote_token": "0.9998463772",
+    "quote_token_price_base_token": "1.0001536464",
+    "address": "3wijQvPKm6jHQrAkfPpok5o8WjCWPm1DGG17NmeW8q1w",
+    "name": "CASH / USDC",
+    "pool_name": "CASH / USDC",
+    "pool_fee_percentage": null,
+    "pool_created_at": "2026-05-01T00:07:21Z",
+    "fdv_usd": "135253132.319696",
+    "market_cap_usd": "135253132.319697",
+    "price_change_percentage": {
+     "m5": "0.053",
+     "m15": "-0.269",
+     "m30": "0.389",
+     "h1": "-0.175",
+     "h6": "-0.128",
+     "h24": "0.043"
+    },
+    "transactions": {
+     "m5": {
+      "buys": 4,
+      "sells": 5,
+      "buyers": 4,
+      "sellers": 5,
+      "unique_traders": 8
+     },
+     "m15": {
+      "buys": 4,
+      "sells": 35,
+      "buyers": 4,
+      "sellers": 26,
+      "unique_traders": 29
+     },
+     "m30": {
+      "buys": 6,
+      "sells": 126,
+      "buyers": 5,
+      "sellers": 82,
+      "unique_traders": 86
+     },
+     "h1": {
+      "buys": 9,
+      "sells": 216,
+      "buyers": 6,
+      "sellers": 120,
+      "unique_traders": 124
+     },
+     "h6": {
+      "buys": 47,
+      "sells": 1292,
+      "buyers": 24,
+      "sellers": 610,
+      "unique_traders": 627
+     },
+     "h24": {
+      "buys": 618,
+      "sells": 5492,
+      "buyers": 348,
+      "sellers": 2021,
+      "unique_traders": 2299
+     }
+    },
+    "volume_usd": {
+     "m5": "357.0008278985",
+     "m15": "737.9484044971",
+     "m30": "7172.3914535847",
+     "h1": "19132.7880195852",
+     "h6": "172005.476191747",
+     "h24": "706822.198794854"
+    },
+    "reserve_in_usd": "2660894.0473",
+    "locked_liquidity_percentage": "0.0"
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "orca",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  "included": [
+   {
+    "id": "solana_CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
+    "type": "token",
+    "attributes": {
+     "address": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
+     "name": "CASH",
+     "symbol": "CASH",
+     "decimals": 6,
+     "image_url": "https://coin-images.coingecko.com/coins/images/69679/large/cash.jpg?1759283906",
+     "coingecko_coin_id": "cash-4"
+    }
+   },
+   {
+    "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "type": "token",
+    "attributes": {
+     "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+     "name": "USD Coin",
+     "symbol": "USDC",
+     "decimals": 6,
+     "image_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
+     "coingecko_coin_id": "usd-coin"
+    }
+   },
+   {
+    "id": "orca",
+    "type": "dex",
+    "attributes": {
+     "name": "Orca"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "_meta": {
+  "requests": [
+   "/onchain/networks/solana/pools/B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA?include=base_token%2Cquote_token%2Cdex"
+  ],
+  "fetched_at": "2026-12-04T16:39:50.854Z",
+  "note": "Raw pool record. Real data, unedited."
+ },
+ "response": {
+  "data": {
+   "id": "solana_B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "50758.8775989779152533740572413949094886478718",
+    "base_token_price_native_currency": "791.253057114084",
+    "quote_token_price_usd": "64.215768530621857179020387294",
+    "quote_token_price_native_currency": "1.0",
+    "base_token_price_quote_token": "791.2530571141",
+    "quote_token_price_base_token": "0.001263818182",
+    "address": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+    "name": "WBTC / SOL",
+    "pool_name": "WBTC / SOL",
+    "pool_fee_percentage": null,
+    "pool_created_at": "2026-05-01T00:00:02Z",
+    "fdv_usd": "120177726.92083",
+    "market_cap_usd": "0.0",
+    "price_change_percentage": {
+     "m5": "-0.015",
+     "m15": "-0.384",
+     "m30": "-0.87",
+     "h1": "-0.795",
+     "h6": "-1.546",
+     "h24": "-6.647"
+    },
+    "transactions": {
+     "m5": {
+      "buys": 41,
+      "sells": 66,
+      "buyers": 26,
+      "sellers": 31,
+      "unique_traders": 50
+     },
+     "m15": {
+      "buys": 237,
+      "sells": 344,
+      "buyers": 119,
+      "sellers": 135,
+      "unique_traders": 191
+     },
+     "m30": {
+      "buys": 471,
+      "sells": 520,
+      "buyers": 203,
+      "sellers": 230,
+      "unique_traders": 321
+     },
+     "h1": {
+      "buys": 1117,
+      "sells": 1261,
+      "buyers": 501,
+      "sellers": 592,
+      "unique_traders": 743
+     },
+     "h6": {
+      "buys": 13094,
+      "sells": 10898,
+      "buyers": 4147,
+      "sellers": 3596,
+      "unique_traders": 5044
+     },
+     "h24": {
+      "buys": 75572,
+      "sells": 65350,
+      "buyers": 16362,
+      "sellers": 13761,
+      "unique_traders": 18902
+     }
+    },
+    "volume_usd": {
+     "m5": "11192.983500318",
+     "m15": "65323.567921887",
+     "m30": "113534.050379532",
+     "h1": "266097.32966398",
+     "h6": "2148158.37169421",
+     "h24": "10477023.2429201"
+    },
+    "reserve_in_usd": "1261551.5226",
+    "locked_liquidity_percentage": "0.0"
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "orca",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  "included": [
+   {
+    "id": "solana_3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+    "type": "token",
+    "attributes": {
+     "address": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+     "name": "Wrapped BTC (Wormhole)",
+     "symbol": "WBTC",
+     "decimals": 8,
+     "image_url": "https://coin-images.coingecko.com/coins/images/23004/large/WBTC_wh_small.png?1696522299",
+     "coingecko_coin_id": "wrapped-btc-wormhole"
+    }
+   },
+   {
+    "id": "solana_So11111111111111111111111111111111111111112",
+    "type": "token",
+    "attributes": {
+     "address": "So11111111111111111111111111111111111111112",
+     "name": "Wrapped SOL",
+     "symbol": "SOL",
+     "decimals": 9,
+     "image_url": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989",
+     "coingecko_coin_id": "wrapped-solana"
+    }
+   },
+   {
+    "id": "orca",
+    "type": "dex",
+    "attributes": {
+     "name": "Orca"
+    }
+   }
+  ]
+ }
+}

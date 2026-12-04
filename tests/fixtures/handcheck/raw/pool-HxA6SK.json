@@ -1,0 +1,145 @@
+{
+ "_meta": {
+  "requests": [
+   "/onchain/networks/solana/pools/HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM?include=base_token%2Cquote_token%2Cdex"
+  ],
+  "fetched_at": "2026-12-04T16:39:58.176Z",
+  "note": "Raw pool record. Real data, unedited."
+ },
+ "response": {
+  "data": {
+   "id": "solana_HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "50660.585424153323110744153273139520303228012",
+    "base_token_price_native_currency": "788.911922777898",
+    "quote_token_price_usd": "1.0002585706742855533842648285149793690291042",
+    "quote_token_price_native_currency": "0.0155765257282143",
+    "base_token_price_quote_token": "50647.4894686505",
+    "quote_token_price_base_token": "0.00001974431528",
+    "address": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+    "name": "cbBTC / USDC",
+    "pool_name": "cbBTC / USDC",
+    "pool_fee_percentage": null,
+    "pool_created_at": "2026-05-01T00:00:05Z",
+    "fdv_usd": "161125271.378282",
+    "market_cap_usd": "5512900810.7502",
+    "price_change_percentage": {
+     "m5": "0.113",
+     "m15": "-0.655",
+     "m30": "-0.788",
+     "h1": "-0.812",
+     "h6": "-1.611",
+     "h24": "-6.771"
+    },
+    "transactions": {
+     "m5": {
+      "buys": 108,
+      "sells": 98,
+      "buyers": 19,
+      "sellers": 18,
+      "unique_traders": 29
+     },
+     "m15": {
+      "buys": 352,
+      "sells": 502,
+      "buyers": 30,
+      "sellers": 65,
+      "unique_traders": 80
+     },
+     "m30": {
+      "buys": 647,
+      "sells": 871,
+      "buyers": 31,
+      "sellers": 88,
+      "unique_traders": 99
+     },
+     "h1": {
+      "buys": 1455,
+      "sells": 1572,
+      "buyers": 47,
+      "sellers": 124,
+      "unique_traders": 142
+     },
+     "h6": {
+      "buys": 10021,
+      "sells": 10975,
+      "buyers": 181,
+      "sellers": 357,
+      "unique_traders": 430
+     },
+     "h24": {
+      "buys": 42628,
+      "sells": 45496,
+      "buyers": 833,
+      "sellers": 893,
+      "unique_traders": 1484
+     }
+    },
+    "volume_usd": {
+     "m5": "73969.5031864817",
+     "m15": "272714.512786273",
+     "m30": "508808.020805796",
+     "h1": "1031769.55778428",
+     "h6": "8171268.26394228",
+     "h24": "33575906.8877225"
+    },
+    "reserve_in_usd": "3035412.1032",
+    "locked_liquidity_percentage": "0.0000112164880734872"
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "orca",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  "included": [
+   {
+    "id": "solana_cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+    "type": "token",
+    "attributes": {
+     "address": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+     "name": "Coinbase Wrapped BTC",
+     "symbol": "cbBTC",
+     "decimals": 8,
+     "image_url": "https://coin-images.coingecko.com/coins/images/40143/large/cbbtc.webp?1726136727",
+     "coingecko_coin_id": "coinbase-wrapped-btc"
+    }
+   },
+   {
+    "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "type": "token",
+    "attributes": {
+     "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+     "name": "USD Coin",
+     "symbol": "USDC",
+     "decimals": 6,
+     "image_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
+     "coingecko_coin_id": "usd-coin"
+    }
+   },
+   {
+    "id": "orca",
+    "type": "dex",
+    "attributes": {
+     "name": "Orca"
+    }
+   }
+  ]
+ }
+}

@@ -19,7 +19,7 @@ Order matters: finish each phase before starting the next.
 - [x] If not: Helius ingestion module written that returns the same shape (not needed: wallet trades returns Solana swaps, one row per leg; SPEC 13)
 - [x] Confirmed how far back trades-by-range reaches for Solana pools
 - [x] Answers to the open questions written into SPEC 13 (the production scheduler is chosen in Phase 8; until then the collector runs locally)
-- [ ] 20 real swaps hand-calculated in a notebook and saved as expected values (SPEC 10.1)
+- [ ] 20 real swaps hand-calculated in a notebook and saved as expected values (SPEC 10.1) (partly done 4 Dec: `notebooks/handcheck.ipynb` works all 20 swaps, 25 legs; 19 legs are final, 6 wait on owner decisions listed at the end of the notebook)
 
 ## Phase 2: data layer (SPEC 7.2, 7.3, 7.6)
 

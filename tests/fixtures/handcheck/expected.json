@@ -1,0 +1,757 @@
+{
+ "_meta": {
+  "spec": "SPEC 10.1; methodology SPEC 4.1 to 4.4",
+  "made_by": "notebooks/handcheck.ipynb",
+  "tolerance_pct_points": "0.01",
+  "units": "fill and reference prices in quote token per base token; fee_pct and total_cost_pct in percent (1.28 means 1.28%)",
+  "note": "Legs with status other than 'computed' have no expected reference or cost yet: they wait on the owner's decisions listed in the notebook."
+ },
+ "swaps": [
+  {
+   "id": "R1",
+   "label": "Routed, 2 hops: USDC to SOL (Orca SOL/USDC) to ZEC (Orca ZEC/SOL), $1,356",
+   "tx_hash": "p216Ji6Fd7gtaqufGiaoQU2LvWiMU2Z3G9mfmDkcMrsbMcQBzGV42K23XZ5JTVmXXR4we1SJG5ax2LUUGvYXtDh",
+   "legs": [
+    {
+     "trade_id": "solana_477438043_p216Ji6Fd7gtaqufGiaoQU2LvWiMU2Z3G9mfmDkcMrsbMcQBzGV42K23XZ5JTVmXXR4we1SJG5ax2LUUGvYXtDh_20_1796401077",
+     "tx_hash": "p216Ji6Fd7gtaqufGiaoQU2LvWiMU2Z3G9mfmDkcMrsbMcQBzGV42K23XZ5JTVmXXR4we1SJG5ax2LUUGvYXtDh",
+     "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+     "pool_name": "SOL / USDC",
+     "side": "buy",
+     "block": 477438043,
+     "timestamp": 1796401072,
+     "size_usd": "1356.40989286619982380746480092963492165335974759736836",
+     "fill_price": "64.642336247261493105667646749955436403377889289536",
+     "fee_pct": "0.0400",
+     "fee_source": "onchain",
+     "median_size_usd": "508.958382574024626597952861105322549172",
+     "reference": {
+      "price": "64.613233343842055586171693464143585092551961710719",
+      "source": "prior_trade",
+      "age_seconds": 0,
+      "trade_id": "solana_477438042_3v8DN6ChRrT92fk53jxciPkPHPdNZWbecUuDH5qxVSy3wpAdReggL6rc14f5LbkcAruRPxciHCCtz7juqifGqHL6_20_1796401076",
+      "tx_hash": "3v8DN6ChRrT92fk53jxciPkPHPdNZWbecUuDH5qxVSy3wpAdReggL6rc14f5LbkcAruRPxciHCCtz7juqifGqHL6",
+      "prior_fill": "64.639088979433829117818820992540601333085195789035",
+      "prior_side": "buy"
+     },
+     "total_cost_pct": "0.045041707268486607616249179983771154437975753342703",
+     "status": "computed"
+    },
+    {
+     "trade_id": "solana_477438043_p216Ji6Fd7gtaqufGiaoQU2LvWiMU2Z3G9mfmDkcMrsbMcQBzGV42K23XZ5JTVmXXR4we1SJG5ax2LUUGvYXtDh_24_1796401077",
+     "tx_hash": "p216Ji6Fd7gtaqufGiaoQU2LvWiMU2Z3G9mfmDkcMrsbMcQBzGV42K23XZ5JTVmXXR4we1SJG5ax2LUUGvYXtDh",
+     "pool": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+     "pool_name": "ZEC / SOL",
+     "side": "buy",
+     "block": 477438043,
+     "timestamp": 1796401072,
+     "size_usd": "1356.409892866200114572444054552888370667",
+     "fill_price": "14.081516817462877658597101081446118397844237565412",
+     "fee_pct": "0.1600",
+     "fee_source": "onchain",
+     "median_size_usd": "287.77275616279620579798676732758064431",
+     "status": "pending: several eligible trades in the nearest block",
+     "pending_block": 477438029
+    }
+   ],
+   "swap": {
+    "status": "pending: a leg waits on an owner decision"
+   }
+  },
+  {
+   "id": "R2",
+   "label": "Routed across DEXes: Raydium CLMM SOL/USDC then Orca ZEC/SOL, $100",
+   "tx_hash": "1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj",
+   "legs": [
+    {
+     "trade_id": "solana_477438046_1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj_10_1796401077",
+     "tx_hash": "1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj",
+     "pool": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+     "pool_name": "SOL / USDC",
+     "side": "buy",
+     "block": 477438046,
+     "timestamp": 1796401073,
+     "size_usd": "99.949439472757072085450206698999773983",
+     "fill_price": "64.640597923255441065931268338711352434487379402566",
+     "fee_pct": "0.0400",
+     "fee_source": "onchain",
+     "median_size_usd": "222.74583801504589673082252364102699324",
+     "reference": {
+      "price": "64.610963624386978666031637914686944083125114249908",
+      "source": "prior_trade",
+      "age_seconds": 1,
+      "trade_id": "solana_477438042_2777kavgfSd22NyoD5BTYD7xLezMMyHmELsqXHXWAKMWvB13yUqoTbaoM6XQLP6dXikBw6QWDdKkPG77XW2CdGDB_50_1796401076",
+      "tx_hash": "2777kavgfSd22NyoD5BTYD7xLezMMyHmELsqXHXWAKMWvB13yUqoTbaoM6XQLP6dXikBw6QWDdKkPG77XW2CdGDB",
+      "prior_fill": "64.636818351727669733925207997886098522534127901068",
+      "prior_side": "buy"
+     },
+     "total_cost_pct": "0.045865743530370642560517622782581641168974683548316",
+     "status": "computed"
+    },
+    {
+     "trade_id": "solana_477438046_1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj_13_1796401077",
+     "tx_hash": "1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj",
+     "pool": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+     "pool_name": "ZEC / SOL",
+     "side": "buy",
+     "block": 477438046,
+     "timestamp": 1796401073,
+     "size_usd": "99.949439472757072085450206698999773983",
+     "fill_price": "14.084221468036509726118787709285624805171725646830",
+     "fee_pct": "0.1600",
+     "fee_source": "onchain",
+     "median_size_usd": "287.77275616279620579798676732758064431",
+     "reference": {
+      "price": "14.061523205284384920323157655175839509921146815334",
+      "source": "prior_trade",
+      "age_seconds": 0,
+      "trade_id": "solana_477438045_qhupG3L6owmHk8YN2VQRYnm1nLAGx9U5Hng148QhL5PQgqNfqmjQo413J6kNm31EbbmK5aAVFMBVCc5LKk4mSjB_0_1796401077",
+      "tx_hash": "qhupG3L6owmHk8YN2VQRYnm1nLAGx9U5Hng148QhL5PQgqNfqmjQo413J6kNm31EbbmK5aAVFMBVCc5LKk4mSjB",
+      "prior_fill": "14.084057697600545793592906305264262329648584550615",
+      "prior_side": "buy"
+     },
+     "total_cost_pct": "0.16142108092240458371639186860225192899515635638528",
+     "status": "computed"
+    }
+   ],
+   "swap": {
+    "status": "pending owner confirmation of the definition",
+    "total_cost_usd": "0.20718201914142678069659882561967564601577389108801",
+    "input_usd": "99.949439472757072085450206698999773983",
+    "swap_cost_pct": "0.20728682445277522627690949138483357016413103993359"
+   }
+  },
+  {
+   "id": "R3",
+   "label": "Routed, 3 legs: split across two Raydium CLMM SOL/USDC pools plus Orca CASH/USDC",
+   "tx_hash": "5jysp6FvdQ1wwHH48zkuomGp1m6ikuumHbMjBRFXn2sAkPBEDkfmA7StT4miVEazCeyz5Ypdm3CUkTq3SzEvGdLW",
+   "legs": [
+    {
+     "trade_id": "solana_477437570_5jysp6FvdQ1wwHH48zkuomGp1m6ikuumHbMjBRFXn2sAkPBEDkfmA7StT4miVEazCeyz5Ypdm3CUkTq3SzEvGdLW_20_1796400974",
+     "tx_hash": "5jysp6FvdQ1wwHH48zkuomGp1m6ikuumHbMjBRFXn2sAkPBEDkfmA7StT4miVEazCeyz5Ypdm3CUkTq3SzEvGdLW",
+     "pool": "3wijQvPKm6jHQrAkfPpok5o8WjCWPm1DGG17NmeW8q1w",
+     "pool_name": "CASH / USDC",
+     "side": "sell",
+     "block": 477437570,
+     "timestamp": 1796400969,
+     "size_usd": "57.0402476854245261784288562710251506126585639193594",
+     "fill_price": "0.99964770033486734797021523949852185367093423256573",
+     "fee_pct": "0.0100",
+     "fee_source": "onchain_base_fee",
+     "median_size_usd": "9.971758413208372115788563634718226748469948172192",
+     "reference": {
+      "price": "0.99974763096501186306192444462739643961212037784319",
+      "source": "prior_trade",
+      "age_seconds": 2,
+      "trade_id": "solana_477437560_3Ah5krv86KahAysoTqejSn1ttjTLxnXzH2ogbny4BcS23PVM4s8xNaUh1qCK9QsqwgVdkHiQvDEa3PQ858URiHhw_21_1796400969",
+      "tx_hash": "3Ah5krv86KahAysoTqejSn1ttjTLxnXzH2ogbny4BcS23PVM4s8xNaUh1qCK9QsqwgVdkHiQvDEa3PQ858URiHhw",
+      "prior_fill": "0.99964765620191536187561825218293369996815916580541",
+      "prior_side": "sell"
+     },
+     "total_cost_pct": "0.0099955855907411858506775699907733096564903833148810",
+     "status": "computed with the base fee; pending owner decision on adaptive-fee pools"
+    },
+    {
+     "trade_id": "solana_477437570_5jysp6FvdQ1wwHH48zkuomGp1m6ikuumHbMjBRFXn2sAkPBEDkfmA7StT4miVEazCeyz5Ypdm3CUkTq3SzEvGdLW_26_1796400974",
+     "tx_hash": "5jysp6FvdQ1wwHH48zkuomGp1m6ikuumHbMjBRFXn2sAkPBEDkfmA7StT4miVEazCeyz5Ypdm3CUkTq3SzEvGdLW",
+     "pool": "CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq",
+     "pool_name": "SOL / USDC",
+     "side": "buy",
+     "block": 477437570,
+     "timestamp": 1796400969,
+     "size_usd": "33.82737034266268283761251485675809720234293629090262",
+     "fill_price": "64.474968770022839250368117780091833608441467103793",
+     "fee_pct": "0.0200",
+     "fee_source": "onchain",
+     "median_size_usd": "24.082901259704408227050428213786534096",
+     "status": "pending: several eligible trades in the nearest block",
+     "pending_block": 477437569
+    },
+    {
+     "trade_id": "solana_477437570_5jysp6FvdQ1wwHH48zkuomGp1m6ikuumHbMjBRFXn2sAkPBEDkfmA7StT4miVEazCeyz5Ypdm3CUkTq3SzEvGdLW_29_1796400974",
+     "tx_hash": "5jysp6FvdQ1wwHH48zkuomGp1m6ikuumHbMjBRFXn2sAkPBEDkfmA7StT4miVEazCeyz5Ypdm3CUkTq3SzEvGdLW",
+     "pool": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+     "pool_name": "SOL / USDC",
+     "side": "buy",
+     "block": 477437570,
+     "timestamp": 1796400969,
+     "size_usd": "114.89134788758971119860012957275010011898647495402128",
+     "fill_price": "64.496524073015069624766015727833262418620370958289",
+     "fee_pct": "0.0400",
+     "fee_source": "onchain",
+     "median_size_usd": "222.7793680241638545074929664281188259085",
+     "reference": {
+      "price": "64.473295429282824240807434084745009114757013916678",
+      "source": "prior_trade",
+      "age_seconds": 7,
+      "trade_id": "solana_477437534_3rthycjj9et4wyPGtnK4qjAKwf2HNSeWaVcrP2PbX2zFwZWyvqXHysTf7tiYb9WvNY5yE9pqFY4nVvazXkNedq3C_24_1796400964",
+      "tx_hash": "3rthycjj9et4wyPGtnK4qjAKwf2HNSeWaVcrP2PbX2zFwZWyvqXHysTf7tiYb9WvNY5yE9pqFY4nVvazXkNedq3C",
+      "prior_fill": "64.447506111111111111111111111111111111111111111111",
+      "prior_side": "sell"
+     },
+     "total_cost_pct": "0.036028317736175891203131529480381673052809584046261",
+     "status": "computed"
+    }
+   ],
+   "swap": {
+    "status": "pending: a leg waits on an owner decision"
+   }
+  },
+  {
+   "id": "R4",
+   "label": "Routed, 2 hops: ZEC to SOL (Orca ZEC/SOL) then SOL to USDT (Raydium CLMM SOL/USDT), $9",
+   "tx_hash": "3hbshz1nY4n4pdoPrbmwKi3cRpMHqEPMTtzs2Z8aBwjaTZ4saCShFUgL5qWiAsCSFM8pCVuT78u6N9RpSogEu1Cv",
+   "legs": [
+    {
+     "trade_id": "solana_477437754_3hbshz1nY4n4pdoPrbmwKi3cRpMHqEPMTtzs2Z8aBwjaTZ4saCShFUgL5qWiAsCSFM8pCVuT78u6N9RpSogEu1Cv_5_1796401014",
+     "tx_hash": "3hbshz1nY4n4pdoPrbmwKi3cRpMHqEPMTtzs2Z8aBwjaTZ4saCShFUgL5qWiAsCSFM8pCVuT78u6N9RpSogEu1Cv",
+     "pool": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+     "pool_name": "ZEC / SOL",
+     "side": "sell",
+     "block": 477437754,
+     "timestamp": 1796401009,
+     "size_usd": "9.183640007032019023228063346054908804446585833052",
+     "fill_price": "14.006997808720190121111562153917700890305951531728",
+     "fee_pct": "0.1600",
+     "fee_source": "onchain",
+     "median_size_usd": "287.77275616279620579798676732758064431",
+     "reference": {
+      "price": "14.028940114039973885804299259099539407878580968980",
+      "source": "prior_trade",
+      "age_seconds": 33,
+      "trade_id": "solana_477437603_5tpVTQArusVRwSqJeeW8PK9LjCh256ZKnsXsfUhYbZJ7x39j4jWw2G7ndKCn5RYrnypbxXPHeDgTsDKiBW7SsMXA_213_1796400979",
+      "tx_hash": "5tpVTQArusVRwSqJeeW8PK9LjCh256ZKnsXsfUhYbZJ7x39j4jWw2G7ndKCn5RYrnypbxXPHeDgTsDKiBW7SsMXA",
+      "prior_fill": "14.006493809857509927587012380284980144825975239430",
+      "prior_side": "sell"
+     },
+     "total_cost_pct": "0.15640743449909093085092204571543411408340166286271",
+     "status": "computed"
+    },
+    {
+     "trade_id": "solana_477437754_3hbshz1nY4n4pdoPrbmwKi3cRpMHqEPMTtzs2Z8aBwjaTZ4saCShFUgL5qWiAsCSFM8pCVuT78u6N9RpSogEu1Cv_14_1796401013",
+     "tx_hash": "3hbshz1nY4n4pdoPrbmwKi3cRpMHqEPMTtzs2Z8aBwjaTZ4saCShFUgL5qWiAsCSFM8pCVuT78u6N9RpSogEu1Cv",
+     "pool": "3nMFwZXwY1s1M5s8vYAHqd4wGs4iSxXE4LRoUMMYqEgF",
+     "pool_name": "SOL / USDT 0.01%",
+     "side": "sell",
+     "block": 477437754,
+     "timestamp": 1796401009,
+     "size_usd": "9.18364000703201910263444312134300407",
+     "fill_price": "64.541882340678404335666034707019100663278721806986",
+     "fee_pct": "0.0100",
+     "fee_source": "pool",
+     "median_size_usd": "17.215717698940784794635336618411186916482238127943",
+     "reference": {
+      "price": "64.547554423774336041882532584392212466597589572995",
+      "source": "prior_trade",
+      "age_seconds": 1,
+      "trade_id": "solana_477437752_59KUHMUbSB4LNLJaa9icDfvegzy3x2m3NSC6fUWZn5Eey2gewe5H79Zu9drPaAQTxwzpKnkwY3vApondT1ofeSjU_24_1796401011",
+      "tx_hash": "59KUHMUbSB4LNLJaa9icDfvegzy3x2m3NSC6fUWZn5Eey2gewe5H79Zu9drPaAQTxwzpKnkwY3vApondT1ofeSjU",
+      "prior_fill": "64.554009824756811723054838068199032369834573030298",
+      "prior_side": "buy"
+     },
+     "total_cost_pct": "0.0087874484890515831583596369422793509996908789951608",
+     "status": "computed"
+    }
+   ],
+   "swap": {
+    "status": "pending owner confirmation of the definition",
+    "total_cost_usd": "0.015170903363668786777665312438138329552292530379232",
+    "input_usd": "9.183640007032019023228063346054908804446585833052",
+    "swap_cost_pct": "0.16519488298814251408526239090010033765049324175756"
+   }
+  },
+  {
+   "id": "S01",
+   "label": "Orca SOL/USDC, sell $0.42",
+   "tx_hash": "3aBqm3uMzZMeJK8cRii7yXBQKccfsSe6AZ3PtVvdSvw6cFA6eC4J4NxqopeajRzFCuBdt538uFbfb22ycwRr4SP4",
+   "legs": [
+    {
+     "trade_id": "solana_477437694_3aBqm3uMzZMeJK8cRii7yXBQKccfsSe6AZ3PtVvdSvw6cFA6eC4J4NxqopeajRzFCuBdt538uFbfb22ycwRr4SP4_20_1796400999",
+     "tx_hash": "3aBqm3uMzZMeJK8cRii7yXBQKccfsSe6AZ3PtVvdSvw6cFA6eC4J4NxqopeajRzFCuBdt538uFbfb22ycwRr4SP4",
+     "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+     "pool_name": "SOL / USDC",
+     "side": "sell",
+     "block": 477437694,
+     "timestamp": 1796400996,
+     "size_usd": "0.420756635159466630928978071667308534",
+     "fill_price": "64.446322824808416972602836463518090430197888019532",
+     "fee_pct": "0.0400",
+     "fee_source": "onchain",
+     "median_size_usd": "509.387860364434162126101082090382028514",
+     "reference": {
+      "price": "64.472352330870743255370957803397027453702802883286",
+      "source": "prior_trade",
+      "age_seconds": 2,
+      "trade_id": "solana_477437683_rzwdbWFoBUtCdZzyM4SYnYGpqAkw2eWsXQJkfdmnSNyaJ6zJw1XdPHjxYbj4frumPnTwTChHDfM6RZFC1Zkg5Pv_30_1796400998",
+      "tx_hash": "rzwdbWFoBUtCdZzyM4SYnYGpqAkw2eWsXQJkfdmnSNyaJ6zJw1XdPHjxYbj4frumPnTwTChHDfM6RZFC1Zkg5Pv",
+      "prior_fill": "64.446563389938394958068809420275668642721321762133",
+      "prior_side": "sell"
+     },
+     "total_cost_pct": "0.040373129134087446238529491951631448439991794003739",
+     "status": "computed"
+    }
+   ]
+  },
+  {
+   "id": "S02",
+   "label": "Orca SOL/USDC, buy $4,689",
+   "tx_hash": "4RvXyjt92rQbubsFVeHDPrR1Lg1ShWJ8hi8mSAki8x5DBELJ3YkrNEdNDbANhRpJEWxTe7BS5Rf9DHsksrfHW1GT",
+   "legs": [
+    {
+     "trade_id": "solana_477438040_4RvXyjt92rQbubsFVeHDPrR1Lg1ShWJ8hi8mSAki8x5DBELJ3YkrNEdNDbANhRpJEWxTe7BS5Rf9DHsksrfHW1GT_20_1796401077",
+     "tx_hash": "4RvXyjt92rQbubsFVeHDPrR1Lg1ShWJ8hi8mSAki8x5DBELJ3YkrNEdNDbANhRpJEWxTe7BS5Rf9DHsksrfHW1GT",
+     "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+     "pool_name": "SOL / USDC",
+     "side": "buy",
+     "block": 477438040,
+     "timestamp": 1796401072,
+     "size_usd": "4688.50954983027929300037988836322840684750304037345822",
+     "fill_price": "64.622360267753095014474229366456299178740360252390",
+     "fee_pct": "0.0400",
+     "fee_source": "onchain",
+     "median_size_usd": "508.80992991165199059688147041652700596358308801080",
+     "reference": {
+      "price": "64.583126694223184460655080084904729775633248502471",
+      "source": "prior_trade",
+      "age_seconds": 1,
+      "trade_id": "solana_477438039_2YMbcen2KQ15ztM1cFHCMDJkXZYAf185iZq4c8JwGsw9eYaiLPBvvQpY6yqUD8M34PgXNpRosoeRk2sGAH2hRCqy_20_1796401076",
+      "tx_hash": "2YMbcen2KQ15ztM1cFHCMDJkXZYAf185iZq4c8JwGsw9eYaiLPBvvQpY6yqUD8M34PgXNpRosoeRk2sGAH2hRCqy",
+      "prior_fill": "64.608970282336118908218367431877480767940424672340",
+      "prior_side": "buy"
+     },
+     "total_cost_pct": "0.060748953384785423834660776211525794192076840943978",
+     "status": "computed"
+    }
+   ]
+  },
+  {
+   "id": "S03",
+   "label": "Raydium CLMM SOL/USDC (0.04%), buy $1,091",
+   "tx_hash": "3ZyZzTqsRAtXovZ3TnQfapsT94NAaZaEdKJvCKw7h9HVxeYaCgWWzNGruwqysjg3bVnZKTmvRY4jMPA74nEfpZE2",
+   "legs": [
+    {
+     "trade_id": "solana_477437812_3ZyZzTqsRAtXovZ3TnQfapsT94NAaZaEdKJvCKw7h9HVxeYaCgWWzNGruwqysjg3bVnZKTmvRY4jMPA74nEfpZE2_20_1796401025",
+     "tx_hash": "3ZyZzTqsRAtXovZ3TnQfapsT94NAaZaEdKJvCKw7h9HVxeYaCgWWzNGruwqysjg3bVnZKTmvRY4jMPA74nEfpZE2",
+     "pool": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+     "pool_name": "SOL / USDC",
+     "side": "buy",
+     "block": 477437812,
+     "timestamp": 1796401021,
+     "size_usd": "1090.67702352119496018977627930257235223761137704890094",
+     "fill_price": "64.508648808272860317907531455964955079480606751984",
+     "fee_pct": "0.0400",
+     "fee_source": "onchain",
+     "median_size_usd": "222.658404293610978421264529857693314",
+     "reference": {
+      "price": "64.472626711394516500743303817619397022029008818108",
+      "source": "prior_trade",
+      "age_seconds": 10,
+      "trade_id": "solana_477437766_2S5gTyZQacCyNCXdDvQ5di52dVtmd4DtgKCyuAnwtHuYn16L7wiHz1q7RsN5EsJGbBzhF7ZqCeRRFi9CCZaTJXZe_42_1796401018",
+      "tx_hash": "2S5gTyZQacCyNCXdDvQ5di52dVtmd4DtgKCyuAnwtHuYn16L7wiHz1q7RsN5EsJGbBzhF7ZqCeRRFi9CCZaTJXZe",
+      "prior_fill": "64.498426081827247399703185091656059445807331750808",
+      "prior_side": "buy"
+     },
+     "total_cost_pct": "0.055871923815968058868826000694521840812220723031964",
+     "status": "computed"
+    }
+   ]
+  },
+  {
+   "id": "S04",
+   "label": "Raydium CLMM SOL/USDC (0.01%), buy $0.64",
+   "tx_hash": "2uptkBLfoR9xBzH76BX37CVQxpjERS6RZQ5qCoo6imvvzbVXfzvv5TNEutPgDGSjM6XXdsuKkDdaQUtsVqYykE3i",
+   "legs": [
+    {
+     "trade_id": "solana_477437577_2uptkBLfoR9xBzH76BX37CVQxpjERS6RZQ5qCoo6imvvzbVXfzvv5TNEutPgDGSjM6XXdsuKkDdaQUtsVqYykE3i_35_1796400976",
+     "tx_hash": "2uptkBLfoR9xBzH76BX37CVQxpjERS6RZQ5qCoo6imvvzbVXfzvv5TNEutPgDGSjM6XXdsuKkDdaQUtsVqYykE3i",
+     "pool": "8sLbNZoA1cfnvMJLPfp98ZLAnFSYCFApfJKMbiXNLwxj",
+     "pool_name": "SOL / USDC 0.01%",
+     "side": "buy",
+     "block": 477437577,
+     "timestamp": 1796400970,
+     "size_usd": "0.64009045833506754995280261210841398368431792632816",
+     "fill_price": "64.463173033657069029944315764861785413315758504331",
+     "fee_pct": "0.0100",
+     "fee_source": "pool",
+     "median_size_usd": "1.1279335675609529319501974342058505959778902084272",
+     "reference": {
+      "price": "64.467108510670991838024649841058807427783791069279",
+      "source": "prior_trade",
+      "age_seconds": 1,
+      "trade_id": "solana_477437569_499AJcispfvmLYPYzRFuvH6reHdDraJsUmj2ENpvZoZXVN7ozUZvqDJaAhviVRrZcUeTWsrXgYPpyPb7MGofV9oz_0_1796400975",
+      "tx_hash": "499AJcispfvmLYPYzRFuvH6reHdDraJsUmj2ENpvZoZXVN7ozUZvqDJaAhviVRrZcUeTWsrXgYPpyPb7MGofV9oz",
+      "prior_fill": "64.460661799819924738840847376074701547041012690172",
+      "prior_side": "sell"
+     },
+     "total_cost_pct": "-0.0061046277781659522520452455302330480898115002319964",
+     "status": "computed"
+    }
+   ]
+  },
+  {
+   "id": "S05",
+   "label": "Raydium CLMM SOL/USDC (0.02%), sell $74",
+   "tx_hash": "3TnGen2XVUCrPKi3wW8JdDzcagRYD1YotowfzCGWCDpr9Uu62YPZpsaakEeHgv8H4LT6sJ4JVwfuL5LB59KmQeQB",
+   "legs": [
+    {
+     "trade_id": "solana_477437533_3TnGen2XVUCrPKi3wW8JdDzcagRYD1YotowfzCGWCDpr9Uu62YPZpsaakEeHgv8H4LT6sJ4JVwfuL5LB59KmQeQB_20_1796400965",
+     "tx_hash": "3TnGen2XVUCrPKi3wW8JdDzcagRYD1YotowfzCGWCDpr9Uu62YPZpsaakEeHgv8H4LT6sJ4JVwfuL5LB59KmQeQB",
+     "pool": "CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq",
+     "pool_name": "SOL / USDC",
+     "side": "sell",
+     "block": 477437533,
+     "timestamp": 1796400961,
+     "size_usd": "73.720004968965858641418715307656593992",
+     "fill_price": "64.459795891325238852148419608358646614899626867125",
+     "fee_pct": "0.0200",
+     "fee_source": "onchain",
+     "median_size_usd": "24.119322829489038946154087816686337229",
+     "reference": {
+      "price": "64.484136827365473094618923784756951390278055611122",
+      "source": "prior_trade",
+      "age_seconds": 1,
+      "trade_id": "solana_477437527_99CkizsZZ6EdFk2on2wrpxh4JDA1VYys4wQxrrUEV1R41GDYtC3ZA1jKPyzpjpo6ZjdeWmm7gHzbUxKP2Q4sak2_0_1796400965",
+      "tx_hash": "99CkizsZZ6EdFk2on2wrpxh4JDA1VYys4wQxrrUEV1R41GDYtC3ZA1jKPyzpjpo6ZjdeWmm7gHzbUxKP2Q4sak2",
+      "prior_fill": "64.47124",
+      "prior_side": "sell"
+     },
+     "total_cost_pct": "0.037747168897366012538319529084635434999160956495021",
+     "status": "computed"
+    }
+   ]
+  },
+  {
+   "id": "S06",
+   "label": "Raydium CLMM BIRB/USDC, sell $110",
+   "tx_hash": "9LTx2eDsFSHpVRj9oXdfcEa99rcrW7BRfjKftiA9BU3uBA4BMbqPh6WfBUYFas83n6eE163hVAN8jvmRsYkw7hY",
+   "legs": [
+    {
+     "trade_id": "solana_477437534_9LTx2eDsFSHpVRj9oXdfcEa99rcrW7BRfjKftiA9BU3uBA4BMbqPh6WfBUYFas83n6eE163hVAN8jvmRsYkw7hY_30_1796400964",
+     "tx_hash": "9LTx2eDsFSHpVRj9oXdfcEa99rcrW7BRfjKftiA9BU3uBA4BMbqPh6WfBUYFas83n6eE163hVAN8jvmRsYkw7hY",
+     "pool": "GUWFT7bbLphGrcpAPnnEnBbe1uErv9e6LLC2qPx2wZy1",
+     "pool_name": "BIRB / USDC",
+     "side": "sell",
+     "block": 477437534,
+     "timestamp": 1796400962,
+     "size_usd": "110.1894612780388462737909071791822814262083858540343096",
+     "fill_price": "0.052012340662937330280356756495771257305654066896950",
+     "fee_pct": "0.0100",
+     "fee_source": "onchain",
+     "median_size_usd": "20.312813056160309508737983323709794979572821457583",
+     "reference": {
+      "price": "0.052023394856452100876765987186103387639804318629107",
+      "source": "prior_trade",
+      "age_seconds": 4,
+      "trade_id": "solana_477437516_435ihBkuDT9Lv9setUGQjLBBBJDE29nf6d2S9yuBimniVjdsNDdRGnRtLuKAbysPjC81HoksYgBYKXUQS3b1t1XC_20_1796400963",
+      "tx_hash": "435ihBkuDT9Lv9setUGQjLBBBJDE29nf6d2S9yuBimniVjdsNDdRGnRtLuKAbysPjC81HoksYgBYKXUQS3b1t1XC",
+      "prior_fill": "0.052018192516966455666678310587384777301040338197244",
+      "prior_side": "sell"
+     },
+     "total_cost_pct": "0.021248504726137881886990859902506271470220986986942",
+     "status": "computed"
+    }
+   ]
+  },
+  {
+   "id": "S07",
+   "label": "Orca ZEC/SOL (0.16%), buy $2,105",
+   "tx_hash": "598NmMVCh1kP7ETJ3R71SxyKUQDUEX6tpEY11YGfMB77WFnMNnDiihVqo7DDfWHsqaixyvuee5ck2thjkbMdYfci",
+   "legs": [
+    {
+     "trade_id": "solana_477438014_598NmMVCh1kP7ETJ3R71SxyKUQDUEX6tpEY11YGfMB77WFnMNnDiihVqo7DDfWHsqaixyvuee5ck2thjkbMdYfci_20_1796401068",
+     "tx_hash": "598NmMVCh1kP7ETJ3R71SxyKUQDUEX6tpEY11YGfMB77WFnMNnDiihVqo7DDfWHsqaixyvuee5ck2thjkbMdYfci",
+     "pool": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+     "pool_name": "ZEC / SOL",
+     "side": "buy",
+     "block": 477438014,
+     "timestamp": 1796401066,
+     "size_usd": "2105.44147722874197694338189161942905614",
+     "fill_price": "14.065195851393910411481196786666729967703523263778",
+     "fee_pct": "0.1600",
+     "fee_source": "onchain",
+     "median_size_usd": "287.77275616279620579798676732758064431",
+     "reference": {
+      "price": "14.041458171198171897361226178314365510655145950223",
+      "source": "prior_trade",
+      "age_seconds": 1,
+      "trade_id": "solana_477438012_PL5PTpKwgNoABkA2Tv6AS9q1Fk8mpGZzVyTesSVo9Ke8ohPjjuwjU9PuFTewp5D1oVh1F4pLm6twtsXq5DxX3zy_43_1796401070",
+      "tx_hash": "PL5PTpKwgNoABkA2Tv6AS9q1Fk8mpGZzVyTesSVo9Ke8ohPjjuwjU9PuFTewp5D1oVh1F4pLm6twtsXq5DxX3zy",
+      "prior_fill": "14.063960508010989480530074297189869301537606120015",
+      "prior_side": "buy"
+     },
+     "total_cost_pct": "0.16905423857209663105880793483189653781380471770361",
+     "status": "computed"
+    }
+   ]
+  },
+  {
+   "id": "S08",
+   "label": "Orca WBTC/SOL, buy $824",
+   "tx_hash": "5Avi8rvoRsJgXGxaFkzgYvz6G9juTpRWKB6F2iNYxK6U4LnziochW3orkHEeK1pANMDxJcbqREcvYvtVjUrRYjBY",
+   "legs": [
+    {
+     "trade_id": "solana_477437896_5Avi8rvoRsJgXGxaFkzgYvz6G9juTpRWKB6F2iNYxK6U4LnziochW3orkHEeK1pANMDxJcbqREcvYvtVjUrRYjBY_40_1796401043",
+     "tx_hash": "5Avi8rvoRsJgXGxaFkzgYvz6G9juTpRWKB6F2iNYxK6U4LnziochW3orkHEeK1pANMDxJcbqREcvYvtVjUrRYjBY",
+     "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+     "pool_name": "WBTC / SOL",
+     "side": "buy",
+     "block": 477437896,
+     "timestamp": 1796401039,
+     "size_usd": "823.9687219894642961956357639954717953",
+     "fill_price": "796.78095927072634995839361885556213594416498616869",
+     "fee_pct": "0.0500",
+     "fee_source": "onchain",
+     "median_size_usd": "20.9686574629676602548901526762381510169922239363",
+     "reference": {
+      "price": "796.28087082093593022071398319850319785987315781291",
+      "source": "prior_trade",
+      "age_seconds": 0,
+      "trade_id": "solana_477437894_59p53wHAyVBsvbNF2DNNfFLjr2tg72nW1C5Kd7gfnZht9JTHEbi7jp1JsRuwpnmrbJhr9Swq9WbvbWx8EaDCUgsJ_20_1796401044",
+      "tx_hash": "59p53wHAyVBsvbNF2DNNfFLjr2tg72nW1C5Kd7gfnZht9JTHEbi7jp1JsRuwpnmrbJhr9Swq9WbvbWx8EaDCUgsJ",
+      "prior_fill": "796.67921042614900472307552095898268920447539551067",
+      "prior_side": "buy"
+     },
+     "total_cost_pct": "0.062803021912964851903539866313547989037300391607681",
+     "status": "computed"
+    }
+   ]
+  },
+  {
+   "id": "S09",
+   "label": "Orca WETH/SOL, buy $1,628",
+   "tx_hash": "52jqtVFeU9QC4kw3KqBdM6LLMURWeeTEAjEZRyPs8fv6pngXfGajJYspafLqLTxFQdPRbK5fgVmfD2oaD4fnbrVd",
+   "legs": [
+    {
+     "trade_id": "solana_477437897_52jqtVFeU9QC4kw3KqBdM6LLMURWeeTEAjEZRyPs8fv6pngXfGajJYspafLqLTxFQdPRbK5fgVmfD2oaD4fnbrVd_20_1796401043",
+     "tx_hash": "52jqtVFeU9QC4kw3KqBdM6LLMURWeeTEAjEZRyPs8fv6pngXfGajJYspafLqLTxFQdPRbK5fgVmfD2oaD4fnbrVd",
+     "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+     "pool_name": "WETH / SOL",
+     "side": "buy",
+     "block": 477437897,
+     "timestamp": 1796401040,
+     "size_usd": "1628.235342414289143405558896517186329946",
+     "fill_price": "24.220765786499786276043784143445903266035906066709",
+     "fee_pct": "0.0500",
+     "fee_source": "onchain",
+     "median_size_usd": "348.7031699084832253548344",
+     "reference": {
+      "price": "24.207181419314557418214646631739290454829268787614",
+      "source": "prior_trade",
+      "age_seconds": 1,
+      "trade_id": "solana_477437896_2hBdhbfa8VGHox9aTK2X5NYJ4mTwTzZegL5JNr6fG95BZwUT9PYBrkAHcKxjApp1JAy9um7KrWmLAUbeUgSApE7M_40_1796401044",
+      "tx_hash": "2hBdhbfa8VGHox9aTK2X5NYJ4mTwTzZegL5JNr6fG95BZwUT9PYBrkAHcKxjApp1JAy9um7KrWmLAUbeUgSApE7M",
+      "prior_fill": "24.219291064846980908668981122300440675166852213721",
+      "prior_side": "buy"
+     },
+     "total_cost_pct": "0.056117095790384291255276929487197649000501678422241",
+     "status": "computed"
+    }
+   ]
+  },
+  {
+   "id": "S10",
+   "label": "Orca WETH/SOL, buy $500",
+   "tx_hash": "2hBdhbfa8VGHox9aTK2X5NYJ4mTwTzZegL5JNr6fG95BZwUT9PYBrkAHcKxjApp1JAy9um7KrWmLAUbeUgSApE7M",
+   "legs": [
+    {
+     "trade_id": "solana_477437896_2hBdhbfa8VGHox9aTK2X5NYJ4mTwTzZegL5JNr6fG95BZwUT9PYBrkAHcKxjApp1JAy9um7KrWmLAUbeUgSApE7M_40_1796401044",
+     "tx_hash": "2hBdhbfa8VGHox9aTK2X5NYJ4mTwTzZegL5JNr6fG95BZwUT9PYBrkAHcKxjApp1JAy9um7KrWmLAUbeUgSApE7M",
+     "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+     "pool_name": "WETH / SOL",
+     "side": "buy",
+     "block": 477437896,
+     "timestamp": 1796401039,
+     "size_usd": "499.64946523920442900268649850447072257",
+     "fill_price": "24.219291064846980908668981122300440675166852213721",
+     "fee_pct": "0.0500",
+     "fee_source": "onchain",
+     "median_size_usd": "348.7031699084832253548344",
+     "status": "pending: falls to the second-level candle"
+    }
+   ]
+  },
+  {
+   "id": "S11",
+   "label": "Orca CASH/USDC, sell $25",
+   "tx_hash": "5CQn4FThK54ArEn7WppxctkKwGHtBeRTsbg8Q9G5m9ej9v3uCxuN3Nvvef3bZ5sxKzPear33sNrjmubSpSoLmH1s",
+   "legs": [
+    {
+     "trade_id": "solana_477437671_5CQn4FThK54ArEn7WppxctkKwGHtBeRTsbg8Q9G5m9ej9v3uCxuN3Nvvef3bZ5sxKzPear33sNrjmubSpSoLmH1s_30_1796400998",
+     "tx_hash": "5CQn4FThK54ArEn7WppxctkKwGHtBeRTsbg8Q9G5m9ej9v3uCxuN3Nvvef3bZ5sxKzPear33sNrjmubSpSoLmH1s",
+     "pool": "3wijQvPKm6jHQrAkfPpok5o8WjCWPm1DGG17NmeW8q1w",
+     "pool_name": "CASH / USDC",
+     "side": "sell",
+     "block": 477437671,
+     "timestamp": 1796400991,
+     "size_usd": "25.20743000875890419732759496553355670952709716758246",
+     "fill_price": "0.99964760138390626141209735638286908234534563957648",
+     "fee_pct": "0.0100",
+     "fee_source": "onchain_base_fee",
+     "median_size_usd": "9.971512629081772568953041291262477585225507898",
+     "reference": {
+      "price": "0.99974683310468221478538083792460246555623768081024",
+      "source": "prior_trade",
+      "age_seconds": 7,
+      "trade_id": "solana_477437635_DSqGTbZbqoDh45pCucN2paUmmL19RksGoiApPYiFxJJKrRAxAZJwYHVTphzpwbgQ42ckVyHwoXW8cw7wmck4pZk_30_1796400988",
+      "tx_hash": "DSqGTbZbqoDh45pCucN2paUmmL19RksGoiApPYiFxJJKrRAxAZJwYHVTphzpwbgQ42ckVyHwoXW8cw7wmck4pZk",
+      "prior_fill": "0.99964685842137174656390229984081000530968205704216",
+      "prior_side": "sell"
+     },
+     "total_cost_pct": "0.0099256849324335840595347236642067251736990913695335",
+     "status": "computed with the base fee; pending owner decision on adaptive-fee pools"
+    }
+   ]
+  },
+  {
+   "id": "S12",
+   "label": "Orca STONK/USDC, buy $9.99",
+   "tx_hash": "5xZX9se8avMCpEHj12jEGiswPZ7kqH9vTPBBDKZiFebXJzhLhsTuwDbPW2MqjZVc3pei2paZJWDsVBBHwRZgkzDd",
+   "legs": [
+    {
+     "trade_id": "solana_477437631_5xZX9se8avMCpEHj12jEGiswPZ7kqH9vTPBBDKZiFebXJzhLhsTuwDbPW2MqjZVc3pei2paZJWDsVBBHwRZgkzDd_20_1796400987",
+     "tx_hash": "5xZX9se8avMCpEHj12jEGiswPZ7kqH9vTPBBDKZiFebXJzhLhsTuwDbPW2MqjZVc3pei2paZJWDsVBBHwRZgkzDd",
+     "pool": "5BQCndqT4ZHv4PDqVX4kXD2rZNLfDb64akKd1ATrVwsz",
+     "pool_name": "STONK / USDC",
+     "side": "buy",
+     "block": 477437631,
+     "timestamp": 1796400983,
+     "size_usd": "9.99450367914446266439560142655984119081702341",
+     "fill_price": "0.048014374295356802068277563640024097431270710220329",
+     "fee_pct": "0.0800",
+     "fee_source": "onchain",
+     "median_size_usd": "4.9259082188128522986717205498862197187565312741318",
+     "reference": {
+      "price": "0.048058005216521739420707907371379427134681074563700",
+      "source": "prior_trade",
+      "age_seconds": 8,
+      "trade_id": "solana_477437598_3U7SjNoGGqh3dwBDnFJ5Rbq6n2ULQMRCMwz8KA6N3tDzkUz3f7vZfpwo6SfhKmUy9qZrZ4K4ahRoEFhcvbbTqPRX_10_1796400978",
+      "tx_hash": "3U7SjNoGGqh3dwBDnFJ5Rbq6n2ULQMRCMwz8KA6N3tDzkUz3f7vZfpwo6SfhKmUy9qZrZ4K4ahRoEFhcvbbTqPRX",
+      "prior_fill": "0.048019558812348522029171341045482323592973329704049",
+      "prior_side": "sell"
+     },
+     "total_cost_pct": "-0.090788040344915500111913983432913860486054426670342",
+     "status": "computed"
+    }
+   ]
+  },
+  {
+   "id": "S13",
+   "label": "Orca STONK/USDC, buy $4.91",
+   "tx_hash": "3qrhn19zeHYhDDhoQaNYhRun3JBnwks9eSVQFSUBDsppXjEcHmWwGnnQyMH3LJLTtwkkVtCQwjf8buGefUgpMT6G",
+   "legs": [
+    {
+     "trade_id": "solana_477437815_3qrhn19zeHYhDDhoQaNYhRun3JBnwks9eSVQFSUBDsppXjEcHmWwGnnQyMH3LJLTtwkkVtCQwjf8buGefUgpMT6G_0_1796401025",
+     "tx_hash": "3qrhn19zeHYhDDhoQaNYhRun3JBnwks9eSVQFSUBDsppXjEcHmWwGnnQyMH3LJLTtwkkVtCQwjf8buGefUgpMT6G",
+     "pool": "5BQCndqT4ZHv4PDqVX4kXD2rZNLfDb64akKd1ATrVwsz",
+     "pool_name": "STONK / USDC",
+     "side": "buy",
+     "block": 477437815,
+     "timestamp": 1796401022,
+     "size_usd": "4.90670166923747808583304511012005804635371447",
+     "fill_price": "0.048000005234469142254909204529641481392445890819642",
+     "fee_pct": "0.0800",
+     "fee_source": "onchain",
+     "median_size_usd": "4.9437098422083332785495269089444840238987917971845",
+     "reference": {
+      "price": "0.047959799905192310831120702453706305634801492264821",
+      "source": "prior_trade",
+      "age_seconds": 2,
+      "trade_id": "solana_477437806_2NxpRpY992Z7NV8Dix3z2wZbDg3SNqKtEQm8ZPE9b42Smy3hFQq2H3dc2Lez64mhDoedKHvWXFgB7TdT6AcowpBw_111_1796401021",
+      "tx_hash": "2NxpRpY992Z7NV8Dix3z2wZbDg3SNqKtEQm8ZPE9b42Smy3hFQq2H3dc2Lez64mhDoedKHvWXFgB7TdT6AcowpBw",
+      "prior_fill": "0.047921432065268156982455805891743340590293651071009",
+      "prior_side": "sell"
+     },
+     "total_cost_pct": "0.083831311549068080075682871403782525303650688359219",
+     "status": "computed"
+    }
+   ]
+  },
+  {
+   "id": "S14",
+   "label": "Orca cbBTC/USDC, buy $707",
+   "tx_hash": "o5KJ95vZjCWs3JGKGGeRkEV7463PdVvTkrz797NoB9aMaedKoKeLZeEAVjJWXn1DaZRCHEF2rHWS6vCtcLKzvFy",
+   "legs": [
+    {
+     "trade_id": "solana_477437884_o5KJ95vZjCWs3JGKGGeRkEV7463PdVvTkrz797NoB9aMaedKoKeLZeEAVjJWXn1DaZRCHEF2rHWS6vCtcLKzvFy_20_1796401041",
+     "tx_hash": "o5KJ95vZjCWs3JGKGGeRkEV7463PdVvTkrz797NoB9aMaedKoKeLZeEAVjJWXn1DaZRCHEF2rHWS6vCtcLKzvFy",
+     "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+     "pool_name": "cbBTC / USDC",
+     "side": "buy",
+     "block": 477437884,
+     "timestamp": 1796401037,
+     "size_usd": "707.0268432175917060983110081670207212147445442100749",
+     "fill_price": "51327.549664061279292439289386952714217711546916958",
+     "fee_pct": "0.0400",
+     "fee_source": "onchain",
+     "median_size_usd": "300.20337121104626899472505483514940164393296039030",
+     "reference": {
+      "price": "51300.198808529179180382831299309228721259713307993",
+      "source": "prior_trade",
+      "age_seconds": 0,
+      "trade_id": "solana_477437883_8xJH6MwLaGyTCeS5GBgdvmWrGRsrGuaeY4qe5w4AwPiNnFoMB3o93BQf5Tr4N72Wdw6kCeCVNZzKrr1TE4SVsgP_20_1796401041",
+      "tx_hash": "8xJH6MwLaGyTCeS5GBgdvmWrGRsrGuaeY4qe5w4AwPiNnFoMB3o93BQf5Tr4N72Wdw6kCeCVNZzKrr1TE4SVsgP",
+      "prior_fill": "51320.727099368926751083264605151289236954495106035",
+      "prior_side": "buy"
+     },
+     "total_cost_pct": "0.053315301241196660787668434548554135039695852984885",
+     "status": "computed"
+    }
+   ]
+  },
+  {
+   "id": "S15",
+   "label": "Orca cbBTC/USDC, buy $373",
+   "tx_hash": "4t82Yfy9GAyUW6WmnY31h9v3Sc83RaZ4bhbhUA1zRwzrJEibndR6ZRNUAWi7uMfrioqNtUj8MmvDxean6BbH6HbB",
+   "legs": [
+    {
+     "trade_id": "solana_477437811_4t82Yfy9GAyUW6WmnY31h9v3Sc83RaZ4bhbhUA1zRwzrJEibndR6ZRNUAWi7uMfrioqNtUj8MmvDxean6BbH6HbB_20_1796401023",
+     "tx_hash": "4t82Yfy9GAyUW6WmnY31h9v3Sc83RaZ4bhbhUA1zRwzrJEibndR6ZRNUAWi7uMfrioqNtUj8MmvDxean6BbH6HbB",
+     "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+     "pool_name": "cbBTC / USDC",
+     "side": "buy",
+     "block": 477437811,
+     "timestamp": 1796401021,
+     "size_usd": "372.957067523350553809140532285508374441424181491809",
+     "fill_price": "51274.679727673869495480735473300887331603185857765",
+     "fee_pct": "0.0400",
+     "fee_source": "onchain",
+     "median_size_usd": "300.20318105749989173896767408099863944722117045564",
+     "status": "pending: several eligible trades in the nearest block",
+     "pending_block": 477437765
+    }
+   ]
+  },
+  {
+   "id": "S16",
+   "label": "Orca memecoin pool (0.25%), buy $1.45 on 20 Nov",
+   "tx_hash": "ubwDJCAhQLgvGNWtYxgUkZHJkGv4W9HXo1KkziDgS4U7LjTmuoy5yVERwUaN8J891UCEGGAjEyJ7YH4BhXr91qL",
+   "legs": [
+    {
+     "trade_id": "solana_471644727_ubwDJCAhQLgvGNWtYxgUkZHJkGv4W9HXo1KkziDgS4U7LjTmuoy5yVERwUaN8J891UCEGGAjEyJ7YH4BhXr91qL_10_1795157809",
+     "tx_hash": "ubwDJCAhQLgvGNWtYxgUkZHJkGv4W9HXo1KkziDgS4U7LjTmuoy5yVERwUaN8J891UCEGGAjEyJ7YH4BhXr91qL",
+     "pool": "AW5pj7g38mRAkgBdJbkeoEHUmUwxYc7HLYdrF7m1FsHC",
+     "pool_name": "DCTY / SOL",
+     "side": "buy",
+     "block": 471644727,
+     "timestamp": 1795157806,
+     "size_usd": "1.45319870934357234675487930908",
+     "fill_price": "0.000064948723989115814895435184800845097208852617595624",
+     "fee_pct": "0.2500",
+     "fee_source": "onchain",
+     "median_size_usd": "5.01590862110367790887012964513850024435",
+     "reference": {
+      "price": "0.000064738761414166236184381177861187849257654767739944",
+      "source": "prior_trade",
+      "age_seconds": 3,
+      "trade_id": "solana_471644713_5xZSSvBZ7X1pWSPX6vEqNrWWQCn8KiB8tSjnwchBa4tQwTNdBjZyDdBzGE5VrgBJq8MxNZWjt2rxzBNEwHh2FYns_6_1795157807",
+      "tx_hash": "5xZSSvBZ7X1pWSPX6vEqNrWWQCn8KiB8tSjnwchBa4tQwTNdBjZyDdBzGE5VrgBJq8MxNZWjt2rxzBNEwHh2FYns",
+      "prior_fill": "0.000064576914510630820593920224916534879634510630820594",
+      "prior_side": "sell"
+     },
+     "total_cost_pct": "0.32432281737110029841469541128059650661949794838850",
+     "status": "computed"
+    }
+   ]
+  }
+ ]
+}

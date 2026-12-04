@@ -1,0 +1,145 @@
+{
+ "_meta": {
+  "requests": [
+   "/onchain/networks/solana/pools/GUWFT7bbLphGrcpAPnnEnBbe1uErv9e6LLC2qPx2wZy1?include=base_token%2Cquote_token%2Cdex"
+  ],
+  "fetched_at": "2026-12-04T16:40:03.565Z",
+  "note": "Raw pool record. Real data, unedited."
+ },
+ "response": {
+  "data": {
+   "id": "solana_GUWFT7bbLphGrcpAPnnEnBbe1uErv9e6LLC2qPx2wZy1",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "0.051959788528556730696068075208603365915902176",
+    "base_token_price_native_currency": "0.000809082917420776",
+    "quote_token_price_usd": "1.0010608761905161372034558851740570102605914",
+    "quote_token_price_native_currency": "0.0155890196301731",
+    "base_token_price_quote_token": "0.051900821",
+    "quote_token_price_base_token": "19.2675179447",
+    "address": "GUWFT7bbLphGrcpAPnnEnBbe1uErv9e6LLC2qPx2wZy1",
+    "name": "BIRB / USDC",
+    "pool_name": "BIRB / USDC",
+    "pool_fee_percentage": null,
+    "pool_created_at": "2026-05-01T00:00:04Z",
+    "fdv_usd": "51959732.4291365",
+    "market_cap_usd": "14808539.73105",
+    "price_change_percentage": {
+     "m5": "0.358",
+     "m15": "-0.406",
+     "m30": "0.47",
+     "h1": "-0.838",
+     "h6": "-0.851",
+     "h24": "-4.6"
+    },
+    "transactions": {
+     "m5": {
+      "buys": 121,
+      "sells": 82,
+      "buyers": 3,
+      "sellers": 4,
+      "unique_traders": 4
+     },
+     "m15": {
+      "buys": 318,
+      "sells": 333,
+      "buyers": 5,
+      "sellers": 7,
+      "unique_traders": 7
+     },
+     "m30": {
+      "buys": 637,
+      "sells": 626,
+      "buyers": 5,
+      "sellers": 7,
+      "unique_traders": 7
+     },
+     "h1": {
+      "buys": 1585,
+      "sells": 1488,
+      "buyers": 10,
+      "sellers": 14,
+      "unique_traders": 17
+     },
+     "h6": {
+      "buys": 7971,
+      "sells": 8410,
+      "buyers": 37,
+      "sellers": 53,
+      "unique_traders": 67
+     },
+     "h24": {
+      "buys": 30415,
+      "sells": 32644,
+      "buyers": 117,
+      "sellers": 126,
+      "unique_traders": 171
+     }
+    },
+    "volume_usd": {
+     "m5": "7547.9746826348",
+     "m15": "24449.7272281368",
+     "m30": "45455.3057163682",
+     "h1": "118005.124904063",
+     "h6": "735853.242742425",
+     "h24": "2632338.8434254"
+    },
+    "reserve_in_usd": "1464317.5356",
+    "locked_liquidity_percentage": null
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "raydium-clmm",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  "included": [
+   {
+    "id": "solana_G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG",
+    "type": "token",
+    "attributes": {
+     "address": "G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG",
+     "name": "Moonbirds",
+     "symbol": "BIRB",
+     "decimals": 6,
+     "image_url": "https://coin-images.coingecko.com/coins/images/69732/large/birb-logo.jpg?1759413928",
+     "coingecko_coin_id": "moonbirds"
+    }
+   },
+   {
+    "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "type": "token",
+    "attributes": {
+     "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+     "name": "USD Coin",
+     "symbol": "USDC",
+     "decimals": 6,
+     "image_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
+     "coingecko_coin_id": "usd-coin"
+    }
+   },
+   {
+    "id": "raydium-clmm",
+    "type": "dex",
+    "attributes": {
+     "name": "Raydium (CLMM)"
+    }
+   }
+  ]
+ }
+}

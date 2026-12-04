@@ -1,0 +1,10 @@
+## Decisions this notebook waits on
+
+The legs marked "pending" above have no expected value yet. Each needs one decision from the owner; nothing here was guessed.
+
+1. **Several trades in the nearest earlier block.** The API gives no order inside a block (SPEC 13), and in the pools sampled 10% to 40% of blocks hold more than one trade in the same pool. When the nearest block holds two or more trades that are not oversized, which one is the "most recent prior trade"?
+2. **Rule 2 and rule 3 use a candle close that still contains a fee.** A 1-second candle's close is the fill price of the last trade in that second (checked against the trades), so it sits above or below the pool price by the fee, and the candle does not say whether that trade was a buy or a sell. Should the close be used as it is, or should the fee be handled somehow?
+3. **Age of the rule 2 candle.** 1-second candles exist only for seconds with trades. In a quiet pool "the last 1-second candle before the swap" can be minutes or hours old, and SPEC 4.6 still rates it medium. Should rule 2 have the same 60-second limit as rule 1, falling to the minute candle (low) after that?
+4. **Orca adaptive-fee pools.** Some Whirlpools have adaptive fees: their `fee_tier_index_seed` differs from `tick_spacing`, and the stored `fee_rate` is only the base fee. The real fee can be higher, as with Meteora dynamic fees. Should they follow the Meteora rule (base fee, "at least", medium at most)?
+5. **Routed swap percentage.** SPEC 4.7 divides "summed leg cost in USD" by "the swap's input value in USD". This notebook reads leg cost in USD as total cost % × the leg's `volume_in_usd`, and the input as the legs whose input token is not produced by another leg of the same transaction (so a split route adds its parallel legs, and a two-hop route counts only the first hop). Is that right?
+6. **Window edges.** The 6-hour window is read as blocks before the swap's block with a timestamp at or after `T − 21600`, and "no more than 60 seconds old" as `T − t ≤ 60`. Is that right?
