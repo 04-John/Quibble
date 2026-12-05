@@ -15,7 +15,7 @@
 import Decimal from "decimal.js";
 import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
 import { CoinGeckoError, takeCallCounts, type CoinGeckoClient, type PoolTrade } from "./coingecko";
-import { db, insertTrades, recordCalls, schema, type TradeRow } from "./db";
+import { db, insertTrades, recordCalls, schema, withDbTimeout, type TradeRow } from "./db";
 
 export const BACKFILL_SECONDS = 14 * 86_400;
 /** Largest range asked for in one window. Well under the API's 30-day limit; bounds work repeated if a run stops. */
@@ -143,11 +143,13 @@ export async function collectPool(a: {
       // Insert in key order: the API returns newest first, and descending
       // inserts leave the primary-key index pages half empty.
       rows.sort((x, y) => x.timestamp - y.timestamp || x.blockNumber - y.blockNumber);
-      const inserted = await db().transaction(async (tx) => {
-        const n = await insertTrades(rows, tx);
-        await tx.update(state).set({ lastTimestamp: w.to, lastRunAt: a.now, lastError: null }).where(eq(state.poolAddress, pool.address));
-        return n;
-      });
+      const inserted = await withDbTimeout(`window ${pool.address.slice(0, 6)}`, () =>
+        db().transaction(async (tx) => {
+          const n = await insertTrades(rows, tx);
+          await tx.update(state).set({ lastTimestamp: w.to, lastRunAt: a.now, lastError: null }).where(eq(state.poolAddress, pool.address));
+          return n;
+        }),
+      );
       a.onWindow?.({ address: pool.address, position, from: w.from, to: w.to, pages, fetched, inserted });
       position = w.to;
       res.windows++;
@@ -160,10 +162,8 @@ export async function collectPool(a: {
     res.error = err instanceof CoinGeckoError ? err.message : ((err as Error).message ?? String(err));
   }
   if (res.error || res.windows === 0) {
-    await db()
-      .update(state)
-      .set({ lastRunAt: a.now, ...(res.error ? { lastError: res.error.slice(0, 500) } : {}) })
-      .where(eq(state.poolAddress, pool.address));
+    const set = { lastRunAt: a.now, ...(res.error ? { lastError: res.error.slice(0, 500) } : {}) };
+    await withDbTimeout("pool state", () => db().update(state).set(set).where(eq(state.poolAddress, pool.address))).catch(() => undefined);
   }
   return res;
 }
@@ -172,7 +172,8 @@ export async function collectPool(a: {
 export async function trackedPools(): Promise<TrackedPool[]> {
   const p = schema.pools;
   const s = schema.collectorState;
-  const rows = await db()
+  const rows = await withDbTimeout("trackedPools", () =>
+    db()
     .select({
       id: p.id,
       address: p.address,
@@ -185,7 +186,8 @@ export async function trackedPools(): Promise<TrackedPool[]> {
     .from(p)
     .innerJoin(s, eq(s.poolAddress, p.address))
     .where(and(eq(p.tracked, true), isNotNull(p.pollMinutes)))
-    .orderBy(sql`${s.lastRunAt} asc nulls first`, asc(p.id));
+    .orderBy(sql`${s.lastRunAt} asc nulls first`, asc(p.id)),
+  );
   return rows.map((r) => ({ ...r, pollMinutes: r.pollMinutes ?? 15 }));
 }
 
@@ -228,10 +230,9 @@ export async function runCollector(a: {
   const now = Math.floor(startMs / 1000);
   const source = a.source ?? "collector";
   takeCallCounts(); // calls made before this run belong to someone else
-  const [run] = await db()
-    .insert(schema.collectorRuns)
-    .values({ startedAt: now, trigger: a.trigger })
-    .returning({ id: schema.collectorRuns.id });
+  const [run] = await withDbTimeout("start run", () =>
+    db().insert(schema.collectorRuns).values({ startedAt: now, trigger: a.trigger }).returning({ id: schema.collectorRuns.id }),
+  );
 
   let due = (await trackedPools()).filter((p) => isDue(p, now));
   if (a.only) due = due.filter((p) => a.only!.includes(p.address));
@@ -268,18 +269,11 @@ export async function runCollector(a: {
   } finally {
     const counts = takeCallCounts();
     out.calls += counts.reduce((n, c) => n + c.count, 0);
-    await recordCalls(source, counts);
+    // Bookkeeping must not stop the run record from closing: each write is tried on its own.
+    await recordCalls(source, counts).catch((err) => out.errors.push({ address: "-", error: `call counter not saved: ${(err as Error).message}` }));
     out.seconds = Math.round((Date.now() - startMs) / 1000);
-    await db()
-      .update(schema.collectorRuns)
-      .set({
-        finishedAt: Math.floor(Date.now() / 1000),
-        poolsRun: out.poolsRun,
-        tradesInserted: out.inserted,
-        calls: out.calls,
-        errors: out.errors.length,
-      })
-      .where(eq(schema.collectorRuns.id, run.id));
+    const done = { finishedAt: Math.floor(Date.now() / 1000), poolsRun: out.poolsRun, tradesInserted: out.inserted, calls: out.calls, errors: out.errors.length };
+    await withDbTimeout("finish run", () => db().update(schema.collectorRuns).set(done).where(eq(schema.collectorRuns.id, run.id)));
   }
   return out;
 }

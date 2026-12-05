@@ -3,7 +3,7 @@
 
 import { and, eq, inArray, lt, sql } from "drizzle-orm";
 import type { CoinGeckoClient, Pool } from "./coingecko";
-import { db, schema } from "./db";
+import { db, schema, withDbTimeout } from "./db";
 
 /** SPEC 4.4 source 2: a fee tier at the end of the pool name, e.g. "SOL / USDC 0.01%". */
 export function feeFromName(name: string | null): string | null {
@@ -32,10 +32,12 @@ export async function refreshPools(a: {
   const addresses =
     a.addresses ??
     (
-      await db()
-        .select({ address: p.address })
-        .from(p)
-        .where(and(eq(p.tracked, true), lt(p.updatedAt, a.now - (a.maxAgeSeconds ?? 3600))))
+      await withDbTimeout("pools to refresh", () =>
+        db()
+          .select({ address: p.address })
+          .from(p)
+          .where(and(eq(p.tracked, true), lt(p.updatedAt, a.now - (a.maxAgeSeconds ?? 3600)))),
+      )
     ).map((r) => r.address);
   if (addresses.length === 0) return [];
 
@@ -55,9 +57,13 @@ export async function refreshPools(a: {
 
   if (results.length === 0) return [];
   const current = new Map(
-    (await db().select({ address: p.address, feeSource: p.feeSource }).from(p).where(inArray(p.address, results.map((r) => r.pool.address)))).map((r) => [r.address, r.feeSource]),
+    (
+      await withDbTimeout("current fee sources", () =>
+        db().select({ address: p.address, feeSource: p.feeSource }).from(p).where(inArray(p.address, results.map((r) => r.pool.address))),
+      )
+    ).map((r) => [r.address, r.feeSource]),
   );
-  await db().transaction(async (tx) => {
+  await withDbTimeout("refresh write", () => db().transaction(async (tx) => {
     for (const { pool, feeSource } of results) {
       const fee = feeSource === "pool" ? pool.feePct!.toFixed() : feeSource === "name" ? feeFromName(pool.name) : null;
       // Keep a fee found another way (on chain, Phase 3) when the record and name have none.
@@ -81,6 +87,6 @@ export async function refreshPools(a: {
           set: { symbol: sql`excluded.symbol`, name: sql`excluded.name`, image: sql`excluded.image`, decimals: sql`excluded.decimals` },
         });
     }
-  });
+  }));
   return results;
 }

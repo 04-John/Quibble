@@ -16,6 +16,14 @@ function arg(name: string): string | undefined {
 
 async function main() {
   const backfill = process.argv.includes("--backfill");
+  // Watchdog: whatever hangs, the process ends, so it can never hold the lock
+  // into the next 15-minute slot. Every network and database call also has its
+  // own timeout; this is the last line of defence.
+  const hardLimitMs = backfill ? 4 * 3600_000 + 15 * 60_000 : 13 * 60_000;
+  const watchdog = setTimeout(() => {
+    console.log(`${new Date().toISOString()} watchdog: pass ran over ${hardLimitMs / 60_000} minutes; exiting so the next pass can run`);
+    process.exit(3);
+  }, hardLimitMs);
   const trigger = arg("--trigger") ?? (backfill ? "backfill" : "manual");
   mkdirSync("logs", { recursive: true });
   const log = (line: string) => appendFileSync("logs/collector-windows.log", line + "\n");
@@ -43,5 +51,6 @@ async function main() {
   console.log(`${new Date().toISOString()} run ${r.runId} (${r.trigger}): ${r.poolsRun}/${r.poolsDue} due pools run, ${r.poolsCaughtUp} caught up, ${r.inserted} trades inserted, ${r.calls} calls, ${r.errors.length} errors, ${r.seconds}s${extra}`);
   for (const e of r.errors) console.log(`  error ${e.address}: ${e.error}`);
   await closeDb();
+  clearTimeout(watchdog);
 }
 main().catch((e) => { console.error(e); process.exit(1); });
