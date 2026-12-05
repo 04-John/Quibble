@@ -29,12 +29,12 @@ Order matters: finish each phase before starting the next.
 - [x] Call counter that tracks usage against the 500,000 allowance (every call counted by endpoint and status, flushed to `api_calls` by day and source; `callsOnDay`, `callsTotal` in `src/data/db.ts`)
 - [ ] Tracked pool list chosen (about 150, across DEXes and three liquidity tiers) and committed
 - [x] Confirmed how often `pool_fee_percentage` is empty across the tracked pools (moved from Phase 1 by the owner, 4 Dec; a 37-pool sample had it empty for 35, SPEC 13): **empty for 89 of 90 tracked pools** on 5 Dec (`scripts/fee-coverage.ts`, `data/pool-selection/fee-coverage.json`; SPEC 13)
-- [ ] Collector route with secret header, cursor paging, insert-ignore-on-conflict
-- [ ] 14-day backfill run
-- [ ] Collector scheduled and running; busy pools every 5 minutes, quiet pools every 30
-- [ ] Hourly job: pool fits, pool fee and reserve refresh
-- [ ] Daily job: index aggregates
-- [ ] Collector stays under 20,000 calls a day (SPEC 7.8); measured, not assumed
+- [x] Collector route with secret header, cursor paging, insert-ignore-on-conflict (`GET /api/collect`, timing-safe secret check; 401 without it; run 16 on 5 Dec via the route; every database call has a hard timeout since 5 Dec)
+- [x] 14-day backfill run (5 Dec, 90 pools: 625,097 trades from 21 Nov, 253 MB; backfill pass 70 min with 31 pools cut short by network drops, finished by the scheduled passes; `scripts/verify-coverage.ts` found 0 missing in 4,060 API trades across the oldest and the most disrupted ranges)
+- [x] Collector scheduled and running; busy pools every 5 minutes, quiet pools every 30 (changed by the owner, 5 Dec: every pool every 15 minutes, so the database can scale to zero; local cron with flock, `scripts/collect-cron.sh`, `docs/COLLECTOR.md`)
+- [ ] Hourly job: pool fits, pool fee and reserve refresh (fee and reserve refresh runs hourly inside the scheduled pass since 5 Dec; pool fits wait for the Phase 3 impact module)
+- [ ] Daily job: index aggregates (needs the Phase 3 engine to compute unexplained cost)
+- [ ] Collector stays under 20,000 calls a day (SPEC 7.8); measured, not assumed (steady passes measured at 90 calls each plus 90 for the hourly refresh, a rate of 10,800 a day; tick after a full UTC day is counted in `api_calls`)
 
 ## Phase 3: cost engine (SPEC 4)
 
