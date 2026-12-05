@@ -28,7 +28,7 @@ Order matters: finish each phase before starting the next.
 - [x] Rate limiter under 300 requests a minute; retry on 429 and 5xx (`src/data/ratelimit.ts`: shared sliding window at 280 a minute; three attempts with backoff and Retry-After; tested with a fake clock and fake responses)
 - [x] Call counter that tracks usage against the 500,000 allowance (every call counted by endpoint and status, flushed to `api_calls` by day and source; `callsOnDay`, `callsTotal` in `src/data/db.ts`)
 - [ ] Tracked pool list chosen (about 150, across DEXes and three liquidity tiers) and committed
-- [ ] Confirmed how often `pool_fee_percentage` is empty across the tracked pools (moved from Phase 1 by the owner, 4 Dec; a 37-pool sample had it empty for 35, SPEC 13)
+- [x] Confirmed how often `pool_fee_percentage` is empty across the tracked pools (moved from Phase 1 by the owner, 4 Dec; a 37-pool sample had it empty for 35, SPEC 13): **empty for 89 of 90 tracked pools** on 5 Dec (`scripts/fee-coverage.ts`, `data/pool-selection/fee-coverage.json`; SPEC 13)
 - [ ] Collector route with secret header, cursor paging, insert-ignore-on-conflict
 - [ ] 14-day backfill run
 - [ ] Collector scheduled and running; busy pools every 5 minutes, quiet pools every 30
