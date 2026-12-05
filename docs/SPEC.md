@@ -129,7 +129,7 @@ Use the first rule in this list that applies.
 
 1. **Prior trade.** The most recent trade in the same pool from an earlier block, no more than 60 seconds old. Remove the pool fee from its price, because a buy fills above the pool's mid price and a sell below it.
 2. **Second-level candle.** The close of the last 1-second candle that ended before the trade's timestamp, **no more than 60 seconds old** (`T − candle start ≤ 60`).
-3. **Minute candle.** The close of the previous 1-minute candle. Swaps that fall to this rule are marked low confidence.
+3. **Minute candle.** The close of the previous 1-minute candle. **(Decided 5 Dec 2026.)** Used only when the API returns no 1-second candles at all. The leg is low confidence and never enters totals or grades; the swap's evidence page shows the figure as a rough estimate under "Not judged". At most one hour of build time goes into this rule.
 
 **Removing the fee from a prior trade (decided 4 Dec 2026).** The fee is taken from the input token. With the prior trade's fill price `p` (quote per base) and the pool fee `f` as a fraction:
 
@@ -185,7 +185,7 @@ c_{total} = f + i_{expected} + u
 
 **Raydium (decided 4 Dec 2026).** CoinGecko's dex id `raydium` covers two programs, so one on-chain read of the pool account tells them apart by its owning program:
 
-- **AMM v4** (`675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8`): 0.25%, `feeSource: 'program-fixed'`, no confidence penalty. Verified 4 Dec 2026 from Raydium's documentation, https://docs.raydium.io/products/amm-v4/fees.md ("Gross trade fee on AMM-path swaps: 0.25% of input volume"; AMM v4 has no `AmmConfig` account, and fees are stored on each pool's `AmmInfo.fees` and fixed at pool creation), and from the program source, https://github.com/raydium-io/raydium-amm/blob/master/program/src/state.rs (`Fees::initialize`: `swap_fee_numerator = 25`, `swap_fee_denominator = 10000`). Three AMM v4 pools read on chain all hold 25/10000 (`tests/fixtures/onchain/raydium-amm-v4-fees.json`). Caveat from the same docs page: an admin `SetParams` instruction could in principle change a pool's fee, though Raydium states it has not done so for any live pool.
+- **AMM v4** (`675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8`) **(decided 5 Dec 2026):** the same read that identifies the program returns the pool's `AmmInfo.fees`, so the fee is taken from the pool itself (`swap_fee_numerator ÷ swap_fee_denominator`, at bytes 176 and 184), `feeSource: 'onchain'`, no confidence penalty. Only if that read fails is the fixed 0.25% used, as `feeSource: 'program-fixed'`, also with no penalty. The 0.25% was verified 4 Dec 2026 from Raydium's documentation, https://docs.raydium.io/products/amm-v4/fees.md ("Gross trade fee on AMM-path swaps: 0.25% of input volume"; AMM v4 has no `AmmConfig` account, and fees are stored on each pool's `AmmInfo.fees` and fixed at pool creation), and from the program source, https://github.com/raydium-io/raydium-amm/blob/master/program/src/state.rs (`Fees::initialize`: `swap_fee_numerator = 25`, `swap_fee_denominator = 10000`). Three AMM v4 pools read on chain all hold 25/10000 (`tests/fixtures/onchain/raydium-amm-v4-fees.json`). Caveat from the same docs page: an admin `SetParams` instruction could in principle change a pool's fee, though Raydium states it has not done so for any live pool.
 - **CPMM** (`CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C`): the fee is set per `AmmConfig` and must be read per pool. With no reading, the leg is "Not judged: pool fee unknown".
 5. Otherwise the fee is unknown and the leg is low confidence (4.6).
 
@@ -199,7 +199,7 @@ c_{total} = f + i_{expected} + u
 
 **Orca adaptive-fee pools (decided 4 Dec 2026)** follow the same rule. A Whirlpool whose `fee_tier_index_seed` (u16 at byte 43) differs from its `tick_spacing` (u16 at byte 41) has adaptive fees, and its `fee_rate` is only the base fee: shown as "at least", medium confidence at most.
 
-The on-chain readers are timeboxed to one day of work. The Orca Whirlpool and Raydium CLMM readers were finished on 4 Dec 2026 (`scripts/probe-onchain-fee.mjs`, fixtures in `tests/fixtures/onchain/`). If the Meteora base-fee reader is not done within its timebox, Meteora swaps fall under "no fee could be read" above: low confidence, "Not judged: pool fee unknown". Section 13 records the outcome.
+The on-chain readers are timeboxed to one day of work. The Orca Whirlpool and Raydium CLMM readers were finished on 4 Dec 2026 (`scripts/probe-onchain-fee.mjs`, fixtures in `tests/fixtures/onchain/`). **The Meteora base-fee reader is built at the start of Phase 3, with the fee module, with the same one-day limit (decided 5 Dec 2026); Phase 2 comes first so the collector starts gathering data early.** Until it exists, and if it is not done within its timebox, Meteora swaps fall under "no fee could be read" above: low confidence, "Not judged: pool fee unknown". Section 13 records the outcome.
 
 `feeSource` (7.5) gains the value `'onchain'`, and a leg carries `feeIsLowerBound: true` when its fee is a Meteora base fee.
 
@@ -645,6 +645,7 @@ The numbers are validated in three ways before any interface is built: by hand, 
 - For each, work out the reference price and total cost by hand in a Python/Jupyter notebook under `notebooks/`, from the raw trade records, with every step shown so the owner can check the arithmetic. The notebook is separate from the TypeScript engine, so it is an independent check.
 - Save the raw API responses as fixtures and the hand results as expected values.
 - The engine must reproduce every expected value to within 0.01 percentage points. These become permanent unit tests.
+- **Added 5 Dec 2026:** the first 20 swaps are all on Orca and Raydium CLMM. Once the Meteora and Raydium AMM v4 fee readers work (Phase 3), 5 more swaps are hand-checked the same way, 3 on Meteora and 2 on Raydium AMM v4, so those fee paths are tested too.
 
 ### 10.2 Property checks
 

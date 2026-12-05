@@ -39,8 +39,11 @@ Order matters: finish each phase before starting the next.
 ## Phase 3: cost engine (SPEC 4)
 
 - [ ] Reference price: prior trade, second candle, minute candle, in that order (4.2)
+- [ ] Minute candle only when no 1-second candles are returned; low confidence, shown as a rough estimate under "Not judged"; at most one hour (4.2)
 - [ ] Fee removed from the reference trade's price; oversized prior trades skipped
 - [ ] Total cost for buys and sells, in the pool's quote token (4.3)
+- [ ] Meteora base-fee reader, built first in Phase 3 with the fee module, one-day limit (4.4)
+- [ ] Raydium AMM v4 fee read from the pool's `AmmInfo.fees` (`feeSource: 'onchain'`), fixed 0.25% only if the read fails; CPMM fee read per pool (4.4)
 - [ ] Pool fee with fallback order: pool record, pool name, per-DEX default (4.4)
 - [ ] Expected impact from a robust fit over the prior 6 hours, minimum 20 trades (4.4)
 - [ ] Constant-product fallback, labelled as an estimate (4.4)
@@ -51,6 +54,7 @@ Order matters: finish each phase before starting the next.
 - [ ] Routed swaps grouped by transaction and audited leg by leg
 - [ ] Priority fees and tips reported separately, never inside unexplained cost (4.10)
 - [ ] Engine has no network, database or clock access
+- [ ] 5 more hand-checked swaps (3 Meteora, 2 Raydium AMM v4) added to the notebook and expected values once those fee readers work (10.1)
 - [ ] All 20 hand-checked swaps reproduced to within 0.01 percentage points
 - [ ] Unit tests for every engine module, running in CI
 
