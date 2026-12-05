@@ -1,0 +1,1598 @@
+{
+ "_meta": {
+  "chosen_at": "2026-12-05T11:04:07.000Z",
+  "rules": {
+   "minAgeDays": 14,
+   "minTx24h": 200,
+   "maxTx24h": {
+    "1": 3000,
+    "2": 1000,
+    "3": 500
+   },
+   "quota": {
+    "1": 20,
+    "2": 65,
+    "3": 65
+   },
+   "dexShare": 0.4,
+   "feePathDexes": [
+    "orca",
+    "raydium",
+    "raydium-clmm",
+    "meteora",
+    "meteora-damm-v2"
+   ],
+   "pollMinutes": 15,
+   "majorSymbols": [
+    "sol",
+    "usdc",
+    "usdt",
+    "usd",
+    "btc",
+    "eth"
+   ],
+   "maxTradesPerTrader": 20,
+   "bytesPerTrade": 400
+  },
+  "totals": {
+   "pools": 87,
+   "tradesPerDay": 59971,
+   "collectorCallsPerDay": 10440,
+   "backfillCalls": 7716,
+   "storageGb": {
+    "backfill14d": 0.34,
+    "perDay": 0.02,
+    "22 Dec (31 days)": 0.74
+   }
+  },
+  "excluded": {
+   "younger than 14 days": 1665,
+   "DEX without a fee path": 16,
+   "implausible trades per trader": 3,
+   "too many trades for the tier ceiling": 419,
+   "PumpSwap (fee rules unchecked)": 26,
+   "imitation pair": 5
+  },
+  "quality_exclusions": [
+   {
+    "address": "DPAU7wDyMXDgNAfzQYMfyNqmTjzcoRsSPA2LeGH71hgi",
+    "name": "SKHY / USDC",
+    "dex": "meteora",
+    "tier": 1,
+    "reason": "23.0 trades per unique trader in 24 hours (pool record 2026-12-05T12:01:52.000Z)"
+   },
+   {
+    "address": "9B8xXGabWeEfCLzwHAwwbjZjQamiFsh7WC8Y5bkvPbqP",
+    "name": "RIV / SOL",
+    "dex": "meteora-damm-v2",
+    "tier": 2,
+    "reason": "36.7 trades per unique trader in 24 hours (pool record 2026-12-05T12:01:52.000Z)"
+   },
+   {
+    "address": "2KAjdTbJU6BqSMrXdZpm1gaNxFSsT6HcWgssgmwN4Va6",
+    "name": "NVDA / NVDAx",
+    "dex": "orca",
+    "tier": 2,
+    "reason": "symbols NVDA / NVDAx share \"nvda\""
+   },
+   {
+    "address": "3p9Mpy5twZcbvHB6Qsuu7tLvfoqzZjdXjBMtcG6S8Xhu",
+    "name": "BRS / USDC",
+    "dex": "meteora",
+    "tier": 3,
+    "reason": "32.9 trades per unique trader in 24 hours (pool record 2026-12-05T12:01:52.000Z)"
+   },
+   {
+    "address": "4csHMs7d6ZYghbq6mS2o56BQ528eLjugQeFVhDjyWNS5",
+    "name": "CYPHERCAT / CYPH",
+    "dex": "raydium",
+    "tier": 3,
+    "reason": "symbols CYPHERCAT / CYPH share \"cyph\""
+   },
+   {
+    "address": "G19cwhvY4teiUm3jgjrDX5RfzfCnSXe1s5upRXVmTQki",
+    "name": "wNEAR / NEARKAT",
+    "dex": "raydium",
+    "tier": 3,
+    "reason": "symbols wNEAR / NEARKAT share \"near\""
+   },
+   {
+    "address": "EAsWkdoY1n8j6hmfEKVQHoz8yfFs7VhUnsZoBGtFu8Jw",
+    "name": "SNDK / SNDK",
+    "dex": "raydium",
+    "tier": 3,
+    "reason": "symbols SNDK / SNDK share \"sndk\""
+   },
+   {
+    "address": "HSJ3UmgN1HpVVhY3kQi1V3kmASxFDSGeVVWSxp5MAJzw",
+    "name": "INJ / NINJACAT",
+    "dex": "raydium",
+    "tier": 3,
+    "reason": "symbols INJ / NINJACAT share \"inj\""
+   }
+  ],
+  "snapshot": "data/pool-selection/candidates.json",
+  "snapshot_fetched_at": "2026-12-05T11:04:07.614Z"
+ },
+ "pools": [
+  {
+   "address": "A9RdNEf4T9x1eNPnEHFX1ABHS7J4e9kxBm43S3o5r9Kw",
+   "name": "USDG / ONYC",
+   "dex": "raydium-clmm",
+   "baseMint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+   "quoteMint": "5Y8NV33Vv7WbnLfq3zBcKSdYPrk7g2KoiQoe7M2tcxp5",
+   "baseSymbol": "USDG",
+   "quoteSymbol": "ONYC",
+   "tier": 1,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 2354,
+    "volumeUsd24h": "13630041.45",
+    "createdAt": 1751880092,
+    "uniqueTraders24h": 410
+   }
+  },
+  {
+   "address": "6fteKNvMdv7tYmBoJHhj1jx6rHcEwC6RdSEmVpyS613J",
+   "name": "syrupUSDC / USDC",
+   "dex": "orca",
+   "baseMint": "AvZZF1YaZDziPY2RCK4oJrRVrbN3mTD9NL24hPeaZeUj",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "syrupUSDC",
+   "quoteSymbol": "USDC",
+   "tier": 1,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 1181,
+    "volumeUsd24h": "7754798.47",
+    "createdAt": 1748438488,
+    "uniqueTraders24h": 328
+   }
+  },
+  {
+   "address": "9R9nmGDRdLLwWjc9raRjaRoZZNXiXQBEPGFRj6SfSkPQ",
+   "name": "PYUSD / PRIME",
+   "dex": "orca",
+   "baseMint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+   "quoteMint": "3b8X44fLF9ooXaUm3hhSgjpmVs6rZZ3pPoGnGahc3Uu7",
+   "baseSymbol": "PYUSD",
+   "quoteSymbol": "PRIME",
+   "tier": 1,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 795,
+    "volumeUsd24h": "4635977.04",
+    "createdAt": 1780485600,
+    "uniqueTraders24h": 188
+   }
+  },
+  {
+   "address": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+   "name": "JupUSD / USDC",
+   "dex": "orca",
+   "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "JupUSD",
+   "quoteSymbol": "USDC",
+   "tier": 1,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 2780,
+    "volumeUsd24h": "1967039.75",
+    "createdAt": 1767629112,
+    "uniqueTraders24h": 652
+   }
+  },
+  {
+   "address": "BVRbyLjjfSBcoyiYFuxbgKYnWuiFaF9CSXEa5vdSZ9Hh",
+   "name": "SOL / USDC",
+   "dex": "meteora",
+   "baseMint": "So11111111111111111111111111111111111111112",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "SOL",
+   "quoteSymbol": "USDC",
+   "tier": 1,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 2785,
+    "volumeUsd24h": "1907009.14",
+    "createdAt": 1711808880,
+    "uniqueTraders24h": 293
+   }
+  },
+  {
+   "address": "5cvcHrD2uh2CXhmZnMHsTVWJW1qtyikVaN3MCJNaCKMh",
+   "name": "JupSOL / JitoSOL",
+   "dex": "meteora",
+   "baseMint": "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v",
+   "quoteMint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+   "baseSymbol": "JupSOL",
+   "quoteSymbol": "JitoSOL",
+   "tier": 1,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 2679,
+    "volumeUsd24h": "1809095.69",
+    "createdAt": 1716121201,
+    "uniqueTraders24h": 435
+   }
+  },
+  {
+   "address": "5khV9XKkMHD9Qzmg1Gz9Cy4qSkk9zhNnxUXGcSNQGars",
+   "name": "ONYC / SOL",
+   "dex": "meteora",
+   "baseMint": "5Y8NV33Vv7WbnLfq3zBcKSdYPrk7g2KoiQoe7M2tcxp5",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "ONYC",
+   "quoteSymbol": "SOL",
+   "tier": 1,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 2933,
+    "volumeUsd24h": "1774092.03",
+    "createdAt": 1793696220,
+    "uniqueTraders24h": 182
+   }
+  },
+  {
+   "address": "4D2MXM8H7sKpyeXMQ9T4eULc3qb2fWBBE8Un9P6eEx8W",
+   "name": "AUTO / PRIME",
+   "dex": "orca",
+   "baseMint": "GNE6oDS6jHrfaV3GQVVCCp37fDnT7PiPuewMKBj2bqNm",
+   "quoteMint": "3b8X44fLF9ooXaUm3hhSgjpmVs6rZZ3pPoGnGahc3Uu7",
+   "baseSymbol": "AUTO",
+   "quoteSymbol": "PRIME",
+   "tier": 1,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 532,
+    "volumeUsd24h": "1697783.59",
+    "createdAt": 1782906306,
+    "uniqueTraders24h": 70
+   }
+  },
+  {
+   "address": "AsSyvUnbfaZJPRrNh3kUuvZTeHKoMVWEoHz86f4Q5D9x",
+   "name": "MET / SOL",
+   "dex": "meteora",
+   "baseMint": "METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "MET",
+   "quoteSymbol": "SOL",
+   "tier": 1,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 2566,
+    "volumeUsd24h": "1480806.85",
+    "createdAt": 1761092784,
+    "uniqueTraders24h": 268
+   }
+  },
+  {
+   "address": "HbjYfcWZBjCBYTJpZkLGxqArVmZVu3mQcRudb6Wg1sVh",
+   "name": "PUMP / SOL",
+   "dex": "meteora",
+   "baseMint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "PUMP",
+   "quoteSymbol": "SOL",
+   "tier": 1,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 2740,
+    "volumeUsd24h": "1268174.86",
+    "createdAt": 1777593605,
+    "uniqueTraders24h": 845
+   }
+  },
+  {
+   "address": "FXPopoKVLHeXonysHMEonZZJ4nsUdFqr4RpFuAvLUvFB",
+   "name": "USDe / PYUSD",
+   "dex": "orca",
+   "baseMint": "DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT",
+   "quoteMint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+   "baseSymbol": "USDe",
+   "quoteSymbol": "PYUSD",
+   "tier": 1,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 437,
+    "volumeUsd24h": "1235594.92",
+    "createdAt": 1722450600,
+    "uniqueTraders24h": 152
+   }
+  },
+  {
+   "address": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
+   "name": "USX / USDC",
+   "dex": "orca",
+   "baseMint": "6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "USX",
+   "quoteSymbol": "USDC",
+   "tier": 1,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 499,
+    "volumeUsd24h": "1099582.46",
+    "createdAt": 1754406039,
+    "uniqueTraders24h": 264
+   }
+  },
+  {
+   "address": "AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM",
+   "name": "USDS / USDC",
+   "dex": "raydium-clmm",
+   "baseMint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "USDS",
+   "quoteSymbol": "USDC",
+   "tier": 1,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 1188,
+    "volumeUsd24h": "1097442.57",
+    "createdAt": 1732326962,
+    "uniqueTraders24h": 226
+   }
+  },
+  {
+   "address": "E8TRsCYBVaB4GD4Nx3F8SGpH3KMYTADR1EkdQC2EJFGK",
+   "name": "$BC / SOL",
+   "dex": "raydium-clmm",
+   "baseMint": "BCNT4t3rv5Hva8RnUtJUJLnxzeFAabcYp8CghC1SmWin",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "$BC",
+   "quoteSymbol": "SOL",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 912,
+    "volumeUsd24h": "868913.62",
+    "createdAt": 1735197720,
+    "uniqueTraders24h": 199
+   }
+  },
+  {
+   "address": "CwZbEdMZdxjnPLcRGRz8PwuvA4tK4iBmS9YZrMvnrNJr",
+   "name": "bSOL / mSOL",
+   "dex": "orca",
+   "baseMint": "bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1",
+   "quoteMint": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+   "baseSymbol": "bSOL",
+   "quoteSymbol": "mSOL",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 994,
+    "volumeUsd24h": "354492.95",
+    "createdAt": 1688568241,
+    "uniqueTraders24h": 180
+   }
+  },
+  {
+   "address": "5p58XYzEUuvceAb4momaQ943rTPLgigdBXtJNdnZTDJ9",
+   "name": "USDG / USDe",
+   "dex": "orca",
+   "baseMint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+   "quoteMint": "DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT",
+   "baseSymbol": "USDG",
+   "quoteSymbol": "USDe",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 202,
+    "volumeUsd24h": "345292.29",
+    "createdAt": 1778582280,
+    "uniqueTraders24h": 87
+   }
+  },
+  {
+   "address": "gS49b21LHbNTNMF8UnMHhGMwACHyMY1bV6qfzoZgtrt",
+   "name": "zBTC / SOL",
+   "dex": "meteora",
+   "baseMint": "zBTCug3er3tLyffELcvDNrKkCymbPWysGcWihESYfLg",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "zBTC",
+   "quoteSymbol": "SOL",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 655,
+    "volumeUsd24h": "244931.13",
+    "createdAt": 1793115019,
+    "uniqueTraders24h": 144
+   }
+  },
+  {
+   "address": "A8sbqhcCcQGnitLQwJAfvMzTb9fPctDVgRe2Ys8dJANV",
+   "name": "BP / SOL",
+   "dex": "meteora",
+   "baseMint": "BPxxfRCXkUVhig4HS1Lh7kZqV6SPJhzfEk4x6fVBjPCy",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "BP",
+   "quoteSymbol": "SOL",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 639,
+    "volumeUsd24h": "236559.28",
+    "createdAt": 1780470607,
+    "uniqueTraders24h": 188
+   }
+  },
+  {
+   "address": "AHNN6JmvaGG6XUoSg7sEr38gRYDB2jTbUvqXVuqaRHpq",
+   "name": "SPCXx / USDC",
+   "dex": "raydium-clmm",
+   "baseMint": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "SPCXx",
+   "quoteSymbol": "USDC",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 945,
+    "volumeUsd24h": "229819.12",
+    "createdAt": 1781280343,
+    "uniqueTraders24h": 312
+   }
+  },
+  {
+   "address": "ARwi1S4DaiTG5DX7S4M4ZsrXqpMD1MrTmbu9ue2tpmEq",
+   "name": "USDC / USDT",
+   "dex": "meteora",
+   "baseMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "quoteMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+   "baseSymbol": "USDC",
+   "quoteSymbol": "USDT",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 794,
+    "volumeUsd24h": "209267.75",
+    "createdAt": 1710817903,
+    "uniqueTraders24h": 192
+   }
+  },
+  {
+   "address": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
+   "name": "PSOL / SOL",
+   "dex": "orca",
+   "baseMint": "pSo1f9nQXWgXibFtKf7NWYxb5enAM4qfP6UJSiXRQfL",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "PSOL",
+   "quoteSymbol": "SOL",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 733,
+    "volumeUsd24h": "207049.90",
+    "createdAt": 1746571684,
+    "uniqueTraders24h": 318
+   }
+  },
+  {
+   "address": "Cokh3k8e1yqXUkekLjeVrHhH6sQkJAJbpKuuYfQ1DYG5",
+   "name": "SKHY / MU",
+   "dex": "meteora",
+   "baseMint": "SKHYhSjuRWHgikq8eRKbtBbpABgJSkd7ytQV14i9EQ3",
+   "quoteMint": "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
+   "baseSymbol": "SKHY",
+   "quoteSymbol": "MU",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 561,
+    "volumeUsd24h": "202069.99",
+    "createdAt": 1783700829,
+    "uniqueTraders24h": 54
+   }
+  },
+  {
+   "address": "88LoXa6pK8RjStugRxTwz3scTHMc986y7xE1DLNbwfPy",
+   "name": "PUMP / USDC",
+   "dex": "meteora",
+   "baseMint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "PUMP",
+   "quoteSymbol": "USDC",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 950,
+    "volumeUsd24h": "199797.34",
+    "createdAt": 1752499200,
+    "uniqueTraders24h": 266
+   }
+  },
+  {
+   "address": "AxqAWNZqozhTn2pkDPgpf5kc5DeBuhLKKNWnt3dLrxdi",
+   "name": "USDS / USDC",
+   "dex": "orca",
+   "baseMint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "USDS",
+   "quoteSymbol": "USDC",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 889,
+    "volumeUsd24h": "187692.01",
+    "createdAt": 1731958200,
+    "uniqueTraders24h": 211
+   }
+  },
+  {
+   "address": "CpG1ZMHhK7iGKpvS1A6Ytf4hJbziY8xq1jKAX5GbfaZ2",
+   "name": "USDv / GOLD",
+   "dex": "raydium-clmm",
+   "baseMint": "USDvUSpnhCr9yBgj3UyVrD239HRUv4RsHwH2FxsWuMk",
+   "quoteMint": "GoLDppdjB1vDTPSGxyMJFqdnj134yH6Prg9eqsGDiw6A",
+   "baseSymbol": "USDv",
+   "quoteSymbol": "GOLD",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 591,
+    "volumeUsd24h": "181088.11",
+    "createdAt": 1790586579,
+    "uniqueTraders24h": 59
+   }
+  },
+  {
+   "address": "E8eQ1j7r1EaknRfkfkTrtUaeFBrw5rzcJGL7Kzj3WNf3",
+   "name": "1WIN / USDC",
+   "dex": "meteora",
+   "baseMint": "FjPKUGnF5zBpdEv18gT8FJCtxh3MKrFkoeYekgYr1win",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "1WIN",
+   "quoteSymbol": "USDC",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 810,
+    "volumeUsd24h": "174293.63",
+    "createdAt": 1793462569,
+    "uniqueTraders24h": 320
+   }
+  },
+  {
+   "address": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
+   "name": "ZBCN / SOL",
+   "dex": "orca",
+   "baseMint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "ZBCN",
+   "quoteSymbol": "SOL",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 958,
+    "volumeUsd24h": "157186.53",
+    "createdAt": 1748181180,
+    "uniqueTraders24h": 150
+   }
+  },
+  {
+   "address": "2QrWsSWrGvoAqkDC5XSGqjS752RWLaopqAaGrbugSxBL",
+   "name": "JUP / JitoSOL",
+   "dex": "meteora",
+   "baseMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "quoteMint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+   "baseSymbol": "JUP",
+   "quoteSymbol": "JitoSOL",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 790,
+    "volumeUsd24h": "153545.76",
+    "createdAt": 1710817903,
+    "uniqueTraders24h": 127
+   }
+  },
+  {
+   "address": "3p56hq3LRGtzREyEqfr7RxTt9v4UHiTezY6YLpw4kM3E",
+   "name": "ANT / USDC",
+   "dex": "meteora",
+   "baseMint": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "ANT",
+   "quoteSymbol": "USDC",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 720,
+    "volumeUsd24h": "145797.15",
+    "createdAt": 1795108574,
+    "uniqueTraders24h": 165
+   }
+  },
+  {
+   "address": "J24aSiPSxLgVpDoegcbkxw1Jcaq69qj7rMsdEnYva3k",
+   "name": "PAXG / XAUt0",
+   "dex": "orca",
+   "baseMint": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+   "quoteMint": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+   "baseSymbol": "PAXG",
+   "quoteSymbol": "XAUt0",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 699,
+    "volumeUsd24h": "140266.73",
+    "createdAt": 1783729881,
+    "uniqueTraders24h": 88
+   }
+  },
+  {
+   "address": "8qs7oJiYXzNWEN4KxS1HfthVA1SkyfWzk1WTxb8Qv2Y6",
+   "name": "JLP / SOL",
+   "dex": "meteora",
+   "baseMint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "JLP",
+   "quoteSymbol": "SOL",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 507,
+    "volumeUsd24h": "133693.28",
+    "createdAt": 1710817903,
+    "uniqueTraders24h": 181
+   }
+  },
+  {
+   "address": "AmwBErg7v39CRnwYirbG5Ssy7Ps3qHo6nA9ttmsZmfDm",
+   "name": "zBTC / cbBTC",
+   "dex": "meteora",
+   "baseMint": "zBTCug3er3tLyffELcvDNrKkCymbPWysGcWihESYfLg",
+   "quoteMint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+   "baseSymbol": "zBTC",
+   "quoteSymbol": "cbBTC",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 499,
+    "volumeUsd24h": "133512.94",
+    "createdAt": 1743349440,
+    "uniqueTraders24h": 97
+   }
+  },
+  {
+   "address": "Ad7pbBvVRNofo96WR6eHwmU2o4naZ6Lao1J98hW8a1TQ",
+   "name": "PURR / HYPE",
+   "dex": "raydium-clmm",
+   "baseMint": "8RNUw4N655VSrZKuhGdywhbSMDTrheguFPfxbpE2NZHQ",
+   "quoteMint": "98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g",
+   "baseSymbol": "PURR",
+   "quoteSymbol": "HYPE",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 969,
+    "volumeUsd24h": "128575.13",
+    "createdAt": 1787188020,
+    "uniqueTraders24h": 355
+   }
+  },
+  {
+   "address": "DXWbip5LducMAbDSSpLYz9Xik3253EPeAYQufQtx7LXs",
+   "name": "HOODx / USDC",
+   "dex": "raydium-clmm",
+   "baseMint": "XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "HOODx",
+   "quoteSymbol": "USDC",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 643,
+    "volumeUsd24h": "124916.80",
+    "createdAt": 1751559564,
+    "uniqueTraders24h": 53
+   }
+  },
+  {
+   "address": "9aJrewHLYMjXiZK5u2UU4aWi4R3jFGtoKJJo4AaHYyjt",
+   "name": "tGBP / USDC",
+   "dex": "orca",
+   "baseMint": "2zMqyX4AYCk6mgy5UZ2S7zUaLxwERhK5WjqDzkPPbSpW",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "tGBP",
+   "quoteSymbol": "USDC",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 517,
+    "volumeUsd24h": "122873.11",
+    "createdAt": 1770391085,
+    "uniqueTraders24h": 42
+   }
+  },
+  {
+   "address": "7E2VdM6xYRYsUxMsTcofCcwT3JMMfCnBoHaRnZ8z3mZW",
+   "name": "KMNO / JupSOL",
+   "dex": "meteora",
+   "baseMint": "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS",
+   "quoteMint": "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v",
+   "baseSymbol": "KMNO",
+   "quoteSymbol": "JupSOL",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 633,
+    "volumeUsd24h": "119764.67",
+    "createdAt": 1728401400,
+    "uniqueTraders24h": 98
+   }
+  },
+  {
+   "address": "6iMKsFAkkvXS6E1Q4hyHARQkLn3HFLrwTo1JStLw5q2p",
+   "name": "ORE / GLDx",
+   "dex": "meteora",
+   "baseMint": "oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp",
+   "quoteMint": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+   "baseSymbol": "ORE",
+   "quoteSymbol": "GLDx",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 797,
+    "volumeUsd24h": "119437.85",
+    "createdAt": 1789408057,
+    "uniqueTraders24h": 154
+   }
+  },
+  {
+   "address": "5D6YvjigZaStjPhvehtXj7Xx8DNRGtJAuwgMv1br8k7M",
+   "name": "FLOAT / SOL",
+   "dex": "meteora",
+   "baseMint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "FLOAT",
+   "quoteSymbol": "SOL",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 751,
+    "volumeUsd24h": "111722.92",
+    "createdAt": 1793226994,
+    "uniqueTraders24h": 363
+   }
+  },
+  {
+   "address": "7nVQtYQipN564E9oBi6yZFGox4WL6CR4zsLyYipqgTWu",
+   "name": "SPCX / USDC",
+   "dex": "meteora",
+   "baseMint": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "SPCX",
+   "quoteSymbol": "USDC",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 565,
+    "volumeUsd24h": "107051.10",
+    "createdAt": 1781269386,
+    "uniqueTraders24h": 145
+   }
+  },
+  {
+   "address": "BkocTzcvrhjwy38EYVyvhhVydeyqedasLVCJ8Z2HFyCN",
+   "name": "neet / SOL",
+   "dex": "meteora",
+   "baseMint": "Ce2gx9KGXJ6C9Mp5b5x1sn9Mg87JwEbrQby4Zqo3pump",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "neet",
+   "quoteSymbol": "SOL",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 283,
+    "volumeUsd24h": "102643.96",
+    "createdAt": 1746108360,
+    "uniqueTraders24h": 137
+   }
+  },
+  {
+   "address": "ATg3gTNEy6crHhC9xupwvou9WnUJgXc8eDpPVuJ94fSH",
+   "name": "VCHF / USDC 0.05%",
+   "dex": "raydium-clmm",
+   "baseMint": "AhhdRu5YZdjVkKR3wbnUDaymVQL2ucjMQ63sZ3LFHsch",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "VCHF",
+   "quoteSymbol": "USDC",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 767,
+    "volumeUsd24h": "102417.16",
+    "createdAt": 1708096800,
+    "uniqueTraders24h": 91
+   }
+  },
+  {
+   "address": "qhJ7kLjrE68sbDF11CpwMt3P9rqiwZtretM5ZzeAX6o",
+   "name": "CATE / SOL",
+   "dex": "meteora",
+   "baseMint": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "CATE",
+   "quoteSymbol": "SOL",
+   "tier": 2,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 721,
+    "volumeUsd24h": "101426.61",
+    "createdAt": 1785121309,
+    "uniqueTraders24h": 324
+   }
+  },
+  {
+   "address": "AT2TVoJHLrT2N8c7bvEPp1km8tpjNdtSmeXZPPLBVSGQ",
+   "name": "NVDA / USDC",
+   "dex": "meteora",
+   "baseMint": "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "NVDA",
+   "quoteSymbol": "USDC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 210,
+    "volumeUsd24h": "94629.80",
+    "createdAt": 1794497881,
+    "uniqueTraders24h": 50
+   }
+  },
+  {
+   "address": "BqCfmajD8Z67KrVE8i4XN43vyPS9hppFAt5dPZFFaMfu",
+   "name": "OUSD / USDC",
+   "dex": "orca",
+   "baseMint": "ousd2mJsPEckLHcSCDxyKD7NDGARZcfLbDZkKiatYHB",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "OUSD",
+   "quoteSymbol": "USDC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 344,
+    "volumeUsd24h": "88664.50",
+    "createdAt": 1790736819,
+    "uniqueTraders24h": 235
+   }
+  },
+  {
+   "address": "6cDtJkcJKFEsGDhptmgvy3XtbwyRqnW3GoGcmnwVzJ7U",
+   "name": "JUP / bSOL",
+   "dex": "meteora",
+   "baseMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "quoteMint": "bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1",
+   "baseSymbol": "JUP",
+   "quoteSymbol": "bSOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 336,
+    "volumeUsd24h": "85762.71",
+    "createdAt": 1710817903,
+    "uniqueTraders24h": 87
+   }
+  },
+  {
+   "address": "JCWhn7o8Lrj8Sf5c6caWngksVD2zb9eMEbQS4z619kFB",
+   "name": "CARDS / SOL",
+   "dex": "meteora",
+   "baseMint": "CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "CARDS",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 487,
+    "volumeUsd24h": "83206.30",
+    "createdAt": 1756494321,
+    "uniqueTraders24h": 232
+   }
+  },
+  {
+   "address": "CHcTjbnaBMHQFwyA6KpAqgte9GqvnEvWP5jGzDE7e3At",
+   "name": "GLDx / SOL",
+   "dex": "meteora",
+   "baseMint": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "GLDx",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 491,
+    "volumeUsd24h": "71509.52",
+    "createdAt": 1782744484,
+    "uniqueTraders24h": 123
+   }
+  },
+  {
+   "address": "D1rDVEp78cvBctREKZmpLdRnPNe3Ufmgq6ZjMYye9kmq",
+   "name": "MASK / SOL",
+   "dex": "meteora",
+   "baseMint": "HuAXPyDWDaMYFKuwQHpqL1oPnj93zdzWmtvFGzCeCUa7",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "MASK",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 436,
+    "volumeUsd24h": "71157.46",
+    "createdAt": 1790379133,
+    "uniqueTraders24h": 201
+   }
+  },
+  {
+   "address": "Et9ds3gAzGath532xasPiXt5bJxhSqkuZX4fPwwYwTcL",
+   "name": "xBTC / WBTC",
+   "dex": "orca",
+   "baseMint": "CtzPWv73Sn1dMGVU3ZtLv9yWSyUAanBni19YWDaznnkn",
+   "quoteMint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "baseSymbol": "xBTC",
+   "quoteSymbol": "WBTC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 292,
+    "volumeUsd24h": "64075.59",
+    "createdAt": 1750834655,
+    "uniqueTraders24h": 60
+   }
+  },
+  {
+   "address": "hwACqK4NXf5iN47KHS2575JeY2LvqGnbHeQvjSeyfj2",
+   "name": "PEAQ / USDC",
+   "dex": "raydium-clmm",
+   "baseMint": "PEAQjk7SRS6rXHVFFmpRr7zrC4g5ZuEebpwTxvaLr3b",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "PEAQ",
+   "quoteSymbol": "USDC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 453,
+    "volumeUsd24h": "61916.29",
+    "createdAt": 1788874100,
+    "uniqueTraders24h": 92
+   }
+  },
+  {
+   "address": "hSQxf9L7Tpwf1PKjWWSbnew2vyTPpGrfWwNa4gq2n2x",
+   "name": "GMEx / USDC",
+   "dex": "orca",
+   "baseMint": "Xsf9mBktVB9BSU5kf4nHxPq5hCBJ2j2ui3ecFGxPRGc",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "GMEx",
+   "quoteSymbol": "USDC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 482,
+    "volumeUsd24h": "60453.19",
+    "createdAt": 1786278800,
+    "uniqueTraders24h": 204
+   }
+  },
+  {
+   "address": "APMCZRS9hatjUyiuPCt2kfTf1ZW6pmVdxQtaTSfqYLQj",
+   "name": "BP / SOL",
+   "dex": "meteora",
+   "baseMint": "BPxxfRCXkUVhig4HS1Lh7kZqV6SPJhzfEk4x6fVBjPCy",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "BP",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 255,
+    "volumeUsd24h": "59766.88",
+    "createdAt": 1774268706,
+    "uniqueTraders24h": 113
+   }
+  },
+  {
+   "address": "B5dL1cPzmzhz3F4ucoUzKnTNSnpybEoHrC4McTYMHkef",
+   "name": "RENDER / SOL",
+   "dex": "meteora",
+   "baseMint": "rndrizKT3MK1iimdxRdWabcF7Zg7AR5T4nud4EkHBof",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "RENDER",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 457,
+    "volumeUsd24h": "59408.77",
+    "createdAt": 1710817903,
+    "uniqueTraders24h": 69
+   }
+  },
+  {
+   "address": "5fmn36ftb8ktiJSPx4wWkK7CUBdWAcLXDqQ4XBxhCJET",
+   "name": "tSAT / tBTC",
+   "dex": "raydium-clmm",
+   "baseMint": "tSATdGGSLYBVCrm3pXiib8NmzKcB1iUdjRRseNGssxu",
+   "quoteMint": "6DNSN2BJsaPFdFFc1zP37kkeNe4Usc1Sqkzr9C9vPWcU",
+   "baseSymbol": "tSAT",
+   "quoteSymbol": "tBTC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 378,
+    "volumeUsd24h": "58164.91",
+    "createdAt": 1760408760,
+    "uniqueTraders24h": 53
+   }
+  },
+  {
+   "address": "Cxgh8N6SZgcJkdgWf1VWLn7VqDGEhqNKqxY9mmyBTbVN",
+   "name": "JLP / SOL",
+   "dex": "orca",
+   "baseMint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "JLP",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 334,
+    "volumeUsd24h": "56023.87",
+    "createdAt": 1794483430,
+    "uniqueTraders24h": 123
+   }
+  },
+  {
+   "address": "JCTYQ5RdzEe9zFTbzhHDRaAMrLW5EY99wAiwpGYmnqNp",
+   "name": "GOOGL / USDC",
+   "dex": "meteora",
+   "baseMint": "GooGLMvZtJZXHdNZy95RUrAMCCKxV6ghK3qE5ddBgVm5",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "GOOGL",
+   "quoteSymbol": "USDC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 224,
+    "volumeUsd24h": "52825.57",
+    "createdAt": 1793031798,
+    "uniqueTraders24h": 44
+   }
+  },
+  {
+   "address": "dAVkU4eGCj9qzEV2pDFynpF3nwL97odmbFHfDBKDvLz",
+   "name": "PAYAI / SOL",
+   "dex": "raydium-clmm",
+   "baseMint": "PAYmo6moDF3Ro3X6bU2jwe2UdBnBhv8YjLgL1j4DxGu",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "PAYAI",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 414,
+    "volumeUsd24h": "52194.68",
+    "createdAt": 1763491841,
+    "uniqueTraders24h": 155
+   }
+  },
+  {
+   "address": "BUVzsLLLG7GWoyJVoU31pXiBveazA6GXTavZ9VD3CwS9",
+   "name": "STONK / KNOTS",
+   "dex": "raydium",
+   "baseMint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+   "quoteMint": "8RVBk8vxLiUHueLUW1f4izFVqN3nWippLhkohKg6EGkS",
+   "baseSymbol": "STONK",
+   "quoteSymbol": "KNOTS",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 259,
+    "volumeUsd24h": "47312.88",
+    "createdAt": 1788674285,
+    "uniqueTraders24h": 118
+   }
+  },
+  {
+   "address": "BM1KpngQa9efH9k6cDvRGatGqE95xbZdLKJHdFKcmBMC",
+   "name": "TAO / SOL",
+   "dex": "orca",
+   "baseMint": "taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "TAO",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 438,
+    "volumeUsd24h": "46965.47",
+    "createdAt": 1788833447,
+    "uniqueTraders24h": 97
+   }
+  },
+  {
+   "address": "7Vjkgt9FQwUV1wb64XGKuLYdfdJPWdmHuPGFwaUwzBWt",
+   "name": "neet / USDC",
+   "dex": "meteora",
+   "baseMint": "Ce2gx9KGXJ6C9Mp5b5x1sn9Mg87JwEbrQby4Zqo3pump",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "neet",
+   "quoteSymbol": "USDC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 203,
+    "volumeUsd24h": "44705.07",
+    "createdAt": 1794416124,
+    "uniqueTraders24h": 105
+   }
+  },
+  {
+   "address": "C1cq3X7JvzcWCLx6TXa9KEwMGmemK8WHXurh8bfjN73k",
+   "name": "INF / USDC",
+   "dex": "meteora",
+   "baseMint": "5oVNBeEEQvYi1cX3ir8Dx5n1P7pdxydbGF2X4TxVusJm",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "INF",
+   "quoteSymbol": "USDC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 291,
+    "volumeUsd24h": "35764.66",
+    "createdAt": 1713223680,
+    "uniqueTraders24h": 100
+   }
+  },
+  {
+   "address": "6HfaJiUuTXFZEfmdkQSNbvfe6i95Nh2wUVJ5dWMf7gtw",
+   "name": "retire / SOL",
+   "dex": "raydium",
+   "baseMint": "zGh48JtNHVBb5evgoZLXwgPD2Qu4MhkWdJLGDAupump",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "retire",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 437,
+    "volumeUsd24h": "35669.26",
+    "createdAt": 1728864268,
+    "uniqueTraders24h": 164
+   }
+  },
+  {
+   "address": "5Hm18bAMV77YtjA1T1hc31Mpk2BcXay9YtkR5kkZW8AT",
+   "name": "TAO / SOL",
+   "dex": "meteora",
+   "baseMint": "taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "TAO",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 282,
+    "volumeUsd24h": "34647.24",
+    "createdAt": 1778324880,
+    "uniqueTraders24h": 93
+   }
+  },
+  {
+   "address": "7yMhxapzceFUo24KNgP77mGj1crdAv8ayYfqGvB5skZf",
+   "name": "TSUKI / SOL",
+   "dex": "raydium",
+   "baseMint": "463SK47VkB7uE7XenTHKiVcMtxRsfNE2X4Q9wByaURVA",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "TSUKI",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 228,
+    "volumeUsd24h": "33330.38",
+    "createdAt": 1715449281,
+    "uniqueTraders24h": 96
+   }
+  },
+  {
+   "address": "6CbXZPSQj4CEeTsmnTsBYvY1yPgS4AsvQKKMbqbMtfyD",
+   "name": "hyloSOL / JitoSOL",
+   "dex": "orca",
+   "baseMint": "hy1oXYgrBW6PVcJ4s6s2FKavRdwgWTXdfE69AxT7kPT",
+   "quoteMint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+   "baseSymbol": "hyloSOL",
+   "quoteSymbol": "JitoSOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 363,
+    "volumeUsd24h": "33276.90",
+    "createdAt": 1760041869,
+    "uniqueTraders24h": 90
+   }
+  },
+  {
+   "address": "5u7PMsDxbaALbV9viti9Y4pEBVJqWSSp69uEsXGtiANq",
+   "name": "JEANPHIL / SOL",
+   "dex": "meteora",
+   "baseMint": "GTBxUiw6wJdmmkCGZgRHLyYxqu1vG4KtRpeox6yDpump",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "JEANPHIL",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 254,
+    "volumeUsd24h": "32412.85",
+    "createdAt": 1789872144,
+    "uniqueTraders24h": 155
+   }
+  },
+  {
+   "address": "5nTLQMvg4UH7gzDe7PNTvNRVwZyd44MKZGd24cshAyFA",
+   "name": "NBIS / USDC",
+   "dex": "raydium-clmm",
+   "baseMint": "NBiSF3UaVUFtRzHwAfxyHsBCAZWGEKnMpewAE4oh7BG",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "NBIS",
+   "quoteSymbol": "USDC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 455,
+    "volumeUsd24h": "32405.69",
+    "createdAt": 1789596018,
+    "uniqueTraders24h": 47
+   }
+  },
+  {
+   "address": "6oWHuR7vHbuVbg6FuhhBUmAeUKMEDrLzcyde8DbwEeFt",
+   "name": "UNITY / SOL",
+   "dex": "raydium",
+   "baseMint": "EdhTCqUxXRWQcUd5Fonyz9rapHAB6mABAuVkmPrtpump",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "UNITY",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 326,
+    "volumeUsd24h": "32379.61",
+    "createdAt": 1726802917,
+    "uniqueTraders24h": 160
+   }
+  },
+  {
+   "address": "Gis8fU4MutdDa6tHCouMV5Xfgo7hER2fKQWG3v9aQ16U",
+   "name": "FLUID / SOL",
+   "dex": "meteora",
+   "baseMint": "DuEy8wWrzCUun5ZbbG9hkVqXqqicpTQw8gB7nEAzpCHQ",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "FLUID",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 372,
+    "volumeUsd24h": "31873.84",
+    "createdAt": 1760457360,
+    "uniqueTraders24h": 32
+   }
+  },
+  {
+   "address": "GGt6BCqThdBTKjKqi3YEXqMaWYX6X74VS64koMwhf2gt",
+   "name": "MSFT / USDC",
+   "dex": "meteora",
+   "baseMint": "MSFThX899B1DddH5jkyMpdArWXzP85VXLYDrbGGcRJM",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "MSFT",
+   "quoteSymbol": "USDC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 332,
+    "volumeUsd24h": "31564.78",
+    "createdAt": 1793033669,
+    "uniqueTraders24h": 37
+   }
+  },
+  {
+   "address": "96iq9i3atPwMJxUNJLCzwMZunV1Mj5Wnh951wamCestJ",
+   "name": "ORE / USDv",
+   "dex": "meteora",
+   "baseMint": "oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp",
+   "quoteMint": "USDvUSpnhCr9yBgj3UyVrD239HRUv4RsHwH2FxsWuMk",
+   "baseSymbol": "ORE",
+   "quoteSymbol": "USDv",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 346,
+    "volumeUsd24h": "31355.90",
+    "createdAt": 1791313862,
+    "uniqueTraders24h": 61
+   }
+  },
+  {
+   "address": "CzY4J5AJAHVmHtA1TGg44SfSzk1UEhnHCQWj3VKUjHT9",
+   "name": "EXEN / USDC",
+   "dex": "meteora-damm-v2",
+   "baseMint": "Bw1MXoGiNjLjjiG7zZRNQctzJvLEVSovYKZrA8KriYvi",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "EXEN",
+   "quoteSymbol": "USDC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 372,
+    "volumeUsd24h": "30606.88",
+    "createdAt": 1794540931,
+    "uniqueTraders24h": 169
+   }
+  },
+  {
+   "address": "4b14YJiML4rBJfiQ9SABaffGqrhsCxbb6zztjSv76Cvg",
+   "name": "ORE / GLDx",
+   "dex": "meteora",
+   "baseMint": "oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp",
+   "quoteMint": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+   "baseSymbol": "ORE",
+   "quoteSymbol": "GLDx",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 343,
+    "volumeUsd24h": "30470.21",
+    "createdAt": 1795199471,
+    "uniqueTraders24h": 89
+   }
+  },
+  {
+   "address": "AtcGozT6i1GR3wJAjVwRwmt7qbHqZrBUqKs2DcMAKoVe",
+   "name": "Bonk / SOL",
+   "dex": "meteora",
+   "baseMint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "Bonk",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 288,
+    "volumeUsd24h": "29339.48",
+    "createdAt": 1710817903,
+    "uniqueTraders24h": 106
+   }
+  },
+  {
+   "address": "5bY2fh9rgTYaBDxFGFJmddhaDkm5zwiWP6b2ZsjJZyP",
+   "name": "PLTRx / USDC",
+   "dex": "orca",
+   "baseMint": "XsoBhf2ufR8fTyNSjqfU71DYGaE6Z3SUGAidpzriAA4",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "PLTRx",
+   "quoteSymbol": "USDC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 339,
+    "volumeUsd24h": "28487.22",
+    "createdAt": 1776048484,
+    "uniqueTraders24h": 68
+   }
+  },
+  {
+   "address": "GSKiKkYYkzwGS3GFChA2yBttTeecQa1TdNraJokA8UAQ",
+   "name": "MEGA / USDC",
+   "dex": "raydium-clmm",
+   "baseMint": "megaA5QDK1qLXtjpvg9oCFMvxT9d5BCMrVTBddnM5kV",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "MEGA",
+   "quoteSymbol": "USDC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 276,
+    "volumeUsd24h": "28082.04",
+    "createdAt": 1789923061,
+    "uniqueTraders24h": 33
+   }
+  },
+  {
+   "address": "3rnGsqSr5fFXNVjhEEQjiERFu64YH2ChKsdwfRei7QmD",
+   "name": "SPCX / ORE",
+   "dex": "meteora",
+   "baseMint": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
+   "quoteMint": "oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp",
+   "baseSymbol": "SPCX",
+   "quoteSymbol": "ORE",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 275,
+    "volumeUsd24h": "27911.77",
+    "createdAt": 1783005461,
+    "uniqueTraders24h": 87
+   }
+  },
+  {
+   "address": "6fNtUWWpf9VckoZXce7pFUyxA9wPRVPpe83txqdYFiCn",
+   "name": "GP / GLDx",
+   "dex": "raydium",
+   "baseMint": "HTmQz7My6MehV7bjhJ6jde8nDND1yvsz68d24LP7YgUQ",
+   "quoteMint": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+   "baseSymbol": "GP",
+   "quoteSymbol": "GLDx",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 385,
+    "volumeUsd24h": "27437.77",
+    "createdAt": 1788833436,
+    "uniqueTraders24h": 145
+   }
+  },
+  {
+   "address": "Bozs9pP4XbCM3E6pyChEnztRp1YLbDo1CDkj3SW8TJnD",
+   "name": "QQQ / USDC",
+   "dex": "raydium-clmm",
+   "baseMint": "QQQvDYxG7g11Rr4rnaJqDddmP9ocH74YhE3mDaG37R9",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "QQQ",
+   "quoteSymbol": "USDC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 445,
+    "volumeUsd24h": "27321.25",
+    "createdAt": 1794340040,
+    "uniqueTraders24h": 64
+   }
+  },
+  {
+   "address": "3atxWPUUTYW9P1pTmkW55EErdYYervnjqobKanz5T48j",
+   "name": "Jarvis / STRK",
+   "dex": "raydium",
+   "baseMint": "9pZL5BtFgYFeSGrGMeMf8sKyNX1Mg4R7LjfbpLkJAYT",
+   "quoteMint": "HsRpHQn6VbyMs5b5j5SV6xQ2VvpvvCCzu19GjytVSCoz",
+   "baseSymbol": "Jarvis",
+   "quoteSymbol": "STRK",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 453,
+    "volumeUsd24h": "26910.71",
+    "createdAt": 1791567868,
+    "uniqueTraders24h": 130
+   }
+  },
+  {
+   "address": "6sT1fW2omQZxvUVnfrqSULdrauZ7tGDgdBcZcZF3Fu73",
+   "name": "USDC / JUP",
+   "dex": "meteora",
+   "baseMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "quoteMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "baseSymbol": "USDC",
+   "quoteSymbol": "JUP",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 498,
+    "volumeUsd24h": "25985.20",
+    "createdAt": 1720289031,
+    "uniqueTraders24h": 186
+   }
+  },
+  {
+   "address": "C8WEvgFKj8VQvQxdE5p5FMb39wU2dAWxH47msrx1BPgK",
+   "name": "ANONCOIN / SOL",
+   "dex": "meteora-damm-v2",
+   "baseMint": "D25bi7oHQjqkVrzbfuM6k2gzVNHTSpBLhtakDCzCCDUB",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "ANONCOIN",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 303,
+    "volumeUsd24h": "25924.75",
+    "createdAt": 1750362019,
+    "uniqueTraders24h": 109
+   }
+  },
+  {
+   "address": "JDr2NLW1FArFFxUGpz39xiz7mfWiVqZd8zgxWD4gHEry",
+   "name": "BB84 / SOL",
+   "dex": "raydium",
+   "baseMint": "BB843oCDKgqZyQXiGfF5RAHF1ZYsEBQx8oxGq5dPZqHq",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "BB84",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 458,
+    "volumeUsd24h": "25919.18",
+    "createdAt": 1794067156,
+    "uniqueTraders24h": 185
+   }
+  },
+  {
+   "address": "3WY9N19nTtPSqrbWTeaFn2HfJ9MfdyLRSrRvy97GnDgY",
+   "name": "TripleT / SOL",
+   "dex": "meteora",
+   "baseMint": "J8PSdNP3QewKq2Z1JJJFDMaqF7KcaiJhR7gbr5KZpump",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "TripleT",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 240,
+    "volumeUsd24h": "25064.81",
+    "createdAt": 1772462784,
+    "uniqueTraders24h": 129
+   }
+  },
+  {
+   "address": "2e3dimMUyj67E8GELwcD96HiJeXa4diKVkmn8A5wf4rt",
+   "name": "META / SOL",
+   "dex": "meteora",
+   "baseMint": "METAwkXcqyXKy1AtsSgJ8JiUHwGCafnZL38n3vYmeta",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "META",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 428,
+    "volumeUsd24h": "24926.13",
+    "createdAt": 1759588543,
+    "uniqueTraders24h": 115
+   }
+  },
+  {
+   "address": "4iVHkn5WhmGwrKb2fYFNPnTkqhwYTEEezvsju9YEBY76",
+   "name": "ALLINU / SOL",
+   "dex": "meteora",
+   "baseMint": "4MMQY9bwkxxTtsK3W227Q5ABT6yFY8Pmn9Ze7wmAXKY8",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "ALLINU",
+   "quoteSymbol": "SOL",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 454,
+    "volumeUsd24h": "24530.30",
+    "createdAt": 1789160200,
+    "uniqueTraders24h": 169
+   }
+  },
+  {
+   "address": "75q2mxtoFGF352jTvsfgE795XKjFewRi3hbdCU4f6Ypc",
+   "name": "WLD / USDC",
+   "dex": "raydium-clmm",
+   "baseMint": "WLDTE73PPdfFFjhpBz8Yuhvx5N45gvgEgyMXqwa3rFn",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "WLD",
+   "quoteSymbol": "USDC",
+   "tier": 3,
+   "pollMinutes": 15,
+   "snapshot": {
+    "txCount24h": 272,
+    "volumeUsd24h": "24336.10",
+    "createdAt": 1791407815,
+    "uniqueTraders24h": 24
+   }
+  }
+ ]
+}
