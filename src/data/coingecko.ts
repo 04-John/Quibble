@@ -321,7 +321,15 @@ export function createClient(opts: ClientOptions) {
         const body = (await res.text().catch(() => "")).slice(0, 300);
         throw new CoinGeckoError(`HTTP ${res.status} from ${endpoint}: ${body}`, endpoint, res.status);
       }
-      const json: unknown = await res.json();
+      let json: unknown;
+      try {
+        json = await res.json();
+      } catch (err) {
+        // The body can time out or break off after the headers arrive: retry like a network error.
+        lastError = `body read failed: ${(err as Error).name}`;
+        if (attempt < MAX_ATTEMPTS) await sleep(backoffMs(attempt, null));
+        continue;
+      }
       const parsed = schema.safeParse(json);
       if (!parsed.success) {
         throw new CoinGeckoError(`unexpected response shape from ${endpoint}: ${parsed.error.message.slice(0, 500)}`, endpoint, res.status);

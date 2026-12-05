@@ -101,6 +101,16 @@ describe("client retry and counter", () => {
     ]);
   });
 
+  it("retries when the body breaks off after the headers", async () => {
+    let calls = 0;
+    const broken = () =>
+      new Response(new ReadableStream({ start: (c) => c.error(new DOMException("timeout", "TimeoutError")) }), { status: 200 });
+    const client = createClient({ apiKey: "test", limiter, sleep, fetch: async () => (calls++ === 0 ? broken() : fakeResponse(200, okBody)) });
+    expect((await client.tokenInfo({ mint: "So11111111111111111111111111111111111111112" })).symbol).toBe("SOL");
+    expect(calls).toBe(2);
+    takeCallCounts();
+  });
+
   it("gives up after three attempts", async () => {
     let calls = 0;
     const client = createClient({ apiKey: "test", limiter, sleep, fetch: async () => (calls++, fakeResponse(500)) });
