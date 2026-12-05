@@ -26,7 +26,7 @@ Order matters: finish each phase before starting the next.
 - [x] Database schema: pools, tokens, trades, pool_fits, audits, index_daily, collector_state (`src/data/schema.ts`, migration `drizzle/0000_init.sql`, applied to Neon with `npm run db:push`; two support tables, `api_calls` for the call counter and `collector_runs` for the run log; trades keyed by a pool id with tx hash and sender as bytes to fit the 1 GB tier)
 - [x] Typed CoinGecko client: one function per endpoint, Zod-validated, decimal parsing (`src/data/coingecko.ts`; every saved fixture parses in `tests/data/coingecko.test.ts`)
 - [x] Rate limiter under 300 requests a minute; retry on 429 and 5xx (`src/data/ratelimit.ts`: shared sliding window at 280 a minute; three attempts with backoff and Retry-After; tested with a fake clock and fake responses)
-- [ ] Call counter that tracks usage against the 500,000 allowance
+- [x] Call counter that tracks usage against the 500,000 allowance (every call counted by endpoint and status, flushed to `api_calls` by day and source; `callsOnDay`, `callsTotal` in `src/data/db.ts`)
 - [ ] Tracked pool list chosen (about 150, across DEXes and three liquidity tiers) and committed
 - [ ] Confirmed how often `pool_fee_percentage` is empty across the tracked pools (moved from Phase 1 by the owner, 4 Dec; a 37-pool sample had it empty for 35, SPEC 13)
 - [ ] Collector route with secret header, cursor paging, insert-ignore-on-conflict
