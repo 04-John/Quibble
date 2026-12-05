@@ -96,7 +96,7 @@ Order matters: finish each phase before starting the next.
 - [ ] 10 Execution index
 - [ ] 11 Pre-trade check, pick a token
 - [ ] 12 Pre-trade check, result
-- [ ] 14 Method, including the four known limits from SPEC 4.10 stated openly
+- [ ] 14 Method, including the four known limits from SPEC 4.10 stated openly; also how many pools are tracked, how they were chosen, and which were excluded and why (owner, 5 Dec)
 - [ ] 15 Validation results, filled from the real Phase 5 output
 - [ ] 16 No swaps found
 - [ ] 17 Data unavailable, with the last saved audit
