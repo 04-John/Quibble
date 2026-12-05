@@ -111,7 +111,13 @@ const zTradesPage = <T extends z.ZodTypeAny>(row: T) =>
     nextCursor: r.meta?.next_cursor ?? null,
   }));
 
-const zTxBucket = z.object({ buys: z.number(), sells: z.number(), buyers: z.number().optional(), sellers: z.number().optional() });
+const zTxBucket = z.object({
+  buys: z.number(),
+  sells: z.number(),
+  buyers: z.number().optional(),
+  sellers: z.number().optional(),
+  unique_traders: z.number().optional(),
+});
 const zPeriods = <T extends z.ZodTypeAny>(v: T) =>
   z.object({ m5: v.optional(), m15: v.optional(), m30: v.optional(), h1: v.optional(), h6: v.optional(), h24: v.optional() });
 
@@ -151,6 +157,7 @@ const zPoolResource = z
       quoteBalance: a.quote_token_balance ?? null,
       createdAt: a.pool_created_at ? Math.floor(Date.parse(a.pool_created_at) / 1000) : null,
       txCount24h: h24 ? h24.buys + h24.sells : null,
+      uniqueTraders24h: h24?.unique_traders ?? null,
       volumeUsd24h: a.volume_usd?.h24 ?? null,
       txCount1h: a.transactions?.h1 ? a.transactions.h1.buys + a.transactions.h1.sells : null,
     };

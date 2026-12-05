@@ -53,8 +53,12 @@ export interface TradeRow {
 /** Significant digits kept for derived values (price, USD volume). Raw token amounts are stored exactly. */
 const SIG = 20;
 
+type Db = ReturnType<typeof db>;
+/** The database or an open transaction. */
+export type Executor = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
+
 /** Insert trades, ignoring ones already stored (SPEC 7.3). Returns how many were new. */
-export async function insertTrades(rows: TradeRow[]): Promise<number> {
+export async function insertTrades(rows: TradeRow[], exec: Executor = db()): Promise<number> {
   if (rows.length === 0) return 0;
   let inserted = 0;
   for (let i = 0; i < rows.length; i += 1000) {
@@ -70,7 +74,7 @@ export async function insertTrades(rows: TradeRow[]): Promise<number> {
       priceQuote: r.priceQuote.toSignificantDigits(SIG).toFixed(),
       volumeUsd: r.volumeUsd.toSignificantDigits(SIG).toFixed(),
     }));
-    const res = await db()
+    const res = await exec
       .insert(schema.trades)
       .values(chunk)
       .onConflictDoNothing()

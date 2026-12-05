@@ -27,3 +27,4 @@ __pycache__/
 
 # Throwaway local probes
 scripts/dev/
+logs/

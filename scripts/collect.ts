@@ -1,3 +1,47 @@
-// One collector pass (SPEC 7.3). Built in Phase 2.
-console.error("collect: not built yet (BUILD_CHECKLIST Phase 2).");
-process.exit(1);
+// One collector pass (SPEC 7.3), run locally on a schedule until the site is deployed.
+//   tsx --env-file=.env.local scripts/collect.ts [--trigger cron] [--backfill]
+// Schedule it under flock so two passes never overlap (see docs/COLLECTOR.md).
+// Each fetched window is appended to logs/collector-windows.log, so the overlap
+// between consecutive ranges can be checked.
+import { appendFileSync, mkdirSync } from "node:fs";
+import { coingecko } from "../src/data/coingecko";
+import { runCollector, type CollectorRunResult, type WindowLog } from "../src/data/collector";
+import { scheduledPass } from "../src/data/scheduled";
+import { closeDb } from "../src/data/db";
+
+function arg(name: string): string | undefined {
+  const i = process.argv.indexOf(name);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+}
+
+async function main() {
+  const backfill = process.argv.includes("--backfill");
+  const trigger = arg("--trigger") ?? (backfill ? "backfill" : "manual");
+  mkdirSync("logs", { recursive: true });
+  const log = (line: string) => appendFileSync("logs/collector-windows.log", line + "\n");
+  const started = new Date().toISOString();
+  const onWindow = (w: WindowLog) =>
+    log([started, trigger, w.address, `position=${w.position ?? "none"}`, `from=${w.from}`, `to=${w.to}`, `overlap=${w.position === null ? 0 : w.position - w.from}`, `pages=${w.pages}`, `fetched=${w.fetched}`, `inserted=${w.inserted}`].join(" "));
+  let r: CollectorRunResult;
+  let extra = "";
+  if (backfill) {
+    r = await runCollector({
+      client: coingecko(),
+      trigger,
+      budgetMs: 4 * 3600_000,
+      concurrency: 8,
+      flushEachPool: true,
+      onWindow,
+      onPool: (p) => console.log(`${new Date().toISOString()} ${p.address} windows=${p.windows} pages=${p.pages} inserted=${p.inserted}${p.error ? ` ERROR ${p.error}` : ""}`),
+    });
+  } else {
+    // A scheduled pass must finish well inside its 15-minute slot.
+    const s = await scheduledPass({ client: coingecko(), trigger, budgetMs: 10 * 60_000, concurrency: 4, onWindow });
+    extra = `, ${s.poolsRefreshed} pools refreshed (${s.refreshCalls} calls)`;
+    r = s;
+  }
+  console.log(`${new Date().toISOString()} run ${r.runId} (${r.trigger}): ${r.poolsRun}/${r.poolsDue} due pools run, ${r.poolsCaughtUp} caught up, ${r.inserted} trades inserted, ${r.calls} calls, ${r.errors.length} errors, ${r.seconds}s${extra}`);
+  for (const e of r.errors) console.log(`  error ${e.address}: ${e.error}`);
+  await closeDb();
+}
+main().catch((e) => { console.error(e); process.exit(1); });
