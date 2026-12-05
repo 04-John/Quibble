@@ -4,6 +4,27 @@
 // Each fetched window is appended to logs/collector-windows.log, so the overlap
 // between consecutive ranges can be checked.
 import { appendFileSync, mkdirSync } from "node:fs";
+import { format } from "node:util";
+import { makeRedactor } from "../src/lib/redact";
+
+// Everything this script prints passes through the redactor first: in GitHub
+// Actions its output is public (the repo is public), and database errors name
+// the host. Installed before anything else can log.
+{
+  const redact = makeRedactor(process.env);
+  for (const level of ["log", "info", "warn", "error"] as const) {
+    const write = level === "log" || level === "info" ? process.stdout : process.stderr;
+    console[level] = (...args: unknown[]) => void write.write(redact(format(...args)) + "\n");
+  }
+  process.on("uncaughtException", (err) => {
+    console.error("uncaught:", err);
+    process.exit(1);
+  });
+  process.on("unhandledRejection", (err) => {
+    console.error("unhandled rejection:", err);
+    process.exit(1);
+  });
+}
 import { coingecko } from "../src/data/coingecko";
 import { runCollector, type CollectorRunResult, type WindowLog } from "../src/data/collector";
 import { scheduledPass } from "../src/data/scheduled";

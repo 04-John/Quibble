@@ -1,0 +1,61 @@
+name: collect
+
+# Trade collector (SPEC 7.3): one pass every 15 minutes for every tracked pool.
+# Runs scripts/collect.ts directly against the database; it does not call
+# /api/collect, so it needs no COLLECT_SECRET.
+#
+# Secrets (Settings > Secrets and variables > Actions): COINGECKO_API_KEY, DATABASE_URL.
+# The repo is public, so these logs are public: the script redacts every line it
+# prints, and the step below also masks the database host, user and password.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never two passes at once; a pass that is still running makes the next one wait.
+concurrency:
+  group: collector
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    env:
+      COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Check secrets are set
+        run: |
+          missing=0
+          for v in COINGECKO_API_KEY DATABASE_URL; do
+            if [ -z "${!v}" ]; then echo "Secret $v is not set"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Mask database host, user and password
+        run: |
+          node -e '
+            const u = new URL(process.env.DATABASE_URL);
+            const parts = [u.hostname, u.hostname.replace("-pooler.", "."), u.hostname.split(".")[0].replace(/-pooler$/, ""), decodeURIComponent(u.username), decodeURIComponent(u.password)];
+            for (const p of parts) if (p && p.length >= 6) console.log("::add-mask::" + p);
+          '
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund --loglevel=error
+        env:
+          HUSKY: "0"
+
+      - name: Collect
+        run: node node_modules/tsx/dist/cli.mjs scripts/collect.ts --trigger github-actions
