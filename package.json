@@ -8,14 +8,17 @@
     "start": "next start",
     "test": "vitest run",
     "lint": "eslint . && tsc --noEmit",
-    "db:push": "drizzle-kit push",
-    "collect": "tsx scripts/collect.ts",
+    "db:push": "tsx --env-file=.env.local scripts/db-push.ts",
+    "collect": "tsx --env-file=.env.local scripts/collect.ts",
     "checks": "tsx scripts/checks.ts",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "decimal.js": "^10.6.0",
+    "drizzle-orm": "^0.45.4",
     "next": "16.5.0",
+    "postgres": "^4.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "^4.6.7"
@@ -25,6 +28,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "husky": "^9.1.7",

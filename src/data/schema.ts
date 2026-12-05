@@ -1,0 +1,169 @@
+// Database tables (SPEC 7.2).
+//
+// Storage is the binding limit (SPEC 11: the hosted Postgres free tier holds
+// 1 GB), so the `trades` table is laid out to keep each row small:
+//  - it refers to its pool by `pools.id` (a small integer), not the 44-character address;
+//  - tx hash and sender are raw bytes (64 and 32), not base58 text;
+//  - one primary key serves both uniqueness and "trades in this pool around this
+//    time" lookups. It is SPEC 7.2's key (pool + tx hash + side + base amount)
+//    with the timestamp added; a tx hash fixes its timestamp, so uniqueness is
+//    unchanged.
+// Times are UNIX seconds throughout (CLAUDE.md conventions). Amounts and
+// prices are `numeric`, written from decimal.js strings, never floats.
+
+import {
+  boolean,
+  customType,
+  date,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  bigint,
+} from "drizzle-orm/pg-core";
+
+/** Raw bytes. postgres.js returns a Buffer; we hand it Buffers too. */
+export const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+});
+
+export const sideEnum = pgEnum("side", ["buy", "sell"]);
+
+export const feeSourceEnum = pgEnum("fee_source", [
+  "pool",
+  "name",
+  "onchain",
+  "program-fixed",
+  "default",
+  "unknown",
+]);
+
+export const pools = pgTable("pools", {
+  address: text("address").primaryKey(),
+  /** Compact id used by `trades`. */
+  id: integer("id").generatedAlwaysAsIdentity().unique().notNull(),
+  dex: text("dex").notNull(),
+  name: text("name"),
+  baseMint: text("base_mint").notNull(),
+  quoteMint: text("quote_mint").notNull(),
+  feePct: numeric("fee_pct"),
+  feeSource: feeSourceEnum("fee_source").notNull().default("unknown"),
+  feeIsLowerBound: boolean("fee_is_lower_bound").notNull().default(false),
+  reserveUsd: numeric("reserve_usd"),
+  tracked: boolean("tracked").notNull().default(false),
+  /** Activity tier from the tracked list (1 = busiest); null when not tracked. */
+  tier: smallint("tier"),
+  /** Collector polling interval in minutes (5 busy, 30 quiet); null when not tracked. */
+  pollMinutes: smallint("poll_minutes"),
+  updatedAt: integer("updated_at").notNull(),
+});
+
+export const tokens = pgTable("tokens", {
+  mint: text("mint").primaryKey(),
+  symbol: text("symbol"),
+  name: text("name"),
+  image: text("image"),
+  decimals: smallint("decimals"),
+});
+
+export const trades = pgTable(
+  "trades",
+  {
+    poolId: integer("pool_id").notNull(),
+    timestamp: integer("timestamp").notNull(),
+    txHash: bytea("tx_hash").notNull(),
+    side: sideEnum("side").notNull(),
+    baseAmount: numeric("base_amount").notNull(),
+    quoteAmount: numeric("quote_amount").notNull(),
+    blockNumber: bigint("block_number", { mode: "number" }).notNull(),
+    sender: bytea("sender").notNull(),
+    /** Fill price: quote tokens per base token (SPEC 4.1). */
+    priceQuote: numeric("price_quote").notNull(),
+    volumeUsd: numeric("volume_usd").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.poolId, t.timestamp, t.txHash, t.side, t.baseAmount] })],
+);
+
+export const poolFits = pgTable(
+  "pool_fits",
+  {
+    poolAddress: text("pool_address").notNull(),
+    /** Start of the hour, UNIX seconds. */
+    hour: integer("hour").notNull(),
+    slopeK: numeric("slope_k"),
+    tradeCount: integer("trade_count").notNull(),
+    medianTradeSizeUsd: numeric("median_trade_size_usd"),
+  },
+  (t) => [primaryKey({ columns: [t.poolAddress, t.hour] })],
+);
+
+export const audits = pgTable(
+  "audits",
+  {
+    wallet: text("wallet").notNull(),
+    createdAt: integer("created_at").notNull(),
+    windowStart: integer("window_start").notNull(),
+    windowEnd: integer("window_end").notNull(),
+    summary: jsonb("summary").notNull(),
+    legs: jsonb("legs").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.wallet, t.createdAt] })],
+);
+
+export const indexDaily = pgTable(
+  "index_daily",
+  {
+    date: date("date").notNull(),
+    groupType: text("group_type").notNull(),
+    groupValue: text("group_value").notNull(),
+    medianUnexplainedPct: numeric("median_unexplained_pct"),
+    tradeCount: integer("trade_count").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.date, t.groupType, t.groupValue] })],
+);
+
+export const collectorState = pgTable(
+  "collector_state",
+  {
+    poolAddress: text("pool_address").primaryKey(),
+    /** Every trade up to this time is stored. Null until the first window completes. */
+    lastTimestamp: integer("last_timestamp"),
+    lastRunAt: integer("last_run_at"),
+    lastError: text("last_error"),
+  },
+  (t) => [index("collector_state_last_run_idx").on(t.lastRunAt)],
+);
+
+/**
+ * CoinGecko call counter (SPEC 7.6, 7.8, 11): calls per UTC day, endpoint and
+ * HTTP status, so usage against the 500,000 allowance and the daily collector
+ * budget is measured rather than assumed.
+ */
+export const apiCalls = pgTable(
+  "api_calls",
+  {
+    day: date("day").notNull(),
+    source: text("source").notNull(),
+    endpoint: text("endpoint").notNull(),
+    status: smallint("status").notNull(),
+    count: integer("count").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.source, t.endpoint, t.status] })],
+);
+
+/** One row per collector run, so scheduled runs can be proven and measured. */
+export const collectorRuns = pgTable("collector_runs", {
+  id: integer("id").generatedAlwaysAsIdentity().primaryKey(),
+  startedAt: integer("started_at").notNull(),
+  finishedAt: integer("finished_at"),
+  trigger: text("trigger").notNull(),
+  poolsRun: integer("pools_run").notNull().default(0),
+  tradesInserted: integer("trades_inserted").notNull().default(0),
+  calls: integer("calls").notNull().default(0),
+  errors: integer("errors").notNull().default(0),
+});
