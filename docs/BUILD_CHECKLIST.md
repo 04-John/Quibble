@@ -24,7 +24,7 @@ Order matters: finish each phase before starting the next.
 ## Phase 2: data layer (SPEC 7.2, 7.3, 7.6)
 
 - [x] Database schema: pools, tokens, trades, pool_fits, audits, index_daily, collector_state (`src/data/schema.ts`, migration `drizzle/0000_init.sql`, applied to Neon with `npm run db:push`; two support tables, `api_calls` for the call counter and `collector_runs` for the run log; trades keyed by a pool id with tx hash and sender as bytes to fit the 1 GB tier)
-- [ ] Typed CoinGecko client: one function per endpoint, Zod-validated, decimal parsing
+- [x] Typed CoinGecko client: one function per endpoint, Zod-validated, decimal parsing (`src/data/coingecko.ts`; every saved fixture parses in `tests/data/coingecko.test.ts`)
 - [ ] Rate limiter under 300 requests a minute; retry on 429 and 5xx
 - [ ] Call counter that tracks usage against the 500,000 allowance
 - [ ] Tracked pool list chosen (about 150, across DEXes and three liquidity tiers) and committed
