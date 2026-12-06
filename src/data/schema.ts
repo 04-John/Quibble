@@ -135,6 +135,8 @@ export const collectorState = pgTable(
     lastTimestamp: integer("last_timestamp"),
     lastRunAt: integer("last_run_at"),
     lastError: text("last_error"),
+    /** A pass working this pool holds it until this time; other passes skip it (local and GitHub passes, long backfills). */
+    leaseUntil: integer("lease_until"),
   },
   (t) => [index("collector_state_last_run_idx").on(t.lastRunAt)],
 );

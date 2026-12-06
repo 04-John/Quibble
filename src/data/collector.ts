@@ -13,7 +13,7 @@
 // transaction per window, call counts flushed once at the end.
 
 import Decimal from "decimal.js";
-import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { CoinGeckoError, takeCallCounts, type CoinGeckoClient, type PoolTrade } from "./coingecko";
 import { db, insertTrades, recordCalls, schema, withDbTimeout, type TradeRow } from "./db";
 
@@ -191,6 +191,42 @@ export async function trackedPools(): Promise<TrackedPool[]> {
   return rows.map((r) => ({ ...r, pollMinutes: r.pollMinutes ?? 15 }));
 }
 
+/**
+ * How long a claim outlives the pass's budget: a window that started just
+ * before the deadline may still finish, and the process watchdog (13 minutes
+ * for a 10-minute pass, 4h15 for a 4-hour backfill) ends it within this.
+ */
+export const LEASE_MARGIN_SECONDS = 15 * 60;
+
+/** Lease end for a pass with this deadline (ms since epoch), in UNIX seconds. */
+export function leaseUntil(deadlineMs: number): number {
+  return Math.ceil(deadlineMs / 1000) + LEASE_MARGIN_SECONDS;
+}
+
+/**
+ * Claim a pool for this pass, so two passes never walk the same windows (a
+ * local and a GitHub pass, or a pass during a long backfill). False when
+ * another pass holds an unexpired claim.
+ */
+async function claimPool(address: string, now: number, until: number): Promise<boolean> {
+  const s = schema.collectorState;
+  const rows = await withDbTimeout("claim pool", () =>
+    db()
+      .update(s)
+      .set({ leaseUntil: until })
+      .where(and(eq(s.poolAddress, address), or(isNull(s.leaseUntil), lt(s.leaseUntil, now))))
+      .returning({ address: s.poolAddress }),
+  );
+  return rows.length === 1;
+}
+
+async function releasePool(address: string, until: number): Promise<void> {
+  const s = schema.collectorState;
+  await withDbTimeout("release pool", () =>
+    db().update(s).set({ leaseUntil: null }).where(and(eq(s.poolAddress, address), eq(s.leaseUntil, until))),
+  ).catch(() => undefined); // an unreleased claim expires on its own
+}
+
 /** A pool is due when its stored data is older than its polling interval, less a little slack for schedule jitter. */
 export function isDue(pool: TrackedPool, now: number): boolean {
   return pool.lastTimestamp === null || now - pool.lastTimestamp >= pool.pollMinutes * 60 - DUE_SLACK_SECONDS;
@@ -201,6 +237,8 @@ export interface CollectorRunResult {
   trigger: string;
   poolsDue: number;
   poolsRun: number;
+  /** Due pools skipped because another pass held them. */
+  poolsHeld: number;
   poolsCaughtUp: number;
   inserted: number;
   calls: number;
@@ -241,6 +279,7 @@ export async function runCollector(a: {
     trigger: a.trigger,
     poolsDue: due.length,
     poolsRun: 0,
+    poolsHeld: 0,
     poolsCaughtUp: 0,
     inserted: 0,
     calls: 0,
@@ -248,10 +287,16 @@ export async function runCollector(a: {
     seconds: 0,
   };
   const queue = [...due];
+  const until = leaseUntil(deadline);
   const worker = async () => {
     for (let pool = queue.shift(); pool; pool = queue.shift()) {
       if (Date.now() >= deadline) return;
-      const r = await collectPool({ client: a.client, pool, now: Math.floor(Date.now() / 1000), deadline, onWindow: a.onWindow });
+      const poolNow = Math.floor(Date.now() / 1000);
+      if (!(await claimPool(pool.address, poolNow, until))) {
+        out.poolsHeld++;
+        continue;
+      }
+      const r = await collectPool({ client: a.client, pool, now: poolNow, deadline, onWindow: a.onWindow }).finally(() => releasePool(pool.address, until));
       out.poolsRun++;
       if (r.caughtUp) out.poolsCaughtUp++;
       out.inserted += r.inserted;

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { schemas } from "@/data/coingecko";
-import { BACKFILL_SECONDS, DUE_SLACK_SECONDS, isDue, LAG_SECONDS, nextWindow, OVERLAP_SECONDS, toTradeRow, WINDOW_SECONDS } from "@/data/collector";
+import { BACKFILL_SECONDS, DUE_SLACK_SECONDS, isDue, LAG_SECONDS, LEASE_MARGIN_SECONDS, leaseUntil, nextWindow, OVERLAP_SECONDS, toTradeRow, WINDOW_SECONDS } from "@/data/collector";
 
 describe("collector windows", () => {
   it("starts a new pool 14 days back with no overlap", () => {
@@ -66,5 +66,16 @@ describe("toTradeRow", () => {
     const t = page.trades[0];
     expect(toTradeRow(t, { ...pool, baseMint: pool.quoteMint, quoteMint: pool.baseMint })).toBeNull();
     expect(toTradeRow({ ...t, isAnomalous: true }, pool)).toBeNull();
+  });
+});
+
+describe("pool claims", () => {
+  it("outlive the pass budget and the process watchdog", () => {
+    const start = 2_000_000_000_000; // ms
+    // Scheduled pass: 10-minute budget, watchdog at 13 minutes.
+    expect(leaseUntil(start + 10 * 60_000)).toBeGreaterThan(start / 1000 + 13 * 60);
+    // Backfill: 4-hour budget, watchdog at 4h15.
+    expect(leaseUntil(start + 4 * 3600_000)).toBeGreaterThanOrEqual(start / 1000 + 4 * 3600 + 15 * 60);
+    expect(leaseUntil(start + 1)).toBe(Math.ceil((start + 1) / 1000) + LEASE_MARGIN_SECONDS);
   });
 });

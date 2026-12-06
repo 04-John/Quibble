@@ -69,7 +69,7 @@ async function main() {
     extra = `, ${s.poolsRefreshed} pools refreshed (${s.refreshCalls} calls)`;
     r = s;
   }
-  console.log(`${new Date().toISOString()} run ${r.runId} (${r.trigger}): ${r.poolsRun}/${r.poolsDue} due pools run, ${r.poolsCaughtUp} caught up, ${r.inserted} trades inserted, ${r.calls} calls, ${r.errors.length} errors, ${r.seconds}s${extra}`);
+  console.log(`${new Date().toISOString()} run ${r.runId} (${r.trigger}): ${r.poolsRun}/${r.poolsDue} due pools run, ${r.poolsHeld} held by another pass, ${r.poolsCaughtUp} caught up, ${r.inserted} trades inserted, ${r.calls} calls, ${r.errors.length} errors, ${r.seconds}s${extra}`);
   for (const e of r.errors) console.log(`  error ${e.address}: ${e.error}`);
   await closeDb();
   clearTimeout(watchdog);
