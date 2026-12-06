@@ -10,7 +10,8 @@ name: collect
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    # Off the quarter hour (owner, 6 Dec): GitHub's scheduler is busiest at :00, :15, :30, :45.
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 
 permissions:

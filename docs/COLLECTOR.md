@@ -8,7 +8,7 @@ Every tracked pool is collected every 15 minutes (owner, 5 Dec 2026: 15 minutes,
 not 5, so the database can scale to zero between runs).
 
 **GitHub Actions** (`.github/workflows/collect.yml`) runs
-`scripts/collect.ts` on a `*/15 * * * *` schedule and on demand
+`scripts/collect.ts` on a `7,22,37,52 * * * *` schedule (off the quarter hour, owner 6 Dec; was `*/15`) and on demand
 (workflow_dispatch). GitHub may start a scheduled run late or skip one under
 load; the next pass catches up from the saved positions.
 
@@ -39,9 +39,16 @@ that dies leaves the claim to expire within 15 minutes.
 **Window time limit.** A window's transaction gets 60 s plus 15 s per 1,000
 trades: a busy pool's 6-hour window can hold over 13,000 trades.
 
-**Backfilling new pools from a slow connection.** Run them a few at a time:
-`scripts/collect.ts --backfill --only addr1,addr2 --concurrency 2`. Pools cut
-short by a dropped connection resume from their saved position on the next pass.
+**Backfills run on GitHub** (owner, 6 Dec: not over the owner's connection).
+`.github/workflows/backfill.yml` is started by hand only (Actions tab, "backfill",
+Run workflow). It backfills every tracked pool whose stored trades are more than
+`behind_hours` old (default 2), or the addresses given in `pools`, for a
+45-minute pass inside a 60-minute job, with the same secrets and redaction as
+the collector. Its runs are logged with trigger `github-backfill`. Run it again
+if pools are still behind; each run resumes from the saved positions.
+
+Locally the same pass is
+`scripts/collect.ts --backfill [--behind-hours 2 | --only addr1,addr2] [--concurrency n] [--budget-minutes m]`.
 
 **Local cron** (before GitHub Actions, and only until two scheduled GitHub runs
 have succeeded) runs `scripts/collect-cron.sh`:
