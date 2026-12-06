@@ -1,5 +1,5 @@
 // One collector pass (SPEC 7.3), run locally on a schedule until the site is deployed.
-//   tsx --env-file=.env.local scripts/collect.ts [--trigger cron] [--backfill]
+//   tsx --env-file=.env.local scripts/collect.ts [--trigger cron] [--backfill [--only addr,addr] [--concurrency n]]
 // Schedule it under flock so two passes never overlap (see docs/COLLECTOR.md).
 // Each fetched window is appended to logs/collector-windows.log, so the overlap
 // between consecutive ranges can be checked.
@@ -58,7 +58,9 @@ async function main() {
       client: coingecko(),
       trigger,
       budgetMs: 4 * 3600_000,
-      concurrency: 8,
+      // Fewer at a time on a slow uplink: each busy window is one large upload.
+      concurrency: Number(arg("--concurrency") ?? 8),
+      only: arg("--only")?.split(","),
       flushEachPool: true,
       onWindow,
       onPool: (p) => console.log(`${new Date().toISOString()} ${p.address} windows=${p.windows} pages=${p.pages} inserted=${p.inserted}${p.error ? ` ERROR ${p.error}` : ""}`),

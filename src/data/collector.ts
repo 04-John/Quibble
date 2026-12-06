@@ -15,7 +15,7 @@
 import Decimal from "decimal.js";
 import { and, asc, eq, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { CoinGeckoError, takeCallCounts, type CoinGeckoClient, type PoolTrade } from "./coingecko";
-import { db, insertTrades, recordCalls, schema, withDbTimeout, type TradeRow } from "./db";
+import { db, DB_TIMEOUT_MS, insertTrades, recordCalls, schema, withDbTimeout, type TradeRow } from "./db";
 
 export const BACKFILL_SECONDS = 14 * 86_400;
 /** Largest range asked for in one window. Well under the API's 30-day limit; bounds work repeated if a run stops. */
@@ -106,7 +106,15 @@ export function toTradeRow(t: PoolTrade, pool: { id: number; baseMint: string; q
   };
 }
 
-/** Collect one pool up to `now`, or until `deadline` (ms since epoch). */
+/** Extra time a window's transaction gets per 1,000 trades: a busy pool's 6-hour window can hold over 10,000, and a slow uplink needs minutes to send them. */
+export const WINDOW_TIMEOUT_PER_1000_MS = 15_000;
+
+/** Time limit for one window's transaction. */
+export function windowTimeoutMs(rows: number): number {
+  return DB_TIMEOUT_MS + WINDOW_TIMEOUT_PER_1000_MS * Math.ceil(rows / 1000);
+}
+
+/** Collect one pool up to `now`, or until `deadline` (ms since epoch). The caller holds the pool's claim; each committed window renews it. */
 export async function collectPool(a: {
   client: CoinGeckoClient;
   pool: TrackedPool;
@@ -143,12 +151,15 @@ export async function collectPool(a: {
       // Insert in key order: the API returns newest first, and descending
       // inserts leave the primary-key index pages half empty.
       rows.sort((x, y) => x.timestamp - y.timestamp || x.blockNumber - y.blockNumber);
-      const inserted = await withDbTimeout(`window ${pool.address.slice(0, 6)}`, () =>
-        db().transaction(async (tx) => {
-          const n = await insertTrades(rows, tx);
-          await tx.update(state).set({ lastTimestamp: w.to, lastRunAt: a.now, lastError: null }).where(eq(state.poolAddress, pool.address));
-          return n;
-        }),
+      const inserted = await withDbTimeout(
+        `window ${pool.address.slice(0, 6)}`,
+        () =>
+          db().transaction(async (tx) => {
+            const n = await insertTrades(rows, tx);
+            await tx.update(state).set({ lastTimestamp: w.to, lastRunAt: a.now, lastError: null, leaseUntil: leaseUntil(Math.floor(clock() / 1000)) }).where(eq(state.poolAddress, pool.address));
+            return n;
+          }),
+        windowTimeoutMs(rows.length),
       );
       a.onWindow?.({ address: pool.address, position, from: w.from, to: w.to, pages, fetched, inserted });
       position = w.to;
@@ -192,15 +203,16 @@ export async function trackedPools(): Promise<TrackedPool[]> {
 }
 
 /**
- * How long a claim outlives the pass's budget: a window that started just
- * before the deadline may still finish, and the process watchdog (13 minutes
- * for a 10-minute pass, 4h15 for a 4-hour backfill) ends it within this.
+ * A claim lasts this long and is renewed with every committed window, so a
+ * pass that dies (or loses the database before it can release) blocks the
+ * pool for at most this long. A window that takes longer only risks another
+ * pass repeating it; duplicates are ignored on insert.
  */
-export const LEASE_MARGIN_SECONDS = 15 * 60;
+export const LEASE_SECONDS = 15 * 60;
 
-/** Lease end for a pass with this deadline (ms since epoch), in UNIX seconds. */
-export function leaseUntil(deadlineMs: number): number {
-  return Math.ceil(deadlineMs / 1000) + LEASE_MARGIN_SECONDS;
+/** Lease end for a claim made or renewed at `now` (UNIX seconds). */
+export function leaseUntil(now: number): number {
+  return now + LEASE_SECONDS;
 }
 
 /**
@@ -208,22 +220,22 @@ export function leaseUntil(deadlineMs: number): number {
  * local and a GitHub pass, or a pass during a long backfill). False when
  * another pass holds an unexpired claim.
  */
-async function claimPool(address: string, now: number, until: number): Promise<boolean> {
+async function claimPool(address: string, now: number): Promise<boolean> {
   const s = schema.collectorState;
   const rows = await withDbTimeout("claim pool", () =>
     db()
       .update(s)
-      .set({ leaseUntil: until })
+      .set({ leaseUntil: leaseUntil(now) })
       .where(and(eq(s.poolAddress, address), or(isNull(s.leaseUntil), lt(s.leaseUntil, now))))
       .returning({ address: s.poolAddress }),
   );
   return rows.length === 1;
 }
 
-async function releasePool(address: string, until: number): Promise<void> {
+async function releasePool(address: string): Promise<void> {
   const s = schema.collectorState;
   await withDbTimeout("release pool", () =>
-    db().update(s).set({ leaseUntil: null }).where(and(eq(s.poolAddress, address), eq(s.leaseUntil, until))),
+    db().update(s).set({ leaseUntil: null }).where(eq(s.poolAddress, address)),
   ).catch(() => undefined); // an unreleased claim expires on its own
 }
 
@@ -287,16 +299,15 @@ export async function runCollector(a: {
     seconds: 0,
   };
   const queue = [...due];
-  const until = leaseUntil(deadline);
   const worker = async () => {
     for (let pool = queue.shift(); pool; pool = queue.shift()) {
       if (Date.now() >= deadline) return;
       const poolNow = Math.floor(Date.now() / 1000);
-      if (!(await claimPool(pool.address, poolNow, until))) {
+      if (!(await claimPool(pool.address, poolNow))) {
         out.poolsHeld++;
         continue;
       }
-      const r = await collectPool({ client: a.client, pool, now: poolNow, deadline, onWindow: a.onWindow }).finally(() => releasePool(pool.address, until));
+      const r = await collectPool({ client: a.client, pool, now: poolNow, deadline, onWindow: a.onWindow }).finally(() => releasePool(pool.address));
       out.poolsRun++;
       if (r.caughtUp) out.poolsCaughtUp++;
       out.inserted += r.inserted;
