@@ -22,6 +22,9 @@ load; the next pass catches up from the saved positions.
   replaces every secret value, its parts and any `postgres://` URL.
 - One run at a time (concurrency group `collector`); each run stops after
   14 minutes, and the pass itself after 10.
+- Each run is logged in `collector_runs` with trigger `github-schedule` or
+  `github-workflow_dispatch` (from 6 Dec 13:00 UTC; manual run #3 at 12:48 UTC
+  is logged as `github-actions`).
 
 **Local cron** (before GitHub Actions, and only until two scheduled GitHub runs
 have succeeded) runs `scripts/collect-cron.sh`:

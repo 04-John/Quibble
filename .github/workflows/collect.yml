@@ -57,5 +57,7 @@ jobs:
         env:
           HUSKY: "0"
 
+      # The trigger names the event (github-schedule or github-workflow_dispatch),
+      # so collector_runs shows which passes the schedule started.
       - name: Collect
-        run: node node_modules/tsx/dist/cli.mjs scripts/collect.ts --trigger github-actions
+        run: node node_modules/tsx/dist/cli.mjs scripts/collect.ts --trigger "github-${{ github.event_name }}"
