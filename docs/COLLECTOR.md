@@ -4,19 +4,43 @@ How the trade collector (SPEC 7.3) runs until the site is deployed.
 
 ## Schedule
 
-Cron runs `scripts/collect-cron.sh` every 15 minutes for every tracked pool
-(owner, 5 Dec 2026: 15 minutes, not 5, so the database can scale to zero between runs):
+Every tracked pool is collected every 15 minutes (owner, 5 Dec 2026: 15 minutes,
+not 5, so the database can scale to zero between runs).
+
+**GitHub Actions** (`.github/workflows/collect.yml`) runs
+`scripts/collect.ts` on a `*/15 * * * *` schedule and on demand
+(workflow_dispatch). GitHub may start a scheduled run late or skip one under
+load; the next pass catches up from the saved positions.
+
+- Repository secrets (Settings, Secrets and variables, Actions):
+  `COINGECKO_API_KEY` and `DATABASE_URL` (the Neon pooled connection string).
+  `COLLECT_SECRET` is not needed: the workflow runs the script, not `/api/collect`.
+- The repository is public, so nothing secret may reach the log. The job
+  masks the database host, endpoint id, user and password with
+  `::add-mask::` before any other step, and `scripts/collect.ts` passes all
+  console output and uncaught errors through `src/lib/redact.ts`, which
+  replaces every secret value, its parts and any `postgres://` URL.
+- One run at a time (concurrency group `collector`); each run stops after
+  14 minutes, and the pass itself after 10.
+
+**Local cron** (before GitHub Actions, and only until two scheduled GitHub runs
+have succeeded) runs `scripts/collect-cron.sh`:
 
 ```text
 */15 * * * * NODE=/path/to/node /path/to/repo/scripts/collect-cron.sh
 ```
 
-Each pass holds `/tmp/quibble-collect.lock` (flock), so passes never overlap;
-a pass that finds the lock taken logs "skipped" and exits. A pass collects
-every due pool (4 at a time, at most 10 minutes), then refreshes fee and
-reserve for pools whose record is over an hour old. It opens one database
-connection pool, writes one transaction per pool window, and flushes the call
-counter once at the end.
+It holds `/tmp/quibble-collect.lock` (flock), so local passes never overlap;
+a pass that finds the lock taken logs "skipped" and exits. If a local and a
+GitHub pass overlap, duplicates are ignored on insert, so the cost is only
+calls. It depends on the PC being awake: on the night of 5 Dec it fired
+nothing after 22:30 UTC while the PC slept.
+
+A pass collects every due pool (4 at a time, at most 10 minutes), then
+refreshes fee and reserve for pools whose record is over an hour old. It opens
+one database connection pool, writes one transaction per pool window, and
+flushes the call counter once at the end. Every database call has a 60-second
+timeout and the process exits after 13 minutes whatever happens.
 
 Logs (not committed): `logs/collector-cron.log` (one line per pass),
 `logs/collector-windows.log` (every fetched range, with its overlap).
