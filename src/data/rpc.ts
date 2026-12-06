@@ -1,0 +1,55 @@
+// Solana RPC client (SPEC 4.4 fee source 3, 5): only the calls the project needs.
+// SOLANA_RPC_URL may carry a key, so it is never logged; responses are
+// validated with Zod.
+
+import { z } from "zod";
+
+const accountSchema = z
+  .object({ owner: z.string(), data: z.tuple([z.string(), z.literal("base64")]) })
+  .nullable();
+const multipleAccountsSchema = z.object({
+  result: z.object({ context: z.object({ slot: z.number() }), value: z.array(accountSchema) }),
+});
+
+export interface AccountData {
+  address: string;
+  owner: string;
+  data: Uint8Array;
+}
+
+const ATTEMPTS = 3;
+
+async function call<T>(url: string, method: string, params: unknown[], schema: z.ZodType<T>): Promise<T> {
+  let last = "";
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (res.status === 429 || res.status >= 500) throw new Error(`HTTP ${res.status}`);
+      const body: unknown = await res.json();
+      const err = (body as { error?: { code?: number } }).error;
+      if (err) throw new Error(`rpc error ${err.code ?? "unknown"}`);
+      return schema.parse(body);
+    } catch (e) {
+      last = e instanceof z.ZodError ? "unexpected response shape" : ((e as Error).message ?? String(e));
+      if (attempt < ATTEMPTS) await new Promise((r) => setTimeout(r, 1500 * attempt));
+    }
+  }
+  throw new Error(`${method} failed after ${ATTEMPTS} attempts: ${last}`);
+}
+
+/** Read up to 100 accounts per call; missing accounts come back as null. */
+export async function getAccounts(addresses: string[], url = process.env.SOLANA_RPC_URL): Promise<(AccountData | null)[]> {
+  if (!url) throw new Error("SOLANA_RPC_URL is not set");
+  const out: (AccountData | null)[] = [];
+  for (let i = 0; i < addresses.length; i += 100) {
+    const batch = addresses.slice(i, i + 100);
+    const r = await call(url, "getMultipleAccounts", [batch, { encoding: "base64" }], multipleAccountsSchema);
+    r.result.value.forEach((v, k) => out.push(v ? { address: batch[k], owner: v.owner, data: Uint8Array.from(Buffer.from(v.data[0], "base64")) } : null));
+  }
+  return out;
+}

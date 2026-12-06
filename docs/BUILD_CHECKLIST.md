@@ -42,7 +42,7 @@ Order matters: finish each phase before starting the next.
 - [ ] Minute candle only when no 1-second candles are returned; low confidence, shown as a rough estimate under "Not judged"; at most one hour (4.2)
 - [ ] Fee removed from the reference trade's price; oversized prior trades skipped
 - [ ] Total cost for buys and sells, in the pool's quote token (4.3)
-- [ ] Meteora base-fee reader, built first in Phase 3 with the fee module, one-day limit (4.4)
+- [x] Meteora base-fee reader, built first in Phase 3 with the fee module, one-day limit (4.4) (6 Dec, inside the timebox: `src/data/meteora-fee.ts` decodes DLMM and flat-fee DAMM v2 accounts, layouts from Meteora's IDL and source; `src/data/rpc.ts`; `scripts/onchain-fees.ts` stored all 49 tracked Meteora fees as `onchain`, every DLMM one "at least"; tests against the saved accounts in `tests/fixtures/onchain/meteora-pools.json`; SPEC 13)
 - [ ] Raydium AMM v4 fee read from the pool's `AmmInfo.fees` (`feeSource: 'onchain'`), fixed 0.25% only if the read fails; CPMM fee read per pool (4.4)
 - [ ] Pool fee with fallback order: pool record, pool name, per-DEX default (4.4)
 - [ ] Expected impact from a robust fit over the prior 6 hours, minimum 20 trades (4.4)
