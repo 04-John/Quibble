@@ -26,6 +26,23 @@ load; the next pass catches up from the saved positions.
   `github-workflow_dispatch` (from 6 Dec 13:00 UTC; manual run #3 at 12:48 UTC
   is logged as `github-actions`).
 
+GitHub runs scheduled workflows on a best-effort basis. Here it started the
+schedule only twice in the first 15 hours (6 Dec 03:32 and 12:40 UTC), so it
+cannot yet be relied on alone.
+
+**Pool claims.** Before a pass works a pool it claims it in
+`collector_state.lease_until` for 15 minutes, renewed with every committed
+window and cleared when the pool is done. Any other pass (local, GitHub or a
+backfill) skips a claimed pool and counts it as "held by another pass". A pass
+that dies leaves the claim to expire within 15 minutes.
+
+**Window time limit.** A window's transaction gets 60 s plus 15 s per 1,000
+trades: a busy pool's 6-hour window can hold over 13,000 trades.
+
+**Backfilling new pools from a slow connection.** Run them a few at a time:
+`scripts/collect.ts --backfill --only addr1,addr2 --concurrency 2`. Pools cut
+short by a dropped connection resume from their saved position on the next pass.
+
 **Local cron** (before GitHub Actions, and only until two scheduled GitHub runs
 have succeeded) runs `scripts/collect-cron.sh`:
 
