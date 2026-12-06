@@ -1,6 +1,6 @@
 # Pool additions proposal
 
-Proposed 2026-12-05. **Nothing here is added yet**; each addition needs the owner's go-ahead (owner, 5 Dec 2026, point 6).
+Proposed 2026-12-05. **Decided 2026-12-06: ten pools added** (see [Decision](#decision-6-december) at the end). The rest of this page is the proposal as it was written.
 
 ## What this is
 
@@ -97,3 +97,29 @@ Keeping 60,000 calls in reserve for audits, engine and validation work (Phases 3
 Add **Option A**: 10 pools (marked ✓), 154,922 trades a day by the snapshot, 7,795 backfill calls and about 1,392 calls a day after. Tier 1 grows from 13 to 20 pools. Check `/api/health` a day after adding and stop if storage grows faster than projected. A wider set (Option B or C) is possible only if pruning or a higher storage ceiling is agreed.
 
 If agreed: add the chosen pools to `src/data/tracked-pools.json`, run `scripts/sync-pools.ts`, and the next passes backfill each one 14 days (backfill calls above).
+
+## Decision (6 December)
+
+The owner chose Option A with one change: at most two stablecoin-against-stablecoin pools, the two with the highest volume (PYUSD / USDC and USD1 / USDC). EURC / USDC and USDG / USDC were replaced by the next-largest candidates by volume that trade a non-stable token: SOL / USDC on Meteora (#13) and cbBTC / WETH on Orca (#16). USDC / USDT (#14) was passed over as stable against stable.
+
+The ten are listed in `data/pool-selection/approved-additions.json`, which `scripts/select-pools.ts choose` appends to the 87 chosen by the rules, so the tracked list (97 pools) can still be rebuilt from committed files. Tier 1 grows from 13 to 19 pools, tier 2 from 29 to 33.
+
+Projected from a baseline re-measured on 6 Dec 12:57 UTC (8,899 calls used; 87 pools at 51,303 trades a day over the last 3 days; database 0.28 GB; 410 bytes a trade), to 31 Dec (25 days), same costing as above, trades a day from the 5 Dec snapshot (±50%):
+
+| # | Pool | DEX | Tier | Trades/day | Volume/day | Calls/day | Backfill calls | Calls to 31 Dec | GB to 31 Dec |
+| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | PYUSD / USDC | orca | 1 | 3,874 | $21.6M | 120 | 237 | 3,237 | 0.06 |
+| 6 | cbBTC / SOL | orca | 1 | 16,045 | $18.7M | 120 | 805 | 3,805 | 0.26 |
+| 8 | USD1 / USDC | raydium-clmm | 1 | 20,398 | $14.9M | 120 | 1,008 | 4,008 | 0.33 |
+| 9 | SOL / USDC | raydium | 1 | 53,830 | $13.8M | 216 | 2,569 | 7,969 | 0.86 |
+| 10 | cbBTC / SOL | meteora | 1 | 33,645 | $12.5M | 216 | 1,627 | 7,027 | 0.54 |
+| 13 | SOL / USDC | meteora | 1 | 11,036 | $7.8M | 120 | 572 | 3,572 | 0.18 |
+| 15 | JLP / SOL | meteora | 2 | 3,818 | $1.0M | 120 | 235 | 3,235 | 0.06 |
+| 16 | cbBTC / WETH | orca | 2 | 7,130 | $1.0M | 120 | 389 | 3,389 | 0.11 |
+| 23 | MEW / SOL | raydium | 2 | 2,849 | $0.9M | 120 | 189 | 3,189 | 0.05 |
+| 32 | cbBTC / SOL | meteora | 2 | 1,686 | $0.8M | 120 | 135 | 3,135 | 0.03 |
+| | **Ten pools** | | | **154,311** | | **1,392** | **7,766** | **42,566** | **2.47** |
+
+- Database on 31 Dec: about **3.27 GB** (0.80 GB without the additions); **4.50 GB** if the ten trade 50% more than projected, still under the 5 GB ceiling.
+- Calls by 31 Dec, all sources: about **312,465** of 500,000 (8,899 used + 261,000 for the 87 pools + 42,566 for the ten), leaving the 60,000-call reserve and about 127,000 more.
+- Collector calls a day after the backfill: about 11,832 (10,440 + 1,392), under the 20,000 a day in SPEC 7.8.

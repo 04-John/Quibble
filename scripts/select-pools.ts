@@ -14,6 +14,7 @@ import { closeDb, recordCalls } from "../src/data/db";
 const SNAPSHOT = "data/pool-selection/candidates.json";
 const OUT = "src/data/tracked-pools.json";
 const TRADERS = "data/pool-selection/fee-coverage.json";
+const APPROVED = "data/pool-selection/approved-additions.json";
 
 /**
  * Volume bands queried (24-hour USD volume); the band is the pool's liquidity
@@ -126,8 +127,18 @@ async function main() {
       }
     }
     const result = choose(doc.candidates as Candidate[], Math.floor(Date.parse(doc._meta.fetched_at) / 1000));
-    writeFileSync(OUT, JSON.stringify({ _meta: { ...result.meta, snapshot: SNAPSHOT, snapshot_fetched_at: doc._meta.fetched_at }, pools: result.pools }, null, 1) + "\n");
+    // Owner-approved additions beyond the tier ceilings (docs/pool-additions.md), appended as listed.
+    const approved = existsSync(APPROVED) ? JSON.parse(readFileSync(APPROVED, "utf8")) : null;
+    const chosen = new Set(result.pools.map((p: { address: string }) => p.address));
+    const extra = approved ? (approved.pools as { address: string }[]).filter((p) => !chosen.has(p.address)).map((p: { address: string; additionsRank?: number }) => {
+          const entry = { ...p };
+          delete entry.additionsRank;
+          return entry;
+        }) : [];
+    const additions = approved ? { file: APPROVED, approved_at: approved._meta.approved_at, pools: extra.length } : undefined;
+    writeFileSync(OUT, JSON.stringify({ _meta: { ...result.meta, snapshot: SNAPSHOT, snapshot_fetched_at: doc._meta.fetched_at, additions }, pools: [...result.pools, ...extra] }, null, 1) + "\n");
     console.log(result.report);
+    if (approved) console.log(`approved additions: ${extra.length} pools from ${APPROVED}`);
   } else {
     console.error("usage: select-pools.ts fetch|choose");
     process.exit(1);
