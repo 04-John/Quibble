@@ -113,8 +113,8 @@ export function runHandcheck(): LegResult[] {
         if (reference.kind === "need_minute_candles") reference = referencePrice({ ...args, secondCandles: [], minuteCandles: candles(swapSpec.candles, "minute") ?? [] });
       }
       const fill = fillPrice(t);
-      const judged = reference.kind === "prior_trade" || reference.kind === "prior_block_median" || reference.kind === "second_candle";
-      const totalCost = judged ? totalCostPct({ side: t.side, fill, reference: reference.price }) : null;
+      const r = reference;
+      const totalCost = r.kind === "prior_trade" || r.kind === "prior_block_median" || r.kind === "second_candle" ? totalCostPct({ side: t.side, fill, reference: r.price }) : null;
       out.push({ id: sw.id + (sw.legs.length > 1 ? `.${i + 1}` : ""), pool: leg.pool_name, side: leg.side, expected: leg, fill, median: med, reference, totalCost });
     });
   }
