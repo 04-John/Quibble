@@ -3,13 +3,14 @@
 // notebook's expected values. Shared by the test and by
 // scripts/handcheck-table.ts, which prints expected against actual.
 //
-// Until the fee module exists (SPEC 4.4) the leg's fee is taken from the
-// expected values; every other input comes from the raw files.
+// Every input comes from the raw files: trades, sizes, candles and the pool
+// record from saved API responses, fees from the saved on-chain accounts.
 
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
 import { totalCostPct } from "@/engine/cost";
+import { poolFee, type OnchainFeeReading, type PoolFee } from "@/engine/fee";
 import { dec, type D } from "@/engine/decimal";
 import { fillPrice, medianSizeUsd, referencePrice, type Candle, type EngineTrade, type ReferenceResult } from "@/engine/reference";
 
@@ -23,6 +24,8 @@ interface ExpectedLeg {
   pool_name: string;
   side: "buy" | "sell";
   fee_pct: string | null;
+  fee_source: string;
+  fee_is_lower_bound?: boolean;
   fill_price?: string;
   median_size_usd?: string;
   reference?: { price: string; source: string; age_seconds: number } | null;
@@ -44,13 +47,37 @@ interface RawTrade {
   };
 }
 
-const spec = json(join(HC, "swaps.json")) as { pools: Record<string, { trades: string; sizes: string }>; swaps: { id: string; candles?: string }[] };
+const spec = json(join(HC, "swaps.json")) as { pools: Record<string, { trades: string; sizes: string; record: string }>; swaps: { id: string; candles?: string }[] };
 const expected = (json(join(HC, "expected.json")) as { swaps: ExpectedSwap[] }).swaps;
 const blockOrders: Record<number, string[]> = Object.fromEntries(
   (json("tests/fixtures/onchain/block-order-handcheck.json") as { blocks: { slot: number; signatures: string[] }[] }).blocks.map((b) => [b.slot, b.signatures]),
 );
 
 const unix = (iso: string) => Math.floor(Date.parse(iso) / 1000);
+
+interface OnchainFixture { pool: string; program: string; fee_rate_millionths: number; data_base64: string }
+const onchain = new Map<string, OnchainFixture>();
+for (const f of (json(join(HC, "swaps.json")) as { onchain_fee_files: string[] }).onchain_fee_files) {
+  for (const p of (json(join("tests/fixtures/onchain", f)) as { pools: OnchainFixture[] }).pools) onchain.set(p.pool, p);
+}
+
+/** On-chain fee reading for a hand-checked pool. Orca: a fee tier index seed (u16 @43) unlike the tick spacing (u16 @41) marks an adaptive-fee pool, whose fee_rate is only the base fee (SPEC 4.4). */
+function onchainReading(pool: string): OnchainFeeReading | null {
+  const o = onchain.get(pool);
+  if (!o) return null;
+  let isLowerBound = false;
+  if (o.program === "orca-whirlpool") {
+    const b = Buffer.from(o.data_base64, "base64");
+    isLowerBound = b.readUInt16LE(43) !== b.readUInt16LE(41);
+  }
+  return { feePct: dec(o.fee_rate_millionths).div(10_000), isLowerBound, source: "onchain" };
+}
+
+function poolRecord(pool: string): { feePct: string | null; name: string | null; dex: string } {
+  const r = json(join(RAW, spec.pools[pool].record)).response.data;
+  const fee = r.attributes.pool_fee_percentage;
+  return { feePct: fee === null || fee === undefined || fee === "" ? null : String(fee), name: r.attributes.name, dex: r.relationships.dex.data.id };
+}
 
 function toEngine(t: RawTrade): EngineTrade {
   const a = t.attributes;
@@ -90,6 +117,7 @@ export interface LegResult {
   expected: ExpectedLeg;
   fill: D;
   median: D | null;
+  fee: PoolFee;
   reference: ReferenceResult;
   /** SPEC 4.3, for a judged reference (prior trade, block median, second candle); null otherwise. */
   totalCost: D | null;
@@ -105,9 +133,11 @@ export function runHandcheck(): LegResult[] {
       const t = all.find((x) => x.id === leg.trade_id)!;
       const swap = { block: t.block, timestamp: t.timestamp };
       const med = medianSizeUsd({ swap, trades: sizes(leg.pool) });
+      const rec = poolRecord(leg.pool);
+      const fee = poolFee({ dex: rec.dex, recordFeePct: rec.feePct, name: rec.name, onchain: onchainReading(leg.pool) });
       let reference: ReferenceResult = { kind: "no_recent_price" };
-      if (leg.fee_pct !== null) {
-        const args = { swap, feePct: leg.fee_pct, priorTrades: all, medianSizeUsd: med, blockOrders };
+      if (fee.feePct !== null) {
+        const args = { swap, feePct: fee.feePct, priorTrades: all, medianSizeUsd: med, blockOrders };
         reference = referencePrice(args);
         if (reference.kind === "need_second_candles") reference = referencePrice({ ...args, secondCandles: candles(swapSpec.candles, "second") ?? [] });
         if (reference.kind === "need_minute_candles") reference = referencePrice({ ...args, secondCandles: [], minuteCandles: candles(swapSpec.candles, "minute") ?? [] });
@@ -115,7 +145,7 @@ export function runHandcheck(): LegResult[] {
       const fill = fillPrice(t);
       const r = reference;
       const totalCost = r.kind === "prior_trade" || r.kind === "prior_block_median" || r.kind === "second_candle" ? totalCostPct({ side: t.side, fill, reference: r.price }) : null;
-      out.push({ id: sw.id + (sw.legs.length > 1 ? `.${i + 1}` : ""), pool: leg.pool_name, side: leg.side, expected: leg, fill, median: med, reference, totalCost });
+      out.push({ id: sw.id + (sw.legs.length > 1 ? `.${i + 1}` : ""), pool: leg.pool_name, side: leg.side, expected: leg, fill, median: med, fee, reference, totalCost });
     });
   }
   return out;

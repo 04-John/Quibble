@@ -1,5 +1,6 @@
 // SPEC 10.1: the hand-checked swaps, reproduced by the engine from raw data.
 import { describe, expect, it } from "vitest";
+import { dec } from "@/engine/decimal";
 import { ppDiff, refPrice, relDiff, runHandcheck, sourceName, TOLERANCE_PP } from "./handcheck-harness";
 
 const legs = runHandcheck();
@@ -16,6 +17,12 @@ describe("hand-checked swaps (SPEC 10.1)", () => {
 
     it("median trade size matches", () => {
       if (l.expected.median_size_usd) expect(relDiff(l.median, l.expected.median_size_usd)!.lt("1e-30")).toBe(true);
+    });
+
+    it("pool fee and its source match (SPEC 4.4)", () => {
+      expect(l.fee.feePct?.toFixed() ?? null).toBe(l.expected.fee_pct === null ? null : dec(l.expected.fee_pct).toFixed());
+      expect(l.fee.feeSource).toBe(l.expected.fee_source);
+      expect(l.fee.feeIsLowerBound).toBe(l.expected.fee_is_lower_bound ?? false);
     });
 
     it("reference rule, price and age match (SPEC 4.2)", () => {

@@ -11,11 +11,14 @@ const rows = runHandcheck().map((l) => {
   const act = refPrice(l.reference);
   const d = relDiff(act, exp?.price);
   const cd = ppDiff(l.totalCost, l.expected.total_cost_pct);
+  const feeOk = (l.fee.feePct?.toFixed() ?? null) === (l.expected.fee_pct === null ? null : dec(l.expected.fee_pct).toFixed()) && l.fee.feeSource === l.expected.fee_source;
   const costOk = (l.totalCost === null) === (l.expected.total_cost_pct == null) && (cd === null || cd.lte(TOLERANCE_PP));
   return [
     l.id,
     l.pool,
     l.side,
+    l.expected.fee_pct === null ? "-" : `${l.expected.fee_is_lower_bound ? "≥" : ""}${dec(l.expected.fee_pct).toFixed()} ${l.expected.fee_source}`,
+    l.fee.feePct === null ? "-" : `${l.fee.feeIsLowerBound ? "≥" : ""}${l.fee.feePct.toFixed()} ${l.fee.feeSource}`,
     exp?.source ?? "none",
     sourceName(l.reference) ?? l.reference.kind,
     exp ? sig(dec(exp.price)) : "-",
@@ -26,10 +29,10 @@ const rows = runHandcheck().map((l) => {
     l.expected.total_cost_pct ? dec(l.expected.total_cost_pct).toFixed(6) : "-",
     l.totalCost ? l.totalCost.toFixed(6) : "-",
     cd === null ? "-" : cd.isZero() ? "0" : cd.toExponential(1),
-    (sourceName(l.reference) ?? "none") === (exp?.source ?? "none") && (d === null || d.lt("1e-12")) && costOk ? "match" : "DIFFERS",
+    (sourceName(l.reference) ?? "none") === (exp?.source ?? "none") && (d === null || d.lt("1e-12")) && costOk && feeOk ? "match" : "DIFFERS",
   ];
 });
-const head = ["leg", "pool", "side", "rule exp", "rule act", "ref exp", "ref act", "rel diff", "age exp", "age act", "cost exp %", "cost act %", "diff pp", "result"];
+const head = ["leg", "pool", "side", "fee exp %", "fee act %", "rule exp", "rule act", "ref exp", "ref act", "rel diff", "age exp", "age act", "cost exp %", "cost act %", "diff pp", "result"];
 const w = head.map((h, i) => Math.max(h.length, ...rows.map((r) => r[i].length)));
 const line = (r: string[]) => r.map((c, i) => c.padEnd(w[i])).join("  ");
 console.log(line(head));

@@ -44,7 +44,7 @@ Order matters: finish each phase before starting the next.
 - [x] Total cost for buys and sells, in the pool's quote token (4.3) (7 Dec: `src/engine/cost.ts`, tests first; all 24 judged hand-checked legs reproduce total cost with 0 pp difference)
 - [x] Meteora base-fee reader, built first in Phase 3 with the fee module, one-day limit (4.4) (6 Dec, inside the timebox: `src/data/meteora-fee.ts` decodes DLMM and flat-fee DAMM v2 accounts, layouts from Meteora's IDL and source; `src/data/rpc.ts`; `scripts/onchain-fees.ts` stored all 49 tracked Meteora fees as `onchain`, every DLMM one "at least"; tests against the saved accounts in `tests/fixtures/onchain/meteora-pools.json`; SPEC 13)
 - [ ] Raydium AMM v4 fee read from the pool's `AmmInfo.fees` (`feeSource: 'onchain'`), fixed 0.25% only if the read fails; CPMM fee read per pool (4.4)
-- [ ] Pool fee with fallback order: pool record, pool name, per-DEX default (4.4)
+- [x] Pool fee with fallback order: pool record, pool name, per-DEX default (4.4) (7 Dec: `src/engine/fee.ts`, tests first; on-chain reading as source 3, default only for a truly fixed-fee DEX (none tracked), confidence caps and labels; all 25 hand-checked legs reproduce fee, source and "at least" flag from the raw records and on-chain accounts)
 - [ ] Expected impact from a robust fit over the prior 6 hours, minimum 20 trades (4.4)
 - [ ] Constant-product fallback, labelled as an estimate (4.4)
 - [ ] Unexplained cost = total minus fee minus expected impact; negatives kept
