@@ -51,7 +51,7 @@ Order matters: finish each phase before starting the next.
 - [x] Peer group and rank, with the 2-hour widening and the "no peer group" case (4.5). Peers costed as for the fit, rank over costed peers strictly cheaper (decided 7 Dec 2026); the hand-check set has no expected peer ranks, so this is unit-tested only
 - [x] Confidence levels; low confidence excluded from totals (4.6) (7 Dec: `src/engine/confidence.ts`, tests first; block median within 0.05% judged by age, 5-trade rule on the 4.2 window edges (decided 7 Dec 2026); hand-check legs agree with every note in the set (2 "medium at most", 1 "low"), checked with the impact taken as fitted since the set has no expected impact)
 - [x] Grades on unexplained cost (4.7) (7 Dec: `legGrade` in `src/engine/grade.ts`, band edges inclusive above, negative is A, no grade for low legs; unit-tested, as the hand-check set has no expected unexplained cost. Swap-level grades for routed swaps are the next item)
-- [ ] Routed swaps grouped by transaction and audited leg by leg
+- [x] Routed swaps grouped by transaction and audited leg by leg (7 Dec: `src/engine/swaps.ts`, tests first; input legs per the 4 Dec rule, swap graded on summed unexplained USD ÷ input, "Partly judged" with any low leg (decided 7 Dec 2026); hand-checked R1 to R4 reproduce input USD exactly and swap cost % with 0 pp difference)
 - [ ] Priority fees and tips reported separately, never inside unexplained cost (4.10)
 - [ ] Engine has no network, database or clock access
 - [ ] 5 more hand-checked swaps (3 Meteora, 2 Raydium AMM v4) added to the notebook and expected values once those fee readers work (10.1)

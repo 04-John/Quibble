@@ -1,7 +1,7 @@
 // SPEC 10.1: the hand-checked swaps, reproduced by the engine from raw data.
 import { describe, expect, it } from "vitest";
 import { dec } from "@/engine/decimal";
-import { ppDiff, refPrice, relDiff, runHandcheck, sourceName, TOLERANCE_PP, confidenceAgrees } from "./handcheck-harness";
+import { ppDiff, refPrice, relDiff, runHandcheck, sourceName, TOLERANCE_PP, confidenceAgrees, runRoutedHandcheck } from "./handcheck-harness";
 
 const legs = runHandcheck();
 
@@ -45,6 +45,15 @@ describe("hand-checked swaps (SPEC 10.1)", () => {
       const exp = l.expected.total_cost_pct ?? null;
       if (exp === null) expect(l.totalCost).toBeNull();
       else expect(ppDiff(l.totalCost, exp)!.lte(TOLERANCE_PP)).toBe(true);
+    });
+  });
+
+  describe.each(runRoutedHandcheck(legs).map((r) => [r.id, r] as const))("routed swap %s (SPEC 4.7)", (_id, r) => {
+    it("input: the legs whose input token no other leg produces", () => {
+      expect(relDiff(r.inputUsd, r.expected.input_usd)!.lt("1e-12")).toBe(true);
+    });
+    it("swap total cost within 0.01 percentage points", () => {
+      expect(ppDiff(r.totalCostPct, r.expected.swap_cost_pct)!.lte(TOLERANCE_PP)).toBe(true);
     });
   });
 });

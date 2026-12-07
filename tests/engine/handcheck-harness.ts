@@ -11,6 +11,7 @@ import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
 import { confidence, recentTradeCount, type ConfidenceResult } from "@/engine/confidence";
 import { totalCostPct } from "@/engine/cost";
+import { swapInputUsd, swapTotalCost } from "@/engine/swaps";
 import { poolFee, type OnchainFeeReading, type PoolFee } from "@/engine/fee";
 import { dec, type D } from "@/engine/decimal";
 import { fillPrice, medianSizeUsd, referencePrice, type Candle, type EngineTrade, type ReferenceResult } from "@/engine/reference";
@@ -35,7 +36,12 @@ interface ExpectedLeg {
   /** The notebook's note on confidence, where it made one ("low", "medium at most: …"). */
   confidence_note?: string;
 }
-interface ExpectedSwap { id: string; legs: ExpectedLeg[] }
+interface ExpectedSwap {
+  id: string;
+  legs: ExpectedLeg[];
+  /** Routed swaps only: the notebook's swap-level values (SPEC 4.7). */
+  swap?: { status: string; total_cost_usd: string; input_usd: string; swap_cost_pct: string };
+}
 
 interface RawTrade {
   id: string;
@@ -44,6 +50,8 @@ interface RawTrade {
     block_timestamp: string;
     tx_hash: string;
     kind: "buy" | "sell";
+    from_token_address: string;
+    to_token_address: string;
     from_token_amount: string;
     to_token_amount: string;
     volume_in_usd: string;
@@ -89,10 +97,13 @@ function toEngine(t: RawTrade): EngineTrade {
   return { id: t.id, txHash: a.tx_hash, block: a.block_number, timestamp: unix(a.block_timestamp), side: a.kind, baseAmount, quoteAmount, sizeUsd: a.volume_in_usd };
 }
 
+/** Each raw trade's input and output token, by trade id. */
+const mints = new Map<string, { inputMint: string; outputMint: string }>();
 const tradeCache = new Map<string, EngineTrade[]>();
 function trades(pool: string): EngineTrade[] {
   if (!tradeCache.has(pool)) {
     const doc = json(join(RAW, spec.pools[pool].trades)) as { pages: { data: RawTrade[] }[] };
+    for (const p of doc.pages) for (const t of p.data) mints.set(t.id, { inputMint: t.attributes.from_token_address, outputMint: t.attributes.to_token_address });
     tradeCache.set(pool, doc.pages.flatMap((p) => p.data.map(toEngine)));
   }
   return tradeCache.get(pool)!;
@@ -132,6 +143,10 @@ export interface LegResult {
    * this bound is what can be checked against the notebook's notes.
    */
   confidenceBound: ConfidenceResult;
+  txHash: string;
+  sizeUsd: string;
+  inputMint: string;
+  outputMint: string;
 }
 
 /** Every hand-checked leg, run through the engine modules built so far. */
@@ -158,10 +173,31 @@ export function runHandcheck(): LegResult[] {
       const totalCost = r.kind === "prior_trade" || r.kind === "prior_block_median" || r.kind === "second_candle" ? totalCostPct({ side: t.side, fill, reference: r.price }) : null;
       const recentTrades = recentTradeCount({ swap, trades: sizes(leg.pool) });
       const confidenceBound = confidence({ reference, fee, impact: { source: "fit", confidenceCap: null }, recentTrades });
-      out.push({ id: sw.id + (sw.legs.length > 1 ? `.${i + 1}` : ""), pool: leg.pool_name, side: leg.side, expected: leg, fill, median: med, fee, reference, totalCost, recentTrades, confidenceBound });
+      out.push({ id: sw.id + (sw.legs.length > 1 ? `.${i + 1}` : ""), pool: leg.pool_name, side: leg.side, expected: leg, fill, median: med, fee, reference, totalCost, recentTrades, confidenceBound, txHash: t.txHash, sizeUsd: String(t.sizeUsd), ...mints.get(t.id)! });
     });
   }
   return out;
+}
+
+export interface RoutedResult {
+  id: string;
+  label: string;
+  expected: NonNullable<ExpectedSwap["swap"]>;
+  inputUsd: D | null;
+  totalCostUsd: D | null;
+  totalCostPct: D | null;
+}
+
+/** The routed hand-checked swaps (R1 to R4): swap input and total cost (SPEC 4.7) from the engine's legs. */
+export function runRoutedHandcheck(legs: LegResult[] = runHandcheck()): RoutedResult[] {
+  return (expected as (ExpectedSwap & { label: string })[])
+    .filter((sw) => sw.swap)
+    .map((sw) => {
+      const mine = legs.filter((l) => l.id === sw.id || l.id.startsWith(`${sw.id}.`));
+      const inputUsd = swapInputUsd({ legs: mine });
+      const total = inputUsd && mine.every((l) => l.totalCost) ? swapTotalCost({ legs: mine.map((l) => ({ sizeUsd: l.sizeUsd, totalCostPct: l.totalCost })), inputUsd }) : null;
+      return { id: sw.id, label: sw.label, expected: sw.swap!, inputUsd, totalCostUsd: total?.usd ?? null, totalCostPct: total?.pct ?? null };
+    });
 }
 
 /** Whether the engine's confidence bound agrees with the notebook's note: "low" must be low, "medium at most" must not be high. */
