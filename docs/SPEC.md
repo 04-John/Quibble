@@ -230,6 +230,8 @@ The peer group for a leg is every other trade that matches all four conditions:
 
 Compute the total cost of each peer the same way. The trader's **peer rank** is the share of peers with a lower cost. A rank of 80 means 80% of comparable trades executed better.
 
+**Counting peers (decided 7 Dec 2026).** A peer's cost is computed as for the impact fit (4.4): only peers whose own reference comes from stored trades (a prior trade, or a block median within 0.05%), using the audited swap's 6-hour median for the oversize rule; peers that would need a candle or an RPC lookup are left out. The 10-peer minimum counts peers with a cost. Rank = 100 × (peers with a cost strictly below the trader's) ÷ (peers with a cost). Size bounds are inclusive (½× to 2×), the time bounds too (±1800 s, then ±7200 s), and the trader's own other legs count as peers like any other trade.
+
 Require at least 10 peers. If there are fewer, widen the window to **2 hours before or after (±2 hours)**. If there are still fewer, show "no peer group" for that swap and leave it out of the wallet's overall rank.
 
 **Wallet peer rank.** The median of the per-leg ranks, over judged legs that have a peer group. It is always shown with the number of legs it covers.

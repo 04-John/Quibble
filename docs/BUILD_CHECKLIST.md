@@ -48,7 +48,7 @@ Order matters: finish each phase before starting the next.
 - [x] Expected impact from a robust fit over the prior 6 hours, minimum 20 trades (4.4) (7 Dec: `src/engine/impact.ts`, tests first; owner's decisions of 7 Dec in SPEC 4.4; run end to end on real trades in six tracked pools, 0.5 to 7 s each. The hand-checked set has no expected impact values, so impact is unit-tested only until the notebook covers it)
 - [x] Constant-product fallback, labelled as an estimate (4.4) (7 Dec: input USD ÷ (reserve USD ÷ 2), Raydium AMM v4 and CPMM only, snapshot within 1 hour either side, capped at medium; unit-tested)
 - [x] Unexplained cost = total minus fee minus expected impact; negatives kept (7 Dec: `unexplained` in `src/engine/impact.ts`, percent and USD, null without fee or impact; unit-tested)
-- [ ] Peer group and rank, with the 2-hour widening and the "no peer group" case (4.5)
+- [x] Peer group and rank, with the 2-hour widening and the "no peer group" case (4.5). Peers costed as for the fit, rank over costed peers strictly cheaper (decided 7 Dec 2026); the hand-check set has no expected peer ranks, so this is unit-tested only
 - [ ] Confidence levels; low confidence excluded from totals (4.6)
 - [ ] Grades on unexplained cost (4.7)
 - [ ] Routed swaps grouped by transaction and audited leg by leg

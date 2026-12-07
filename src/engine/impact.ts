@@ -5,9 +5,9 @@
 // fallback uses half the USD reserve, for Raydium AMM v4 and CPMM only, with
 // a snapshot less than an hour from the swap. Percent units throughout.
 
-import { totalCostPct } from "./cost";
 import { D, dec, median, type DecimalInput } from "./decimal";
-import { fillPrice, MAX_AGE_SECONDS, referencePrice, WINDOW_SECONDS, type EngineTrade } from "./reference";
+import { WINDOW_SECONDS, type EngineTrade } from "./reference";
+import { storedTradeCosts } from "./tradecost";
 
 /** Fewest usable trades for a fit (SPEC 4.4). */
 export const MIN_FIT_TRADES = 20;
@@ -36,22 +36,13 @@ export function fitPoints(a: {
   trades: EngineTrade[];
   medianSizeUsd: DecimalInput | null;
 }): FitPoint[] {
-  const sorted = [...a.trades].sort((x, y) => x.timestamp - y.timestamp || x.block - y.block);
   const from = a.swap.timestamp - WINDOW_SECONDS;
-  const out: FitPoint[] = [];
-  let lo = 0;
-  for (let i = 0; i < sorted.length; i++) {
-    const t = sorted[i];
-    if (t.block >= a.swap.block || t.timestamp < from) continue;
-    // Only trades up to 60 s before t can be its reference.
-    while (sorted[lo].timestamp < t.timestamp - MAX_AGE_SECONDS) lo++;
-    const candidates: EngineTrade[] = [];
-    for (let j = lo; j < sorted.length && sorted[j].timestamp <= t.timestamp; j++) if (sorted[j].block < t.block) candidates.push(sorted[j]);
-    const r = referencePrice({ swap: { block: t.block, timestamp: t.timestamp }, feePct: a.feePct, priorTrades: candidates, medianSizeUsd: a.medianSizeUsd });
-    if (r.kind !== "prior_trade" && r.kind !== "prior_block_median") continue;
-    out.push({ id: t.id, sizeUsd: dec(t.sizeUsd), costPct: totalCostPct({ side: t.side, fill: fillPrice(t), reference: r.price }) });
-  }
-  return out;
+  const inWindow = (t: EngineTrade) => t.block < a.swap.block && t.timestamp >= from;
+  const costs = storedTradeCosts({ trades: a.trades, feePct: a.feePct, medianSizeUsd: a.medianSizeUsd, select: inWindow });
+  return [...a.trades]
+    .sort((x, y) => x.timestamp - y.timestamp || x.block - y.block)
+    .filter((t) => costs.has(t.id))
+    .map((t) => ({ id: t.id, sizeUsd: dec(t.sizeUsd), costPct: costs.get(t.id)! }));
 }
 
 export interface ImpactFit {
