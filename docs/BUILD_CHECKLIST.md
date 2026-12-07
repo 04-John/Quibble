@@ -50,7 +50,7 @@ Order matters: finish each phase before starting the next.
 - [x] Unexplained cost = total minus fee minus expected impact; negatives kept (7 Dec: `unexplained` in `src/engine/impact.ts`, percent and USD, null without fee or impact; unit-tested)
 - [x] Peer group and rank, with the 2-hour widening and the "no peer group" case (4.5). Peers costed as for the fit, rank over costed peers strictly cheaper (decided 7 Dec 2026); the hand-check set has no expected peer ranks, so this is unit-tested only
 - [x] Confidence levels; low confidence excluded from totals (4.6) (7 Dec: `src/engine/confidence.ts`, tests first; block median within 0.05% judged by age, 5-trade rule on the 4.2 window edges (decided 7 Dec 2026); hand-check legs agree with every note in the set (2 "medium at most", 1 "low"), checked with the impact taken as fitted since the set has no expected impact)
-- [ ] Grades on unexplained cost (4.7)
+- [x] Grades on unexplained cost (4.7) (7 Dec: `legGrade` in `src/engine/grade.ts`, band edges inclusive above, negative is A, no grade for low legs; unit-tested, as the hand-check set has no expected unexplained cost. Swap-level grades for routed swaps are the next item)
 - [ ] Routed swaps grouped by transaction and audited leg by leg
 - [ ] Priority fees and tips reported separately, never inside unexplained cost (4.10)
 - [ ] Engine has no network, database or clock access
