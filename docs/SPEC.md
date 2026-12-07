@@ -244,6 +244,8 @@ Require at least 10 peers. If there are fewer, widen the window to **2 hours bef
 | Medium | Reference up to 60 seconds old or from a second-level candle, or impact from the fallback, or the median of a block whose order could not be fetched (4.2) | Counted in totals, shown with a marker |
 | Low | Reference from a minute candle, or a second-level candle in a pool with a fee above 0.30%, or no recent price (4.2), or pool fee unknown, or no impact estimate (4.4), or fewer than 5 trades in the pool in the 60 minutes before the swap (not the clock hour) | Shown in the table, excluded from totals and grades |
 
+**Decided 7 Dec 2026.** A block median within 0.05% (4.2, no RPC call) counts as a prior-trade reference and is judged by its age: High at 15 seconds or less, Medium up to 60. Only the median used after a failed block-order lookup is capped at Medium. The "fewer than 5 trades" rule counts every stored trade in the pool, any side or size, in blocks before the swap's block with a timestamp at or after `T − 3600`: the same edges as the 6-hour window (4.2).
+
 Caps: a Meteora or Orca adaptive base fee ("at least"), a per-DEX default fee ("fee estimated") and the constant-product fallback each cap a leg at medium. A pool whose fee varies per pool and could not be read is low ("Not judged: pool fee unknown"); see "Effect of the fee source on confidence" in 4.4.
 
 ### 4.7 Grade

@@ -2,7 +2,7 @@
 //   tsx scripts/handcheck-table.ts
 // Reads only files in tests/fixtures; no network, no database.
 import { dec } from "../src/engine/decimal";
-import { ppDiff, refPrice, relDiff, runHandcheck, sourceName, TOLERANCE_PP } from "../tests/engine/handcheck-harness";
+import { confidenceAgrees, ppDiff, refPrice, relDiff, runHandcheck, sourceName, TOLERANCE_PP } from "../tests/engine/handcheck-harness";
 
 const sig = (x: { toSignificantDigits(n: number): { toString(): string } } | null | undefined, n = 10) => (x ? x.toSignificantDigits(n).toString() : "-");
 
@@ -29,10 +29,13 @@ const rows = runHandcheck().map((l) => {
     l.expected.total_cost_pct ? dec(l.expected.total_cost_pct).toFixed(6) : "-",
     l.totalCost ? l.totalCost.toFixed(6) : "-",
     cd === null ? "-" : cd.isZero() ? "0" : cd.toExponential(1),
-    (sourceName(l.reference) ?? "none") === (exp?.source ?? "none") && (d === null || d.lt("1e-12")) && costOk && feeOk ? "match" : "DIFFERS",
+    l.expected.confidence_note?.replace(/:.*/, "") ?? "-",
+    `${l.confidenceBound.level}${l.confidenceBound.reasons.length ? ` (${l.confidenceBound.reasons.map((r) => r.reason).join(", ")})` : ""}`,
+    String(l.recentTrades),
+    (sourceName(l.reference) ?? "none") === (exp?.source ?? "none") && (d === null || d.lt("1e-12")) && costOk && feeOk && confidenceAgrees(l) ? "match" : "DIFFERS",
   ];
 });
-const head = ["leg", "pool", "side", "fee exp %", "fee act %", "rule exp", "rule act", "ref exp", "ref act", "rel diff", "age exp", "age act", "cost exp %", "cost act %", "diff pp", "result"];
+const head = ["leg", "pool", "side", "fee exp %", "fee act %", "rule exp", "rule act", "ref exp", "ref act", "rel diff", "age exp", "age act", "cost exp %", "cost act %", "diff pp", "conf note", "conf bound (impact fitted)", "trades 1 h", "result"];
 const w = head.map((h, i) => Math.max(h.length, ...rows.map((r) => r[i].length)));
 const line = (r: string[]) => r.map((c, i) => c.padEnd(w[i])).join("  ");
 console.log(line(head));

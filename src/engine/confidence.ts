@@ -1,0 +1,129 @@
+// Confidence (SPEC 4.6), with the owner's decisions of 7 Dec 2026: a block
+// median within 0.05% is judged by its age like a prior trade, and the 5-trade
+// rule counts stored trades in blocks before the swap's block with a timestamp
+// at or after T − 3600. Low legs are shown but left out of totals and grades.
+
+import { D, dec, type DecimalInput } from "./decimal";
+import type { ConfidenceCap } from "./fee";
+
+export type Confidence = "high" | "medium" | "low";
+
+/** A prior-trade reference this old or newer can be high (SPEC 4.6). */
+export const HIGH_MAX_AGE_SECONDS = 15;
+/** A second-level candle in a pool with a fee above this is low (SPEC 4.2, 4.6). */
+export const CANDLE_MAX_FEE_PCT = new D("0.30");
+/** Fewer stored trades than this in the hour before the swap make the leg low (SPEC 4.6). */
+export const MIN_RECENT_TRADES = 5;
+export const RECENT_WINDOW_SECONDS = 3600;
+
+export type ConfidenceReason =
+  | "reference_over_15s"
+  | "block_order_failed"
+  | "second_candle"
+  | "minute_candle"
+  | "candle_fee_over_030"
+  | "no_recent_price"
+  | "fee_lower_bound"
+  | "fee_estimated"
+  | "fee_unknown"
+  | "impact_fallback"
+  | "no_impact"
+  | "thin_recent_trading";
+
+/** The parts of a reference result (SPEC 4.2) confidence looks at. */
+export type ReferenceForConfidence =
+  | { kind: "prior_trade"; ageSeconds: number }
+  | { kind: "prior_block_median"; ageSeconds: number; blockOrderFailed: boolean }
+  | { kind: "second_candle"; ageSeconds: number }
+  | { kind: "minute_candle"; ageSeconds: number }
+  | { kind: "no_recent_price" }
+  | { kind: "need_block_order" | "need_second_candles" | "need_minute_candles" };
+
+export interface ConfidenceInput {
+  reference: ReferenceForConfidence;
+  fee: { feePct: DecimalInput | null; confidenceCap: ConfidenceCap; feeIsLowerBound?: boolean };
+  impact: { source: "fit" | "constant_product" | "none"; confidenceCap: ConfidenceCap };
+  /** From `recentTradeCount`. */
+  recentTrades: number;
+}
+
+export interface ConfidenceResult {
+  level: Confidence;
+  /** Every condition that lowered the level, low ones first. Empty when high. */
+  reasons: { level: "medium" | "low"; reason: ConfidenceReason }[];
+}
+
+/**
+ * SPEC 4.6 (with 4.2 and 4.4): the leg's confidence is the lowest level any
+ * condition gives it. High needs a prior-trade reference at most 15 s old and
+ * an impact fitted from 20 or more trades.
+ */
+export function confidence(a: ConfidenceInput): ConfidenceResult {
+  const found: { level: "medium" | "low"; reason: ConfidenceReason }[] = [];
+  const add = (level: "medium" | "low", reason: ConfidenceReason) => found.push({ level, reason });
+
+  const r = a.reference;
+  switch (r.kind) {
+    case "prior_trade":
+      if (r.ageSeconds > HIGH_MAX_AGE_SECONDS) add("medium", "reference_over_15s");
+      break;
+    case "prior_block_median":
+      if (r.blockOrderFailed) add("medium", "block_order_failed");
+      else if (r.ageSeconds > HIGH_MAX_AGE_SECONDS) add("medium", "reference_over_15s");
+      break;
+    case "second_candle":
+      if (a.fee.feePct !== null && dec(a.fee.feePct).gt(CANDLE_MAX_FEE_PCT)) add("low", "candle_fee_over_030");
+      else add("medium", "second_candle");
+      break;
+    case "minute_candle":
+      add("low", "minute_candle");
+      break;
+    case "no_recent_price":
+      add("low", "no_recent_price");
+      break;
+    default:
+      throw new Error(`confidence: the reference still needs data (${r.kind})`);
+  }
+
+  if (a.fee.confidenceCap === "low" || a.fee.feePct === null) add("low", "fee_unknown");
+  else if (a.fee.confidenceCap === "medium") add("medium", a.fee.feeIsLowerBound ? "fee_lower_bound" : "fee_estimated");
+
+  if (a.impact.source === "none") add("low", "no_impact");
+  else if (a.impact.source === "constant_product") add("medium", "impact_fallback");
+
+  if (a.recentTrades < MIN_RECENT_TRADES) add("low", "thin_recent_trading");
+
+  const reasons = [...found.filter((x) => x.level === "low"), ...found.filter((x) => x.level === "medium")];
+  return { level: reasons.length === 0 ? "high" : reasons[0].level, reasons };
+}
+
+/**
+ * SPEC 4.6 "fewer than 5 trades in the pool in the 60 minutes before the
+ * swap": stored trades of any side or size in blocks before the swap's block
+ * with a timestamp at or after T − 3600 (decided 7 Dec 2026).
+ */
+export function recentTradeCount(a: { swap: { block: number; timestamp: number }; trades: { block: number; timestamp: number }[] }): number {
+  const from = a.swap.timestamp - RECENT_WINDOW_SECONDS;
+  return a.trades.filter((t) => t.block < a.swap.block && t.timestamp >= from).length;
+}
+
+/** SPEC 4.6: high and medium legs enter totals; low legs are shown only. */
+export function countsInTotals(level: Confidence): boolean {
+  return level !== "low";
+}
+
+/**
+ * SPEC 4.6 and 4.7 "Wallet totals are summed per leg": the wallet's
+ * unexplained cost in USD over the legs that count in totals.
+ */
+export function walletUnexplainedTotal(a: { legs: { confidence: Confidence; unexplainedUsd: DecimalInput | null }[] }): { usd: D; legs: number } {
+  let usd = new D(0);
+  let legs = 0;
+  for (const l of a.legs) {
+    if (!countsInTotals(l.confidence)) continue;
+    if (l.unexplainedUsd === null) throw new Error("walletUnexplainedTotal: a counted leg has no unexplained cost");
+    usd = usd.plus(dec(l.unexplainedUsd));
+    legs++;
+  }
+  return { usd, legs };
+}

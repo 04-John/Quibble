@@ -39,7 +39,7 @@ Order matters: finish each phase before starting the next.
 ## Phase 3: cost engine (SPEC 4)
 
 - [x] Reference price: prior trade, second candle, minute candle, in that order (4.2) (7 Dec: `src/engine/reference.ts`, tests first in `tests/engine/reference.test.ts`; all 25 hand-checked legs reproduce rule, price and age exactly, `scripts/handcheck-table.ts`)
-- [ ] Minute candle only when no 1-second candles are returned; low confidence, shown as a rough estimate under "Not judged"; at most one hour (4.2) (rule done 7 Dec in `referencePrice`, owner's choice: last minute candle ended at or before T, at most 3600 s old; open until the low confidence (4.6) is applied)
+- [x] Minute candle only when no 1-second candles are returned; low confidence, shown as a rough estimate under "Not judged"; at most one hour (4.2) (rule done 7 Dec in `referencePrice`, owner's choice: last minute candle ended at or before T, at most 3600 s old; low confidence applied 7 Dec in `confidence`)
 - [x] Fee removed from the reference trade's price; oversized prior trades skipped (7 Dec, `poolPrice` and the 10 × median rule in `referencePrice`; block median, RPC block order and failed lookup unit-tested)
 - [x] Total cost for buys and sells, in the pool's quote token (4.3) (7 Dec: `src/engine/cost.ts`, tests first; all 24 judged hand-checked legs reproduce total cost with 0 pp difference)
 - [x] Meteora base-fee reader, built first in Phase 3 with the fee module, one-day limit (4.4) (6 Dec, inside the timebox: `src/data/meteora-fee.ts` decodes DLMM and flat-fee DAMM v2 accounts, layouts from Meteora's IDL and source; `src/data/rpc.ts`; `scripts/onchain-fees.ts` stored all 49 tracked Meteora fees as `onchain`, every DLMM one "at least"; tests against the saved accounts in `tests/fixtures/onchain/meteora-pools.json`; SPEC 13)
@@ -49,7 +49,7 @@ Order matters: finish each phase before starting the next.
 - [x] Constant-product fallback, labelled as an estimate (4.4) (7 Dec: input USD ÷ (reserve USD ÷ 2), Raydium AMM v4 and CPMM only, snapshot within 1 hour either side, capped at medium; unit-tested)
 - [x] Unexplained cost = total minus fee minus expected impact; negatives kept (7 Dec: `unexplained` in `src/engine/impact.ts`, percent and USD, null without fee or impact; unit-tested)
 - [x] Peer group and rank, with the 2-hour widening and the "no peer group" case (4.5). Peers costed as for the fit, rank over costed peers strictly cheaper (decided 7 Dec 2026); the hand-check set has no expected peer ranks, so this is unit-tested only
-- [ ] Confidence levels; low confidence excluded from totals (4.6)
+- [x] Confidence levels; low confidence excluded from totals (4.6) (7 Dec: `src/engine/confidence.ts`, tests first; block median within 0.05% judged by age, 5-trade rule on the 4.2 window edges (decided 7 Dec 2026); hand-check legs agree with every note in the set (2 "medium at most", 1 "low"), checked with the impact taken as fitted since the set has no expected impact)
 - [ ] Grades on unexplained cost (4.7)
 - [ ] Routed swaps grouped by transaction and audited leg by leg
 - [ ] Priority fees and tips reported separately, never inside unexplained cost (4.10)

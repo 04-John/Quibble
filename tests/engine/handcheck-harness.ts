@@ -9,6 +9,7 @@
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
+import { confidence, recentTradeCount, type ConfidenceResult } from "@/engine/confidence";
 import { totalCostPct } from "@/engine/cost";
 import { poolFee, type OnchainFeeReading, type PoolFee } from "@/engine/fee";
 import { dec, type D } from "@/engine/decimal";
@@ -31,6 +32,8 @@ interface ExpectedLeg {
   reference?: { price: string; source: string; age_seconds: number } | null;
   total_cost_pct?: string | null;
   status: string;
+  /** The notebook's note on confidence, where it made one ("low", "medium at most: …"). */
+  confidence_note?: string;
 }
 interface ExpectedSwap { id: string; legs: ExpectedLeg[] }
 
@@ -121,6 +124,14 @@ export interface LegResult {
   reference: ReferenceResult;
   /** SPEC 4.3, for a judged reference (prior trade, block median, second candle); null otherwise. */
   totalCost: D | null;
+  /** Stored trades in the hour before the swap (SPEC 4.6, decided 7 Dec 2026). */
+  recentTrades: number;
+  /**
+   * SPEC 4.6 from the reference, fee and recent trades, with the impact taken
+   * as fitted: the best the leg can reach. The set has no expected impact, so
+   * this bound is what can be checked against the notebook's notes.
+   */
+  confidenceBound: ConfidenceResult;
 }
 
 /** Every hand-checked leg, run through the engine modules built so far. */
@@ -145,10 +156,21 @@ export function runHandcheck(): LegResult[] {
       const fill = fillPrice(t);
       const r = reference;
       const totalCost = r.kind === "prior_trade" || r.kind === "prior_block_median" || r.kind === "second_candle" ? totalCostPct({ side: t.side, fill, reference: r.price }) : null;
-      out.push({ id: sw.id + (sw.legs.length > 1 ? `.${i + 1}` : ""), pool: leg.pool_name, side: leg.side, expected: leg, fill, median: med, fee, reference, totalCost });
+      const recentTrades = recentTradeCount({ swap, trades: sizes(leg.pool) });
+      const confidenceBound = confidence({ reference, fee, impact: { source: "fit", confidenceCap: null }, recentTrades });
+      out.push({ id: sw.id + (sw.legs.length > 1 ? `.${i + 1}` : ""), pool: leg.pool_name, side: leg.side, expected: leg, fill, median: med, fee, reference, totalCost, recentTrades, confidenceBound });
     });
   }
   return out;
+}
+
+/** Whether the engine's confidence bound agrees with the notebook's note: "low" must be low, "medium at most" must not be high. */
+export function confidenceAgrees(l: LegResult): boolean {
+  const note = l.expected.confidence_note;
+  if (!note) return true;
+  if (note === "low") return l.confidenceBound.level === "low";
+  if (note.startsWith("medium at most")) return l.confidenceBound.level !== "high";
+  throw new Error(`unknown confidence note: ${note}`);
 }
 
 /** Map the engine's reference kinds to the notebook's source names. */
