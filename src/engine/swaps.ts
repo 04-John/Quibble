@@ -1,7 +1,9 @@
 // Routed swaps (SPEC 4.7 "Routed swaps", decided 4 Dec and 7 Dec 2026). Each
 // leg keeps its own grade; this groups legs by transaction and sums them. The
 // swap's input is the legs whose input token no other leg of the transaction
-// produces (a split route adds up, a two-hop route counts its first hop only).
+// produces (a split route adds up, a two-hop route counts its first hop only);
+// in a cycle, where every input token is produced by another leg, the first leg
+// in transaction order is the input (decided 7 Dec 2026).
 
 import { D, dec, type DecimalInput } from "./decimal";
 import { countsInTotals, type Confidence } from "./confidence";
@@ -9,6 +11,8 @@ import { legGrade, type Grade } from "./grade";
 
 export interface SwapLeg {
   txHash: string;
+  /** Position inside the transaction: the fourth segment of the trade id (SPEC 13). */
+  order: number;
   /** The token the leg takes in (the trade's from_token_address) and gives out. */
   inputMint: string;
   outputMint: string;
@@ -22,9 +26,9 @@ export interface SwapLeg {
 export interface SwapSummary {
   txHash: string;
   legs: number;
-  /** Σ volume_in_usd over the input legs; null when every input token is produced by another leg (a cycle). */
+  /** Σ volume_in_usd over the input legs; null only when that is not positive. */
   inputUsd: D | null;
-  /** "graded" when every leg is judged (medium or high); otherwise "Partly judged". */
+  /** "graded" when every leg is judged (medium or high); otherwise "Partly judged". "no_input": zero input value. */
   status: "graded" | "partly_judged" | "no_input";
   totalCostUsd: D | null;
   /** Shown, not graded (decided 7 Dec 2026). */
@@ -36,12 +40,13 @@ export interface SwapSummary {
 }
 
 /**
- * SPEC 4.7 (decided 4 Dec 2026): the swap's input in USD, Σ volume_in_usd over
- * the legs whose input token no other leg of the transaction produces. Null
- * when there is no such leg (a cycle).
+ * SPEC 4.7 (decided 4 and 7 Dec 2026): the swap's input in USD, Σ volume_in_usd
+ * over the legs whose input token no other leg of the transaction produces; in
+ * a cycle, the first leg's in transaction order. Null when not positive.
  */
-export function swapInputUsd(a: { legs: Pick<SwapLeg, "inputMint" | "outputMint" | "sizeUsd">[] }): D | null {
-  const inputLegs = a.legs.filter((l) => !a.legs.some((o) => o !== l && o.outputMint === l.inputMint));
+export function swapInputUsd(a: { legs: Pick<SwapLeg, "order" | "inputMint" | "outputMint" | "sizeUsd">[] }): D | null {
+  let inputLegs = a.legs.filter((l) => !a.legs.some((o) => o !== l && o.outputMint === l.inputMint));
+  if (inputLegs.length === 0 && a.legs.length > 0) inputLegs = [[...a.legs].sort((x, y) => x.order - y.order)[0]];
   const usd = inputLegs.reduce((s, l) => s.plus(dec(l.sizeUsd)), new D(0));
   return inputLegs.length && usd.gt(0) ? usd : null;
 }

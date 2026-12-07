@@ -1,6 +1,6 @@
 // SPEC 4.7 "Routed swaps" (decided 4 Dec and 7 Dec 2026): legs grouped by
 // transaction; the swap's input is the legs whose input token no other leg of
-// the transaction produces; percentages are summed leg USD ÷ input USD; the
+// the transaction produces (in a cycle, the first leg); percentages are summed leg USD ÷ input USD; the
 // swap is graded on its unexplained cost only when every leg is medium or high.
 import { describe, expect, it } from "vitest";
 import { D } from "@/engine/decimal";
@@ -8,6 +8,7 @@ import { groupSwaps, swapSummary, type SwapLeg } from "@/engine/swaps";
 
 const leg = (x: Partial<SwapLeg> & Pick<SwapLeg, "inputMint" | "outputMint" | "sizeUsd">): SwapLeg => ({
   txHash: "tx",
+  order: 0,
   totalCostPct: new D("0.2"),
   unexplainedUsd: new D("0"),
   confidence: "high",
@@ -34,9 +35,18 @@ describe("swap input (decided 4 Dec)", () => {
     expect(s.inputUsd?.toFixed()).toBe("57");
   });
 
-  it("a cycle has no input leg: no percentages, no grade", () => {
-    const s = swapSummary({ legs: [leg({ inputMint: "SOL", outputMint: "USDC", sizeUsd: "100" }), leg({ inputMint: "USDC", outputMint: "SOL", sizeUsd: "100" })] });
-    expect(s).toMatchObject({ status: "no_input", inputUsd: null, totalCostPct: null, unexplainedPct: null, grade: null });
+  it("a cycle: the first leg in transaction order is the input (decided 7 Dec)", () => {
+    // SOL → USDC (order 3, $101) then USDC → SOL (order 7, $100), listed out of order
+    const s = swapSummary({
+      legs: [
+        leg({ order: 7, inputMint: "USDC", outputMint: "SOL", sizeUsd: "100", unexplainedUsd: new D("0.2") }),
+        leg({ order: 3, inputMint: "SOL", outputMint: "USDC", sizeUsd: "101", unexplainedUsd: new D("0.3") }),
+      ],
+    });
+    expect(s.inputUsd?.toFixed()).toBe("101");
+    expect(s.status).toBe("graded");
+    expect(s.unexplainedPct?.eq(new D("0.5").div(101).mul(100))).toBe(true);
+    expect(s.grade).toBe("B");
   });
 });
 

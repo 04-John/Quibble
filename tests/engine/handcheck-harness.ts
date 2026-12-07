@@ -144,6 +144,8 @@ export interface LegResult {
    */
   confidenceBound: ConfidenceResult;
   txHash: string;
+  /** Position inside the transaction, from the trade id (SPEC 13). */
+  order: number;
   sizeUsd: string;
   inputMint: string;
   outputMint: string;
@@ -173,7 +175,7 @@ export function runHandcheck(): LegResult[] {
       const totalCost = r.kind === "prior_trade" || r.kind === "prior_block_median" || r.kind === "second_candle" ? totalCostPct({ side: t.side, fill, reference: r.price }) : null;
       const recentTrades = recentTradeCount({ swap, trades: sizes(leg.pool) });
       const confidenceBound = confidence({ reference, fee, impact: { source: "fit", confidenceCap: null }, recentTrades });
-      out.push({ id: sw.id + (sw.legs.length > 1 ? `.${i + 1}` : ""), pool: leg.pool_name, side: leg.side, expected: leg, fill, median: med, fee, reference, totalCost, recentTrades, confidenceBound, txHash: t.txHash, sizeUsd: String(t.sizeUsd), ...mints.get(t.id)! });
+      out.push({ id: sw.id + (sw.legs.length > 1 ? `.${i + 1}` : ""), pool: leg.pool_name, side: leg.side, expected: leg, fill, median: med, fee, reference, totalCost, recentTrades, confidenceBound, txHash: t.txHash, order: Number(t.id.split("_")[3]), sizeUsd: String(t.sizeUsd), ...mints.get(t.id)! });
     });
   }
   return out;

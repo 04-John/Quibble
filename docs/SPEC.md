@@ -88,6 +88,8 @@ The user is an active Solana trader who swaps long-tail tokens and wants to know
 - Peer rank: the share of comparable trades that executed better than this wallet.
 - Coverage: how many swaps were audited at high confidence out of the total found.
 
+**Counting (decided 7 Dec 2026).** The median unexplained cost is over judged legs (medium or high). Coverage is the transactions whose every leg is high, out of all transactions found. The DEX chart shows the median unexplained % of judged legs per DEX.
+
 Coverage is shown on purpose. A report that says "31 of 40 swaps audited at high confidence" is more believable than one that silently grades everything.
 
 ### Scope decisions: what was left out, and what happens to each
@@ -262,7 +264,7 @@ Grades are set on the unexplained remainder, so a large trade in a thin pool is 
 
 Read the bands as A ≤ 0.10 < B ≤ 0.50 < C ≤ 1.00 < D ≤ 2.50 < F. A negative unexplained cost is an A.
 
-**Routed swaps.** Each leg keeps its own grade. A swap's percentage is its summed leg cost in USD divided by the swap's input value in USD. **(Decided 4 Dec 2026.)** A leg's cost in USD is its total cost % × its `volume_in_usd`. The swap's input is the sum of `volume_in_usd` over the legs whose input token is not produced by another leg of the same transaction: legs of a split route add up, and a two-hop route counts only its first hop. A swap gets a grade only when every leg is judged; otherwise it reads "Partly judged". Wallet totals are summed per leg. **(Decided 7 Dec 2026.)** The swap's grade is set, on the same bands, on its unexplained cost: Σ (leg unexplained USD) ÷ the swap's input USD; the swap's total cost % above is shown but not graded. A leg is judged when its confidence is medium or high (4.6). A swap with a low leg shows no swap-level percentage or grade, only "Partly judged". A transaction whose every input token is produced by another of its legs (a cycle) has no input, so it carries nulls and no grade; its legs keep their own grades.
+**Routed swaps.** Each leg keeps its own grade. A swap's percentage is its summed leg cost in USD divided by the swap's input value in USD. **(Decided 4 Dec 2026.)** A leg's cost in USD is its total cost % × its `volume_in_usd`. The swap's input is the sum of `volume_in_usd` over the legs whose input token is not produced by another leg of the same transaction: legs of a split route add up, and a two-hop route counts only its first hop. A swap gets a grade only when every leg is judged; otherwise it reads "Partly judged". Wallet totals are summed per leg. **(Decided 7 Dec 2026.)** The swap's grade is set, on the same bands, on its unexplained cost: Σ (leg unexplained USD) ÷ the swap's input USD; the swap's total cost % above is shown but not graded. A leg is judged when its confidence is medium or high (4.6). A swap with a low leg shows no swap-level percentage or grade, only "Partly judged". **Cycles (decided 7 Dec 2026).** When every input token is produced by another leg of the transaction (for example SOL → USDC → SOL), the swap's input is the first leg's `volume_in_usd`, in transaction order (the fourth segment of the trade id, SPEC 13), so the swap still gets its percentages and a grade.
 
 These cut-offs are provisional until Phase 5. Once the collector has a few thousand trades, reset them to the quartiles of the real distribution and state on the Method page that this was done.
 
@@ -283,12 +285,14 @@ Both reuse the pieces above; neither needs new maths.
 - **Pre-trade check.** For a token and a size, list its top pools. For each, show fee plus fitted impact at that size from the last 24 hours, and the middle half of the unexplained cost that similar-sized trades actually paid.
 - **Index.** The median unexplained cost across all collected trades, grouped by DEX, by liquidity tier and by size band. Always show the number of trades behind each figure.
 
+**Index rules (decided 7 Dec 2026).** Each collected trade is costed from stored trades only (a prior trade, or a block median within 0.05%; no candle or RPC calls), with its expected impact from the `pool_fits` row of the hour before it (the fit over the 6 hours up to that hour; 4.4 and 7.3), and its confidence as in 4.6. Only medium and high trades enter the index. A trade's day is its UTC date. Groups: the DEX; the liquidity tier of the tracked pool list (the three volume tiers, not reserve, which SPEC 13 found unreliable); and the size band by `volume_in_usd`, lower edge inclusive: under $100, $100 to $1,000, $1,000 to $10,000, $10,000 and over.
+
 ### 4.10 Known limits to state openly
 
 - A prior trade's price is an approximation of the pool's mid price, not the mid price itself.
 - The fitted impact line assumes cost grows in proportion to size, which is a simplification for concentrated-liquidity pools.
 - A routed swap is judged leg by leg. The audit does not judge whether the route itself was the best one, except through the best-pool comparison.
-- Priority fees and tips are reported separately and are not part of the unexplained cost. They are not fetched during the audit. When a user opens a swap's evidence page, one Solana RPC call fetches that transaction's priority fee and tip, shown on their own. The Method page states that network fees are outside the unexplained cost.
+- Priority fees and tips are reported separately and are not part of the unexplained cost. They are not fetched during the audit. When a user opens a swap's evidence page, one Solana RPC call fetches that transaction's priority fee and tip, shown on their own. The Method page states that network fees are outside the unexplained cost. **Definitions (decided 7 Dec 2026):** priority fee = `meta.fee` − 5,000 lamports × the number of signatures; tip = SOL sent in the transaction to Jito's eight published tip accounts. Both are shown in SOL and in USD, apart from the cost split.
 
 ## 5. Data sources and endpoints
 
