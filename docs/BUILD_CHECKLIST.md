@@ -45,9 +45,9 @@ Order matters: finish each phase before starting the next.
 - [x] Meteora base-fee reader, built first in Phase 3 with the fee module, one-day limit (4.4) (6 Dec, inside the timebox: `src/data/meteora-fee.ts` decodes DLMM and flat-fee DAMM v2 accounts, layouts from Meteora's IDL and source; `src/data/rpc.ts`; `scripts/onchain-fees.ts` stored all 49 tracked Meteora fees as `onchain`, every DLMM one "at least"; tests against the saved accounts in `tests/fixtures/onchain/meteora-pools.json`; SPEC 13)
 - [ ] Raydium AMM v4 fee read from the pool's `AmmInfo.fees` (`feeSource: 'onchain'`), fixed 0.25% only if the read fails; CPMM fee read per pool (4.4)
 - [x] Pool fee with fallback order: pool record, pool name, per-DEX default (4.4) (7 Dec: `src/engine/fee.ts`, tests first; on-chain reading as source 3, default only for a truly fixed-fee DEX (none tracked), confidence caps and labels; all 25 hand-checked legs reproduce fee, source and "at least" flag from the raw records and on-chain accounts)
-- [ ] Expected impact from a robust fit over the prior 6 hours, minimum 20 trades (4.4)
-- [ ] Constant-product fallback, labelled as an estimate (4.4)
-- [ ] Unexplained cost = total minus fee minus expected impact; negatives kept
+- [x] Expected impact from a robust fit over the prior 6 hours, minimum 20 trades (4.4) (7 Dec: `src/engine/impact.ts`, tests first; owner's decisions of 7 Dec in SPEC 4.4; run end to end on real trades in six tracked pools, 0.5 to 7 s each. The hand-checked set has no expected impact values, so impact is unit-tested only until the notebook covers it)
+- [x] Constant-product fallback, labelled as an estimate (4.4) (7 Dec: input USD ÷ (reserve USD ÷ 2), Raydium AMM v4 and CPMM only, snapshot within 1 hour either side, capped at medium; unit-tested)
+- [x] Unexplained cost = total minus fee minus expected impact; negatives kept (7 Dec: `unexplained` in `src/engine/impact.ts`, percent and USD, null without fee or impact; unit-tested)
 - [ ] Peer group and rank, with the 2-hour widening and the "no peer group" case (4.5)
 - [ ] Confidence levels; low confidence excluded from totals (4.6)
 - [ ] Grades on unexplained cost (4.7)
