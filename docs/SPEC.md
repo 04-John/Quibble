@@ -129,7 +129,7 @@ Use the first rule in this list that applies.
 
 1. **Prior trade.** The most recent trade in the same pool from an earlier block, no more than 60 seconds old. Remove the pool fee from its price, because a buy fills above the pool's mid price and a sell below it.
 2. **Second-level candle.** The close of the last 1-second candle that ended before the trade's timestamp, **no more than 60 seconds old** (`T − candle start ≤ 60`).
-3. **Minute candle.** The close of the previous 1-minute candle. **(Decided 5 Dec 2026.)** Used only when the API returns no 1-second candles at all. The leg is low confidence and never enters totals or grades; the swap's evidence page shows the figure as a rough estimate under "Not judged". At most one hour of build time goes into this rule.
+3. **Minute candle.** The close of the previous 1-minute candle. **(Decided 5 Dec 2026.)** Used only when the API returns no 1-second candles at all. The leg is low confidence and never enters totals or grades; the swap's evidence page shows the figure as a rough estimate under "Not judged". At most one hour of build time goes into this rule. **Which candle (decided 7 Dec 2026):** the last 1-minute candle that ended at or before the trade (`start + 60 ≤ T`), only if `T − start ≤ 3600`; if it is older, or there is none, the leg is "Not judged: no recent price" with no rough estimate.
 
 **Removing the fee from a prior trade (decided 4 Dec 2026).** The fee is taken from the input token. With the prior trade's fill price `p` (quote per base) and the pool fee `f` as a fraction:
 
