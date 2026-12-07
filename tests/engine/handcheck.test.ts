@@ -1,6 +1,6 @@
 // SPEC 10.1: the hand-checked swaps, reproduced by the engine from raw data.
 import { describe, expect, it } from "vitest";
-import { refPrice, relDiff, runHandcheck, sourceName } from "./handcheck-harness";
+import { ppDiff, refPrice, relDiff, runHandcheck, sourceName, TOLERANCE_PP } from "./handcheck-harness";
 
 const legs = runHandcheck();
 
@@ -28,6 +28,12 @@ describe("hand-checked swaps (SPEC 10.1)", () => {
         expect(l.expected.status).toBe("not judged: no recent price");
         expect(l.reference.kind).toBe("no_recent_price");
       }
+    });
+
+    it("total cost within 0.01 percentage points (SPEC 4.3, 10.1)", () => {
+      const exp = l.expected.total_cost_pct ?? null;
+      if (exp === null) expect(l.totalCost).toBeNull();
+      else expect(ppDiff(l.totalCost, exp)!.lte(TOLERANCE_PP)).toBe(true);
     });
   });
 });

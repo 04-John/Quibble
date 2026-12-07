@@ -9,6 +9,7 @@
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
+import { totalCostPct } from "@/engine/cost";
 import { dec, type D } from "@/engine/decimal";
 import { fillPrice, medianSizeUsd, referencePrice, type Candle, type EngineTrade, type ReferenceResult } from "@/engine/reference";
 
@@ -90,6 +91,8 @@ export interface LegResult {
   fill: D;
   median: D | null;
   reference: ReferenceResult;
+  /** SPEC 4.3, for a judged reference (prior trade, block median, second candle); null otherwise. */
+  totalCost: D | null;
 }
 
 /** Every hand-checked leg, run through the engine modules built so far. */
@@ -109,7 +112,10 @@ export function runHandcheck(): LegResult[] {
         if (reference.kind === "need_second_candles") reference = referencePrice({ ...args, secondCandles: candles(swapSpec.candles, "second") ?? [] });
         if (reference.kind === "need_minute_candles") reference = referencePrice({ ...args, secondCandles: [], minuteCandles: candles(swapSpec.candles, "minute") ?? [] });
       }
-      out.push({ id: sw.id + (sw.legs.length > 1 ? `.${i + 1}` : ""), pool: leg.pool_name, side: leg.side, expected: leg, fill: fillPrice(t), median: med, reference });
+      const fill = fillPrice(t);
+      const judged = reference.kind === "prior_trade" || reference.kind === "prior_block_median" || reference.kind === "second_candle";
+      const totalCost = judged ? totalCostPct({ side: t.side, fill, reference: reference.price }) : null;
+      out.push({ id: sw.id + (sw.legs.length > 1 ? `.${i + 1}` : ""), pool: leg.pool_name, side: leg.side, expected: leg, fill, median: med, reference, totalCost });
     });
   }
   return out;
@@ -133,6 +139,15 @@ export function sourceName(r: ReferenceResult): string | null {
 
 export function refPrice(r: ReferenceResult): D | null {
   return "price" in r ? r.price : null;
+}
+
+/** Tolerance on costs, in percentage points (SPEC 10.1). */
+export const TOLERANCE_PP = "0.01";
+
+/** Absolute difference in percentage points, or null when either is missing. */
+export function ppDiff(a: D | null, b: string | null | undefined): D | null {
+  if (a === null || b == null) return null;
+  return a.minus(b).abs();
 }
 
 /** Relative difference |a − b| / b, or null when either is missing. */
