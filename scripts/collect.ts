@@ -1,6 +1,7 @@
 // One collector pass (SPEC 7.3), run locally on a schedule until the site is deployed.
 //   tsx --env-file=.env.local scripts/collect.ts [--trigger cron]
 //     [--backfill [--only addr,addr | --behind-hours h] [--concurrency n] [--budget-minutes m]]
+//     [--no-fits]   skip the hourly pool fits (the owner's local cron: slow PC, flaky uplink)
 // --behind-hours picks the tracked pools whose stored trades are more than h hours old.
 // Schedule it under flock so two passes never overlap (see docs/COLLECTOR.md).
 // Each fetched window is appended to logs/collector-windows.log, so the overlap
@@ -91,8 +92,8 @@ async function main() {
     });
   } else {
     // A scheduled pass must finish well inside its 15-minute slot.
-    const s = await scheduledPass({ client: coingecko(), trigger, budgetMs: 10 * 60_000, concurrency: 4, onWindow });
-    extra = `, ${s.poolsRefreshed} pools refreshed (${s.refreshCalls} calls)`;
+    const s = await scheduledPass({ client: coingecko(), trigger, budgetMs: 10 * 60_000, concurrency: 4, onWindow, fits: !process.argv.includes("--no-fits") });
+    extra = `, ${s.poolsRefreshed} pools refreshed (${s.refreshCalls} calls), ${s.fits ? `fits written for ${s.fits.pools} pools (${s.fits.rows} rows)` : "fits off"}`;
     r = s;
   }
   console.log(`${new Date().toISOString()} run ${r.runId} (${r.trigger}): ${r.poolsRun}/${r.poolsDue} due pools run, ${r.poolsHeld} held by another pass, ${r.poolsCaughtUp} caught up, ${r.inserted} trades inserted, ${r.calls} calls, ${r.errors.length} errors, ${r.seconds}s${extra}`);
