@@ -1,0 +1,39 @@
+{
+ "_meta": {
+  "requests": [
+   "/onchain/networks/solana/pools/7yMhxapzceFUo24KNgP77mGj1crdAv8ayYfqGvB5skZf/trades/range?from=1796663393&to=1796663518&per_page=300"
+  ],
+  "fetched_at": "2026-12-07T17:54:18.342Z",
+  "note": "Raw trades/range pages, merged in the order returned. Real data, unedited."
+ },
+ "pages": [
+  {
+   "data": [
+    {
+     "id": "solana_478666724_2HmRQqTL41rCSxE6HRRQpRQFpJNvRU5m8ERcXoVz9mUrBTNk8grekgAzkxY5nKSBTatbXPgAmvcXCe9kccmxMWH3_70_1796663515",
+     "type": "trade",
+     "attributes": {
+      "block_number": 478666724,
+      "block_timestamp": "2026-12-07T17:11:53Z",
+      "tx_hash": "2HmRQqTL41rCSxE6HRRQpRQFpJNvRU5m8ERcXoVz9mUrBTNk8grekgAzkxY5nKSBTatbXPgAmvcXCe9kccmxMWH3",
+      "tx_from_address": "FPdrcmewFFs6K68fwNXHadw7LWJ11hYP8souXtLtzVaH",
+      "kind": "buy",
+      "from_token_address": "So11111111111111111111111111111111111111112",
+      "to_token_address": "463SK47VkB7uE7XenTHKiVcMtxRsfNE2X4Q9wByaURVA",
+      "from_token_amount": "0.4965",
+      "to_token_amount": "12710.575173785",
+      "price_from_in_usd": "60.279119999789149944767415321",
+      "price_to_in_usd": "0.00235462067378521879317800254235514862935925293",
+      "price_from_in_currency_token": "1.0",
+      "price_to_in_currency_token": "0.0000390619616509573",
+      "volume_in_usd": "29.9285830798953129475770217068765",
+      "is_anomalous": false
+     }
+    }
+   ],
+   "meta": {
+    "next_cursor": null
+   }
+  }
+ ]
+}

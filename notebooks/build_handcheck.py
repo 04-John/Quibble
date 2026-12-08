@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 INTRO = r"""
 # Hand-checked swaps (SPEC 10.1)
 
-Twenty real Solana swaps, worked out by hand from the raw CoinGecko trade records, so the owner can check every step of the arithmetic. The TypeScript engine (Phase 3) must reproduce each **expected value** below to within 0.01 percentage points. This notebook does not import the engine: it is an independent check.
+Twenty-five real Solana swaps (twenty chosen on 4 Dec, plus three Meteora and two Raydium AMM v4 swaps added on 7 Dec, SPEC 10.1), worked out by hand from the raw CoinGecko trade records, so the owner can check every step of the arithmetic. The TypeScript engine (Phase 3) must reproduce each **expected value** below to within 0.01 percentage points. This notebook does not import the engine: it is an independent check.
 
 **What is worked out for each leg** (SPEC 4.1 to 4.4):
 
@@ -27,6 +27,13 @@ Twenty real Solana swaps, worked out by hand from the raw CoinGecko trade record
 5. **Reference price**, rule 1 (prior trade): the most recent trade in the same pool from an earlier block, no more than 60 seconds old. A trade over 10 × the median size is skipped and the walk steps back, while the candidate is still within 60 seconds.
 6. The fee is removed from the prior trade's fill (SPEC 4.2): after a buy, pool price = `p × (1 − f)`; after a sell, `p ÷ (1 − f)`.
 7. **Total cost** (SPEC 4.3): `(fill − ref) ÷ ref` for a buy, `(ref − fill) ÷ ref` for a sell, in percent.
+
+**Added 7 Dec 2026, for six legs (A1, A2, M1, M2 and both legs of R2)** (SPEC 4.4 to 4.7):
+
+8. **Expected impact.** Every trade in the pool's 6-hour window is costed against its own reference, taken from stored trades only (a prior trade, or a block median within 0.05%; the swap's median for the oversize rule); its slope is (cost − fee) ÷ size in USD. With 20 or more, `k` = the median slope, floored at zero, and impact = `k` × size. With fewer, the constant-product estimate (input ÷ (reserve ÷ 2)) applies to a Raydium AMM v4 or CPMM pool whose reserve was saved less than an hour from the swap.
+9. **Unexplained** = total − fee − impact, in percent and USD.
+10. **Confidence** (SPEC 4.6), every condition, including the 5 trades in the hour before.
+11. **Grade** on the unexplained cost (SPEC 4.7); for the routed swap R2, on the summed unexplained USD over its input.
 
 Rules decided by the owner on 4 Dec 2026 and written into SPEC 4.2, 4.4 and 4.7 (listed again at the end):
 
@@ -97,8 +104,61 @@ def load_trades(pool):
 
 def load_sizes(pool):
     """[block, unix, kind, volume_in_usd] for every trade in the 6-hour windows."""
-    doc = json.loads(gzip.decompress((RAW / SPEC["pools"][pool]["sizes"]).read_bytes()))
+    entry = SPEC["pools"][pool]
+    if "sizes" not in entry:
+        return [[r[0], r[1], r[2], r[5]] for r in load_window(pool)]
+    doc = json.loads(gzip.decompress((RAW / entry["sizes"]).read_bytes()))
     return doc["rows"]
+
+
+def load_window(pool):
+    """[block, unix, kind, from_token_amount, to_token_amount, volume_in_usd] for every trade in the 6-hour window (impact fit, SPEC 4.4)."""
+    doc = json.loads(gzip.decompress((RAW / SPEC["pools"][pool]["window"]).read_bytes()))
+    return doc["rows"]
+
+
+# Raw accounts of the tracked pools (7 Dec 2026), for pools outside the Phase 1 fee files.
+ACCOUNTS = {a["address"]: a for a in json.loads((FIX / "onchain" / "tracked-pool-accounts.json").read_text())["accounts"]}
+AMM_V4 = "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8"
+CPMM = "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C"
+DLMM = "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo"
+DAMM_V2 = "cpamdpZCGKUy5JxQXB4dcpGPiikHawvSWAd6mEn1sGG"
+PROGRAM_NAME = {AMM_V4: "raydium-amm-v4", CPMM: "raydium-cpmm", DLMM: "meteora-dlmm", DAMM_V2: "meteora-damm-v2"}
+
+
+def account_fee(pool):
+    """SPEC 4.4 source 3 for the 7 Dec pools: decode the saved account bytes. Returns (f, lower_bound, lines) or None."""
+    acc = ACCOUNTS.get(pool)
+    if not acc or acc["owner"] not in PROGRAM_NAME:
+        return None
+    raw = base64.b64decode(acc["data_base64"])
+    owner = acc["owner"]
+    if owner == AMM_V4:
+        num, den = struct.unpack_from("<QQ", raw, 176)
+        return D(num) / D(den), False, [f"3. on-chain Raydium AMM v4 AmmInfo: swap_fee_numerator {num} / swap_fee_denominator {den} (bytes 176, 184)"]
+    if owner == CPMM:
+        cfg = base64.b64decode(acc["config"]["data_base64"])
+        trade, = struct.unpack_from("<Q", cfg, 12)
+        creator, = struct.unpack_from("<Q", cfg, 108)
+        on = raw[390] != 0
+        total = trade + (creator if on else 0)
+        return D(total) / D(1_000_000), False, [f"3. on-chain Raydium CPMM: trade_fee_rate {trade}" + (f" + creator_fee_rate {creator}" if on else "") + " millionths (decided 7 Dec 2026)"]
+    if owner == DLMM:
+        base_factor, = struct.unpack_from("<H", raw, 8)
+        variable, = struct.unpack_from("<I", raw, 16)
+        power = raw[34]
+        bin_step, = struct.unpack_from("<H", raw, 80)
+        f = D(base_factor) * D(bin_step) * 10 * D(10) ** power / D(10) ** 9
+        return f, variable > 0, [f"3. on-chain Meteora DLMM LbPair: base_factor {base_factor} (byte 8) x bin_step {bin_step} (byte 80) x 10 x 10^{power} (byte 34) / 1e9 = {s(f)}"
+                                 + (f"; variable_fee_control {variable} > 0 (byte 16): base fee only" if variable > 0 else "")]
+    cliff, = struct.unpack_from("<Q", raw, 8)
+    mode = raw[16]
+    period, = struct.unpack_from("<Q", raw, 24)
+    dynamic = raw[56] != 0
+    assert mode == 2 or period == 0, "time-varying DAMM v2 schedule: not a flat fee"
+    f = D(cliff) / D(10) ** 9
+    return f, dynamic, [f"3. on-chain Meteora DAMM v2 pool: cliff_fee_numerator {cliff} (byte 8) / 1e9 = {s(f)}, base_fee_mode {mode}, period_frequency {period}"
+                        + ("; dynamic fee initialised (byte 56): base fee only" if dynamic else "; no dynamic fee")]
 
 
 def pool_record(pool):
@@ -145,6 +205,11 @@ def pool_fee(pool):
             if adaptive:
                 return D(fee_rate) / D(1_000_000), "onchain_base_fee", lines
         return D(oc["fee_rate_millionths"]) / D(1_000_000), "onchain", lines
+    got = account_fee(pool)
+    if got:
+        f, lower, more = got
+        lines.extend(more)
+        return f, ("onchain_base_fee" if lower else "onchain"), lines
     lines.append("3. no on-chain reading")
     return None, "unknown", lines
 
@@ -295,8 +360,9 @@ def audit_leg(leg_ref, candles=None):
     out["fee_is_lower_bound"] = source == "onchain_base_fee"
     if source == "onchain_base_fee":
         out["fee_source"] = "onchain"
-        out["confidence_note"] = "medium at most: Orca adaptive-fee pool, fee shown as 'at least' (SPEC 4.4)"
-        print(f"        Orca adaptive-fee pool: fee shown as 'at least {pct(f, 4)}', confidence medium at most (SPEC 4.4)")
+        kind = "Meteora dynamic-fee pool" if pool in ACCOUNTS and ACCOUNTS[pool]["owner"] in (DLMM, DAMM_V2) else "Orca adaptive-fee pool"
+        out["confidence_note"] = f"medium at most: {kind}, fee shown as 'at least' (SPEC 4.4)"
+        print(f"        {kind}: fee shown as 'at least {pct(f, 4)}', confidence medium at most (SPEC 4.4)")
     print(f"        reference age {out['reference']['age_seconds']} s")
     return out
 
@@ -309,7 +375,11 @@ def audit_swap(swap):
     for i, leg in enumerate(swap["legs"], 1):
         if len(swap["legs"]) > 1:
             print(f"--- leg {i} of {len(swap['legs'])}")
-        legs.append(audit_leg(leg, swap.get("candles")))
+        out = audit_leg(leg, swap.get("candles"))
+        if leg.get("impact"):
+            print()
+            impact_leg(out, leg)
+        legs.append(out)
         print()
     RESULTS[swap["id"]] = {"id": swap["id"], "label": swap["label"], "tx_hash": swap["tx_hash"], "legs": legs}
     if len(legs) > 1:
@@ -349,7 +419,167 @@ def routed_summary(swap_id):
     print(f"  swap % = ${s(total_cost_usd, 10)} / ${s(input_usd, 10)} = {pct(sp, 6)}")
     RESULTS[swap_id]["swap"] = {"status": "computed", "total_cost_usd": total_cost_usd,
                                 "input_usd": input_usd, "swap_cost_pct": sp * 100}
+    if all("impact" in l for l in legs):
+        routed_unexplained(swap_id, input_usd)
 '''
+
+IMPACT = r'''
+CP_PROGRAMS = {"raydium-amm-v4", "raydium-cpmm"}      # SPEC 4.4, decided 7 Dec 2026
+MIN_FIT = 20                                          # SPEC 4.4
+GRADES = [("A", D("0.10")), ("B", D("0.50")), ("C", D("1.00")), ("D", D("2.50"))]   # SPEC 4.7, percent
+
+
+def window_fill(r):
+    # window rows: [block, unix, kind, from_amount, to_amount, usd]; a buy gives quote for base, a sell base for quote
+    fa, ta = D(r[3]), D(r[4])
+    return fa / ta if r[2] == "buy" else ta / fa
+
+
+def own_reference(rows, j, f, med):
+    # SPEC 4.2 rule 1 for window trade j, from stored trades only (decided 7 Dec 2026):
+    # the nearest earlier block within 60 s; oversized trades (> 10 x the swap's median) skipped;
+    # several normal trades in that block: their median if within 0.05%, else the leg would need the RPC: left out.
+    # Returns (reference, how) or (None, reason).
+    t = rows[j]
+    by_block = defaultdict(list)
+    for r in rows:
+        if r[0] < t[0] and 0 <= t[1] - r[1] <= MAX_AGE:
+            by_block[r[0]].append(r)
+    for blk in sorted(by_block, reverse=True):
+        small = [r for r in by_block[blk] if D(r[5]) <= OVERSIZE * med]
+        prices = [window_fill(r) * (1 - f) if r[2] == "buy" else window_fill(r) / (1 - f) for r in small]
+        if len(small) == 1:
+            return prices[0], "prior trade"
+        if len(small) > 1:
+            lo, hi = min(prices), max(prices)
+            if (hi - lo) / lo <= D("0.0005"):
+                return median(prices)[0], "block median"
+            return None, "block spread over 0.05%: would need the RPC"
+    return None, "no stored trade within 60 s: would need a candle"
+
+
+def grade_of(u):
+    for g, hi in GRADES:
+        if u <= hi:
+            return g
+    return "F"
+
+
+def impact_leg(out, leg_ref):
+    # SPEC 4.4 expected impact, 4.4 unexplained, 4.6 confidence and 4.7 grade for one leg, every step shown.
+    pool = leg_ref["pool"]
+    T, B, size = out["timestamp"], out["block"], D(out["size_usd"])
+    f = out["fee_pct"] / 100
+    fee_pct = out["fee_pct"]
+    med = out["median_size_usd"]
+    rows = sorted(load_window(pool), key=lambda r: (r[1], r[0]))
+    print("Step 8  expected impact (SPEC 4.4), from the pool's own trades over the 6 hours before the swap")
+    win = [j for j, r in enumerate(rows) if r[0] < B and r[1] >= T - WINDOW_6H]
+    print(f"        window: blocks before {B}, time >= {T - WINDOW_6H}: {len(win)} trades")
+    # Index trades by time so each one's 60-second look-back is cheap.
+    times = [r[1] for r in rows]
+    import bisect
+    slopes, used, left = [], 0, defaultdict(int)
+    shown = 0
+    for j in win:
+        t = rows[j]
+        lo = bisect.bisect_left(times, t[1] - MAX_AGE)
+        hi = bisect.bisect_right(times, t[1])
+        sub = rows[lo:hi]
+        k = sub.index(t)
+        ref, how = own_reference(sub, k, f, med)
+        if ref is None:
+            left[how] += 1
+            continue
+        fill = window_fill(t)
+        c = ((fill - ref) / ref if t[2] == "buy" else (ref - fill) / ref) * 100
+        sz = D(t[5])
+        used += 1
+        if sz > 0:
+            slopes.append((c - fee_pct) / sz)
+            if shown < 3:
+                print(f"          e.g. block {t[0]} {t[2]} ${s(sz, 8)}: fill {s(fill, 12)}, {how} ref {s(ref, 12)} -> cost {s(c, 10)}%, slope (cost - fee) / size = {s(slopes[-1], 10)}")
+                shown += 1
+    for why, n in left.items():
+        print(f"        left out: {n} ({why})")
+    print(f"        usable trades with a size above zero: {len(slopes)}")
+    res = {"fit_trades": len(slopes)}
+    if len(slopes) >= MIN_FIT:
+        m, how = median(slopes)
+        k = max(m, D(0))
+        print(f"        median slope: {how}")
+        print(f"        k = max(median slope, 0) = {s(k)} % per USD")
+        imp = k * size
+        print(f"        expected impact = k x size = {s(k)} x {s(size, 10)} = {s(imp)}%")
+        res.update({"impact_source": "fit", "median_slope": m, "k": k, "expected_impact_pct": imp})
+    else:
+        rec = json.loads((RAW / SPEC["pools"][pool]["record"]).read_text())
+        attrs = rec["response"]["data"]["attributes"]
+        reserve, at = D(attrs["reserve_in_usd"]), unix(rec["_meta"]["fetched_at"].replace(".000Z", "Z").split(".")[0] + "Z")
+        program = PROGRAM_NAME.get(ACCOUNTS.get(pool, {}).get("owner"))
+        print(f"        fewer than {MIN_FIT}: no fit. Constant-product fallback? program {program}, reserve ${s(reserve, 10)} saved at {at}, |{at} - {T}| = {abs(at - T)} s")
+        if program in CP_PROGRAMS and abs(at - T) < 3600 and reserve > 0:
+            imp = size / (reserve / 2) * 100
+            print(f"        -> constant-product estimate: input ÷ (reserve ÷ 2) = {s(size, 10)} / ({s(reserve, 10)} / 2) = {s(imp)}%  (an estimate: medium at most)")
+            res.update({"impact_source": "constant_product", "expected_impact_pct": imp, "reserve_usd": reserve, "reserve_at": at})
+        else:
+            print("        -> no impact estimate: the leg is low confidence (SPEC 4.4)")
+            res.update({"impact_source": "none", "expected_impact_pct": None})
+
+    total = out.get("total_cost_pct")
+    imp = res["expected_impact_pct"]
+    if total is not None and imp is not None:
+        u = total - fee_pct - imp
+        res["unexplained_pct"], res["unexplained_usd"] = u, u / 100 * size
+        print(f"Step 9  unexplained = total - fee - impact = {s(total, 12)} - {s(fee_pct, 6)} - {s(imp, 12)} = {s(u, 12)}%  = ${s(u / 100 * size, 10)}")
+    else:
+        res["unexplained_pct"] = res["unexplained_usd"] = None
+        print("Step 9  unexplained: not computed (no total cost or no impact)")
+
+    # SPEC 4.6, every condition
+    recent = sum(1 for r in SIZES[pool] if r[0] < B and r[1] >= T - 3600)
+    reasons = []
+    ref = out.get("reference")
+    if ref is None:
+        reasons.append(("low", "no recent price"))
+    elif ref["source"] == "second_candle":
+        reasons.append(("low", "candle in a pool with fee above 0.30%") if fee_pct > D("0.30") else ("medium", "second-level candle"))
+    elif ref["age_seconds"] > 15:
+        reasons.append(("medium", "reference over 15 s old"))
+    if out.get("fee_is_lower_bound"):
+        reasons.append(("medium", "fee 'at least'"))
+    if res["impact_source"] == "none":
+        reasons.append(("low", "no impact estimate"))
+    elif res["impact_source"] == "constant_product":
+        reasons.append(("medium", "constant-product estimate"))
+    if recent < 5:
+        reasons.append(("low", "fewer than 5 trades in the hour before"))
+    level = "low" if any(l == "low" for l, _ in reasons) else "medium" if reasons else "high"
+    res["recent_trades"], res["confidence"] = recent, level
+    print(f"Step 10 confidence (SPEC 4.6): {recent} trades in the hour before; " + (", ".join(f"{w} ({l})" for l, w in reasons) if reasons else "prior trade within 15 s and a fitted impact") + f" -> {level}")
+    if level != "low" and res["unexplained_pct"] is not None:
+        res["grade"] = grade_of(res["unexplained_pct"])
+        print(f"Step 11 grade on unexplained {s(res['unexplained_pct'], 6)}% (A <= 0.10 < B <= 0.50 < C <= 1.00 < D <= 2.50 < F): {res['grade']}")
+    else:
+        res["grade"] = None
+        print("Step 11 no grade (low confidence)")
+    out["impact"] = res
+
+
+def routed_unexplained(swap_id, input_usd):
+    # SPEC 4.7 (decided 7 Dec 2026): graded on the summed unexplained USD over the input, only when every leg is medium or high.
+    legs = RESULTS[swap_id]["legs"]
+    if any(l["impact"]["confidence"] == "low" for l in legs):
+        print("  -> a leg is low confidence: Partly judged, no swap grade")
+        RESULTS[swap_id]["swap"]["grade"] = None
+        return
+    uu = sum(l["impact"]["unexplained_usd"] for l in legs)
+    up = uu / input_usd * 100
+    g = grade_of(up)
+    print(f"  swap unexplained = ${s(uu, 10)} / ${s(input_usd, 10)} = {s(up, 10)}% -> grade {g}")
+    RESULTS[swap_id]["swap"].update({"unexplained_usd": uu, "unexplained_pct": up, "grade": g})
+'''
+
 
 SUMMARY = r'''
 def fmt(x):
@@ -403,7 +633,7 @@ print("saved tests/fixtures/handcheck/expected.json")
 def build():
     nb = nbformat.v4.new_notebook()
     nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
-    cells = [nbformat.v4.new_markdown_cell(INTRO.strip()), nbformat.v4.new_code_cell(SETUP.strip()), nbformat.v4.new_code_cell(LEG.strip())]
+    cells = [nbformat.v4.new_markdown_cell(INTRO.strip()), nbformat.v4.new_code_cell(SETUP.strip()), nbformat.v4.new_code_cell(LEG.strip()), nbformat.v4.new_code_cell(IMPACT.strip())]
     import json
     swaps = json.loads((HERE.parent / "tests" / "fixtures" / "handcheck" / "swaps.json").read_text())["swaps"]
     for sw in swaps:

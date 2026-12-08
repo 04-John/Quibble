@@ -41,12 +41,12 @@ describe("hand-check fixtures", () => {
     expectNoKey(text);
   });
 
-  it("lists 20 swaps, at least three of them routed, and every file they name exists", () => {
+  it("lists 25 swaps (20, plus 3 Meteora and 2 Raydium AMM v4 added per SPEC 10.1), at least three of them routed, and every file they name exists", () => {
     const spec = JSON.parse(readFileSync(join(hcDir, "swaps.json"), "utf8")) as {
       pools: Record<string, Record<string, string>>;
       swaps: { legs: unknown[]; candles?: string }[];
     };
-    expect(spec.swaps).toHaveLength(20);
+    expect(spec.swaps).toHaveLength(25);
     expect(spec.swaps.filter((s) => s.legs.length > 1).length).toBeGreaterThanOrEqual(3);
     const named = [...Object.values(spec.pools).flatMap((p) => Object.values(p)), ...spec.swaps.flatMap((s) => (s.candles ? [s.candles] : []))];
     for (const f of named) expect(rawFiles).toContain(f);
@@ -54,6 +54,6 @@ describe("hand-check fixtures", () => {
 
   it("has an expected value file written by the notebook", () => {
     const expected = JSON.parse(readFileSync(join(hcDir, "expected.json"), "utf8")) as { swaps: unknown[] };
-    expect(expected.swaps).toHaveLength(20);
+    expect(expected.swaps).toHaveLength(25);
   });
 });

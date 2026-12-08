@@ -1,0 +1,145 @@
+{
+ "_meta": {
+  "requests": [
+   "/onchain/networks/solana/pools/CHcTjbnaBMHQFwyA6KpAqgte9GqvnEvWP5jGzDE7e3At?include=base_token%2Cquote_token%2Cdex"
+  ],
+  "fetched_at": "2026-12-07T17:54:58.199Z",
+  "note": "Raw pool record. Real data, unedited."
+ },
+ "response": {
+  "data": {
+   "id": "solana_CHcTjbnaBMHQFwyA6KpAqgte9GqvnEvWP5jGzDE7e3At",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "343.95879235779747392374694895664671799886631405069245773750086",
+    "base_token_price_native_currency": "5.68227110331334",
+    "quote_token_price_usd": "60.394198705051727229800337193810753105843307595",
+    "quote_token_price_native_currency": "1.0",
+    "base_token_price_quote_token": "5.6822711033",
+    "quote_token_price_base_token": "0.1759859714",
+    "address": "CHcTjbnaBMHQFwyA6KpAqgte9GqvnEvWP5jGzDE7e3At",
+    "name": "GLDx / SOL",
+    "pool_name": "GLDx / SOL",
+    "pool_fee_percentage": null,
+    "pool_created_at": "2026-06-29T14:48:04Z",
+    "fdv_usd": "39990363.1125479",
+    "market_cap_usd": "9713981.53617154",
+    "price_change_percentage": {
+     "m5": "-0.166",
+     "m15": "0.446",
+     "m30": "-1.349",
+     "h1": "-0.288",
+     "h6": "-0.314",
+     "h24": "-1.505"
+    },
+    "transactions": {
+     "m5": {
+      "buys": 0,
+      "sells": 4,
+      "buyers": 0,
+      "sellers": 4,
+      "unique_traders": 4
+     },
+     "m15": {
+      "buys": 0,
+      "sells": 7,
+      "buyers": 0,
+      "sellers": 7,
+      "unique_traders": 7
+     },
+     "m30": {
+      "buys": 3,
+      "sells": 10,
+      "buyers": 2,
+      "sellers": 9,
+      "unique_traders": 10
+     },
+     "h1": {
+      "buys": 61,
+      "sells": 60,
+      "buyers": 45,
+      "sellers": 36,
+      "unique_traders": 63
+     },
+     "h6": {
+      "buys": 193,
+      "sells": 94,
+      "buyers": 95,
+      "sellers": 54,
+      "unique_traders": 115
+     },
+     "h24": {
+      "buys": 242,
+      "sells": 157,
+      "buyers": 103,
+      "sellers": 72,
+      "unique_traders": 133
+     }
+    },
+    "volume_usd": {
+     "m5": "604.1561600446",
+     "m15": "607.8779677401",
+     "m30": "725.4929613613",
+     "h1": "6045.2419186542",
+     "h6": "30509.5263127318",
+     "h24": "48575.8801412948"
+    },
+    "reserve_in_usd": "56348.4911",
+    "locked_liquidity_percentage": null
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "meteora",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  "included": [
+   {
+    "id": "solana_Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+    "type": "token",
+    "attributes": {
+     "address": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+     "name": "Gold xStock",
+     "symbol": "GLDx",
+     "decimals": 8,
+     "image_url": "https://coin-images.coingecko.com/coins/images/66699/large/Ticker_GLD__Company_Name_Gold__size_200x200_2x.png?1750267259",
+     "coingecko_coin_id": "gold-xstock"
+    }
+   },
+   {
+    "id": "solana_So11111111111111111111111111111111111111112",
+    "type": "token",
+    "attributes": {
+     "address": "So11111111111111111111111111111111111111112",
+     "name": "Wrapped SOL",
+     "symbol": "SOL",
+     "decimals": 9,
+     "image_url": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989",
+     "coingecko_coin_id": "wrapped-solana"
+    }
+   },
+   {
+    "id": "meteora",
+    "type": "dex",
+    "attributes": {
+     "name": "Meteora"
+    }
+   }
+  ]
+ }
+}

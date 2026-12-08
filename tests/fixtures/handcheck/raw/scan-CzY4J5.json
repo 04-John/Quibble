@@ -1,0 +1,60 @@
+{
+ "_meta": {
+  "requests": [
+   "/onchain/networks/solana/pools/CzY4J5AJAHVmHtA1TGg44SfSzk1UEhnHCQWj3VKUjHT9/trades/range?from=1796663440&to=1796663565&per_page=300"
+  ],
+  "fetched_at": "2026-12-07T17:55:24.742Z",
+  "note": "Raw trades/range pages, merged in the order returned. Real data, unedited."
+ },
+ "pages": [
+  {
+   "data": [
+    {
+     "id": "solana_478666943_3B15jFnR6672DgpGbuP6XQ2eoa9QhxUaDbhKS73KFxR12LWbD2sLmC75LCtLdvBNsXApDeBWCjnWPJVWHLaxAmMT_9_1796663563",
+     "type": "trade",
+     "attributes": {
+      "block_number": 478666943,
+      "block_timestamp": "2026-12-07T17:12:40Z",
+      "tx_hash": "3B15jFnR6672DgpGbuP6XQ2eoa9QhxUaDbhKS73KFxR12LWbD2sLmC75LCtLdvBNsXApDeBWCjnWPJVWHLaxAmMT",
+      "tx_from_address": "77aLxH7d9AYNQUWFBiZ6v38eXSsCCg5ZjjrP7gNViJXV",
+      "kind": "buy",
+      "from_token_address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "to_token_address": "Bw1MXoGiNjLjjiG7zZRNQctzJvLEVSovYKZrA8KriYvi",
+      "from_token_amount": "17.821124",
+      "to_token_amount": "20333279.888945",
+      "price_from_in_usd": "1.0026523152596967465744738836475038432902107725499139451970866",
+      "price_to_in_usd": "0.00000086998785544386283760093287025745068691807914134782604314962734",
+      "price_from_in_currency_token": "0.0166071576849622",
+      "price_to_in_currency_token": "0.0000000144098061506158",
+      "volume_in_usd": "17.8683912391301479231002743152437382817514141637478126066864847373384",
+      "is_anomalous": false
+     }
+    },
+    {
+     "id": "solana_478666942_UYSHYh3XQUvXm8Wd6r7Bh3AwksCX8YhGbRJDmNuZvXGtUGpFtvC7ffMyZsM3qqfRhhznzH3rqNY5RTM4h8yuXL6_10_1796663563",
+     "type": "trade",
+     "attributes": {
+      "block_number": 478666942,
+      "block_timestamp": "2026-12-07T17:12:40Z",
+      "tx_hash": "UYSHYh3XQUvXm8Wd6r7Bh3AwksCX8YhGbRJDmNuZvXGtUGpFtvC7ffMyZsM3qqfRhhznzH3rqNY5RTM4h8yuXL6",
+      "tx_from_address": "AGtmgM8jmB9pDnLpSTEZL6VKfCNC5BrHBDrJUcGzBDzy",
+      "kind": "sell",
+      "from_token_address": "Bw1MXoGiNjLjjiG7zZRNQctzJvLEVSovYKZrA8KriYvi",
+      "to_token_address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "from_token_amount": "18215858.155727",
+      "to_token_amount": "15.590945",
+      "price_from_in_usd": "0.00000086683809602683365215463030674528829805608339262706156603500237",
+      "price_to_in_usd": "1.0026523152596967465744738836475038432902107725499139451970866",
+      "price_from_in_currency_token": "0.0000000143576359710708",
+      "price_to_in_currency_token": "0.0166071576849622",
+      "volume_in_usd": "15.79019980120526217724086385925272758497480190763249892778564269551627407299",
+      "is_anomalous": false
+     }
+    }
+   ],
+   "meta": {
+    "next_cursor": null
+   }
+  }
+ ]
+}

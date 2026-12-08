@@ -17,12 +17,14 @@
   "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C": {
    "trades": "scan-2TAgfo.json",
    "sizes": "sizes-2TAgfo.json.gz",
-   "record": "pool-2TAgfo.json"
+   "record": "pool-2TAgfo.json",
+   "window": "window-2TAgfo.json.gz"
   },
   "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv": {
    "trades": "scan-3ucNos.json",
    "sizes": "sizes-3ucNos.json.gz",
-   "record": "pool-3ucNos.json"
+   "record": "pool-3ucNos.json",
+   "window": "window-3ucNos.json.gz"
   },
   "3wijQvPKm6jHQrAkfPpok5o8WjCWPm1DGG17NmeW8q1w": {
    "trades": "scan-3wijQv.json",
@@ -73,6 +75,31 @@
    "trades": "scan-AW5pj7.json",
    "sizes": "sizes-AW5pj7.json.gz",
    "record": "pool-AW5pj7.json"
+  },
+  "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2": {
+   "trades": "scan-58oQCh.json",
+   "window": "window-58oQCh.json.gz",
+   "record": "pool-58oQCh.json"
+  },
+  "7yMhxapzceFUo24KNgP77mGj1crdAv8ayYfqGvB5skZf": {
+   "trades": "scan-7yMhxa.json",
+   "window": "window-7yMhxa.json.gz",
+   "record": "pool-7yMhxa.json"
+  },
+  "BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y": {
+   "trades": "scan-BGm1ta.json",
+   "window": "window-BGm1ta.json.gz",
+   "record": "pool-BGm1ta.json"
+  },
+  "CHcTjbnaBMHQFwyA6KpAqgte9GqvnEvWP5jGzDE7e3At": {
+   "trades": "scan-CHcTjb.json",
+   "window": "window-CHcTjb.json.gz",
+   "record": "pool-CHcTjb.json"
+  },
+  "CzY4J5AJAHVmHtA1TGg44SfSzk1UEhnHCQWj3VKUjHT9": {
+   "trades": "scan-CzY4J5.json",
+   "window": "window-CzY4J5.json.gz",
+   "record": "pool-CzY4J5.json"
   }
  },
  "swaps": [
@@ -97,16 +124,18 @@
    "id": "R2",
    "label": "Routed across DEXes: Raydium CLMM SOL/USDC then Orca ZEC/SOL, $100",
    "tx_hash": "1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj",
-   "why": "routed swap across two DEXes (Raydium CLMM and Orca)",
+   "why": "routed swap across two DEXes (Raydium CLMM and Orca); both legs also checked for impact, unexplained cost and grade (7 Dec)",
    "wallet_check": "tests/fixtures/handcheck/raw/wallet-r2.json",
    "legs": [
     {
      "pool": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
-     "trade_id": "solana_477438046_1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj_10_1796401077"
+     "trade_id": "solana_477438046_1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj_10_1796401077",
+     "impact": true
     },
     {
      "pool": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
-     "trade_id": "solana_477438046_1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj_13_1796401077"
+     "trade_id": "solana_477438046_1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj_13_1796401077",
+     "impact": true
     }
    ]
   },
@@ -354,6 +383,71 @@
     {
      "pool": "AW5pj7g38mRAkgBdJbkeoEHUmUwxYc7HLYdrF7m1FsHC",
      "trade_id": "solana_471644727_ubwDJCAhQLgvGNWtYxgUkZHJkGv4W9HXo1KkziDgS4U7LjTmuoy5yVERwUaN8J891UCEGGAjEyJ7YH4BhXr91qL_10_1795157809"
+    }
+   ]
+  },
+  {
+   "id": "A1",
+   "label": "Raydium AMM v4 SOL/USDC, buy $104",
+   "tx_hash": "8TcNxaJkL2aFaKZvPbr7YcgwbymE1rgmez64is4s68rwfnL4GgEXJjib6Su42GjuYcuPwxyQnDeAVoNL3qDEC44",
+   "why": "Raydium AMM v4 fee path (SPEC 10.1, added 5 Dec); deep tier-1 pool for the impact check (7 Dec)",
+   "legs": [
+    {
+     "pool": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+     "trade_id": "solana_478672470_8TcNxaJkL2aFaKZvPbr7YcgwbymE1rgmez64is4s68rwfnL4GgEXJjib6Su42GjuYcuPwxyQnDeAVoNL3qDEC44_10_1796664748",
+     "impact": true
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "label": "Raydium AMM v4 TSUKI/SOL, buy $30",
+   "tx_hash": "2HmRQqTL41rCSxE6HRRQpRQFpJNvRU5m8ERcXoVz9mUrBTNk8grekgAzkxY5nKSBTatbXPgAmvcXCe9kccmxMWH3",
+   "why": "Raydium AMM v4 fee path; thin tier-3 pool with no prior trade in 60 s (1-second candle) and too few trades for a fit: the constant-product fallback, reserve saved 37 min after the swap",
+   "legs": [
+    {
+     "pool": "7yMhxapzceFUo24KNgP77mGj1crdAv8ayYfqGvB5skZf",
+     "trade_id": "solana_478666724_2HmRQqTL41rCSxE6HRRQpRQFpJNvRU5m8ERcXoVz9mUrBTNk8grekgAzkxY5nKSBTatbXPgAmvcXCe9kccmxMWH3_70_1796663515",
+     "impact": true
+    }
+   ],
+   "candles": "candles-A2.json"
+  },
+  {
+   "id": "M1",
+   "label": "Meteora DLMM SOL/USDC, buy $526",
+   "tx_hash": "3kybxpteaxCg8XKN94dWy98YdELA9HPMhQGE9ZKnjamYgVCHYmJAJyzSWfGs3K2XibjXi9Fgw67MPi2wMT19ePEv",
+   "why": "Meteora DLMM fee path (dynamic fee: 'at least'); tier-1 Meteora pool for the impact check",
+   "legs": [
+    {
+     "pool": "BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y",
+     "trade_id": "solana_478668657_3kybxpteaxCg8XKN94dWy98YdELA9HPMhQGE9ZKnjamYgVCHYmJAJyzSWfGs3K2XibjXi9Fgw67MPi2wMT19ePEv_30_1796663928",
+     "impact": true
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "label": "Meteora DLMM GLDx/SOL, buy $121",
+   "tx_hash": "44oJ3oPmtxznQEpqMabKfwcJAmkXZpj2u4VG4UCRaPu4iR3xpohEsE6UYC4DZy4ejvWhR5uGrX4426QK3wYK1Ca9",
+   "why": "Meteora DLMM fee path; tier-3 pool for the impact check",
+   "legs": [
+    {
+     "pool": "CHcTjbnaBMHQFwyA6KpAqgte9GqvnEvWP5jGzDE7e3At",
+     "trade_id": "solana_478668878_44oJ3oPmtxznQEpqMabKfwcJAmkXZpj2u4VG4UCRaPu4iR3xpohEsE6UYC4DZy4ejvWhR5uGrX4426QK3wYK1Ca9_60_1796663977",
+     "impact": true
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "label": "Meteora DAMM v2 EXEN/USDC, buy $18",
+   "tx_hash": "3B15jFnR6672DgpGbuP6XQ2eoa9QhxUaDbhKS73KFxR12LWbD2sLmC75LCtLdvBNsXApDeBWCjnWPJVWHLaxAmMT",
+   "why": "Meteora DAMM v2 fee path, exact 1% fee (no dynamic fee)",
+   "legs": [
+    {
+     "pool": "CzY4J5AJAHVmHtA1TGg44SfSzk1UEhnHCQWj3VKUjHT9",
+     "trade_id": "solana_478666943_3B15jFnR6672DgpGbuP6XQ2eoa9QhxUaDbhKS73KFxR12LWbD2sLmC75LCtLdvBNsXApDeBWCjnWPJVWHLaxAmMT_9_1796663563"
     }
    ]
   }

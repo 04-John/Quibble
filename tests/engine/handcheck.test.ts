@@ -1,13 +1,14 @@
 // SPEC 10.1: the hand-checked swaps, reproduced by the engine from raw data.
 import { describe, expect, it } from "vitest";
+import { swapSummary } from "@/engine/swaps";
 import { dec } from "@/engine/decimal";
 import { ppDiff, refPrice, relDiff, runHandcheck, sourceName, TOLERANCE_PP, confidenceAgrees, runRoutedHandcheck } from "./handcheck-harness";
 
 const legs = runHandcheck();
 
 describe("hand-checked swaps (SPEC 10.1)", () => {
-  it("covers 20 swaps and 25 legs", () => {
-    expect(legs).toHaveLength(25);
+  it("covers 25 swaps and 30 legs", () => {
+    expect(legs).toHaveLength(30);
   });
 
   describe.each(legs.map((l) => [l.id, l] as const))("%s", (_id, l) => {
@@ -45,6 +46,39 @@ describe("hand-checked swaps (SPEC 10.1)", () => {
       const exp = l.expected.total_cost_pct ?? null;
       if (exp === null) expect(l.totalCost).toBeNull();
       else expect(ppDiff(l.totalCost, exp)!.lte(TOLERANCE_PP)).toBe(true);
+    });
+  });
+
+  describe.each(legs.filter((l) => l.expected.impact).map((l) => [l.id, l] as const))("impact leg %s (SPEC 4.4 to 4.7)", (_id, l) => {
+    const e = l.expected.impact!;
+    const a = l.impact!;
+    it("same fit trades and impact source", () => {
+      expect(a.fitTrades).toBe(e.fit_trades);
+      expect(a.result.source).toBe(e.impact_source);
+    });
+    it("expected impact within 0.01 percentage points", () => {
+      if (e.expected_impact_pct === null) expect(a.result.impactPct).toBeNull();
+      else expect(ppDiff(a.result.impactPct, e.expected_impact_pct)!.lte(TOLERANCE_PP)).toBe(true);
+    });
+    it("unexplained cost within 0.01 percentage points", () => {
+      if (e.unexplained_pct === null) expect(a.unexplained.pct).toBeNull();
+      else expect(ppDiff(a.unexplained.pct, e.unexplained_pct)!.lte(TOLERANCE_PP)).toBe(true);
+    });
+    it("same confidence, recent-trade count and grade", () => {
+      expect(l.recentTrades).toBe(e.recent_trades);
+      expect(a.confidence.level).toBe(e.confidence);
+      expect(a.grade).toBe(e.grade);
+    });
+  });
+
+  describe.each(runRoutedHandcheck(legs).filter((r) => r.expected.grade !== undefined).map((r) => [r.id, r] as const))("routed swap %s unexplained and grade (SPEC 4.7)", (_id, r) => {
+    it("swap unexplained within 0.01 percentage points, same grade", () => {
+      const mine = legs.filter((l) => l.id.startsWith(`${r.id}.`));
+      const s = swapSummary({
+        legs: mine.map((l) => ({ txHash: l.txHash, order: l.order, inputMint: l.inputMint, outputMint: l.outputMint, sizeUsd: l.sizeUsd, totalCostPct: l.totalCost, unexplainedUsd: l.impact!.unexplained.usd, confidence: l.impact!.confidence.level })),
+      });
+      expect(ppDiff(s.unexplainedPct, r.expected.unexplained_pct)!.lte(TOLERANCE_PP)).toBe(true);
+      expect(s.grade).toBe(r.expected.grade);
     });
   });
 

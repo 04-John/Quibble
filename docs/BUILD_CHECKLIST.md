@@ -54,8 +54,8 @@ Order matters: finish each phase before starting the next.
 - [x] Routed swaps grouped by transaction and audited leg by leg (7 Dec: `src/engine/swaps.ts`, tests first; input legs per the 4 Dec rule, swap graded on summed unexplained USD ÷ input, "Partly judged" with any low leg (decided 7 Dec 2026); hand-checked R1 to R4 reproduce input USD exactly and swap cost % with 0 pp difference)
 - [ ] Priority fees and tips reported separately, never inside unexplained cost (4.10)
 - [ ] Engine has no network, database or clock access
-- [ ] 5 more hand-checked swaps (3 Meteora, 2 Raydium AMM v4) added to the notebook and expected values once those fee readers work (10.1)
-- [ ] All 20 hand-checked swaps reproduced to within 0.01 percentage points
+- [x] 5 more hand-checked swaps (3 Meteora, 2 Raydium AMM v4) added to the notebook and expected values once those fee readers work (10.1) (8 Dec: A1, A2 Raydium AMM v4; M1, M2 DLMM, M3 DAMM v2; fees decoded on-chain in the notebook's own Python. Expected impact, unexplained cost, confidence and grade added for A1, A2 (constant-product fallback), M1, M2 and both legs of routed R2, notebook Steps 8 to 11)
+- [x] All 20 hand-checked swaps reproduced to within 0.01 percentage points (8 Dec: now 25 swaps, 30 legs; reference, fee, total cost, and for the six impact legs impact, unexplained cost, confidence and grade, plus R2's swap grade, all within 0.01 pp in `tests/engine/handcheck.test.ts`)
 - [ ] Unit tests for every engine module, running in CI
 
 ## Phase 4: API (SPEC 7.4, 7.5)

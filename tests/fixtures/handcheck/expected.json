@@ -103,7 +103,19 @@
      },
      "total_cost_pct": "0.045865743530370642560517622782581641168974683548316",
      "status": "computed",
-     "fee_is_lower_bound": false
+     "fee_is_lower_bound": false,
+     "impact": {
+      "fit_trades": 26498,
+      "impact_source": "fit",
+      "median_slope": "0.000029814335284663015839425898601079435377631230537204",
+      "k": "0.000029814335284663015839425898601079435377631230537204",
+      "expected_impact_pct": "0.0029799260999549115925499476348531213135392405448906",
+      "unexplained_pct": "0.0028858174304157309679676751477285198554354430034254",
+      "unexplained_usd": "0.0028843583459076444599979451223043218580865114570999",
+      "recent_trades": 4316,
+      "confidence": "high",
+      "grade": "A"
+     }
     },
     {
      "trade_id": "solana_477438046_1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj_13_1796401077",
@@ -129,14 +141,29 @@
      },
      "total_cost_pct": "0.16142108092240458371639186860225192899515635638528",
      "status": "computed",
-     "fee_is_lower_bound": false
+     "fee_is_lower_bound": false,
+     "impact": {
+      "fit_trades": 10933,
+      "impact_source": "fit",
+      "median_slope": "0.000018129601383467866119224774103868171791453490683371",
+      "k": "0.000018129601383467866119224774103868171791453490683371",
+      "expected_impact_pct": "0.0018120434961421343612682190647838600394316421960756",
+      "unexplained_pct": "-0.0003909625737375506448763504625319310442752858107956",
+      "unexplained_usd": "-0.00039076490099894641844635825158358917392917269231301",
+      "recent_trades": 1354,
+      "confidence": "high",
+      "grade": "A"
+     }
     }
    ],
    "swap": {
     "status": "computed",
     "total_cost_usd": "0.20718201914142678069659882561967564601577389108801",
     "input_usd": "99.949439472757072085450206698999773983",
-    "swap_cost_pct": "0.20728682445277522627690949138483357016413103993359"
+    "swap_cost_pct": "0.20728682445277522627690949138483357016413103993359",
+    "unexplained_usd": "0.0024935934449086980415515868707207326841573387647869",
+    "unexplained_pct": "0.0024948548566781803230913246851965888111601571926298",
+    "grade": "A"
    }
   },
   {
@@ -816,6 +843,213 @@
       "prior_side": "sell"
      },
      "total_cost_pct": "0.32432281737110029841469541128059650661949794838850",
+     "status": "computed",
+     "fee_is_lower_bound": false
+    }
+   ]
+  },
+  {
+   "id": "A1",
+   "label": "Raydium AMM v4 SOL/USDC, buy $104",
+   "tx_hash": "8TcNxaJkL2aFaKZvPbr7YcgwbymE1rgmez64is4s68rwfnL4GgEXJjib6Su42GjuYcuPwxyQnDeAVoNL3qDEC44",
+   "legs": [
+    {
+     "trade_id": "solana_478672470_8TcNxaJkL2aFaKZvPbr7YcgwbymE1rgmez64is4s68rwfnL4GgEXJjib6Su42GjuYcuPwxyQnDeAVoNL3qDEC44_10_1796664748",
+     "tx_hash": "8TcNxaJkL2aFaKZvPbr7YcgwbymE1rgmez64is4s68rwfnL4GgEXJjib6Su42GjuYcuPwxyQnDeAVoNL3qDEC44",
+     "pool": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+     "pool_name": "SOL / USDC",
+     "side": "buy",
+     "block": 478672470,
+     "timestamp": 1796664738,
+     "size_usd": "104.29610536405355366484946212466799297298264948",
+     "fill_price": "60.248814651244976873202084847769534371876155717298",
+     "fee_pct": "0.2500",
+     "fee_source": "onchain",
+     "median_size_usd": "14.501080597747271176939262243380434749964570020292",
+     "reference": {
+      "price": "60.096840895423875175393601915782108747462937740893",
+      "source": "prior_trade",
+      "age_seconds": 2,
+      "trade_id": "solana_478672456_5GenSQhFcdnZM5gEaKb3a5XWJfvoAt9JE1waKYtNEuwJTjFLWwWYTiSKMEL66sp3acvsiaaVVzKkPE8EShRWeTi4_229_1796664743",
+      "tx_hash": "5GenSQhFcdnZM5gEaKb3a5XWJfvoAt9JE1waKYtNEuwJTjFLWwWYTiSKMEL66sp3acvsiaaVVzKkPE8EShRWeTi4",
+      "prior_fill": "60.247459544284586641998598411811637842068108010920",
+      "prior_side": "buy"
+     },
+     "total_cost_pct": "0.25288143861930331199482843681822422712205229261154",
+     "status": "computed",
+     "fee_is_lower_bound": false,
+     "impact": {
+      "fit_trades": 9201,
+      "impact_source": "fit",
+      "median_slope": "0.000054098171413167994323571531969489628993708056449396",
+      "k": "0.000054098171413167994323571531969489628993708056449396",
+      "expected_impact_pct": "0.0056422285857103990683445999586536262003182321396288",
+      "unexplained_pct": "-0.0027607899664070870735161631404293990782659395280888",
+      "unexplained_usd": "-0.0028793964122441542435634488779021780350098357545854",
+      "recent_trades": 1874,
+      "confidence": "high",
+      "grade": "A"
+     }
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "label": "Raydium AMM v4 TSUKI/SOL, buy $30",
+   "tx_hash": "2HmRQqTL41rCSxE6HRRQpRQFpJNvRU5m8ERcXoVz9mUrBTNk8grekgAzkxY5nKSBTatbXPgAmvcXCe9kccmxMWH3",
+   "legs": [
+    {
+     "trade_id": "solana_478666724_2HmRQqTL41rCSxE6HRRQpRQFpJNvRU5m8ERcXoVz9mUrBTNk8grekgAzkxY5nKSBTatbXPgAmvcXCe9kccmxMWH3_70_1796663515",
+     "tx_hash": "2HmRQqTL41rCSxE6HRRQpRQFpJNvRU5m8ERcXoVz9mUrBTNk8grekgAzkxY5nKSBTatbXPgAmvcXCe9kccmxMWH3",
+     "pool": "7yMhxapzceFUo24KNgP77mGj1crdAv8ayYfqGvB5skZf",
+     "pool_name": "TSUKI / SOL",
+     "side": "buy",
+     "block": 478666724,
+     "timestamp": 1796663513,
+     "size_usd": "29.9285830798953129475770217068765",
+     "fill_price": "0.000039061961650957332338496094752161579904575507896641",
+     "fee_pct": "0.2500",
+     "fee_source": "onchain",
+     "median_size_usd": "5.04998083024473163356634067917892007",
+     "reference": null,
+     "total_cost_pct": null,
+     "status": "not judged: no recent price",
+     "confidence_note": "low",
+     "impact": {
+      "fit_trades": 0,
+      "impact_source": "constant_product",
+      "expected_impact_pct": "0.030825412720945162515036059678923583963523098856188",
+      "reserve_usd": "194181.2319",
+      "reserve_at": 1796665738,
+      "unexplained_pct": null,
+      "unexplained_usd": null,
+      "recent_trades": 4,
+      "confidence": "low",
+      "grade": null
+     }
+    }
+   ]
+  },
+  {
+   "id": "M1",
+   "label": "Meteora DLMM SOL/USDC, buy $526",
+   "tx_hash": "3kybxpteaxCg8XKN94dWy98YdELA9HPMhQGE9ZKnjamYgVCHYmJAJyzSWfGs3K2XibjXi9Fgw67MPi2wMT19ePEv",
+   "legs": [
+    {
+     "trade_id": "solana_478668657_3kybxpteaxCg8XKN94dWy98YdELA9HPMhQGE9ZKnjamYgVCHYmJAJyzSWfGs3K2XibjXi9Fgw67MPi2wMT19ePEv_30_1796663928",
+     "tx_hash": "3kybxpteaxCg8XKN94dWy98YdELA9HPMhQGE9ZKnjamYgVCHYmJAJyzSWfGs3K2XibjXi9Fgw67MPi2wMT19ePEv",
+     "pool": "BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y",
+     "pool_name": "SOL / USDC",
+     "side": "buy",
+     "block": 478668657,
+     "timestamp": 1796663924,
+     "size_usd": "526.00438356542753457996009956009680027885219399604056686006456599956248",
+     "fill_price": "60.289659204539724610297019546358712012569447027438",
+     "fee_pct": "0.100",
+     "fee_source": "onchain",
+     "median_size_usd": "95.545050365521776592293666760285195276998702113455",
+     "reference": {
+      "price": "60.229415563015138728524021165647526549011214084851",
+      "source": "prior_trade",
+      "age_seconds": 1,
+      "trade_id": "solana_478668653_4xEDFTfkcjceMrneyL4vvgGWt9aCtFYioSLPxDVC3iSbzkC324rrH3XznDp15NsHxLHL3r4vSYr79bZ6fQfGivWq_10_1796663929",
+      "tx_hash": "4xEDFTfkcjceMrneyL4vvgGWt9aCtFYioSLPxDVC3iSbzkC324rrH3XznDp15NsHxLHL3r4vSYr79bZ6fQfGivWq",
+      "prior_fill": "60.289705268283422150674695861509035584595809894746",
+      "prior_side": "buy"
+     },
+     "total_cost_pct": "0.10002361962412844452319591960261980409385124174084",
+     "status": "computed",
+     "fee_is_lower_bound": true,
+     "confidence_note": "medium at most: Meteora dynamic-fee pool, fee shown as 'at least' (SPEC 4.4)",
+     "impact": {
+      "fit_trades": 1019,
+      "impact_source": "fit",
+      "median_slope": "0.000018497038375329848629911295256029927004727099173724",
+      "k": "0.000018497038375329848629911295256029927004727099173724",
+      "expected_impact_pct": "0.0097295232684014342556535531710061012767351721941301",
+      "unexplained_pct": "-0.0097059036442729897324576335683862971828839304532901",
+      "unexplained_usd": "-0.051053478633512506162386392698632315466200494533361",
+      "recent_trades": 218,
+      "confidence": "medium",
+      "grade": "A"
+     }
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "label": "Meteora DLMM GLDx/SOL, buy $121",
+   "tx_hash": "44oJ3oPmtxznQEpqMabKfwcJAmkXZpj2u4VG4UCRaPu4iR3xpohEsE6UYC4DZy4ejvWhR5uGrX4426QK3wYK1Ca9",
+   "legs": [
+    {
+     "trade_id": "solana_478668878_44oJ3oPmtxznQEpqMabKfwcJAmkXZpj2u4VG4UCRaPu4iR3xpohEsE6UYC4DZy4ejvWhR5uGrX4426QK3wYK1Ca9_60_1796663977",
+     "tx_hash": "44oJ3oPmtxznQEpqMabKfwcJAmkXZpj2u4VG4UCRaPu4iR3xpohEsE6UYC4DZy4ejvWhR5uGrX4426QK3wYK1Ca9",
+     "pool": "CHcTjbnaBMHQFwyA6KpAqgte9GqvnEvWP5jGzDE7e3At",
+     "pool_name": "GLDx / SOL",
+     "side": "buy",
+     "block": 478668878,
+     "timestamp": 1796663971,
+     "size_usd": "120.91459077868401251620197861375927511319290488",
+     "fill_price": "5.8076843969560416077610177362906488179489273976437",
+     "fee_pct": "0.7500",
+     "fee_source": "onchain",
+     "median_size_usd": "60.3570769781207596008779578261327427107437211675",
+     "reference": {
+      "price": "5.7390329729743833695210247695885035650494094066619",
+      "source": "prior_trade",
+      "age_seconds": 1,
+      "trade_id": "solana_478668874_4bWGWEogTyh6whrPrZFMi1jtnKJhZoCMeq6X2zXrdxRZbAT5ExPphEWoDgSDsFVUhNhBXEJqCbKj92jfGBWbixf1_36_1796663981",
+      "tx_hash": "4bWGWEogTyh6whrPrZFMi1jtnKJhZoCMeq6X2zXrdxRZbAT5ExPphEWoDgSDsFVUhNhBXEJqCbKj92jfGBWbixf1",
+      "prior_fill": "5.6959902256770754942496170838165897883115388361119",
+      "prior_side": "sell"
+     },
+     "total_cost_pct": "1.1962193684013299593097540265504935737756786334414",
+     "status": "computed",
+     "fee_is_lower_bound": true,
+     "confidence_note": "medium at most: Meteora dynamic-fee pool, fee shown as 'at least' (SPEC 4.4)",
+     "impact": {
+      "fit_trades": 229,
+      "impact_source": "fit",
+      "median_slope": "0.000062602165811025479094999414442151936996619984799492",
+      "k": "0.000062602165811025479094999414442151936996619984799492",
+      "expected_impact_pct": "0.0075695152608994689502593410005871397810450027616206",
+      "unexplained_pct": "0.43864985314043049035949468554990643399463363067978",
+      "unexplained_usd": "0.53039167487604992898350388260429651828562985715850",
+      "recent_trades": 159,
+      "confidence": "medium",
+      "grade": "B"
+     }
+    }
+   ]
+  },
+  {
+   "id": "M3",
+   "label": "Meteora DAMM v2 EXEN/USDC, buy $18",
+   "tx_hash": "3B15jFnR6672DgpGbuP6XQ2eoa9QhxUaDbhKS73KFxR12LWbD2sLmC75LCtLdvBNsXApDeBWCjnWPJVWHLaxAmMT",
+   "legs": [
+    {
+     "trade_id": "solana_478666943_3B15jFnR6672DgpGbuP6XQ2eoa9QhxUaDbhKS73KFxR12LWbD2sLmC75LCtLdvBNsXApDeBWCjnWPJVWHLaxAmMT_9_1796663563",
+     "tx_hash": "3B15jFnR6672DgpGbuP6XQ2eoa9QhxUaDbhKS73KFxR12LWbD2sLmC75LCtLdvBNsXApDeBWCjnWPJVWHLaxAmMT",
+     "pool": "CzY4J5AJAHVmHtA1TGg44SfSzk1UEhnHCQWj3VKUjHT9",
+     "pool_name": "EXEN / USDC",
+     "side": "buy",
+     "block": 478666943,
+     "timestamp": 1796663560,
+     "size_usd": "17.8683912391301479231002743152437382817514141637478126066864847373384",
+     "fill_price": "8.7645102498634104187116414100440920890503965395397E-7",
+     "fee_pct": "1.00",
+     "fee_source": "onchain",
+     "median_size_usd": "7.9335962833894719020142892795636527971389925208565",
+     "reference": {
+      "price": "8.6454501118181158268707172375957666135656824673617E-7",
+      "source": "prior_trade",
+      "age_seconds": 0,
+      "trade_id": "solana_478666942_UYSHYh3XQUvXm8Wd6r7Bh3AwksCX8YhGbRJDmNuZvXGtUGpFtvC7ffMyZsM3qqfRhhznzH3rqNY5RTM4h8yuXL6_10_1796663563",
+      "tx_hash": "UYSHYh3XQUvXm8Wd6r7Bh3AwksCX8YhGbRJDmNuZvXGtUGpFtvC7ffMyZsM3qqfRhhznzH3rqNY5RTM4h8yuXL6",
+      "prior_fill": "8.5589956106999346686020100652198089474300256426881E-7",
+      "prior_side": "sell"
+     },
+     "total_cost_pct": "1.3771421557628600131785507392405205226826788818139",
      "status": "computed",
      "fee_is_lower_bound": false
     }

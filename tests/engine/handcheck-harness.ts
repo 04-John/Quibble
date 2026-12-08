@@ -11,6 +11,9 @@ import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
 import { confidence, recentTradeCount, type ConfidenceResult } from "@/engine/confidence";
 import { totalCostPct } from "@/engine/cost";
+import { legGrade, type Grade } from "@/engine/grade";
+import { expectedImpact, fitImpact, fitPoints, unexplained, type ImpactFit, type ImpactResult } from "@/engine/impact";
+import { decodePoolFee, programOf } from "@/data/onchain-fee";
 import { swapInputUsd, swapTotalCost } from "@/engine/swaps";
 import { poolFee, type OnchainFeeReading, type PoolFee } from "@/engine/fee";
 import { dec, type D } from "@/engine/decimal";
@@ -33,6 +36,19 @@ interface ExpectedLeg {
   reference?: { price: string; source: string; age_seconds: number } | null;
   total_cost_pct?: string | null;
   status: string;
+  /** Legs checked for impact (7 Dec 2026): the notebook's SPEC 4.4 to 4.7 values. */
+  impact?: {
+    fit_trades: number;
+    impact_source: "fit" | "constant_product" | "none";
+    k?: string;
+    median_slope?: string;
+    expected_impact_pct: string | null;
+    unexplained_pct: string | null;
+    unexplained_usd: string | null;
+    recent_trades: number;
+    confidence: "high" | "medium" | "low";
+    grade: string | null;
+  };
   /** The notebook's note on confidence, where it made one ("low", "medium at most: …"). */
   confidence_note?: string;
 }
@@ -40,7 +56,7 @@ interface ExpectedSwap {
   id: string;
   legs: ExpectedLeg[];
   /** Routed swaps only: the notebook's swap-level values (SPEC 4.7). */
-  swap?: { status: string; total_cost_usd: string; input_usd: string; swap_cost_pct: string };
+  swap?: { status: string; total_cost_usd: string; input_usd: string; swap_cost_pct: string; unexplained_usd?: string; unexplained_pct?: string; grade?: string | null };
 }
 
 interface RawTrade {
@@ -58,7 +74,7 @@ interface RawTrade {
   };
 }
 
-const spec = json(join(HC, "swaps.json")) as { pools: Record<string, { trades: string; sizes: string; record: string }>; swaps: { id: string; candles?: string }[] };
+const spec = json(join(HC, "swaps.json")) as { pools: Record<string, { trades: string; sizes?: string; window?: string; record: string }>; swaps: { id: string; candles?: string; legs: { pool: string; trade_id: string; impact?: boolean }[] }[] };
 const expected = (json(join(HC, "expected.json")) as { swaps: ExpectedSwap[] }).swaps;
 const blockOrders: Record<number, string[]> = Object.fromEntries(
   (json("tests/fixtures/onchain/block-order-handcheck.json") as { blocks: { slot: number; signatures: string[] }[] }).blocks.map((b) => [b.slot, b.signatures]),
@@ -72,10 +88,28 @@ for (const f of (json(join(HC, "swaps.json")) as { onchain_fee_files: string[] }
   for (const p of (json(join("tests/fixtures/onchain", f)) as { pools: OnchainFixture[] }).pools) onchain.set(p.pool, p);
 }
 
+/** Raw accounts of the tracked pools (7 Dec 2026): the fee source for the swaps added then, read with the data layer's reader. */
+interface TrackedAccount { address: string; owner: string; data_base64: string; config?: { data_base64: string } }
+const tracked = new Map(
+  (json("tests/fixtures/onchain/tracked-pool-accounts.json") as { accounts: TrackedAccount[] }).accounts.map((a) => [a.address, a] as const),
+);
+const b64 = (x: string) => Uint8Array.from(Buffer.from(x, "base64"));
+
+/** The pool's program, for the constant-product fallback (SPEC 4.4); null for pools outside the tracked list. */
+function poolProgram(pool: string): string | null {
+  const a = tracked.get(pool);
+  return a ? programOf(a.owner) : null;
+}
+
 /** On-chain fee reading for a hand-checked pool. Orca: a fee tier index seed (u16 @43) unlike the tick spacing (u16 @41) marks an adaptive-fee pool, whose fee_rate is only the base fee (SPEC 4.4). */
 function onchainReading(pool: string): OnchainFeeReading | null {
   const o = onchain.get(pool);
-  if (!o) return null;
+  if (!o) {
+    const a = tracked.get(pool);
+    if (!a) return null;
+    const r = decodePoolFee({ owner: a.owner, data: b64(a.data_base64), config: a.config ? b64(a.config.data_base64) : null });
+    return r.ok ? { feePct: r.feePct.toString(), isLowerBound: r.feeIsLowerBound, source: "onchain" } : null;
+  }
   let isLowerBound = false;
   if (o.program === "orca-whirlpool") {
     const b = Buffer.from(o.data_base64, "base64");
@@ -109,11 +143,40 @@ function trades(pool: string): EngineTrade[] {
   return tradeCache.get(pool)!;
 }
 
+type WindowRow = [number, number, "buy" | "sell", string, string, string];
+const windowCache = new Map<string, WindowRow[]>();
+/** The 6-hour window with amounts (impact fit, SPEC 4.4): [block, unix, kind, from_token_amount, to_token_amount, volume_in_usd]. */
+function windowRows(pool: string): WindowRow[] {
+  if (!windowCache.has(pool)) {
+    const doc = JSON.parse(gunzipSync(readFileSync(join(RAW, spec.pools[pool].window!))).toString("utf8")) as { rows: WindowRow[] };
+    windowCache.set(pool, doc.rows);
+  }
+  return windowCache.get(pool)!;
+}
+
+/** The window's trades for the engine. A buy gives quote for base; a sell gives base for quote. */
+function windowTrades(pool: string): EngineTrade[] {
+  return windowRows(pool).map(([block, timestamp, side, from, to, sizeUsd], i) => ({
+    id: `w${i}`,
+    txHash: `w${i}`,
+    block,
+    timestamp,
+    side,
+    baseAmount: side === "buy" ? to : from,
+    quoteAmount: side === "buy" ? from : to,
+    sizeUsd,
+  }));
+}
+
 const sizeCache = new Map<string, { block: number; timestamp: number; sizeUsd: string }[]>();
 function sizes(pool: string) {
   if (!sizeCache.has(pool)) {
-    const doc = JSON.parse(gunzipSync(readFileSync(join(RAW, spec.pools[pool].sizes))).toString("utf8")) as { rows: [number, number, string, string][] };
-    sizeCache.set(pool, doc.rows.map(([block, timestamp, , sizeUsd]) => ({ block, timestamp, sizeUsd })));
+    const file = spec.pools[pool].sizes;
+    if (!file) sizeCache.set(pool, windowRows(pool).map(([block, timestamp, , , , sizeUsd]) => ({ block, timestamp, sizeUsd })));
+    else {
+      const doc = JSON.parse(gunzipSync(readFileSync(join(RAW, file))).toString("utf8")) as { rows: [number, number, string, string][] };
+      sizeCache.set(pool, doc.rows.map(([block, timestamp, , sizeUsd]) => ({ block, timestamp, sizeUsd })));
+    }
   }
   return sizeCache.get(pool)!;
 }
@@ -143,6 +206,15 @@ export interface LegResult {
    * this bound is what can be checked against the notebook's notes.
    */
   confidenceBound: ConfidenceResult;
+  /** For legs checked for impact: SPEC 4.4 to 4.7 from the engine. */
+  impact: {
+    fitTrades: number;
+    fit: ImpactFit | null;
+    result: ImpactResult;
+    unexplained: { pct: D | null; usd: D | null };
+    confidence: ConfidenceResult;
+    grade: Grade | null;
+  } | null;
   txHash: string;
   /** Position inside the transaction, from the trade id (SPEC 13). */
   order: number;
@@ -174,8 +246,20 @@ export function runHandcheck(): LegResult[] {
       const r = reference;
       const totalCost = r.kind === "prior_trade" || r.kind === "prior_block_median" || r.kind === "second_candle" ? totalCostPct({ side: t.side, fill, reference: r.price }) : null;
       const recentTrades = recentTradeCount({ swap, trades: sizes(leg.pool) });
+      let impact: LegResult["impact"] = null;
+      if (swapSpec.legs[i].impact && fee.feePct !== null) {
+        const pts = fitPoints({ swap, feePct: fee.feePct, trades: windowTrades(leg.pool), medianSizeUsd: med });
+        const fit = fitImpact({ points: pts, feePct: fee.feePct });
+        const rec = json(join(RAW, spec.pools[leg.pool].record));
+        const reserveAt = Math.floor(Date.parse(rec._meta.fetched_at) / 1000);
+        const result = expectedImpact({ swap: { timestamp: t.timestamp, sizeUsd: t.sizeUsd }, fit, pool: { program: poolProgram(leg.pool), reserveUsd: rec.response.data.attributes.reserve_in_usd, reserveAt } });
+        const total = reference.kind === "prior_trade" || reference.kind === "prior_block_median" || reference.kind === "second_candle" ? totalCostPct({ side: t.side, fill: fillPrice(t), reference: reference.price }) : null;
+        const u = total ? unexplained({ totalCostPct: total, feePct: fee.feePct, impactPct: result.impactPct, sizeUsd: t.sizeUsd }) : { pct: null, usd: null };
+        const conf = confidence({ reference, fee, impact: result, recentTrades });
+        impact = { fitTrades: pts.filter((p) => p.sizeUsd.gt(0)).length, fit, result, unexplained: u, confidence: conf, grade: legGrade({ unexplainedPct: u.pct, confidence: conf.level }) };
+      }
       const confidenceBound = confidence({ reference, fee, impact: { source: "fit", confidenceCap: null }, recentTrades });
-      out.push({ id: sw.id + (sw.legs.length > 1 ? `.${i + 1}` : ""), pool: leg.pool_name, side: leg.side, expected: leg, fill, median: med, fee, reference, totalCost, recentTrades, confidenceBound, txHash: t.txHash, order: Number(t.id.split("_")[3]), sizeUsd: String(t.sizeUsd), ...mints.get(t.id)! });
+      out.push({ id: sw.id + (sw.legs.length > 1 ? `.${i + 1}` : ""), pool: leg.pool_name, side: leg.side, expected: leg, fill, median: med, fee, reference, totalCost, recentTrades, confidenceBound, impact, txHash: t.txHash, order: Number(t.id.split("_")[3]), sizeUsd: String(t.sizeUsd), ...mints.get(t.id)! });
     });
   }
   return out;

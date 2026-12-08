@@ -1,0 +1,145 @@
+{
+ "_meta": {
+  "requests": [
+   "/onchain/networks/solana/pools/BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y?include=base_token%2Cquote_token%2Cdex"
+  ],
+  "fetched_at": "2026-12-07T17:54:35.141Z",
+  "note": "Raw pool record. Real data, unedited."
+ },
+ "response": {
+  "data": {
+   "id": "solana_BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "60.291034547963471836462102290919925592868174246",
+    "base_token_price_native_currency": "1.0",
+    "quote_token_price_usd": "1.00312664671420067815718724673142060973361343917942864061544402",
+    "quote_token_price_native_currency": "0.0166159748855157",
+    "base_token_price_quote_token": "60.183047151",
+    "quote_token_price_base_token": "0.01661597489",
+    "address": "BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y",
+    "name": "SOL / USDC",
+    "pool_name": "SOL / USDC",
+    "pool_fee_percentage": null,
+    "pool_created_at": "2026-05-01T00:00:06Z",
+    "fdv_usd": "826744681.065273",
+    "market_cap_usd": "830617242.701301",
+    "price_change_percentage": {
+     "m5": "-0.31",
+     "m15": "0.373",
+     "m30": "-0.037",
+     "h1": "-0.206",
+     "h6": "-3.311",
+     "h24": "-2.553"
+    },
+    "transactions": {
+     "m5": {
+      "buys": 1,
+      "sells": 9,
+      "buyers": 1,
+      "sellers": 4,
+      "unique_traders": 4
+     },
+     "m15": {
+      "buys": 29,
+      "sells": 13,
+      "buyers": 10,
+      "sellers": 7,
+      "unique_traders": 14
+     },
+     "m30": {
+      "buys": 49,
+      "sells": 56,
+      "buyers": 21,
+      "sellers": 29,
+      "unique_traders": 37
+     },
+     "h1": {
+      "buys": 110,
+      "sells": 122,
+      "buyers": 41,
+      "sellers": 56,
+      "unique_traders": 74
+     },
+     "h6": {
+      "buys": 574,
+      "sells": 730,
+      "buyers": 90,
+      "sellers": 169,
+      "unique_traders": 193
+     },
+     "h24": {
+      "buys": 1832,
+      "sells": 2136,
+      "buyers": 226,
+      "sellers": 384,
+      "unique_traders": 488
+     }
+    },
+    "volume_usd": {
+     "m5": "11170.6377325554",
+     "m15": "58717.7558515657",
+     "m30": "112165.033753067",
+     "h1": "278988.572765498",
+     "h6": "2140203.913111",
+     "h24": "6238293.53205761"
+    },
+    "reserve_in_usd": "2160569.8411",
+    "locked_liquidity_percentage": null
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "meteora",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  "included": [
+   {
+    "id": "solana_So11111111111111111111111111111111111111112",
+    "type": "token",
+    "attributes": {
+     "address": "So11111111111111111111111111111111111111112",
+     "name": "Wrapped SOL",
+     "symbol": "SOL",
+     "decimals": 9,
+     "image_url": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989",
+     "coingecko_coin_id": "wrapped-solana"
+    }
+   },
+   {
+    "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "type": "token",
+    "attributes": {
+     "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+     "name": "USD Coin",
+     "symbol": "USDC",
+     "decimals": 6,
+     "image_url": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602",
+     "coingecko_coin_id": "usd-coin"
+    }
+   },
+   {
+    "id": "meteora",
+    "type": "dex",
+    "attributes": {
+     "name": "Meteora"
+    }
+   }
+  ]
+ }
+}

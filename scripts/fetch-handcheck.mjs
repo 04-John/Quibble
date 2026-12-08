@@ -6,6 +6,9 @@
 //                                               chosen swap in the pool (SPEC 4.2/4.4), kept as
 //                                               [block, unix, kind, volume_in_usd] rows, gzipped, because
 //                                               the raw pages for a busy pool run to tens of megabytes
+//   window  <pool> <fromUnix> <toUnix> <name>   as sizes, but each row keeps what the impact fit (SPEC 4.4)
+//                                               needs to cost the trade: [block, unix, kind, from_token_amount,
+//                                               to_token_amount, volume_in_usd], gzipped
 //   candles <pool> <swapUnix> <name>            the 1-second and 1-minute candles before the swap, raw
 //   wallet  <wallet> <fromUnix> <toUnix> <name> a wallet's trades in the window, all pages, raw
 //   pool    <pool> <name>                       the pool record (fee field, name, base and quote), raw
@@ -107,6 +110,26 @@ switch (step) {
     console.log(`saved tests/fixtures/handcheck/raw/${name}.json.gz: ${rows.length} trades, ${pages.length} pages (${calls} calls so far)`);
     break;
   }
+  case "window": {
+    const [pool, from, to, name] = args;
+    const pages = await allPages(`${N}/pools/${pool}/trades/range`, { from, to });
+    const rows = pages.flatMap((p) => p.body.data).map((t) => {
+      const a = t.attributes;
+      return [a.block_number, Math.floor(Date.parse(a.block_timestamp) / 1000), a.kind, a.from_token_amount, a.to_token_amount, a.volume_in_usd];
+    });
+    const doc = {
+      _meta: {
+        ...meta(pages.map((p) => p.request), "Trades from trades/range, reduced to [block_number, unix, kind, from_token_amount, to_token_amount, volume_in_usd] in the order returned. Values copied unedited from the raw pages; the full pages are not kept because of their size."),
+        pool,
+        window: [Number(from), Number(to)],
+      },
+      rows,
+    };
+    const text = write(name, JSON.stringify(doc));
+    writeFileSync(join(OUT, `${name}.json.gz`), gzipSync(text));
+    console.log(`saved tests/fixtures/handcheck/raw/${name}.json.gz: ${rows.length} trades, ${pages.length} pages (${calls} calls so far)`);
+    break;
+  }
   case "candles": {
     const [pool, swap, name] = args;
     const T = Number(swap);
@@ -131,7 +154,7 @@ switch (step) {
     break;
   }
   default:
-    console.error("steps: trades sizes candles wallet pool");
+    console.error("steps: trades sizes window candles wallet pool");
     process.exit(1);
 }
 console.log(`calls used: ${calls}`);

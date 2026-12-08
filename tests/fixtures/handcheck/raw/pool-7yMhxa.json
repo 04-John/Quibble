@@ -1,0 +1,145 @@
+{
+ "_meta": {
+  "requests": [
+   "/onchain/networks/solana/pools/7yMhxapzceFUo24KNgP77mGj1crdAv8ayYfqGvB5skZf?include=base_token%2Cquote_token%2Cdex"
+  ],
+  "fetched_at": "2026-12-07T17:48:58.203Z",
+  "note": "Raw pool record. Real data, unedited."
+ },
+ "response": {
+  "data": {
+   "id": "solana_7yMhxapzceFUo24KNgP77mGj1crdAv8ayYfqGvB5skZf",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "0.00236083550859717395664930401856",
+    "base_token_price_native_currency": "0.0000390835535024654",
+    "quote_token_price_usd": "60.3862830818855",
+    "quote_token_price_native_currency": "1.0",
+    "base_token_price_quote_token": "0.0000390835535",
+    "quote_token_price_base_token": "25586.2098091188",
+    "address": "7yMhxapzceFUo24KNgP77mGj1crdAv8ayYfqGvB5skZf",
+    "name": "TSUKI / SOL",
+    "pool_name": "TSUKI / SOL",
+    "pool_fee_percentage": null,
+    "pool_created_at": "2024-05-11T17:41:21Z",
+    "fdv_usd": "2226560.75084392",
+    "market_cap_usd": "2226560.75084392",
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0",
+     "h1": "-0.059",
+     "h6": "-1.107",
+     "h24": "1.22"
+    },
+    "transactions": {
+     "m5": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "m15": {
+      "buys": 1,
+      "sells": 0,
+      "buyers": 1,
+      "sellers": 0,
+      "unique_traders": 1
+     },
+     "m30": {
+      "buys": 1,
+      "sells": 0,
+      "buyers": 1,
+      "sellers": 0,
+      "unique_traders": 1
+     },
+     "h1": {
+      "buys": 3,
+      "sells": 0,
+      "buyers": 2,
+      "sellers": 0,
+      "unique_traders": 2
+     },
+     "h6": {
+      "buys": 11,
+      "sells": 15,
+      "buyers": 8,
+      "sellers": 12,
+      "unique_traders": 20
+     },
+     "h24": {
+      "buys": 61,
+      "sells": 46,
+      "buyers": 40,
+      "sellers": 32,
+      "unique_traders": 67
+     }
+    },
+    "volume_usd": {
+     "m5": "0.0",
+     "m15": "23.83815772",
+     "m30": "23.83815772",
+     "h1": "56.7509325154",
+     "h6": "2870.0785519041",
+     "h24": "8107.1135709391"
+    },
+    "reserve_in_usd": "194181.2319",
+    "locked_liquidity_percentage": "99.8799999999996"
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_463SK47VkB7uE7XenTHKiVcMtxRsfNE2X4Q9wByaURVA",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "raydium",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  "included": [
+   {
+    "id": "solana_463SK47VkB7uE7XenTHKiVcMtxRsfNE2X4Q9wByaURVA",
+    "type": "token",
+    "attributes": {
+     "address": "463SK47VkB7uE7XenTHKiVcMtxRsfNE2X4Q9wByaURVA",
+     "name": "Tsuki",
+     "symbol": "TSUKI",
+     "decimals": 9,
+     "image_url": "https://coin-images.coingecko.com/coins/images/38556/large/IMG_6043.jpeg?1717999602",
+     "coingecko_coin_id": "tsuki"
+    }
+   },
+   {
+    "id": "solana_So11111111111111111111111111111111111111112",
+    "type": "token",
+    "attributes": {
+     "address": "So11111111111111111111111111111111111111112",
+     "name": "Wrapped SOL",
+     "symbol": "SOL",
+     "decimals": 9,
+     "image_url": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989",
+     "coingecko_coin_id": "wrapped-solana"
+    }
+   },
+   {
+    "id": "raydium",
+    "type": "dex",
+    "attributes": {
+     "name": "Raydium"
+    }
+   }
+  ]
+ }
+}
