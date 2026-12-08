@@ -16,7 +16,7 @@ export type DecimalInput = string | number | Decimal | D;
  */
 export function dec(x: DecimalInput): D {
   if (x instanceof D) return x;
-  return new D(typeof x === "object" ? x.toString() : x);
+  return new D(typeof x === "object" ? String(x) : x);
 }
 
 /** Median of a list; the mean of the two middle values when the count is even. Null when empty. */

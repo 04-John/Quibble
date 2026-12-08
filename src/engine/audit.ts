@@ -108,8 +108,9 @@ export function auditLeg(a: AuditLegInput): { kind: "need"; need: LegNeed } | { 
   }
 
   const fill = fillPrice(t);
-  const judgedReference = reference.kind === "prior_trade" || reference.kind === "prior_block_median" || reference.kind === "second_candle";
-  const total = judgedReference ? totalCostPct({ side: t.side, fill, reference: reference.price }) : null;
+  // A minute-candle reference is a rough estimate only, and "no recent price" has none: no total cost.
+  const ref = reference;
+  const total = ref.kind === "prior_trade" || ref.kind === "prior_block_median" || ref.kind === "second_candle" ? totalCostPct({ side: t.side, fill, reference: ref.price }) : null;
 
   // The fit's trades and the peers are costed in one pass: a stored trade's cost depends only
   // on the pool's trades, the fee and the median, so sharing it changes no figure.

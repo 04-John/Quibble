@@ -88,7 +88,7 @@ describe("auditLeg on the hand-checked impact legs", () => {
       const shared = peerRank({ swap: peerSwap, trades: a.poolTrades, feePct, medianSizeUsd: med, costs });
       expect([shared.count, shared.rank?.toString() ?? null, shared.windowMinutes]).toEqual([alone.count, alone.rank?.toString() ?? null, alone.windowMinutes]);
     }
-  });
+  }, 60_000); // real pool data, costed three times over: under 2 s here, can pass 5 s on a busy machine
 
   it("returns what it still needs instead of guessing", () => {
     const a1 = cases.find((c) => c.id === "A1")!.input;
