@@ -55,6 +55,8 @@ export const pools = pgTable("pools", {
   feeSource: feeSourceEnum("fee_source").notNull().default("unknown"),
   feeIsLowerBound: boolean("fee_is_lower_bound").notNull().default(false),
   reserveUsd: numeric("reserve_usd"),
+  /** The pool account's program, read on chain: orca-whirlpool, raydium-clmm, raydium-amm-v4, raydium-cpmm, meteora-dlmm, meteora-damm-v2. Null until read. */
+  program: text("program"),
   tracked: boolean("tracked").notNull().default(false),
   /** Activity tier from the tracked list (1 = busiest); null when not tracked. */
   tier: smallint("tier"),
