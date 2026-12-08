@@ -115,6 +115,8 @@ Order matters: finish each phase before starting the next.
 
 ## Phase 7: interface, mobile (screens M1 to M13)
 
+> Owner, 8 Dec 2026: no phase is cut. Each mobile screen is built together with its desktop screen in Phase 6, responsive from the start (lane B, `docs/LANES.md`); every item below is still required.
+
 - [ ] M1 Home
 - [ ] M2 Connect wallet sheet
 - [ ] M3 Audit in progress
@@ -144,6 +146,8 @@ Order matters: finish each phase before starting the next.
 - [ ] No placeholder such as `[X.XX]` or "Illustrative" left on the live site
 
 ## Phase 9: stretch, only if everything above is stable
+
+> Owner, 8 Dec 2026: all five are built, in this order: Jupiter hand-off, sandwich flag, CSV export, best-pool comparison, Blink. Each sits behind its flag in `src/config/features.ts`; on 13 Dec any that is not fully working and tested stays off.
 
 In this order. Skip any that cannot be finished cleanly.
 

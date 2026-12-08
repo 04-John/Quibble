@@ -1,0 +1,205 @@
+// The API contract (SPEC 7.4, 7.5): one Zod schema per response, shared by the route
+// handlers (lane A) and the pages (lane B). Routes parse what they return with these
+// schemas; pages import the inferred types. Change a shape here first, in its own commit,
+// and merge it to main before either lane depends on it.
+//
+// Figures are JSON numbers at this edge only: the engine works in decimal.js and converts
+// when it builds a response. Percentages are in percent units (1.28 means 1.28%), times are
+// UNIX seconds, money is USD unless a field says SOL. A null is intentional: the engine
+// could not judge that figure, and the page shows "Not judged" with the reason.
+import { z } from "zod";
+
+const pct = z.number();
+const usd = z.number();
+const unix = z.number().int();
+
+export const Side = z.enum(["buy", "sell"]);
+export const ConfidenceLevel = z.enum(["high", "medium", "low"]);
+export const Grade = z.enum(["A", "B", "C", "D", "F"]);
+export const FeeSource = z.enum(["pool", "name", "onchain", "program-fixed", "default", "unknown"]);
+export const ImpactSource = z.enum(["fit", "constant_product", "none"]);
+export const ReferenceSource = z.enum(["prior_trade", "prior_block_median", "second_candle", "minute_candle"]);
+
+/** Why a leg is not high confidence (SPEC 4.6); the page turns each into a sentence. */
+export const ConfidenceReason = z.enum([
+  "reference_over_15s",
+  "block_order_failed",
+  "second_candle",
+  "minute_candle",
+  "candle_fee_over_030",
+  "no_recent_price",
+  "fee_lower_bound",
+  "fee_estimated",
+  "fee_unknown",
+  "impact_fallback",
+  "no_impact",
+  "thin_recent_trading",
+]);
+
+/** SPEC 7.5. `reference` is null when no recent price exists (the leg is then low and "Not judged"). */
+export const AuditedLeg = z.object({
+  txHash: z.string(),
+  /** Position inside the transaction (fourth segment of the trade id, SPEC 13). */
+  order: z.number().int(),
+  blockNumber: z.number().int(),
+  timestamp: unix,
+  poolAddress: z.string(),
+  poolName: z.string().nullable(),
+  dex: z.string(),
+  side: Side,
+  baseMint: z.string(),
+  quoteMint: z.string(),
+  baseSymbol: z.string().nullable(),
+  quoteSymbol: z.string().nullable(),
+  sizeUsd: usd,
+  fillPrice: z.number(),
+  reference: z
+    .object({
+      price: z.number(),
+      source: ReferenceSource,
+      spreadPct: pct.optional(),
+      uncertaintyPct: pct.optional(),
+      ageSeconds: z.number(),
+      txHash: z.string().optional(),
+    })
+    .nullable(),
+  totalCostPct: pct.nullable(),
+  feePct: pct.nullable(),
+  feeSource: FeeSource,
+  feeIsLowerBound: z.boolean(),
+  expectedImpactPct: pct.nullable(),
+  impactSource: ImpactSource,
+  unexplainedPct: pct.nullable(),
+  unexplainedUsd: usd.nullable(),
+  peers: z.object({ count: z.number().int(), rank: pct.nullable(), windowMinutes: z.number().int() }),
+  confidence: ConfidenceLevel,
+  confidenceReasons: z.array(ConfidenceReason),
+  grade: Grade.nullable(),
+  /** SPEC 4.8; `probable` stays false while the sandwich feature is off. */
+  sandwich: z.object({ probable: z.boolean(), frontTx: z.string().optional(), backTx: z.string().optional() }),
+}).superRefine((leg, ctx) => {
+  // Hard rule 3: a leg the engine cannot judge never carries a guessed figure.
+  if (leg.confidence === "low" && (leg.unexplainedPct !== null || leg.unexplainedUsd !== null || leg.grade !== null)) {
+    ctx.addIssue({ code: "custom", message: "a low-confidence leg carries no unexplained cost and no grade" });
+  }
+  if (leg.confidence !== "low" && leg.grade === null) {
+    ctx.addIssue({ code: "custom", message: "a judged leg (medium or high) carries a grade" });
+  }
+  if (leg.reference === null && leg.totalCostPct !== null) {
+    ctx.addIssue({ code: "custom", message: "no reference, so no total cost" });
+  }
+});
+
+/** One transaction (SPEC 4.7, decided 4 and 7 Dec 2026): legs grouped, graded on summed unexplained USD ÷ input. */
+export const AuditedSwap = z.object({
+  txHash: z.string(),
+  timestamp: unix,
+  legCount: z.number().int(),
+  inputUsd: usd.nullable(),
+  status: z.enum(["graded", "partly_judged", "no_input"]),
+  totalCostUsd: usd.nullable(),
+  totalCostPct: pct.nullable(),
+  unexplainedUsd: usd.nullable(),
+  unexplainedPct: pct.nullable(),
+  grade: Grade.nullable(),
+});
+
+/** The summary strip (SPEC 3, counting decided 7 Dec 2026). */
+export const AuditSummary = z.object({
+  /** Σ unexplained USD over judged legs (medium or high). */
+  totalUnexplainedUsd: usd.nullable(),
+  /** Median unexplained % over judged legs. */
+  medianUnexplainedPct: pct.nullable(),
+  /** Wallet peer rank (SPEC 4.5): share of comparable trades that executed better. */
+  peerRank: pct.nullable(),
+  judgedLegs: z.number().int(),
+  totalLegs: z.number().int(),
+  /** Transactions whose every leg is high, out of all transactions found. */
+  coverage: z.object({ highTransactions: z.number().int(), transactions: z.number().int() }),
+});
+
+/** The DEX chart: median unexplained % of judged legs per DEX. */
+export const DexBreakdownRow = z.object({ dex: z.string(), medianUnexplainedPct: pct.nullable(), judgedLegs: z.number().int() });
+
+export const AuditResponse = z.object({
+  wallet: z.string(),
+  window: z.object({ start: unix, end: unix }),
+  createdAt: unix,
+  /** True when served from a saved audit (SPEC 7.7, 10 minutes) or the saved-audits-only mode. */
+  fromSaved: z.boolean(),
+  summary: AuditSummary,
+  dex: z.array(DexBreakdownRow),
+  swaps: z.array(AuditedSwap),
+  legs: z.array(AuditedLeg),
+  notices: z.object({
+    /** Legs whose data could not be fetched (SPEC 8 "Some legs failed"). */
+    legsFailed: z.number().int(),
+    /** Set when the 100-leg cap cut the audit: how many legs were found in all. */
+    cappedAt: z.number().int().nullable(),
+    legsFound: z.number().int(),
+  }),
+});
+
+/** GET /api/index (SPEC 4.9, decided 7 Dec 2026): per UTC day and group. */
+export const IndexGroupType = z.enum(["all", "dex", "tier", "size"]);
+export const IndexRow = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  groupType: IndexGroupType,
+  groupValue: z.string(),
+  medianUnexplainedPct: pct.nullable(),
+  tradeCount: z.number().int(),
+});
+export const IndexResponse = z.object({
+  range: z.object({ from: z.string(), to: z.string() }),
+  rows: z.array(IndexRow),
+});
+
+/** GET /api/pretrade (SPEC 4.9). */
+export const PretradePool = z.object({
+  poolAddress: z.string(),
+  poolName: z.string().nullable(),
+  dex: z.string(),
+  feePct: pct.nullable(),
+  feeIsLowerBound: z.boolean(),
+  expectedImpactPct: pct.nullable(),
+  impactSource: ImpactSource,
+  /** Middle half (25th to 75th percentile) of the unexplained cost similar-sized trades paid. */
+  typicalUnexplained: z.object({ p25: pct, p75: pct }).nullable(),
+  tradeCount: z.number().int(),
+});
+export const PretradeResponse = z.object({
+  mint: z.string(),
+  sizeUsd: usd,
+  side: Side,
+  asOf: unix,
+  pools: z.array(PretradePool),
+});
+
+/** GET /api/swap-fees (SPEC 4.10, decided 7 Dec 2026): shown apart from the cost split. */
+export const SwapFeesResponse = z.object({
+  txHash: z.string(),
+  priorityFeeSol: z.number(),
+  tipSol: z.number(),
+  priorityFeeUsd: usd.nullable(),
+  tipUsd: usd.nullable(),
+});
+
+/** Every route's error body (SPEC 7.4): a plain message, never a stack trace. */
+export const ApiError = z.object({
+  error: z.enum(["invalid_input", "not_found", "rate_limited", "upstream_unavailable", "internal"]),
+  message: z.string(),
+  /** Seconds until a rate-limited caller may retry. */
+  retryAfter: z.number().int().optional(),
+});
+
+export type AuditedLeg = z.infer<typeof AuditedLeg>;
+export type AuditedSwap = z.infer<typeof AuditedSwap>;
+export type AuditSummary = z.infer<typeof AuditSummary>;
+export type DexBreakdownRow = z.infer<typeof DexBreakdownRow>;
+export type AuditResponse = z.infer<typeof AuditResponse>;
+export type IndexRow = z.infer<typeof IndexRow>;
+export type IndexResponse = z.infer<typeof IndexResponse>;
+export type PretradePool = z.infer<typeof PretradePool>;
+export type PretradeResponse = z.infer<typeof PretradeResponse>;
+export type SwapFeesResponse = z.infer<typeof SwapFeesResponse>;
+export type ApiError = z.infer<typeof ApiError>;

@@ -1,0 +1,54 @@
+# Two lanes, 8 to 15 Dec 2026
+
+Decided by the owner on 8 Dec 2026: no phase is cut. Two Claude Code sessions work in parallel, each in its own git worktree on its own branch, and both merge to `main` once a day, only with every check passing. Every Phase 9 extra is built behind a flag in `src/config/features.ts`; on 13 Dec any extra that is not fully working and tested stays off, so nothing half-built is visible at submission.
+
+| | Lane A: engine, API, validation | Lane B: interface |
+| --- | --- | --- |
+| Folder | `~/quibble-api` | `~/quibble-ui` |
+| Branch | `lane-a` | `lane-b` |
+| Phases | 3 close-out, 4, 5, the hourly and daily jobs, the API side of 9 | 6 and 7 together (each desktop screen and its mobile version built at once, responsive from the start), the interface side of 9 |
+| Owns | `src/engine/`, `src/data/`, `src/app/api/`, `scripts/`, `tests/engine/`, `tests/data/`, `tests/fixtures/` (except `ui/`), `notebooks/`, `.github/`, `docs/SPEC.md` | `src/app/` pages and layout (not `api/`), `src/components/`, `src/app/globals.css`, `public/`, `tests/ui/` |
+| Shared, change with care | `src/types/api.ts` (the contract): lane A changes it, in its own commit, merged to `main` before anything depends on it | `package.json` and `package-lock.json`: lane B adds the interface libraries (Recharts, wallet adapter, motion). Lane A adds none without saying so in its commit |
+
+`~/quibble` stays on `main`. It is where the daily merge happens and where the local collector cron runs from (`scripts/collect-cron.sh`).
+
+`docs/BUILD_CHECKLIST.md` is shared: each lane ticks only its own items, and a merge keeps both lanes' ticks.
+
+## The contract between the lanes
+
+- **Shapes.** `src/types/api.ts` holds a Zod schema for every API response (SPEC 7.4, 7.5). Lane A's routes parse their output with them; lane B's pages import the inferred types. A low-confidence leg cannot carry an unexplained cost or a grade: the schema rejects it (hard rule 3).
+- **Fixtures.** Lane B builds against real responses saved by lane A under `tests/fixtures/api/`, made by running the real engine on real wallets from the collected data. Lane B never writes a figure into a fixture or a component by hand (hard rule 2). Until a fixture lands, lane B builds the parts that need no data: theme, fonts, logo, shared parts, motion, skeletons, empty and error states.
+- **Figures in the drawn screens** (`design/screens/`) are illustrative and must never reach the site.
+
+## Checks and merging
+
+- Before every commit, in the lane's own folder: `npm run lint` (ESLint and type check) and `npm test`. Commit only when both pass. Commit small and often; push the lane branch after each commit. The pre-commit and pre-push hooks run gitleaks; never skip them (`--no-verify`) without asking the owner first.
+- CI (`.github/workflows/ci.yml`) runs on every push to every branch.
+- **Daily merge**, done from lane A's session at the end of each day: in `~/quibble`, merge `lane-a`, run lint and tests, push; then merge `lane-b`, run lint and tests, push. A failing check stops the merge, and that lane fixes it on its branch. Each lane then merges `main` back into its branch before carrying on.
+
+## Plan
+
+| Day | Lane A | Lane B |
+| --- | --- | --- |
+| Mon 8 | API contract and flags (done). `src/engine/audit.ts`, tests first; engine-purity test; unit tests in CI confirmed. Hourly pool-fit job in the collector. First real audit fixtures for lane B. | Port `design/ui.css` into the Tailwind theme and one global stylesheet; fonts; logo everywhere; shared parts (top bar, side menu, mobile tab bar, footer with attribution, hero card, cost bar, chips, grades, confidence marker, table rows, dialog, sheet, toast); two-bar loader; the swap transition on route change. |
+| Tue 9 | `GET /api/audit` (saved audits for 10 minutes, typed errors, 100-leg cap, per-IP rate limit, saved-audits-only mode). Daily index job, its backfill as a manual GitHub workflow. `GET /api/index`, `GET /api/pretrade`. Fixtures for both. | Home 01, 02 with M1; connect wallet 03 with M2 (public key only); audit in progress 04 with M3; wallet report 05 with M4 and M5, and skeletons 20, M14, M15. |
+| Wed 10 | `GET /api/swap-fees` (priority fee and Jito tip, from the `park/network-fees` branch). Phase 5: property-checks script and report, 200-leg cross-check, fee-convention rerun, confidence shares. First deploy to the host. | Swap evidence 06 with M6 and skeleton 21, including priority fee and tip shown apart from the cost split; share dialog 08 and card 09 with M7; states 16 to 19 with their mobile versions. |
+| Thu 11 | Phase 9 API side, in the owner's order and behind flags: Jupiter hand-off support, sandwich flag (SPEC 4.8), CSV export data, best-pool comparison, Blink route (`/api/actions/report`). Grade cut-off study for the owner's decision. Sample-wallet candidates. | Index 10 with M8 and skeleton 22; pre-trade check 11 and 12 with M9, M10 and skeleton 23. Jupiter hand-off 13 and M11 behind its flag; CSV export button behind its flag. |
+| Fri 12 | Published validation (10.5); three sample wallets saved; index headline figures; production checks (Phase 8). | Method 14 with M12; validation 15 and its mobile version, filled from lane A's Phase 5 output; plain-language findings from fixed templates; sandwich evidence 07, best-pool and Blink or share image behind their flags; motion and reduced-motion; phone-width pass. |
+| Sat 13 | **Freeze.** Each flag on only if its feature works and its tests pass. README (setup, "How CoinGecko API is used", "How Solana is used"), screenshots, fresh-clone test, attribution and placeholder sweep. | Same freeze; screenshots; every route checked for a skeleton and no blank screen. |
+| Sun 14 | Video (3 minutes or less), submit on the Trading track, open live link, repo and video in a private window. | |
+| Mon 15 | Spare day. Deadline 23:59 UTC. | |
+
+## Starting lane B (the second session)
+
+Lane B is a separate Claude Code session in its own terminal. In a WSL terminal:
+
+```bash
+cd ~/quibble-ui
+export PATH=/home/john/.nvm/versions/node/v20.20.0/bin:$PATH
+claude
+```
+
+Then paste this as the first message:
+
+> You are lane B of quibble. Read `CLAUDE.md`, `docs/LANES.md`, `DESIGN.md` and the Phase 6 and 7 items in `docs/BUILD_CHECKLIST.md`, then start with lane B's row for today. You work only in `~/quibble-ui` on branch `lane-b`, and only in the folders lane B owns. Build each desktop screen and its mobile version together, responsive from the start. Use the shapes in `src/types/api.ts` and only the real fixtures lane A saves under `tests/fixtures/api/`; never write a figure by hand. Before every commit run `npm run lint` and `npm test`, commit only if both pass, push `lane-b` after each commit, and never skip the git hooks. Every Phase 9 extra goes behind its flag in `src/config/features.ts`. Tick a checklist item only when it fully works. If the spec or the design is silent or ambiguous, stop and ask me.
