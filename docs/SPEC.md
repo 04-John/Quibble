@@ -66,11 +66,13 @@ The user is an active Solana trader who swaps long-tail tokens and wants to know
 | Plain-language findings | "What is the short version?" | Core |
 | Execution index | "Which tokens and DEXes are expensive to trade?" | Core |
 | Pre-trade check | "What will this trade cost me now?" | Core |
-| Trade hand-off to Jupiter | "Take me to the cheapest pool for this trade." | Stretch, first |
-| Probable sandwich flag | "Was I front-run?" | Stretch |
-| Best-pool comparison | "Would another pool have been cheaper?" | Stretch |
-| Shareable report card (Blink) | "Show others my result." | Stretch |
-| CSV export | "Give me the raw audit." | Stretch |
+| Trade hand-off to Jupiter | "Take me to the cheapest pool for this trade." | Extra 1, behind a flag |
+| Probable sandwich flag | "Was I front-run?" | Extra 2, behind a flag |
+| CSV export | "Give me the raw audit." | Extra 3, behind a flag |
+| Best-pool comparison | "Would another pool have been cheaper?" | Extra 4, behind a flag |
+| Shareable report card (Blink) | "Show others my result." | Extra 5, behind a flag |
+
+**Extras (owner, 8 Dec 2026).** No feature is cut. All five extras are built, in the order above, each behind its own flag in `src/config/features.ts` (off by default). On 13 Dec (freeze) a flag is turned on only if its feature works end to end and its tests pass; any other stays off, so nothing half-built is visible at submission. Where this document says "stretch" it means one of these flagged extras.
 
 ### Screens
 
@@ -297,7 +299,7 @@ Both reuse the pieces above; neither needs new maths.
 - A prior trade's price is an approximation of the pool's mid price, not the mid price itself.
 - The fitted impact line assumes cost grows in proportion to size, which is a simplification for concentrated-liquidity pools.
 - A routed swap is judged leg by leg. The audit does not judge whether the route itself was the best one, except through the best-pool comparison.
-- Priority fees and tips are reported separately and are not part of the unexplained cost. They are not fetched during the audit. When a user opens a swap's evidence page, one Solana RPC call fetches that transaction's priority fee and tip, shown on their own. The Method page states that network fees are outside the unexplained cost. **Definitions (decided 7 Dec 2026):** priority fee = `meta.fee` − 5,000 lamports × the number of signatures; tip = SOL sent in the transaction to Jito's eight published tip accounts. Both are shown in SOL and in USD, apart from the cost split.
+- Priority fees and tips are reported separately and are not part of the unexplained cost. They are not fetched during the audit. When a user opens a swap's evidence page, one Solana RPC call fetches that transaction's priority fee and tip, shown on their own. The Method page states that network fees are outside the unexplained cost. **Definitions (decided 7 Dec 2026):** priority fee = `meta.fee` − 5,000 lamports × the number of signatures; tip = SOL sent in the transaction to Jito's eight published tip accounts. Both are shown in SOL and in USD, apart from the cost split. **Built in Phase 6 with the swap evidence page (owner, 8 Dec 2026)**, starting from the `park/network-fees` branch; the route is `GET /api/swap-fees`.
 
 ## 5. Data sources and endpoints
 
@@ -740,13 +742,21 @@ The plan puts the maths first, the interface second and the extras last, and it 
 | --- | --- |
 | 2 to 3 | Verify data, start collector |
 | 4 to 7 | Cost engine and tests |
-| 8 to 10 | Interface and live site |
-| 11 to 12 | Stretch and index study |
-| 13 | Freeze and README |
+| 8 to 12 | Two lanes in parallel: API, jobs and validation (lane A); interface, desktop and mobile together (lane B); then the five flagged extras |
+| 13 | Freeze, flags set, README |
 | 14 | Video and submit |
-| 15 | Deadline |
+| 15 | Spare day; deadline 23:59 UTC |
 
 The first two days decide whether the method works. Nothing after them should start until the hand-checked swaps pass.
+
+**Owner's decisions, 8 Dec 2026.**
+
+- **No phase is cut.** Everything in `docs/BUILD_CHECKLIST.md` is built; nothing half-built may be visible at submission.
+- **Desktop and mobile together.** Each desktop screen is built with its mobile version in Phase 6, responsive from the start. Mobile screens M1 to M15 and the mobile versions of the undrawn states are still required.
+- **Extras behind flags**, in the order Jupiter hand-off, probable sandwich flag, CSV export, best-pool comparison, Blink (section 3). On 13 Dec any that is not fully working and tested stays off.
+- **Priority fee and Jito tip** are built in Phase 6 with the swap evidence page, from the `park/network-fees` branch (section 4.10).
+- **Two lanes** in git worktrees on separate branches: lane A (`lane-a`, `~/quibble-api`) closes Phase 3 (`audit.ts`, the engine-import test, unit tests confirmed in CI, the hourly pool-fit job) and does Phase 4 (API) and Phase 5 (validation); lane B (`lane-b`, `~/quibble-ui`) does Phases 6 and 7 against the response shapes in section 7.5 (`src/types/api.ts`), using lane A's real saved responses until its routes land. Both merge to `main` once a day, only with every check passing. The day-by-day plan, file ownership and merge rules are in `docs/LANES.md`.
+- **Collector trigger.** cron-job.org starts the `collect` workflow every 15 minutes through GitHub's `workflow_dispatch` API, with a fine-grained token the owner creates and keeps (this repository only, Actions read and write, expiring 31 Dec 2026). Steps in `docs/COLLECTOR.md`.
 
 ### 2 to 3 Dec: verify data and start the collector
 
@@ -767,38 +777,22 @@ The first two days decide whether the method works. Nothing after them should st
 - [ ] Property checks run on the collected data (section 10.2)
 - [ ] Unit tests running in GitHub Actions
 
-### 8 to 10 Dec: interface and live site
+### 8 to 15 Dec: two lanes, freeze, submit
 
-- [ ] Home, wallet report and expanded swap row
-- [ ] Index page and daily index job
-- [ ] Token page with the pre-trade check
-- [ ] Wallet connect
-- [ ] Deployed to the live URL, with rate limiting and the health route
+The day-by-day plan for both lanes is in `docs/LANES.md` (rewritten 8 Dec 2026 to fit every phase). In short:
 
-### 11 to 12 Dec: stretch and the index study
+- **8 Dec.** Lane A: `audit.ts`, engine-import test, unit tests in CI, hourly pool-fit job, first real audit responses saved for lane B. Lane B: theme, fonts, logo, shared parts, loader, the swap transition.
+- **9 Dec.** Lane A: `/api/audit` with caching, typed errors, the 100-leg cap and rate limit; daily index job and backfill; `/api/index`, `/api/pretrade`. Lane B: home, connect wallet, audit in progress, wallet report and their mobile versions and skeletons.
+- **10 Dec.** Lane A: `/api/swap-fees`; Phase 5 property checks and validation; first deploy. Lane B: swap evidence with priority fee and tip, share dialog and card, states 16 to 19, all with mobile versions.
+- **11 Dec.** Lane A: API side of the five extras, in order, behind flags; grade cut-off study for the owner; sample-wallet candidates. Lane B: index, pre-trade check, Jupiter hand-off and CSV button behind flags, with mobile versions.
+- **12 Dec.** Lane A: published validation (10.5), three sample wallets saved, index headline figures, production checks. Lane B: method and validation pages, plain-language findings, sandwich evidence, best-pool and Blink behind flags, motion, phone-width pass.
+- **13 Dec: freeze.** No new features. Each flag on only if its feature works and its tests pass. README with setup, the two required sections and screenshots; fresh-clone test; attribution and placeholder sweep; every route checked for a skeleton.
+- **14 Dec.** Record the 3-minute video, submit on Superteam Earn, open the live link, repo and video in a private window to confirm all three are public.
+- **15 Dec.** Spare day. Deadline 23:59 UTC.
 
-- [ ] Compute the headline index findings, reset the grade cut-offs from real data, and write the templates for the plain-language findings
-- [ ] Pick and save the three sample wallets
-- [ ] Probable sandwich flag, only if the core is stable
-- [ ] Trade hand-off to Jupiter from the pre-trade check, then the Blink or a share image if time remains
-- [ ] Method page with the validation results
+### If behind
 
-### 13 Dec: freeze
-
-- [ ] No new features from this day
-- [ ] README with setup, the two required sections and screenshots
-- [ ] Fresh-clone test: follow the README on a clean machine
-- [ ] Attribution checked on every screen
-
-### 14 Dec: video and submit
-
-- [ ] Record the 3-minute video
-- [ ] Submit on Superteam Earn
-- [ ] Open the live link, repo and video in a private window to confirm all three are public
-
-### What to cut if behind
-
-Cut in this order: Blink, sandwich flag, best-pool comparison, CSV export, trade hand-off, token page charts. Never cut the hand-checked tests, the confidence flags or the Method page.
+Nothing is cut (owner, 8 Dec 2026). An extra that is not fully working and tested on 13 Dec stays behind its flag, switched off. The hand-checked tests, the confidence flags and the Method page are never dropped.
 
 ## 13. Risks and open questions
 
