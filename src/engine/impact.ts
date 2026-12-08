@@ -23,6 +23,12 @@ export interface FitPoint {
   costPct: D;
 }
 
+/** SPEC 4.4 fit window (edges as in 4.2): blocks before the swap's, timestamp at or after T − 21600. */
+export function fitWindow(swap: { block: number; timestamp: number }): (t: EngineTrade) => boolean {
+  const from = swap.timestamp - WINDOW_SECONDS;
+  return (t) => t.block < swap.block && t.timestamp >= from;
+}
+
 /**
  * SPEC 4.4 "Fitting expected impact": the pool's trades in the swap's 6-hour
  * window (blocks before the swap's block, time ≥ T − 21600), each with its own
@@ -35,13 +41,17 @@ export function fitPoints(a: {
   feePct: DecimalInput;
   trades: EngineTrade[];
   medianSizeUsd: DecimalInput | null;
+  /**
+   * Optional: `storedTradeCosts` over these trades, fee and median, already worked out for
+   * at least every window trade (an audit shares one pass between the fit and the peers).
+   */
+  costs?: Map<string, D>;
 }): FitPoint[] {
-  const from = a.swap.timestamp - WINDOW_SECONDS;
-  const inWindow = (t: EngineTrade) => t.block < a.swap.block && t.timestamp >= from;
-  const costs = storedTradeCosts({ trades: a.trades, feePct: a.feePct, medianSizeUsd: a.medianSizeUsd, select: inWindow });
+  const inWindow = fitWindow(a.swap);
+  const costs = a.costs ?? storedTradeCosts({ trades: a.trades, feePct: a.feePct, medianSizeUsd: a.medianSizeUsd, select: inWindow });
   return [...a.trades]
     .sort((x, y) => x.timestamp - y.timestamp || x.block - y.block)
-    .filter((t) => costs.has(t.id))
+    .filter((t) => inWindow(t) && costs.has(t.id))
     .map((t) => ({ id: t.id, sizeUsd: dec(t.sizeUsd), costPct: costs.get(t.id)! }));
 }
 

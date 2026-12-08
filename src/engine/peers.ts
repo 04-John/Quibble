@@ -24,6 +24,18 @@ export interface PeerResult {
 }
 
 /**
+ * SPEC 4.5 peer candidates: same pool (the trades passed), same side, size between half and
+ * twice the swap's (inclusive), within `window` seconds either side; never the swap itself.
+ */
+export function peerCandidate(swap: { id: string; side: Side; timestamp: number; sizeUsd: DecimalInput }): (t: EngineTrade, window: number) => boolean {
+  const size = dec(swap.sizeUsd);
+  const lo = size.div(2);
+  const hi = size.mul(2);
+  return (t, window) =>
+    t.id !== swap.id && t.side === swap.side && Math.abs(t.timestamp - swap.timestamp) <= window && dec(t.sizeUsd).gte(lo) && dec(t.sizeUsd).lte(hi);
+}
+
+/**
  * SPEC 4.5: the leg's peer group and rank. `trades` are the pool's stored
  * trades from at least 2 h 1 min before the swap to 2 h after it (the extra
  * minute holds the earliest peers' references); the swap itself, matched by
@@ -34,13 +46,11 @@ export function peerRank(a: {
   trades: EngineTrade[];
   feePct: DecimalInput;
   medianSizeUsd: DecimalInput | null;
+  /** Optional: `storedTradeCosts` over these trades, fee and median, worked out for at least every `peerCandidate`. */
+  costs?: Map<string, D>;
 }): PeerResult {
-  const size = dec(a.swap.sizeUsd);
-  const lo = size.div(2);
-  const hi = size.mul(2);
-  const candidate = (t: EngineTrade, window: number) =>
-    t.id !== a.swap.id && t.side === a.swap.side && Math.abs(t.timestamp - a.swap.timestamp) <= window && dec(t.sizeUsd).gte(lo) && dec(t.sizeUsd).lte(hi);
-  const costs = storedTradeCosts({ trades: a.trades, feePct: a.feePct, medianSizeUsd: a.medianSizeUsd, select: (t) => candidate(t, WIDE_PEER_WINDOW_SECONDS) });
+  const candidate = peerCandidate(a.swap);
+  const costs = a.costs ?? storedTradeCosts({ trades: a.trades, feePct: a.feePct, medianSizeUsd: a.medianSizeUsd, select: (t) => candidate(t, WIDE_PEER_WINDOW_SECONDS) });
   const own = dec(a.swap.costPct);
 
   const group = (window: number) => a.trades.filter((t) => costs.has(t.id) && candidate(t, window)).map((t) => costs.get(t.id)!);

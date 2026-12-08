@@ -18,6 +18,7 @@ import { swapInputUsd, swapTotalCost } from "@/engine/swaps";
 import { poolFee, type OnchainFeeReading, type PoolFee } from "@/engine/fee";
 import { dec, type D } from "@/engine/decimal";
 import { fillPrice, medianSizeUsd, referencePrice, type Candle, type EngineTrade, type ReferenceResult } from "@/engine/reference";
+import type { AuditLegInput } from "@/engine/audit";
 
 const HC = "tests/fixtures/handcheck";
 const RAW = join(HC, "raw");
@@ -329,3 +330,56 @@ export function relDiff(a: D | null, b: string | null | undefined): D | null {
   if (a === null || b == null) return null;
   return a.minus(b).abs().div(dec(b));
 }
+
+/**
+ * The input `auditLeg` (src/engine/audit.ts) takes, for each hand-checked leg checked for
+ * impact, built from the raw files only. The pool's trades are the 6-hour window (with
+ * amounts) joined with the scan around the swap; a window row that is also in the scan is
+ * kept once, as the scan's trade (which has its real id and hash).
+ */
+export function impactLegInputs(): { id: string; expected: ExpectedLeg; input: AuditLegInput }[] {
+  const out: { id: string; expected: ExpectedLeg; input: AuditLegInput }[] = [];
+  for (const sw of expected) {
+    const swapSpec = spec.swaps.find((s) => s.id === sw.id)!;
+    sw.legs.forEach((leg, i) => {
+      if (!swapSpec.legs[i].impact) return;
+      const scan = trades(leg.pool);
+      const t = scan.find((x) => x.id === leg.trade_id)!;
+      const key = (x: EngineTrade) => `${x.block}|${x.side}|${x.baseAmount}|${x.quoteAmount}`;
+      const inScan = new Map<string, number>();
+      for (const x of scan) inScan.set(key(x), (inScan.get(key(x)) ?? 0) + 1);
+      const fromWindow = windowTrades(leg.pool).filter((x) => {
+        const n = inScan.get(key(x)) ?? 0;
+        if (n === 0) return true;
+        inScan.set(key(x), n - 1);
+        return false;
+      });
+      const rec = poolRecord(leg.pool);
+      const raw = json(join(RAW, spec.pools[leg.pool].record));
+      out.push({
+        id: sw.id + (sw.legs.length > 1 ? `.${i + 1}` : ""),
+        expected: leg,
+        input: {
+          trade: t,
+          order: Number(t.id.split("_")[3]),
+          ...mints.get(t.id)!,
+          pool: {
+            address: leg.pool,
+            dex: rec.dex,
+            program: poolProgram(leg.pool),
+            reserveUsd: raw.response.data.attributes.reserve_in_usd,
+            reserveAt: Math.floor(Date.parse(raw._meta.fetched_at) / 1000),
+          },
+          fee: poolFee({ dex: rec.dex, recordFeePct: rec.feePct, name: rec.name, onchain: onchainReading(leg.pool) }),
+          poolTrades: [...fromWindow, ...scan],
+          blockOrders,
+          secondCandles: candles(swapSpec.candles, "second"),
+          minuteCandles: candles(swapSpec.candles, "minute"),
+        },
+      });
+    });
+  }
+  return out;
+}
+
+export { expected as expectedSwaps };
