@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local, gitignored scratch scripts: never committed, so never linted.
+    "scripts/dev/**",
   ]),
 ]);
 
