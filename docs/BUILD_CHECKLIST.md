@@ -57,7 +57,7 @@ Order matters: finish each phase before starting the next.
 - [x] Engine has no network, database or clock access (8 Dec: `tests/engine/purity.test.ts` checks every file in `src/engine/` imports only `decimal.js` and engine modules and never reads the clock, `fetch`, `process.env` or a socket)
 - [x] 5 more hand-checked swaps (3 Meteora, 2 Raydium AMM v4) added to the notebook and expected values once those fee readers work (10.1) (8 Dec: A1, A2 Raydium AMM v4; M1, M2 DLMM, M3 DAMM v2; fees decoded on-chain in the notebook's own Python. Expected impact, unexplained cost, confidence and grade added for A1, A2 (constant-product fallback), M1, M2 and both legs of routed R2, notebook Steps 8 to 11)
 - [x] All 20 hand-checked swaps reproduced to within 0.01 percentage points (8 Dec: now 25 swaps, 30 legs; reference, fee, total cost, and for the six impact legs impact, unexplained cost, confidence and grade, plus R2's swap grade, all within 0.01 pp in `tests/engine/handcheck.test.ts`)
-- [ ] Unit tests for every engine module, running in CI
+- [x] Unit tests for every engine module, running in CI (8 Dec: one test file per module in `src/engine/` (audit, confidence, cost, decimal, fee, grade, impact, peers, reference, swaps, tradecost) plus the hand-check and purity suites; CI run 48106272401 on `lane-a` ran 24 files, 545 tests, all passing, in about 5 s)
 
 ## Phase 4: API (SPEC 7.4, 7.5)
 
