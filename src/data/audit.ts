@@ -14,6 +14,7 @@ import { auditLeg, auditWallet, type AuditLegInput, type LegAudit } from "../eng
 import { poolFee, type PoolFee } from "../engine/fee";
 import type { Candle, EngineTrade } from "../engine/reference";
 import { concurrency, eachLimited, serial } from "../lib/concurrency";
+import { withDeadline } from "../lib/deadline";
 import { AuditResponse, type AuditedLeg, type AuditStep } from "../types/api";
 import {
   AUDIT_WINDOW_SECONDS,
@@ -28,6 +29,7 @@ import {
   toAuditResponse,
   tradeKey,
   walletLeg,
+  legWindowTrades,
   type Range,
 } from "./audit-plan";
 import { coingecko, POOLS_PER_MULTI, type CoinGeckoClient, type Pool, type TokenMeta, type WalletTrade } from "./coingecko";
@@ -62,6 +64,8 @@ export const AUDIT_DEADLINE_MS = 150_000;
  * fail, and the report is saved well inside the 300 s function limit (Vercel Hobby).
  */
 export const AUDIT_HARD_DEADLINE_MS = 240_000;
+/** A leg still unfinished this long after the hard deadline fails, whatever it waits on: the report is saved inside 300 s. */
+export const LEG_GRACE_MS = 30_000;
 /** Thrown when the audit passes its deadline: the pools still loading are counted as failed legs. */
 export class AuditDeadlineError extends Error {
   constructor() {
@@ -500,7 +504,12 @@ export async function runAudit(a: {
       if (!pool.walletLegs.length) return;
       const ps = nowMs();
       try {
-        await Promise.all(mergeRanges(pool.walletLegs.map((l) => rangeFor(l.timestamp, apiNow))).map((r) => load(client, api, dbRead, pool, r, t, deadline)));
+        // The deadline holds for stored trades too, and for a request that never settles.
+        await withDeadline(
+          Promise.all(mergeRanges(pool.walletLegs.map((l) => rangeFor(l.timestamp, apiNow))).map((r) => load(client, api, dbRead, pool, r, t, deadline))),
+          deadline,
+          () => new AuditDeadlineError(),
+        );
         toWrite.add(pool);
         step("pool trades", nowMs() - ps, { pool: pool.row.name, tracked: pool.row.tracked, legs: pool.walletLegs.length, ranges: pool.loaded.length, trades: pool.trades.reduce((n, x) => n + x.length, 0), apiPagesSoFar: t.apiTradePages });
       } catch (e) {
@@ -520,6 +529,8 @@ export async function runAudit(a: {
   const done: { leg: LegAudit; pool: PoolState }[] = [];
   const inputs: AuditLegInput[] = [];
   const joined = (pool: PoolState) => (pool.joined ??= joinTrades(pool.trades, pool.walletLegs));
+  // Each leg gets only the trades its engine pass can look at (T − 24 h − 60 s to T + 2 h).
+  const legTrades = (pool: PoolState, T: number) => legWindowTrades(joined(pool), T);
   const loadedAround = (pool: PoolState, T: number) => pool.loaded.find((r) => r.from <= T && T <= r.to)!;
   const fromFor = (pool: PoolState, T: number) => loadedAround(pool, T).from;
   // Held up to now means complete: nothing later exists yet (the engine then asks for nothing after).
@@ -536,63 +547,67 @@ export async function runAudit(a: {
       ...leg,
       pool: { address: pool.row.address, dex: pool.row.dex, program: pool.row.program, reserveUsd: pool.row.reserveUsd, reserveAt: pool.row.reserveUsd === null ? null : pool.row.updatedAt },
       fee: pool.fee,
-      poolTrades: joined(pool),
+      poolTrades: legTrades(pool, T),
       tradesFrom: fromFor(pool, T),
       tradesTo: toFor(pool, T),
       blockOrders: {},
     };
     try {
-      let result: ReturnType<typeof auditLeg> | null = null;
-      for (let round = 0; round < MAX_ROUNDS; round++) {
-        const e = nowMs();
-        result = auditLeg(input);
-        t.engineSumMs += nowMs() - e;
-        if (result.kind === "done") break;
-        if (Date.now() > hardDeadline) throw new AuditDeadlineError();
-        const need = result.need;
-        const f = nowMs();
-        if (need.kind === "need_block_order") {
-          if (!blocks.has(need.block)) {
-            blocks.set(need.block, getBlockSignatures(need.block));
-            t.blockLookups++;
+      const measure = async (): Promise<LegAudit> => {
+        let result: ReturnType<typeof auditLeg> | null = null;
+        for (let round = 0; round < MAX_ROUNDS; round++) {
+          const e = nowMs();
+          result = auditLeg(input);
+          t.engineSumMs += nowMs() - e;
+          if (result.kind === "done") break;
+          if (Date.now() > hardDeadline) throw new AuditDeadlineError();
+          const need = result.need;
+          const f = nowMs();
+          if (need.kind === "need_block_order") {
+            if (!blocks.has(need.block)) {
+              blocks.set(need.block, getBlockSignatures(need.block));
+              t.blockLookups++;
+            }
+            input.blockOrders = { ...input.blockOrders, [need.block]: await blocks.get(need.block)! };
+            t.rpcSumMs += nowMs() - f;
+          } else if (need.kind === "need_second_candles") {
+            input.secondCandles = toCandles(await api(() => client.poolOhlcv({ pool: pool.row.address, timeframe: "second", beforeTimestamp: T - 1, limit: 5 })));
+            t.candleCalls++;
+            t.candlesSumMs += nowMs() - f;
+          } else if (need.kind === "need_minute_candles") {
+            input.minuteCandles = toCandles(await api(() => client.poolOhlcv({ pool: pool.row.address, timeframe: "minute", beforeTimestamp: T - 60, limit: 5 })));
+            t.candleCalls++;
+            t.candlesSumMs += nowMs() - f;
+          } else if (need.kind === "need_trades_after") {
+            // SPEC 4.5: the ±2-hour peer window.
+            await pool.lock(async () => {
+              const to = Math.min(need.to, apiNow);
+              if (loadedAround(pool, T).to < to) {
+                await load(client, api, dbRead, pool, { from: loadedAround(pool, T).to + 1, to }, t, hardDeadline);
+                toWrite.add(pool);
+                t.tradesAfter++;
+              }
+            });
+            input.poolTrades = legTrades(pool, T);
+            input.tradesTo = toFor(pool, T) ?? (loadedAround(pool, T).to >= need.to ? undefined : loadedAround(pool, T).to);
+          } else {
+            await pool.lock(async () => {
+              if (fromFor(pool, T) > need.from) {
+                await load(client, api, dbRead, pool, { from: need.from, to: fromFor(pool, T) - 1 }, t, hardDeadline);
+                toWrite.add(pool);
+                t.trades24h++;
+              }
+            });
+            input.poolTrades = legTrades(pool, T);
+            input.tradesFrom = fromFor(pool, T);
           }
-          input.blockOrders = { ...input.blockOrders, [need.block]: await blocks.get(need.block)! };
-          t.rpcSumMs += nowMs() - f;
-        } else if (need.kind === "need_second_candles") {
-          input.secondCandles = toCandles(await api(() => client.poolOhlcv({ pool: pool.row.address, timeframe: "second", beforeTimestamp: T - 1, limit: 5 })));
-          t.candleCalls++;
-          t.candlesSumMs += nowMs() - f;
-        } else if (need.kind === "need_minute_candles") {
-          input.minuteCandles = toCandles(await api(() => client.poolOhlcv({ pool: pool.row.address, timeframe: "minute", beforeTimestamp: T - 60, limit: 5 })));
-          t.candleCalls++;
-          t.candlesSumMs += nowMs() - f;
-        } else if (need.kind === "need_trades_after") {
-          // SPEC 4.5: the ±2-hour peer window.
-          await pool.lock(async () => {
-            const to = Math.min(need.to, apiNow);
-            if (loadedAround(pool, T).to < to) {
-              await load(client, api, dbRead, pool, { from: loadedAround(pool, T).to + 1, to }, t, hardDeadline);
-              toWrite.add(pool);
-              t.tradesAfter++;
-            }
-          });
-          input.poolTrades = joined(pool);
-          input.tradesTo = toFor(pool, T) ?? (loadedAround(pool, T).to >= need.to ? undefined : loadedAround(pool, T).to);
-        } else {
-          await pool.lock(async () => {
-            if (fromFor(pool, T) > need.from) {
-              await load(client, api, dbRead, pool, { from: need.from, to: fromFor(pool, T) - 1 }, t, hardDeadline);
-              toWrite.add(pool);
-              t.trades24h++;
-            }
-          });
-          input.poolTrades = joined(pool);
-          input.tradesFrom = fromFor(pool, T);
         }
-      }
-      if (!result || result.kind !== "done") throw new Error("leg still needs data");
-      done.push({ leg: result.leg, pool });
-      progress.legs.push(toAuditedLeg(result.leg, pool.row, symbols));
+        if (!result || result.kind !== "done") throw new Error("leg still needs data");
+        return result.leg;
+      };
+      const legDone = await withDeadline(measure(), hardDeadline + LEG_GRACE_MS, () => new AuditDeadlineError());
+      done.push({ leg: legDone, pool });
+      progress.legs.push(toAuditedLeg(legDone, pool.row, symbols));
       progress.legs.sort((x, y) => y.timestamp - x.timestamp || x.order - y.order);
       if (a.keepInputs) inputs.push(input);
     } catch (e) {

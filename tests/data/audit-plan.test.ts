@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
-import { capLegs, joinTrades, mergeRanges, missingRanges, rangeFor, slicesAfterFirstPage, toAuditedLeg, toAuditResponse, tradeKey, walletLeg } from "@/data/audit-plan";
+import { capLegs, joinTrades, legWindowTrades, mergeRanges, missingRanges, rangeFor, slicesAfterFirstPage, toAuditedLeg, toAuditResponse, tradeKey, walletLeg } from "@/data/audit-plan";
 import { concurrency, eachLimited } from "@/lib/concurrency";
 import type { WalletTrade } from "@/data/coingecko";
 import { auditLeg, auditWallet, type LegAudit } from "@/engine/audit";
@@ -165,4 +165,24 @@ describe("the contract shape (SPEC 7.5), from real hand-checked legs", () => {
     expect(r.swaps.every((s) => s.timestamp === audited.find((l) => l.txHash === s.txHash)!.timestamp)).toBe(true);
     expect(r.notices).toEqual({ legsFailed: 1, legCap: 100, moreSwaps: true });
   }, 60_000);
+});
+
+describe("each leg gets only the trades its engine pass can look at", () => {
+  const T = 1_796_700_000;
+  const at = (d: number) => ({ timestamp: T + d });
+  const trades = [at(-86_461), at(-86_460), at(-3600), at(0), at(7200), at(7201)];
+
+  it("keeps T − 24 h − 60 s to T + 2 h, both ends included", () => {
+    expect(legWindowTrades(trades, T).map((x) => x.timestamp - T)).toEqual([-86_460, -3600, 0, 7200]);
+  });
+
+  it("matches a plain filter on a long sorted list", () => {
+    const many = Array.from({ length: 5000 }, (_, i) => at(-200_000 + i * 60));
+    const plain = many.filter((x) => x.timestamp >= T - 86_460 && x.timestamp <= T + 7200);
+    expect(legWindowTrades(many, T)).toEqual(plain);
+  });
+
+  it("is empty when nothing falls in the window", () => {
+    expect(legWindowTrades([at(-100_000), at(10_000)], T)).toEqual([]);
+  });
 });

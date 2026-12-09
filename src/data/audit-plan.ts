@@ -6,7 +6,8 @@
 import { D } from "../engine/decimal";
 import type { LegAudit, WalletAudit } from "../engine/audit";
 import { WINDOW_SECONDS, MAX_AGE_SECONDS, type EngineTrade } from "../engine/reference";
-import { PEER_WINDOW_SECONDS } from "../engine/peers";
+import { WIDE_WINDOW_SECONDS } from "../engine/impact";
+import { PEER_WINDOW_SECONDS, WIDE_PEER_WINDOW_SECONDS } from "../engine/peers";
 import type { AuditedLeg, AuditedSwap, AuditResponse } from "../types/api";
 import type { WalletTrade } from "./coingecko";
 import { toTradeRow } from "./collector";
@@ -71,6 +72,30 @@ export function walletLeg(t: WalletTrade, pool: { id: number; baseMint: string; 
 export interface Range {
   from: number;
   to: number;
+}
+
+/** The most a leg's engine pass looks before its swap: the 24-hour fit window and its references' 60 s (SPEC 4.2, 4.4). */
+export const LEG_TRADES_BEFORE_SECONDS = WIDE_WINDOW_SECONDS + MAX_AGE_SECONDS;
+/** The most it looks after: the 2-hour peer window (SPEC 4.5). */
+export const LEG_TRADES_AFTER_SECONDS = WIDE_PEER_WINDOW_SECONDS;
+
+/**
+ * The pool's trades one leg's engine pass can look at: T − 24 h − 60 s to T + 2 h, from trades
+ * sorted by time. A pool with many legs holds the union of their windows; passing each leg only
+ * its own changes no figure and saves the engine sorting and scanning the rest.
+ */
+export function legWindowTrades<T extends { timestamp: number }>(sorted: T[], swapTimestamp: number): T[] {
+  const first = (ts: number) => {
+    let lo = 0;
+    let hi = sorted.length;
+    while (lo < hi) {
+      const m = (lo + hi) >> 1;
+      if (sorted[m].timestamp < ts) lo = m + 1;
+      else hi = m;
+    }
+    return lo;
+  };
+  return sorted.slice(first(swapTimestamp - LEG_TRADES_BEFORE_SECONDS), first(swapTimestamp + LEG_TRADES_AFTER_SECONDS + 1));
 }
 
 /** The range of pool trades a swap at `T` needs first: from T − 6 h − 60 s to T + 30 min, but never past `now`. */

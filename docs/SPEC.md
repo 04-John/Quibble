@@ -359,12 +359,20 @@ The web app talks only to the API routes. The routes call CoinGecko for a wallet
 
 ### What happens during a wallet audit
 
+The audit runs as a background job (owner, 9 Dec 2026): no web request waits for a whole audit.
+
 1. The browser requests `/api/audit?address=...`.
-2. The route checks Postgres for a saved audit of that wallet newer than 10 minutes and returns it if found.
-3. Otherwise it fetches the wallet's trades for the last 30 days from CoinGecko and groups them by transaction hash into legs.
-4. For each pool involved, it loads the surrounding trades from Postgres. If the collector does not track that pool, it fetches them from the trades-by-range endpoint and stores them.
-5. The engine computes reference price, cost split, peer rank, confidence and grade for every leg.
-6. The route saves the result and returns it as JSON. The page renders the summary first and the table as rows arrive.
+2. The route checks Postgres for a saved audit of that wallet newer than 10 minutes and returns it at once if found (`kind: "saved"`).
+3. Otherwise it starts a job, or joins one already running for the same wallet, and answers 202 with the job's id (`kind: "job"`). The job runs in the same function after the response (Next.js `after()`, which Vercel backs with `waitUntil`), within the route's time limit.
+4. The page polls `GET /api/audit/jobs/{id}` about once a second. The job reports its step (`find_swaps`, `load_trades`, `measure`, `rank`), the swaps found, the pools, and each swap as it is measured: screen 04's live count. When the status is `done` the response carries the saved audit; `failed` carries a typed error.
+5. **Swaps.** The job reads the wallet's trades for the last 30 days from CoinGecko, newest first, and groups them by transaction into legs. It keeps the **100 most recent legs**, whole transactions only, and stops paging once the 100th is settled. When the wallet has more swaps in the window, the report says "100 most recent swaps" and sets `moreSwaps`.
+6. **Pools.** Pool records missing or older than an hour (untracked pools) are fetched 30 to a call, with on-chain fees in one RPC batch.
+7. **Trades.** For each pool, only the windows its legs need: T − 6 h − 60 s to T + 30 min (the reference, the 6-hour fit and the 30-minute peer window). Stored trades are read from Postgres first; only the rest is fetched from the trades-by-range endpoint, requests in parallel within the shared rate limit (7.6). A leg asks for more only when the engine needs it: the 24 hours before the swap when the 6-hour fit has too few trades (4.4), and trades to T + 2 h when the 30-minute peer window has fewer than 10 peers (4.5).
+8. The engine computes reference price, cost split, peer rank, confidence and grade for every leg, 8 legs at a time.
+9. **Deadlines.** Trades stop being fetched 150 s after the start, and legs stop starting new requests at 240 s. Legs not finished by then count as failed ("Some legs failed", section 8), and the report is built from the rest, so a job always ends inside the 300-second function limit.
+10. The job saves the audit, marks itself done, then stores the trades it fetched, one transaction per pool. Storing is best-effort: a failure there loses nothing the report shows.
+
+A job that has not reported progress for 90 seconds reads as failed, and the next request for the wallet starts a new one.
 
 ### Why a collector and not only on-demand calls
 
@@ -458,7 +466,8 @@ Start the collector on day 2, before the interface exists. Every day it runs add
 
 | Route | Input | Output |
 | --- | --- | --- |
-| `GET /api/audit` | `address`, optional `days` (default 30, maximum 30) | Summary, DEX breakdown, list of audited legs |
+| `GET /api/audit` | `address`, optional `days` (default 30, maximum 30) | A saved audit newer than 10 minutes (`kind: "saved"`: summary, DEX breakdown, list of audited legs), or 202 with a job id (`kind: "job"`), section 6 |
+| `GET /api/audit/jobs/{id}` | job id | The job's status, step, counts and the legs measured so far; the audit when done, a typed error when failed. 404 for an unknown id |
 | `GET /api/pretrade` | `mint`, `sizeUsd`, `side` | Per pool: fee, expected impact, typical unexplained range, trade count |
 | `GET /api/index` | optional `group` (dex, tier or size) | Median unexplained cost and trade count per group, plus the date range covered |
 | `GET /api/collect` | secret header | Count of trades inserted |
@@ -505,6 +514,8 @@ interface AuditedLeg {
 
 Nulls are intentional. A leg the engine cannot judge carries nulls and a low confidence level; it never carries a guessed number.
 
+The audit response also carries `notices: { legsFailed, legCap, moreSwaps }`: the legs that could not be fetched or finished in time, the cap (100), and whether the wallet had more swaps in the window than the 100 most recent (owner, 9 Dec 2026). The full types are in `src/types/api.ts`.
+
 ### 7.6 CoinGecko client
 
 - One function per endpoint, each returning parsed and validated data. Amounts and prices arrive as strings; convert them with a decimal library, not floating-point parsing, before any division.
@@ -519,6 +530,7 @@ Nulls are intentional. A leg the engine cannot judge carries nulls and a low con
 | Trades and closed candles | Postgres | Permanent |
 | Pool fee, reserve, token metadata | Postgres | Refreshed hourly |
 | A wallet's audit | Postgres | 10 minutes, then recomputed on request |
+| A running audit job | Postgres (`audit_jobs`) | Until done or failed; read as failed after 90 s without progress |
 | Index and pre-trade responses | Next.js route cache | 5 minutes |
 
 Postgres replaces the Redis layer in the original spec. One store is simpler to run and the data needs to persist anyway.
@@ -564,10 +576,10 @@ The interface is a dense, flat data product: Next.js App Router, TypeScript, Tai
 
 | State | What the user sees |
 | --- | --- |
-| Loading | The summary skeleton, then rows filling in, with a count of swaps processed |
+| Loading | The summary skeleton, then rows filling in, with a count of swaps processed, from the job's progress (section 6) |
 | No swaps in 30 days | A plain message and the three sample wallets |
 | Invalid address | An inline error under the search box |
-| Some legs failed | The report, plus a line stating how many legs could not be fetched |
+| Some legs failed | The report, plus a line stating how many legs could not be fetched or finished in time (`notices.legsFailed`) |
 | CoinGecko unavailable | The last saved audit if one exists, labelled with its time; otherwise a retry message |
 
 ### Palette
@@ -730,7 +742,7 @@ Only `NEXT_PUBLIC_SITE_URL` may reach the browser. Add a pre-commit secret scann
 ### Protecting the live site
 
 - Limit `/api/audit` to a few requests a minute per IP address, since each uncached audit spends API calls.
-- Cap an audit at 100 legs and say so on the page when the cap applies.
+- Cap an audit at the 100 most recent legs (owner, 9 Dec 2026). The page says "100 most recent swaps" and flags when the wallet has more in the window (`notices.moreSwaps`).
 - If the day's call counter passes a set threshold, serve saved audits only and show a notice.
 - A `/api/health` route reports the collector's last successful run, so a stalled collector is noticed the same day.
 
