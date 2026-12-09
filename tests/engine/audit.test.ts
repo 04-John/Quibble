@@ -106,7 +106,7 @@ describe("auditLeg on the hand-checked impact legs", () => {
     const swapTrade = tr(T, "buy", "100.6");
     const anchor = tr(T - 4, "sell", "99.75");
     const exact: PoolFee = { feePct: new D("0.25"), feeSource: "pool", feeIsLowerBound: false, confidenceCap: null, label: null };
-    const input = (poolTrades: EngineTrade[], tradesFrom: number) => ({
+    const input = (poolTrades: EngineTrade[], tradesFrom: number, tradesTo?: number) => ({
       trade: swapTrade,
       order: 0,
       inputMint: "q",
@@ -115,6 +115,7 @@ describe("auditLeg on the hand-checked impact legs", () => {
       fee: exact,
       poolTrades,
       tradesFrom,
+      tradesTo,
     });
 
     it("is medium, from a 24-hour fit, with the reason and a grade", () => {
@@ -134,6 +135,34 @@ describe("auditLeg on the hand-checked impact legs", () => {
 
     it("asks for the earlier trades when it was given only the 6 hours", () => {
       expect(auditLeg(input([...recent, anchor, swapTrade], T - 21_660))).toEqual({ kind: "need", need: { kind: "need_trades_24h", from: T - 86_460 } });
+    });
+
+    describe("peers: trades after the swap fetched to T + 30 min first, to T + 2 h only when needed (SPEC 4.5)", () => {
+      // Each pair adds a costed buy of the swap's size: a peer. recent has 3 within 30 min before (T − 1800, − 1200, − 600).
+      const after = (ds: number[]) => ds.flatMap((d) => pair(T + d));
+      const base = [...older, ...recent, anchor, swapTrade];
+
+      it("asks for the trades to T + 2 h when the ±30-minute window has fewer than 10 peers", () => {
+        const r = auditLeg(input([...base, ...after([600, 1200])], T - 86_460, T + 1800));
+        expect(r).toEqual({ kind: "need", need: { kind: "need_trades_after", to: T + 7200 } });
+      });
+
+      it("then ranks over ±2 hours", () => {
+        const r = auditLeg(input([...base, ...after([600, 1200, 3000, 4000, 5000, 6000, 7000])], T - 86_460, T + 7200));
+        expect(r.kind === "done" && r.leg.peers.windowMinutes).toBe(120);
+        // 3 in the 30 minutes before, 2 within 30 minutes after; 2 more before (T − 3000, − 2400) and 5 after
+        expect(r.kind === "done" && r.leg.peers.count).toBe(12);
+      });
+
+      it("needs nothing more when the ±30-minute window has 10 peers", () => {
+        const r = auditLeg(input([...base, ...after([100, 300, 500, 700, 900, 1100, 1300])], T - 86_460, T + 1800));
+        expect(r.kind === "done" && r.leg.peers).toMatchObject({ count: 10, windowMinutes: 30 });
+      });
+
+      it("treats trades as complete when no end is given", () => {
+        const r = auditLeg(input([...base, ...after([600])], T - 86_460));
+        expect(r.kind === "done" && r.leg.peers.windowMinutes).toBe(120);
+      });
     });
 
     it("keeps the 6-hour fit, needing nothing earlier, when the window has 20 usable trades", () => {

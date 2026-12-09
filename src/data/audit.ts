@@ -75,6 +75,8 @@ export interface AuditTimings {
   blockLookups: number;
   candleCalls: number;
   trades24h: number;
+  /** Legs that needed the trades to T + 2 h (fewer than 10 peers within 30 minutes). */
+  tradesAfter: number;
   /** Pools whose fetched trades could not be stored (the audit still used them). */
   storeFailures: number;
 }
@@ -377,7 +379,7 @@ export async function runAudit(a: {
   const t0 = nowMs();
   const t: AuditTimings = {
     walletMs: 0, poolsMs: 0, tradesMs: 0, tradesDbSumMs: 0, tradesApiSumMs: 0, legsMs: 0, engineSumMs: 0, rpcSumMs: 0, candlesSumMs: 0, rankMs: 0, saveMs: 0, totalMs: 0, writesMs: 0,
-    walletPages: 0, pools: 0, untrackedPools: 0, poolRecordCalls: 0, poolTrades: 0, apiTradePages: 0, blockLookups: 0, candleCalls: 0, trades24h: 0, storeFailures: 0,
+    walletPages: 0, pools: 0, untrackedPools: 0, poolRecordCalls: 0, poolTrades: 0, apiTradePages: 0, blockLookups: 0, candleCalls: 0, trades24h: 0, tradesAfter: 0, storeFailures: 0,
   };
   const step = a.onStep ?? (() => {});
   const progress: AuditProgress = { step: "find_swaps", legsFound: null, moreSwaps: false, pools: null, legsDone: 0, legs: [] };
@@ -479,7 +481,10 @@ export async function runAudit(a: {
   const done: { leg: LegAudit; pool: PoolState }[] = [];
   const inputs: AuditLegInput[] = [];
   const joined = (pool: PoolState) => (pool.joined ??= joinTrades(pool.trades, pool.walletLegs));
-  const fromFor = (pool: PoolState, T: number) => pool.loaded.find((r) => r.from <= T && T <= r.to)!.from;
+  const loadedAround = (pool: PoolState, T: number) => pool.loaded.find((r) => r.from <= T && T <= r.to)!;
+  const fromFor = (pool: PoolState, T: number) => loadedAround(pool, T).from;
+  // Held up to now means complete: nothing later exists yet (the engine then asks for nothing after).
+  const toFor = (pool: PoolState, T: number) => (loadedAround(pool, T).to >= a.now ? undefined : loadedAround(pool, T).to);
   await eachLimited(legs, LEG_CONCURRENCY, async ({ leg, pool }) => {
     if (failedLoads.has(pool)) {
       legsFailed++;
@@ -494,6 +499,7 @@ export async function runAudit(a: {
       fee: pool.fee,
       poolTrades: joined(pool),
       tradesFrom: fromFor(pool, T),
+      tradesTo: toFor(pool, T),
       blockOrders: {},
     };
     try {
@@ -520,6 +526,18 @@ export async function runAudit(a: {
           input.minuteCandles = toCandles(await api(() => client.poolOhlcv({ pool: pool.row.address, timeframe: "minute", beforeTimestamp: T - 60, limit: 5 })));
           t.candleCalls++;
           t.candlesSumMs += nowMs() - f;
+        } else if (need.kind === "need_trades_after") {
+          // SPEC 4.5: the ±2-hour peer window.
+          await pool.lock(async () => {
+            const to = Math.min(need.to, a.now);
+            if (loadedAround(pool, T).to < to) {
+              await load(client, api, dbRead, pool, { from: loadedAround(pool, T).to + 1, to }, t);
+              toWrite.add(pool);
+              t.tradesAfter++;
+            }
+          });
+          input.poolTrades = joined(pool);
+          input.tradesTo = toFor(pool, T) ?? (loadedAround(pool, T).to >= need.to ? undefined : loadedAround(pool, T).to);
         } else {
           await pool.lock(async () => {
             if (fromFor(pool, T) > need.from) {

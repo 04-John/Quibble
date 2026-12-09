@@ -6,7 +6,7 @@
 import { D } from "../engine/decimal";
 import type { LegAudit, WalletAudit } from "../engine/audit";
 import { WINDOW_SECONDS, MAX_AGE_SECONDS, type EngineTrade } from "../engine/reference";
-import { WIDE_PEER_WINDOW_SECONDS } from "../engine/peers";
+import { PEER_WINDOW_SECONDS } from "../engine/peers";
 import type { AuditedLeg, AuditedSwap, AuditResponse } from "../types/api";
 import type { WalletTrade } from "./coingecko";
 import { toTradeRow } from "./collector";
@@ -19,8 +19,11 @@ export const LEG_CAP = 100;
 export const AUDIT_WINDOW_SECONDS = 30 * 86_400;
 /** How far before a swap its pool's trades are needed: the 6-hour window and the references of its earliest trades (SPEC 4.2, 4.4). */
 export const TRADES_BEFORE_SECONDS = WINDOW_SECONDS + MAX_AGE_SECONDS;
-/** How far after a swap its pool's trades are needed: the widest peer window (SPEC 4.5). */
-export const TRADES_AFTER_SECONDS = WIDE_PEER_WINDOW_SECONDS;
+/**
+ * How far after a swap its pool's trades are fetched first: the 30-minute peer window (SPEC 4.5). The
+ * leg asks for trades to T + 2 h only when that window has fewer than 10 peers.
+ */
+export const TRADES_AFTER_SECONDS = PEER_WINDOW_SECONDS;
 
 /** A Solana address: base58, 32 to 44 characters. */
 export const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -70,7 +73,7 @@ export interface Range {
   to: number;
 }
 
-/** The range of pool trades a swap at `T` needs: from T − 6 h − 60 s to T + 2 h, but never past `now`. */
+/** The range of pool trades a swap at `T` needs first: from T − 6 h − 60 s to T + 30 min, but never past `now`. */
 export function rangeFor(T: number, now: number): Range {
   return { from: T - TRADES_BEFORE_SECONDS, to: Math.min(T + TRADES_AFTER_SECONDS, now) };
 }

@@ -45,6 +45,12 @@ export interface AuditLegInput {
   poolTrades: EngineTrade[];
   /** The earliest timestamp `poolTrades` is complete from (UNIX seconds). */
   tradesFrom: number;
+  /**
+   * The latest timestamp `poolTrades` is complete to. The caller may first give trades to T + 30 min
+   * (the peer window, SPEC 4.5); the leg asks for trades to T + 2 h only when that window has fewer
+   * than 10 peers. Undefined: complete to T + 2 h (or to now, when nothing later can exist yet).
+   */
+  tradesTo?: number;
   /** Signatures of a block in order, or null when the RPC lookup failed (SPEC 4.2). */
   blockOrders?: Record<number, string[] | null>;
   /** Undefined until fetched; an empty list means the API returned none. */
@@ -56,7 +62,7 @@ export interface AuditLegInput {
 type ReferenceNeed = Extract<ReferenceResult, { kind: "need_block_order" | "need_second_candles" | "need_minute_candles" }>;
 
 /** What the caller must fetch before the leg can be audited: data for the reference, or the pool's trades from `from` (the 24-hour fit). */
-export type LegNeed = ReferenceNeed | { kind: "need_trades_24h"; from: number };
+export type LegNeed = ReferenceNeed | { kind: "need_trades_24h"; from: number } | { kind: "need_trades_after"; to: number };
 
 /** The judged references, and "no recent price" (SPEC 4.2). */
 export type LegReference = Exclude<ReferenceResult, ReferenceNeed>;
@@ -157,6 +163,9 @@ export function auditLeg(a: AuditLegInput): { kind: "need"; need: LegNeed } | { 
 
   const u = total !== null && countsInTotals(conf.level) ? unexplained({ totalCostPct: total, feePct, impactPct: impact.impactPct, sizeUsd: t.sizeUsd }) : { pct: null, usd: null };
   const peers = total !== null && feePct !== null && costs !== null ? peerRank({ swap: { ...peerSwap, costPct: total }, trades: a.poolTrades, feePct, medianSizeUsd: med, costs }) : NO_PEERS;
+  // SPEC 4.5: fewer than 10 peers within 30 minutes widens the window to 2 hours, which needs the trades to T + 2 h.
+  const wideTo = t.timestamp + WIDE_PEER_WINDOW_SECONDS;
+  if (peers.windowMinutes === 120 && a.tradesTo !== undefined && a.tradesTo < wideTo) return { kind: "need", need: { kind: "need_trades_after", to: wideTo } };
 
   return {
     kind: "done",

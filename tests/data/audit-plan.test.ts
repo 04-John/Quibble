@@ -28,8 +28,8 @@ describe("the 100-leg cap (SPEC 8, owner 9 Dec): whole transactions, newest firs
 });
 
 describe("pool trade ranges", () => {
-  it("a swap needs T − 6 h − 60 s to T + 2 h, never past now", () => {
-    expect(rangeFor(T, T + 10_000)).toEqual({ from: T - 21_660, to: T + 7200 });
+  it("a swap needs T − 6 h − 60 s to T + 30 min first, never past now", () => {
+    expect(rangeFor(T, T + 10_000)).toEqual({ from: T - 21_660, to: T + 1800 });
     expect(rangeFor(T, T + 100)).toEqual({ from: T - 21_660, to: T + 100 });
   });
   it("joins overlapping and touching ranges", () => {
