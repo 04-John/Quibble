@@ -16,7 +16,7 @@ function schemaFor(request: string) {
   if (/\/trades(\/range)?(\?|$)/.test(request)) return schemas.poolTradesPage;
   if (/\/ohlcv\//.test(request)) return schemas.ohlcv;
   if (/\/tokens\/[^/]+\/info/.test(request)) return schemas.tokenInfo;
-  if (/\/tokens\/[^/]+\/pools|\/megafilter/.test(request)) return schemas.poolList;
+  if (/\/tokens\/[^/]+\/pools|\/megafilter|\/pools\/multi\//.test(request)) return schemas.poolList;
   if (/\/pools\/[^/?]+(\?|$)/.test(request)) return schemas.pool;
   return null;
 }
@@ -51,6 +51,13 @@ describe("CoinGecko response schemas", () => {
     expect(r.pool.feePct).toBeNull();
     expect(r.tokens.map((t) => t.symbol)).toEqual(["SOL", "USDC"]);
     expect(r.dexNames.orca).toBe("Orca");
+  });
+
+  it("reads several pools from pools/multi, with their tokens (saved 9 Dec 2026)", () => {
+    const r = schemas.poolList.parse(load("pools-multi.json").response);
+    expect(r.pools.map((p) => p.address).sort()).toEqual(["32Pjh9mVYogZ5KsLsuHvtAATWY2eXx75ZFVF1sLMhQat", "8PiW2VViJ6pP3My6xWMi55cBf6Xu5oCr6EKLiW1ZKTKF", "HCfytQ49w6Dn9UhHCqjNYTZYQ6z5SwqmsyYYqW4EKDdA"]);
+    expect(r.pools.every((p) => p.baseMint.length >= 32 && p.quoteMint.length >= 32)).toBe(true);
+    expect(r.tokens.length).toBeGreaterThan(0);
   });
 
   it("returns the paging cursor", () => {

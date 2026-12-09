@@ -365,6 +365,11 @@ export function createClient(opts: ClientOptions) {
     pool(a: { address: string }) {
       return get("pool", `${N}/pools/${a.address}`, { include: "base_token,quote_token,dex", include_composition: true }, schemas.pool);
     },
+    /** `/networks/solana/pools/multi/{addresses}`: up to `POOLS_PER_MULTI` pools in one call, same fields as `pool`. Order is not guaranteed; match by address. */
+    poolsMulti(a: { addresses: string[] }) {
+      if (a.addresses.length === 0 || a.addresses.length > POOLS_PER_MULTI) throw new Error(`poolsMulti takes 1 to ${POOLS_PER_MULTI} addresses`);
+      return get("pools_multi", `${N}/pools/multi/${a.addresses.join(",")}`, { include: "base_token,quote_token,dex", include_composition: true }, schemas.poolList);
+    },
     /** `/networks/solana/tokens/{mint}/pools`: a token's top pools, 20 a page. */
     tokenPools(a: { mint: string; page?: number }) {
       return get("token_pools", `${N}/tokens/${a.mint}/pools`, { include: "base_token,quote_token,dex", page: a.page }, schemas.poolList);
@@ -381,6 +386,9 @@ export function createClient(opts: ClientOptions) {
 }
 
 export type CoinGeckoClient = ReturnType<typeof createClient>;
+
+/** Pools per /pools/multi call (the endpoint's documented limit is 30 addresses). */
+export const POOLS_PER_MULTI = 30;
 
 /** Exponential backoff with jitter; honours Retry-After (seconds) when given. */
 export function backoffMs(attempt: number, retryAfter: string | null): number {
