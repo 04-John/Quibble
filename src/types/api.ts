@@ -17,7 +17,12 @@ export const Side = z.enum(["buy", "sell"]);
 export const ConfidenceLevel = z.enum(["high", "medium", "low"]);
 export const Grade = z.enum(["A", "B", "C", "D", "F"]);
 export const FeeSource = z.enum(["pool", "name", "onchain", "program-fixed", "default", "unknown"]);
-export const ImpactSource = z.enum(["fit", "constant_product", "none"]);
+/**
+ * SPEC 4.4: "fit" over the 6 hours before the swap; "fit_24h" over 24 hours when the 6-hour
+ * window has fewer than 20 usable trades (owner, 9 Dec 2026; medium at most, shown with the
+ * note "impact fitted over 24 hours"); "constant_product" fallback; "none".
+ */
+export const ImpactSource = z.enum(["fit", "fit_24h", "constant_product", "none"]);
 export const ReferenceSource = z.enum(["prior_trade", "prior_block_median", "second_candle", "minute_candle"]);
 
 /** Why a leg is not high confidence (SPEC 4.6); the page turns each into a sentence. */
@@ -32,6 +37,8 @@ export const ConfidenceReason = z.enum([
   "fee_estimated",
   "fee_unknown",
   "impact_fallback",
+  /** Medium: the impact was fitted over 24 hours, as the 6-hour window had too few trades (owner, 9 Dec 2026). */
+  "impact_fit_24h",
   "no_impact",
   "thin_recent_trading",
 ]);
