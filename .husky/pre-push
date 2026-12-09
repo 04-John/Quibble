@@ -7,7 +7,9 @@ else
   echo "pre-push: gitleaks is not installed. Push blocked." >&2
   exit 1
 fi
-"$GL" git . --no-banner --redact -v || {
+# In a worktree (lane A, lane B) `gitleaks git .` sees no commits, so scan the shared repository, every branch.
+REPO="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+"$GL" git "$REPO" --no-banner --redact -v --log-opts="--all" || {
   echo "pre-push: gitleaks found a possible secret in the history. Push blocked." >&2
   exit 1
 }
