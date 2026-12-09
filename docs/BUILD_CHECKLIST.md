@@ -101,7 +101,7 @@ Order matters: finish each phase before starting the next.
 - [ ] 14 Method, including the four known limits from SPEC 4.10 stated openly; also how many pools are tracked, how they were chosen, and which were excluded and why (owner, 5 Dec); and the judged share by liquidity tier, with its date, read from `src/data/published/fit-coverage.json` (owner, 9 Dec; never typed by hand)
 - [ ] 15 Validation results, filled from the real Phase 5 output
 - [ ] 16 No swaps found (9 Dec: `AuditEmpty` built with M13, previewed at `/dev/states/empty` from the engine's hand-check audit; ticked once screen 04 shows it for a finished audit with no legs. "Open a sample report" waits for real sample audits)
-- [ ] 17 Data unavailable, with the last saved audit
+- [ ] 17 Data unavailable, with the last saved audit (9 Dec: `AuditUnavailable` built with its phone version, with and without a saved audit, at `/dev/states/unavailable` and `/dev/states/unavailable-none`; ticked once screen 04 shows it for an `upstream_unavailable` job error and the saved audit reaches the page)
 - [ ] 18 Too many requests
 - [x] 19 Page not found
 - [ ] Plain-language findings built from fixed templates and the wallet's own figures

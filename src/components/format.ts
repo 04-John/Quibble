@@ -35,3 +35,8 @@ export function fmtDayTime(unix: number): string {
   const mm = String(d.getUTCMinutes()).padStart(2, "0");
   return `${fmtDay(unix)}, ${hh}:${mm} UTC`;
 }
+
+/** A peer rank (share of peers who did better, percent units) as a whole number out of 100: 27.78 -> "28". */
+export function fmtRank(rank: number): string {
+  return String(Math.round(rank));
+}

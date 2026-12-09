@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { costBarLabel, costShares } from "@/components/cost-shares";
-import { fmtDay, fmtDayTime, fmtPct, fmtUsd, shortAddress } from "@/components/format";
+import { fmtDay, fmtDayTime, fmtPct, fmtRank, fmtUsd, shortAddress } from "@/components/format";
 import { activeNav } from "@/components/nav-items";
 import { REASON_TEXT, notJudgedReason } from "@/components/confidence-reasons";
 import { ConfidenceReason } from "@/types/api";
@@ -44,6 +44,11 @@ describe("format", () => {
 
   it("shortens an address to its first and last four characters", () => {
     expect(shortAddress("Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE")).toBe("Czfq…44zE");
+  });
+
+  it("shows a peer rank as a whole number out of 100", () => {
+    expect(fmtRank(27.77777777777778)).toBe("28");
+    expect(fmtRank(71.4)).toBe("71");
   });
 
   it("shows days and times in UTC", () => {

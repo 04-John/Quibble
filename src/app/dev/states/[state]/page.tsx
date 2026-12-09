@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/AppShell";
 import { AuditEmpty } from "@/components/AuditEmpty";
+import { AuditUnavailable } from "@/components/AuditUnavailable";
 import { PageTransition } from "@/components/PageTransition";
 import { handcheckAudit } from "../fixture";
 
@@ -14,6 +15,10 @@ async function State({ params }: { params: Promise<{ state: string }> }) {
   switch (state) {
     case "empty":
       return <AuditEmpty wallet={audit.wallet} since={audit.window.start} />;
+    case "unavailable":
+      return <AuditUnavailable wallet={audit.wallet} saved={audit} savedHref="/dev/parts" />;
+    case "unavailable-none":
+      return <AuditUnavailable wallet={audit.wallet} saved={null} />;
     default:
       notFound();
   }

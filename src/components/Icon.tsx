@@ -12,6 +12,7 @@ const PATHS = {
   arrow: { box: 24, w: 2.4, el: <path d="M5 12h14M13 6l6 6-6 6" /> },
   close: { box: 16, w: 1.5, el: <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /> },
   info: { box: 16, w: 1.5, el: <><circle cx="8" cy="8" r="6.5" /><path d="M8 4.5v4M8 11v.2" /></> },
+  warning: { box: 16, w: 1.5, el: <><path d="M8 2.2L14.5 13.5h-13z" /><path d="M8 6.5v3.4M8 11.6v.2" /></> },
   chevron: { box: 14, w: 1.5, el: <path d="M5 2.5l4.5 4.5L5 11.5" /> },
 } as const;
 
