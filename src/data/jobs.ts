@@ -59,6 +59,8 @@ export async function runJob(jobId: string, wallet: string, now: number): Promis
     const r = await runAudit({
       address: wallet,
       now,
+      // Step lines in the server log (Vercel's function logs): where a slow audit spends its time.
+      onStep: (name, ms, detail) => console.log(`audit ${jobId.slice(0, 8)} ${name}${ms ? ` ${Math.round(ms)} ms` : ""}${detail ? ` ${JSON.stringify(detail)}` : ""}`),
       onProgress: (p) => {
         latest = p;
         void save(p);

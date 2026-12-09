@@ -52,6 +52,23 @@ const MAX_ROUNDS = 8;
  * minute appear in the next audit; the API indexes them with a delay anyway.
  */
 export const API_CLOCK_MARGIN_SECONDS = 60;
+/**
+ * Trades stop being fetched after this long, so the worst case finishes inside 3 minutes (owner,
+ * 9 Dec 2026), well inside the 300 s function limit: about 150 s of fetching, then measuring and saving.
+ */
+export const AUDIT_DEADLINE_MS = 150_000;
+/**
+ * No leg starts a new request (candles, block order, more trades) after this long: legs still waiting
+ * fail, and the report is saved well inside the 300 s function limit (Vercel Hobby).
+ */
+export const AUDIT_HARD_DEADLINE_MS = 240_000;
+/** Thrown when the audit passes its deadline: the pools still loading are counted as failed legs. */
+export class AuditDeadlineError extends Error {
+  constructor() {
+    super("audit deadline passed");
+    this.name = "AuditDeadlineError";
+  }
+}
 /** An untracked pool's record is refreshed when older than this (fee, reserve, SPEC 7.7). */
 const POOL_RECORD_MAX_AGE = 3600;
 
@@ -281,7 +298,12 @@ const toEngine = (r: TradeRow): EngineTrade => ({
  * the cursor is followed, unless the rest is expected to need more than 12 pages: then it is split
  * into slices of about 12 pages fetched in parallel, each following its own cursor.
  */
-async function fetchRange(client: CoinGeckoClient, api: ReturnType<typeof concurrency>, row: PoolRow, range: Range, t: AuditTimings): Promise<TradeRow[]> {
+async function fetchRange(client: CoinGeckoClient, api: ReturnType<typeof concurrency>, row: PoolRow, range: Range, t: AuditTimings, deadline: number): Promise<TradeRow[]> {
+  const call = <T>(fn: () => Promise<T>) =>
+    api(() => {
+      if (Date.now() > deadline) throw new AuditDeadlineError();
+      return fn();
+    });
   const rows: TradeRow[] = [];
   const keep = (trades: Parameters<typeof toTradeRow>[0][]) => {
     for (const tr of trades) {
@@ -289,7 +311,7 @@ async function fetchRange(client: CoinGeckoClient, api: ReturnType<typeof concur
       if (r && r.timestamp >= range.from && r.timestamp <= range.to) rows.push(r);
     }
   };
-  const first = await api(() => client.poolTradesRange({ pool: row.address, from: range.from, to: range.to }));
+  const first = await call(() => client.poolTradesRange({ pool: row.address, from: range.from, to: range.to }));
   t.apiTradePages++;
   keep(first.trades);
   if (!first.nextCursor || first.trades.length === 0) return rows;
@@ -300,20 +322,21 @@ async function fetchRange(client: CoinGeckoClient, api: ReturnType<typeof concur
     let cursor: string | null = first.nextCursor;
     while (cursor) {
       const c: string = cursor;
-      const page = await api(() => client.poolTradesRange({ pool: row.address, from: range.from, to: range.to, cursor: c }));
+      const page = await call(() => client.poolTradesRange({ pool: row.address, from: range.from, to: range.to, cursor: c }));
       t.apiTradePages++;
       keep(page.trades);
-      cursor = page.nextCursor ?? null;
+      // An empty page, or one that repeats the cursor, ends the range: never ask again forever.
+      cursor = page.trades.length > 0 && page.nextCursor && page.nextCursor !== c ? page.nextCursor : null;
     }
     return rows;
   }
-  const parts = await Promise.all(slices.map((x) => fetchRange(client, api, row, x, t)));
+  const parts = await Promise.all(slices.map((x) => fetchRange(client, api, row, x, t, deadline)));
   for (const p of parts) rows.push(...p);
   return rows;
 }
 
 /** Make sure the pool's trades in `need` are held: stored trades where the collector has them, CoinGecko for the rest (written later). */
-async function load(client: CoinGeckoClient, api: ReturnType<typeof concurrency>, dbRead: ReturnType<typeof concurrency>, pool: PoolState, need: Range, t: AuditTimings): Promise<void> {
+async function load(client: CoinGeckoClient, api: ReturnType<typeof concurrency>, dbRead: ReturnType<typeof concurrency>, pool: PoolState, need: Range, t: AuditTimings, deadline: number): Promise<void> {
   let gaps = [need];
   for (const have of pool.loaded) gaps = gaps.flatMap((g) => missingRanges(g, have));
   await Promise.all(
@@ -333,7 +356,7 @@ async function load(client: CoinGeckoClient, api: ReturnType<typeof concurrency>
         jobs.push(
           (async () => {
             const s = nowMs();
-            const rows = await fetchRange(client, api, pool.row, part, t);
+            const rows = await fetchRange(client, api, pool.row, part, t, deadline);
             t.tradesApiSumMs += nowMs() - s;
             pool.unsaved.push(...rows);
             pool.trades.push(rows.map(toEngine));
@@ -378,11 +401,19 @@ export async function runAudit(a: {
   onStep?: (step: string, ms: number, detail?: Record<string, unknown>) => void;
   /** Called whenever screen 04's figures change. */
   onProgress?: (p: AuditProgress) => void;
+  /**
+   * Stop fetching trades after this long (ms from the start): pools still loading become failed legs
+   * (SPEC 8 "Some legs failed"), and the report is built from the rest. Keeps the job inside the
+   * function's time limit. Default `AUDIT_DEADLINE_MS`.
+   */
+  deadlineMs?: number;
 }): Promise<{ response: AuditResponse; timings: AuditTimings; legs: LegAudit[]; inputs: AuditLegInput[]; writes: Promise<void> }> {
   const client = a.client ?? coingecko();
   const api = concurrency(API_CONCURRENCY);
   const dbRead = concurrency(DB_CONCURRENCY);
   const t0 = nowMs();
+  const deadline = Date.now() + (a.deadlineMs ?? AUDIT_DEADLINE_MS);
+  const hardDeadline = Date.now() + Math.max(a.deadlineMs ?? AUDIT_DEADLINE_MS, AUDIT_HARD_DEADLINE_MS);
   const t: AuditTimings = {
     walletMs: 0, poolsMs: 0, tradesMs: 0, tradesDbSumMs: 0, tradesApiSumMs: 0, legsMs: 0, engineSumMs: 0, rpcSumMs: 0, candlesSumMs: 0, rankMs: 0, saveMs: 0, totalMs: 0, writesMs: 0,
     walletPages: 0, pools: 0, untrackedPools: 0, poolRecordCalls: 0, poolTrades: 0, apiTradePages: 0, blockLookups: 0, candleCalls: 0, trades24h: 0, tradesAfter: 0, storeFailures: 0,
@@ -469,9 +500,9 @@ export async function runAudit(a: {
       if (!pool.walletLegs.length) return;
       const ps = nowMs();
       try {
-        await Promise.all(mergeRanges(pool.walletLegs.map((l) => rangeFor(l.timestamp, apiNow))).map((r) => load(client, api, dbRead, pool, r, t)));
+        await Promise.all(mergeRanges(pool.walletLegs.map((l) => rangeFor(l.timestamp, apiNow))).map((r) => load(client, api, dbRead, pool, r, t, deadline)));
         toWrite.add(pool);
-        step("pool trades", nowMs() - ps, { pool: pool.row.name, tracked: pool.row.tracked, legs: pool.walletLegs.length, trades: pool.trades.reduce((n, x) => n + x.length, 0) });
+        step("pool trades", nowMs() - ps, { pool: pool.row.name, tracked: pool.row.tracked, legs: pool.walletLegs.length, ranges: pool.loaded.length, trades: pool.trades.reduce((n, x) => n + x.length, 0), apiPagesSoFar: t.apiTradePages });
       } catch (e) {
         failedLoads.add(pool);
         step("pool trades failed", nowMs() - ps, { pool: pool.row.name, error: (e as Error).message.slice(0, 160) });
@@ -517,6 +548,7 @@ export async function runAudit(a: {
         result = auditLeg(input);
         t.engineSumMs += nowMs() - e;
         if (result.kind === "done") break;
+        if (Date.now() > hardDeadline) throw new AuditDeadlineError();
         const need = result.need;
         const f = nowMs();
         if (need.kind === "need_block_order") {
@@ -539,7 +571,7 @@ export async function runAudit(a: {
           await pool.lock(async () => {
             const to = Math.min(need.to, apiNow);
             if (loadedAround(pool, T).to < to) {
-              await load(client, api, dbRead, pool, { from: loadedAround(pool, T).to + 1, to }, t);
+              await load(client, api, dbRead, pool, { from: loadedAround(pool, T).to + 1, to }, t, hardDeadline);
               toWrite.add(pool);
               t.tradesAfter++;
             }
@@ -549,7 +581,7 @@ export async function runAudit(a: {
         } else {
           await pool.lock(async () => {
             if (fromFor(pool, T) > need.from) {
-              await load(client, api, dbRead, pool, { from: need.from, to: fromFor(pool, T) - 1 }, t);
+              await load(client, api, dbRead, pool, { from: need.from, to: fromFor(pool, T) - 1 }, t, hardDeadline);
               toWrite.add(pool);
               t.trades24h++;
             }
