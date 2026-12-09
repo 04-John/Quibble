@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { costBarLabel, costShares } from "@/components/cost-shares";
-import { fmtPct, fmtUsd, shortAddress } from "@/components/format";
+import { fmtDay, fmtDayTime, fmtPct, fmtUsd, shortAddress } from "@/components/format";
 import { activeNav } from "@/components/nav-items";
 import { REASON_TEXT, notJudgedReason } from "@/components/confidence-reasons";
 import { ConfidenceReason } from "@/types/api";
@@ -44,6 +44,13 @@ describe("format", () => {
 
   it("shortens an address to its first and last four characters", () => {
     expect(shortAddress("Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE")).toBe("Czfq…44zE");
+  });
+
+  it("shows days and times in UTC", () => {
+    // 2026-11-03T00:00:00Z and one second before it, then 2026-12-03T08:14:00Z.
+    expect(fmtDay(1793664000)).toBe("3 Nov 2026");
+    expect(fmtDay(1793663999)).toBe("2 Nov 2026");
+    expect(fmtDayTime(1796285640)).toBe("3 Dec 2026, 08:14 UTC");
   });
 });
 

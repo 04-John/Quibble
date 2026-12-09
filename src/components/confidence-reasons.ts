@@ -4,7 +4,7 @@ type Reason = AuditedLeg["confidenceReasons"][number];
 
 /**
  * The sentence for each reason a leg is not high confidence (SPEC 4.6). Wording follows the spec:
- * "Not judged: no recent price" (4.2), "Not judged: pool fee unknown" (4.4).
+ * "Not judged: no recent price" (4.2), "Not judged: pool fee unknown" (4.4), "impact fitted over 24 hours" (4.4, 9 Dec).
  */
 export const REASON_TEXT: Record<Reason, string> = {
   no_recent_price: "No recent price",
@@ -19,6 +19,7 @@ export const REASON_TEXT: Record<Reason, string> = {
   fee_lower_bound: "Fee is a lower bound",
   fee_estimated: "Fee estimated for the DEX",
   impact_fallback: "Impact from the pool's reserves",
+  impact_fit_24h: "Impact fitted over 24 hours",
 };
 
 // The reasons that make a leg low ("Not judged"), most fundamental first (SPEC 4.6 table, Low row).

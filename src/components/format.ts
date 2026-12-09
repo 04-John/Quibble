@@ -19,3 +19,19 @@ export function fmtUsd(usd: number): string {
 export function shortAddress(address: string): string {
   return address.length <= 10 ? address : `${address.slice(0, 4)}…${address.slice(-4)}`;
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** UNIX seconds -> "3 Nov 2026", in UTC so every visitor sees the same day. */
+export function fmtDay(unix: number): string {
+  const d = new Date(unix * 1000);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+/** UNIX seconds -> "3 Dec 2026, 08:14 UTC". */
+export function fmtDayTime(unix: number): string {
+  const d = new Date(unix * 1000);
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mm = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${fmtDay(unix)}, ${hh}:${mm} UTC`;
+}
