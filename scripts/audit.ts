@@ -63,10 +63,9 @@ async function main() {
       {
         wallet,
         now,
-        legsFound: response.notices.legsFound,
         legsAudited: response.legs.length,
         legsFailed: response.notices.legsFailed,
-        cappedAt: response.notices.cappedAt,
+        moreSwaps: response.notices.moreSwaps,
         judged: response.summary.judgedLegs,
         confidence: Object.fromEntries(["high", "medium", "low"].map((c) => [c, response.legs.filter((l) => l.confidence === c).length])),
         impactSources: Object.fromEntries(["fit", "fit_24h", "constant_product", "none"].map((c) => [c, response.legs.filter((l) => l.impactSource === c).length])),

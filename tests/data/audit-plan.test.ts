@@ -10,16 +10,19 @@ import { impactLegInputs } from "../engine/handcheck-harness";
 
 const T = 1_796_700_000;
 
-describe("the 100-leg cap (SPEC 8): whole transactions, newest first", () => {
+describe("the 100-leg cap (SPEC 8, owner 9 Dec): whole transactions, newest first", () => {
   const tx = (h: string, ts: number, n: number) => Array.from({ length: n }, () => ({ txHash: h, timestamp: ts }));
-  it("keeps every leg under the cap", () => {
-    expect(capLegs([...tx("a", 1, 2), ...tx("b", 2, 1)], 3)).toEqual({ legs: [...tx("b", 2, 1), ...tx("a", 1, 2)], legsFound: 3, cappedAt: null });
+  it("keeps every leg under the cap; not capped, so paging goes on to the end", () => {
+    expect(capLegs([...tx("a", 1, 2), ...tx("b", 2, 1)], 3)).toEqual({ legs: [...tx("b", 2, 1), ...tx("a", 1, 2)], capped: false, settled: false });
   });
   it("stops before a transaction that would pass the cap, never splitting one", () => {
-    const r = capLegs([...tx("old", 1, 1), ...tx("mid", 2, 2), ...tx("new", 3, 2)], 3);
+    const r = capLegs([...tx("new", 3, 2), ...tx("mid", 2, 2), ...tx("old", 1, 1)], 3);
     expect(r.legs.map((l) => l.txHash)).toEqual(["new", "new"]);
-    expect(r.cappedAt).toBe(5);
-    expect(r.legsFound).toBe(5);
+    expect([r.capped, r.settled]).toEqual([true, true]);
+  });
+  it("is not settled while the left-out transaction is as new as the oldest kept leg: its other legs may be on the next page", () => {
+    const r = capLegs([...tx("new", 3, 2), ...tx("same-second", 3, 2)], 3);
+    expect([r.capped, r.settled]).toEqual([true, false]);
   });
 });
 
@@ -110,9 +113,9 @@ describe("the contract shape (SPEC 7.5), from real hand-checked legs", () => {
   }, 60_000);
 
   it("the whole response passes the contract, with each swap at its first leg's time", () => {
-    const r = toAuditResponse({ wallet: "W", window: { from: T - 1, to: T }, createdAt: T, audit: auditWallet({ legs }), legs: audited, legsFailed: 1, legsFound: 9, cappedAt: null });
+    const r = toAuditResponse({ wallet: "W", window: { from: T - 1, to: T }, createdAt: T, audit: auditWallet({ legs }), legs: audited, legsFailed: 1, moreSwaps: true });
     expect(AuditResponse.safeParse(r).success).toBe(true);
     expect(r.swaps.every((s) => s.timestamp === audited.find((l) => l.txHash === s.txHash)!.timestamp)).toBe(true);
-    expect(r.notices).toEqual({ legsFailed: 1, cappedAt: null, legsFound: 9 });
+    expect(r.notices).toEqual({ legsFailed: 1, legCap: 100, moreSwaps: true });
   }, 60_000);
 });

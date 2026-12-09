@@ -280,9 +280,9 @@ export async function runAudit(a: {
   // 1. The wallet's swaps, one row per pool leg (SPEC 13), anomalous rows left out as the API does by default.
   let s = nowMs();
   const all = (await allWalletTrades(client, a.address, window, t)).filter((x) => !x.isAnomalous);
-  const { legs: picked, legsFound, cappedAt } = capLegs(all);
+  const { legs: picked, capped: moreSwaps } = capLegs(all);
   t.walletMs = nowMs() - s;
-  step("wallet", t.walletMs, { pages: t.walletPages, trades: all.length, legsFound, legsPicked: picked.length, cappedAt });
+  step("wallet", t.walletMs, { pages: t.walletPages, trades: all.length, legsPicked: picked.length, moreSwaps });
 
   // 2. The pools: stored rows, and a record and on-chain fee for pools seen for the first time.
   s = nowMs();
@@ -433,7 +433,7 @@ export async function runAudit(a: {
   done.sort((x, y) => y.timestamp - x.timestamp || (x.txHash < y.txHash ? -1 : x.txHash > y.txHash ? 1 : 0) || x.order - y.order);
   const auditedLegs: AuditedLeg[] = done.map((leg) => toAuditedLeg(leg, legPools.get(leg.tradeId)!.row, symbols));
   const response = AuditResponse.parse(
-    toAuditResponse({ wallet: a.address, window, createdAt: a.now, audit: auditWallet({ legs: done }), legs: auditedLegs, legsFailed, legsFound, cappedAt }),
+    toAuditResponse({ wallet: a.address, window, createdAt: a.now, audit: auditWallet({ legs: done }), legs: auditedLegs, legsFailed, moreSwaps }),
   );
   s = nowMs();
   const { legs: savedLegs, ...rest } = response;

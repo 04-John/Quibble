@@ -26,11 +26,13 @@ export const TRADES_AFTER_SECONDS = WIDE_PEER_WINDOW_SECONDS;
 export const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 /**
- * The legs to audit: whole transactions, newest first, until the next one would pass the
- * cap (a transaction is never split). `cappedAt` is the number of legs found when the cap
- * cut the audit, else null (SPEC 8: "say so on the page when the cap applies").
+ * The legs to audit: whole transactions, newest first, until the next one would pass the cap
+ * (a transaction is never split). `capped`: some transaction was left out, so the wallet has
+ * more swaps than the audit covers (owner, 9 Dec 2026: "100 most recent swaps"). `settled`:
+ * wallet trades come newest first, so once a trade older than every kept leg has been seen,
+ * no later page can change the result and paging stops.
  */
-export function capLegs<T extends { txHash: string; timestamp: number }>(trades: T[], cap = LEG_CAP): { legs: T[]; legsFound: number; cappedAt: number | null } {
+export function capLegs<T extends { txHash: string; timestamp: number }>(trades: T[], cap = LEG_CAP): { legs: T[]; capped: boolean; settled: boolean } {
   const byTx = new Map<string, T[]>();
   for (const t of trades) byTx.set(t.txHash, [...(byTx.get(t.txHash) ?? []), t]);
   const txs = [...byTx.values()].sort((a, b) => Math.max(...b.map((t) => t.timestamp)) - Math.max(...a.map((t) => t.timestamp)));
@@ -43,7 +45,8 @@ export function capLegs<T extends { txHash: string; timestamp: number }>(trades:
     }
     legs.push(...tx);
   }
-  return { legs, legsFound: trades.length, cappedAt: capped ? trades.length : null };
+  const oldestKept = Math.min(...legs.map((t) => t.timestamp));
+  return { legs, capped, settled: capped && trades.some((t) => t.timestamp < oldestKept) };
 }
 
 /**
@@ -169,8 +172,7 @@ export function toAuditResponse(a: {
   audit: WalletAudit;
   legs: AuditedLeg[];
   legsFailed: number;
-  legsFound: number;
-  cappedAt: number | null;
+  moreSwaps: boolean;
 }): AuditResponse {
   const firstTime = new Map<string, number>();
   for (const l of a.legs) if (!firstTime.has(l.txHash)) firstTime.set(l.txHash, l.timestamp);
@@ -203,6 +205,6 @@ export function toAuditResponse(a: {
     dex: a.audit.dex.map((d) => ({ dex: d.dex, medianUnexplainedPct: num(d.medianUnexplainedPct), judgedLegs: d.judgedLegs })),
     swaps,
     legs: a.legs,
-    notices: { legsFailed: a.legsFailed, cappedAt: a.cappedAt, legsFound: a.legsFound },
+    notices: { legsFailed: a.legsFailed, legCap: LEG_CAP, moreSwaps: a.moreSwaps },
   };
 }
