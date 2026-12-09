@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { costBarLabel, costShares } from "@/components/cost-shares";
-import { fmtDay, fmtDayTime, fmtPct, fmtRank, fmtUsd, shortAddress } from "@/components/format";
+import { fmtClock, fmtDay, fmtDayTime, fmtPct, fmtRank, fmtUsd, shortAddress } from "@/components/format";
 import { activeNav } from "@/components/nav-items";
 import { REASON_TEXT, notJudgedReason } from "@/components/confidence-reasons";
 import { ConfidenceReason } from "@/types/api";
@@ -44,6 +44,14 @@ describe("format", () => {
 
   it("shortens an address to its first and last four characters", () => {
     expect(shortAddress("Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE")).toBe("Czfq…44zE");
+  });
+
+  it("shows a countdown as minutes and seconds, hours past an hour", () => {
+    expect(fmtClock(42)).toBe("00:42");
+    expect(fmtClock(41.2)).toBe("00:42");
+    expect(fmtClock(0)).toBe("00:00");
+    expect(fmtClock(-3)).toBe("00:00");
+    expect(fmtClock(3900)).toBe("1:05:00");
   });
 
   it("shows a peer rank as a whole number out of 100", () => {

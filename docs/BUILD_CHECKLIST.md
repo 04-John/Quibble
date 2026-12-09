@@ -102,7 +102,7 @@ Order matters: finish each phase before starting the next.
 - [ ] 15 Validation results, filled from the real Phase 5 output
 - [ ] 16 No swaps found (9 Dec: `AuditEmpty` built with M13, previewed at `/dev/states/empty` from the engine's hand-check audit; ticked once screen 04 shows it for a finished audit with no legs. "Open a sample report" waits for real sample audits)
 - [ ] 17 Data unavailable, with the last saved audit (9 Dec: `AuditUnavailable` built with its phone version, with and without a saved audit, at `/dev/states/unavailable` and `/dev/states/unavailable-none`; ticked once screen 04 shows it for an `upstream_unavailable` job error and the saved audit reaches the page)
-- [ ] 18 Too many requests
+- [ ] 18 Too many requests (9 Dec: `AuditLimited` built with its phone version, countdown from `retryAfter` checked with a fake clock (disabled until 00:00, then a link, announced politely), at `/dev/states/limit`; ticked once the audit route answers `rate_limited` and the wallet page shows it. "Reports you have already opened still load at once" is left out until the route confirms saved audits skip the limit; "Open a sample report" waits for real sample audits)
 - [x] 19 Page not found
 - [ ] Plain-language findings built from fixed templates and the wallet's own figures
 - [ ] Motion: row stagger, bar growth, dialog, toast, reduced-motion off switch
@@ -134,7 +134,7 @@ Order matters: finish each phase before starting the next.
 - [ ] M14 Report skeleton
 - [ ] M15 Swaps skeleton
 - [ ] Mobile swap transition between screens and tabs
-- [ ] Mobile versions of the states not yet drawn: validation, data unavailable, rate limit, not found (9 Dec: not found and the invalid address state are responsive; the other three come with their screens)
+- [ ] Mobile versions of the states not yet drawn: validation, data unavailable, rate limit, not found (9 Dec: not found and the invalid address state are responsive; data unavailable and rate limit built with 17 and 18; validation comes with 15)
 - [ ] Tab bar, fixed footer actions, sheets; content scrolls but no scroll bar is ever visible
 
 ## Phase 8: live site (SPEC 11)

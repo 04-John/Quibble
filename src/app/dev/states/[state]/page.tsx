@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/AppShell";
 import { AuditEmpty } from "@/components/AuditEmpty";
+import { AuditLimited } from "@/components/AuditLimited";
 import { AuditUnavailable } from "@/components/AuditUnavailable";
 import { PageTransition } from "@/components/PageTransition";
 import { handcheckAudit } from "../fixture";
@@ -19,6 +20,9 @@ async function State({ params }: { params: Promise<{ state: string }> }) {
       return <AuditUnavailable wallet={audit.wallet} saved={audit} savedHref="/dev/parts" />;
     case "unavailable-none":
       return <AuditUnavailable wallet={audit.wallet} saved={null} />;
+    case "limit":
+      // A preview wait of one minute; the real one is the route's retryAfter.
+      return <AuditLimited retryAfter={60} retryHref="/" />;
     default:
       notFound();
   }

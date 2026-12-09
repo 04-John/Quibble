@@ -40,3 +40,11 @@ export function fmtDayTime(unix: number): string {
 export function fmtRank(rank: number): string {
   return String(Math.round(rank));
 }
+
+/** Seconds as "00:42" or "1:05:00" past an hour. */
+export function fmtClock(seconds: number): string {
+  const s = Math.max(0, Math.ceil(seconds));
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+  const ss = String(s % 60).padStart(2, "0");
+  return s >= 3600 ? `${Math.floor(s / 3600)}:${mm}:${ss}` : `${mm}:${ss}`;
+}
