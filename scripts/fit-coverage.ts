@@ -16,7 +16,8 @@
 // does not spend calls on. A trade whose reference block needs an RPC block order counts as
 // medium at worst (the order failing gives a block median, medium; SPEC 4.2).
 //
-//   tsx --env-file=.env.local scripts/fit-coverage.ts [--day 2026-12-08] [--out file.json]
+//   tsx --env-file=.env.local scripts/fit-coverage.ts [--day 2026-12-08] [--out file.json] [--publish src/data/published/fit-coverage.json]
+// --publish writes the summary the Method page shows (judged share overall and by liquidity tier).
 import { writeFileSync } from "node:fs";
 import { format } from "node:util";
 import { makeRedactor } from "../src/lib/redact";
@@ -107,7 +108,18 @@ async function main() {
 
   for (const pool of pools) {
     const t0 = Date.now();
-    const trades = (await engineTradesInPool({ poolId: pool.id, from: D0 - WIDE_SECONDS - MAX_AGE_SECONDS, to: D1 })).sort((x, y) => x.timestamp - y.timestamp || x.block - y.block);
+    // Retried: the uplink to the database drops a connection now and then on a run this long.
+    let read: Awaited<ReturnType<typeof engineTradesInPool>> | null = null;
+    for (let attempt = 1; read === null; attempt++) {
+      try {
+        read = await engineTradesInPool({ poolId: pool.id, from: D0 - WIDE_SECONDS - MAX_AGE_SECONDS, to: D1, timeoutMs: 300_000 });
+      } catch (e) {
+        if (attempt >= 3) throw e;
+        console.error(`read failed for ${pool.address} (attempt ${attempt}), retrying`);
+        await new Promise((r) => setTimeout(r, 5000));
+      }
+    }
+    const trades = read.sort((x, y) => x.timestamp - y.timestamp || x.block - y.block);
     const n = trades.length;
     // The engine orders trades by (time, block); the windows below assume blocks never go back in that order.
     for (let i = 1; i < n; i++) if (trades[i].block < trades[i - 1].block) orderViolations++;
@@ -266,6 +278,30 @@ async function main() {
   const report = { day, generatedAt: new Date().toISOString(), pools: pools.length, orderViolations, blockOrderNeeded, totals, byTier, perPool, seconds: (Date.now() - started) / 1000 };
   const out = arg("--out");
   if (out) writeFileSync(out, JSON.stringify(report, null, 1));
+  const publish = arg("--publish");
+  if (publish) {
+    const share = (t: Tally) => ({ trades: t.trades, judged: t.level.high + t.level.medium, high: t.level.high, medium: t.level.medium, judgedPct: Number((((t.level.high + t.level.medium) * 100) / t.trades).toFixed(2)) });
+    writeFileSync(
+      publish,
+      JSON.stringify(
+        {
+          _meta: {
+            source: "scripts/fit-coverage.ts",
+            generatedAt: report.generatedAt,
+            day,
+            what: "Stored trades in the tracked pools on one UTC day, each judged as in SPEC 4.2 to 4.6 from stored trades only. 'adopted' is the rule in force since 9 Dec 2026 (24-hour fit when the 6-hour window has fewer than 20 usable trades, medium at most); 'sixHourOnly' is the rule before it.",
+            tiers: "Liquidity tiers of the tracked pool list (src/data/tracked-pools.json), by trading volume.",
+          },
+          pools: pools.length,
+          adopted: share(totals.widened),
+          sixHourOnly: share(totals.current),
+          byTier: Object.fromEntries(Object.entries(byTier).sort().map(([k, v]) => [k, { adopted: share(v.widened), sixHourOnly: share(v.current) }])),
+        },
+        null,
+        1,
+      ) + "\n",
+    );
+  }
   console.log(JSON.stringify({ day, orderViolations, blockOrderNeeded, totals }, null, 1));
   await closeDb();
 }

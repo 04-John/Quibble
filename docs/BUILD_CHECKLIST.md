@@ -54,6 +54,7 @@ Order matters: finish each phase before starting the next.
 - [x] Routed swaps grouped by transaction and audited leg by leg (7 Dec: `src/engine/swaps.ts`, tests first; input legs per the 4 Dec rule, swap graded on summed unexplained USD ÷ input, "Partly judged" with any low leg (decided 7 Dec 2026); hand-checked R1 to R4 reproduce input USD exactly and swap cost % with 0 pp difference)
 - [ ] Priority fees and tips reported separately, never inside unexplained cost (4.10) (owner, 8 Dec 2026: built in Phase 6 with the swap evidence page, from the `park/network-fees` branch; `GET /api/swap-fees` is lane A, the display is lane B)
 - [x] One wallet's audit in the engine: each leg through 4.2 to 4.7 (asking the caller for a block order or candles instead of guessing), legs grouped into swaps, summary strip and DEX chart (8 Dec: `src/engine/audit.ts`, `auditLeg` and `auditWallet`; the six hand-checked impact legs A1, A2, M1, M2, R2.1, R2.2 reproduce reference, total cost, fee, fit size, expected impact, unexplained cost, recent trades, confidence and grade within 0.01 pp, and R2's swap grade; summary counting decided 7 Dec unit-tested. The fit and the peers share one costing pass, checked identical on all 144,058 costed hand-check trades; a busy pool's leg went from 45 s to 15 s on the owner's PC, about 20 times slower than CI)
+- [x] Widened impact fit (owner, 9 Dec 2026, SPEC 4.4): fewer than 20 usable trades in 6 hours → fit over 24 hours, medium at most, note "impact fitted over 24 hours" (9 Dec: `expectedImpact` order 6-hour fit, 24-hour fit, constant product, none; `auditLeg` asks for trades back to T − 24 h − 60 s only when needed (`need_trades_24h`); reason `impact_fit_24h`; contract `fit_24h`; unit tests in impact, confidence and audit; the six hand-checked impact legs reproduce unchanged, A2 with its real 24-hour window saved; all 30 hand-checked legs unchanged per `scripts/fit-coverage-handcheck.ts`; measured on 8 Dec: 87.04% → 88.00% judged, tier 3 65.97% → 70.79%)
 - [x] Engine has no network, database or clock access (8 Dec: `tests/engine/purity.test.ts` checks every file in `src/engine/` imports only `decimal.js` and engine modules and never reads the clock, `fetch`, `process.env` or a socket)
 - [x] 5 more hand-checked swaps (3 Meteora, 2 Raydium AMM v4) added to the notebook and expected values once those fee readers work (10.1) (8 Dec: A1, A2 Raydium AMM v4; M1, M2 DLMM, M3 DAMM v2; fees decoded on-chain in the notebook's own Python. Expected impact, unexplained cost, confidence and grade added for A1, A2 (constant-product fallback), M1, M2 and both legs of routed R2, notebook Steps 8 to 11)
 - [x] All 20 hand-checked swaps reproduced to within 0.01 percentage points (8 Dec: now 25 swaps, 30 legs; reference, fee, total cost, and for the six impact legs impact, unexplained cost, confidence and grade, plus R2's swap grade, all within 0.01 pp in `tests/engine/handcheck.test.ts`)
@@ -97,7 +98,7 @@ Order matters: finish each phase before starting the next.
 - [ ] 10 Execution index
 - [ ] 11 Pre-trade check, pick a token
 - [ ] 12 Pre-trade check, result
-- [ ] 14 Method, including the four known limits from SPEC 4.10 stated openly; also how many pools are tracked, how they were chosen, and which were excluded and why (owner, 5 Dec)
+- [ ] 14 Method, including the four known limits from SPEC 4.10 stated openly; also how many pools are tracked, how they were chosen, and which were excluded and why (owner, 5 Dec); and the judged share by liquidity tier, with its date, read from `src/data/published/fit-coverage.json` (owner, 9 Dec; never typed by hand)
 - [ ] 15 Validation results, filled from the real Phase 5 output
 - [ ] 16 No swaps found
 - [ ] 17 Data unavailable, with the last saved audit
@@ -128,7 +129,7 @@ Order matters: finish each phase before starting the next.
 - [ ] M8 Index
 - [ ] M9 Pick a token
 - [ ] M10 Pre-trade result
-- [ ] M12 Method
+- [ ] M12 Method (with the judged share by tier, as on 14)
 - [ ] M13 No swaps found
 - [ ] M14 Report skeleton
 - [ ] M15 Swaps skeleton

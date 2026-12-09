@@ -75,7 +75,7 @@ interface RawTrade {
   };
 }
 
-const spec = json(join(HC, "swaps.json")) as { pools: Record<string, { trades: string; sizes?: string; window?: string; record: string }>; swaps: { id: string; candles?: string; legs: { pool: string; trade_id: string; impact?: boolean }[] }[] };
+const spec = json(join(HC, "swaps.json")) as { pools: Record<string, { trades: string; sizes?: string; window?: string; window24?: string; record: string }>; swaps: { id: string; candles?: string; legs: { pool: string; trade_id: string; impact?: boolean }[] }[] };
 const expected = (json(join(HC, "expected.json")) as { swaps: ExpectedSwap[] }).swaps;
 const blockOrders: Record<number, string[]> = Object.fromEntries(
   (json("tests/fixtures/onchain/block-order-handcheck.json") as { blocks: { slot: number; signatures: string[] }[] }).blocks.map((b) => [b.slot, b.signatures]),
@@ -153,6 +153,31 @@ function windowRows(pool: string): WindowRow[] {
     windowCache.set(pool, doc.rows);
   }
   return windowCache.get(pool)!;
+}
+
+type WindowDoc = { _meta: { window: [number, number] }; rows: WindowRow[] };
+const gz = (file: string) => JSON.parse(gunzipSync(readFileSync(join(RAW, file))).toString("utf8")) as WindowDoc;
+
+/** Where a leg's pool trades are complete from: the 18 hours before the 6-hour window when saved (24-hour fit), else the window's start. */
+function tradesFrom(pool: string): number {
+  const p = spec.pools[pool];
+  return gz(p.window24 ?? p.window!)._meta.window[0];
+}
+
+/** The 18 hours before the 6-hour window, saved only where the 24-hour fit applies (owner, 9 Dec 2026). */
+function window24Trades(pool: string): EngineTrade[] {
+  const file = spec.pools[pool].window24;
+  if (!file) return [];
+  return gz(file).rows.map(([block, timestamp, side, from, to, sizeUsd], i) => ({
+    id: `v${i}`,
+    txHash: `v${i}`,
+    block,
+    timestamp,
+    side,
+    baseAmount: side === "buy" ? to : from,
+    quoteAmount: side === "buy" ? from : to,
+    sizeUsd,
+  }));
 }
 
 /** The window's trades for the engine. A buy gives quote for base; a sell gives base for quote. */
@@ -371,7 +396,8 @@ export function impactLegInputs(): { id: string; expected: ExpectedLeg; input: A
             reserveAt: Math.floor(Date.parse(raw._meta.fetched_at) / 1000),
           },
           fee: poolFee({ dex: rec.dex, recordFeePct: rec.feePct, name: rec.name, onchain: onchainReading(leg.pool) }),
-          poolTrades: [...fromWindow, ...scan],
+          poolTrades: [...window24Trades(leg.pool), ...fromWindow, ...scan],
+          tradesFrom: tradesFrom(leg.pool),
           blockOrders,
           secondCandles: candles(swapSpec.candles, "second"),
           minuteCandles: candles(swapSpec.candles, "minute"),

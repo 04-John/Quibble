@@ -2,7 +2,7 @@
 // unexplained remainder, with the owner's decisions of 7 Dec 2026.
 import { describe, expect, it } from "vitest";
 import { D } from "@/engine/decimal";
-import { expectedImpact, fitImpact, fitPoints, MIN_FIT_TRADES, unexplained } from "@/engine/impact";
+import { expectedImpact, fitImpact, fitPoints, fitWindow, MIN_FIT_TRADES, unexplained, WIDE_WINDOW_SECONDS } from "@/engine/impact";
 import type { EngineTrade } from "@/engine/reference";
 
 const T = 2_000_000;
@@ -56,6 +56,25 @@ describe("fit points: window trades with a stored-trade reference (decided 7 Dec
   });
 });
 
+describe("fit window: 6 hours, or 24 when widened (owner, 9 Dec 2026)", () => {
+  const at = (ts: number, block = 1) => ({ block, timestamp: ts }) as EngineTrade;
+  it("6 hours by default: blocks before the swap's, timestamp at or after T − 21600", () => {
+    const w = fitWindow({ block: B, timestamp: T });
+    expect([w(at(T - 21_600)), w(at(T - 21_601)), w(at(T, B)), w(at(T - 1, B))]).toEqual([true, false, false, false]);
+  });
+  it("24 hours when widened: timestamp at or after T − 86400", () => {
+    expect(WIDE_WINDOW_SECONDS).toBe(86_400);
+    const w = fitWindow({ block: B, timestamp: T }, WIDE_WINDOW_SECONDS);
+    expect([w(at(T - 86_400)), w(at(T - 86_401))]).toEqual([true, false]);
+  });
+  it("fit points over 24 hours take the same costing, only a wider window", () => {
+    const trades = [trade("a", 10, T - 50_000, "sell", "99.75", "100"), trade("b", 11, T - 49_995, "buy", "100.5", "100")];
+    expect(fitPoints({ swap: { block: B, timestamp: T }, feePct: "0.25", trades, medianSizeUsd: "100" })).toEqual([]);
+    const wide = fitPoints({ swap: { block: B, timestamp: T }, feePct: "0.25", trades, medianSizeUsd: "100", spanSeconds: WIDE_WINDOW_SECONDS });
+    expect(wide.map((p) => [p.id, p.costPct.toFixed()])).toEqual([["b", "0.5"]]);
+  });
+});
+
 describe("robust fit: k = median of (c − f) / size", () => {
   const f = new D("0.25");
   // points on c = f + k·size exactly, so each slope is its own k
@@ -94,6 +113,21 @@ describe("expected impact", () => {
     expect(r.impactPct?.toFixed()).toBe("0.2");
     expect(r.source).toBe("fit");
     expect(r.confidenceCap).toBeNull();
+  });
+
+  it("a 24-hour fit when the 6-hour window has too few trades: k × size, medium at most (owner, 9 Dec 2026)", () => {
+    const r = expectedImpact({ swap, fit: null, fit24: { k: new D("0.0002"), trades: 30 }, pool: noPool });
+    expect(r.impactPct?.toFixed()).toBe("0.2");
+    expect(r.source).toBe("fit_24h");
+    expect(r.confidenceCap).toBe("medium");
+    expect(r.source === "fit_24h" && r.fitTrades).toBe(30);
+  });
+
+  it("the 6-hour fit wins over a 24-hour one, and a 24-hour fit wins over the constant-product estimate", () => {
+    const cp = { program: "raydium-amm-v4", reserveUsd: "1000000", reserveAt: T };
+    expect(expectedImpact({ swap, fit: { k: new D("0.0001"), trades: 25 }, fit24: { k: new D("0.0002"), trades: 90 }, pool: cp }).source).toBe("fit");
+    expect(expectedImpact({ swap, fit: null, fit24: { k: new D("0.0002"), trades: 90 }, pool: cp }).source).toBe("fit_24h");
+    expect(expectedImpact({ swap, fit: null, fit24: null, pool: cp }).source).toBe("constant_product");
   });
 
   it("constant-product fallback: input USD ÷ (reserve USD ÷ 2), medium at most", () => {

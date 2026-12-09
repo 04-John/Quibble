@@ -222,9 +222,13 @@ Use a robust fit (the median of the per-trade slopes) so a few sandwiched trades
 
 **Fit details (decided 7 Dec 2026).** Window edges are those of 4.2 (blocks before the swap's block, timestamp at or after `T − 21600`). Only window trades whose own reference comes from stored trades enter the fit: a prior trade, or a block median within 0.05%. Trades that would need a candle or an RPC block lookup are left out, so a fit costs no API or RPC calls; the 20-trade minimum counts usable trades only. Each trade's slope is `(c_j − f) ÷ size_j` with size in USD; `k` is the median slope. **If the median slope is negative, `k = 0`:** price impact cannot help a trader, so expected impact is never negative. Each fit trade's own reference uses the audited swap's 6-hour median trade size for the 10 × oversize rule, not a window of its own.
 
+**Widened fit (decided by the owner, 9 Dec 2026).** When the 6-hour window has fewer than 20 usable trades, the fit is taken over the 24 hours before the swap instead: blocks before the swap's block, timestamp at or after `T − 86400`, each trade costed, counted and fitted exactly as above, its oversize rule still using the swap's 6-hour median. A leg whose impact comes from the 24-hour fit is **capped at medium confidence** and shows the note **"impact fitted over 24 hours"** (`impactSource: 'fit_24h'`, confidence reason `impact_fit_24h`). The order is: 6-hour fit, then 24-hour fit, then the constant-product fallback, then no estimate. An audit fetches the pool's trades back to `T − 24 h − 60 s` only when the 6-hour window falls short.
+- *Measured before deciding* (`scripts/fit-coverage.ts`, every one of the 113,182 stored trades in the 97 tracked pools on 8 Dec 2026, each judged as in 4.2 to 4.6 from stored trades): judged (high or medium) **87.04% with the 6-hour fit alone, 88.00% with the widening**. By liquidity tier: tier 1 93.87% → 94.01%, tier 2 67.51% → 69.66%, **tier 3 65.97% → 70.79%**. High is unchanged at 58.20%, since the widened fit is capped at medium. The main reason a trade stays unjudged is its own reference, not the fit: 12,775 trades (11.3%) have no stored prior trade within 60 s and need a candle (an audit fetches one; the index leaves them out).
+- *Hand-checked legs* (`scripts/fit-coverage-handcheck.ts`): all 30 unchanged (22 high, 5 medium, 3 low). 28 have 20 or more usable trades in 6 hours; A2 has 0 in 6 hours and 11 in 24, M3 has 1 and 1, so both keep their result (A2 the constant-product estimate, M3 none; both low on other grounds).
+
 **Constant-product fallback.** For a standard two-token pool, the average price impact of a trade equals its input amount divided by the pool's reserve of that input token. This needs the reserve at the time of the trade, which the API gives only for the present. **It applies only to constant-product pools, and only when the reserve snapshot is under 1 hour older than the swap.** It is labelled an estimate and caps the leg at medium confidence. It is never used for concentrated-liquidity pools. **Reserve (decided 7 Dec 2026):** the collector stores CoinGecko's reserve in USD, not token reserves, so the input token's reserve is taken as half the pool's USD reserve (a constant-product pool holds equal value on each side): expected impact = input USD ÷ (reserve USD ÷ 2). It applies to Raydium AMM v4 and Raydium CPMM pools only; never to Orca, Raydium CLMM, Meteora DLMM or DAMM v2 (which can have a price range). The snapshot qualifies when it is less than 1 hour from the swap, before or after it (`|snapshot − T| < 3600`).
 
-**No impact estimate.** When there are fewer than 20 trades for the fit and the constant-product fallback does not apply, the leg is low confidence. `expectedImpactPct`, `unexplainedPct` and `unexplainedUsd` are null; total cost and fee are still shown.
+**No impact estimate.** When neither the 6-hour nor the 24-hour window has 20 usable trades and the constant-product fallback does not apply, the leg is low confidence. `expectedImpactPct`, `unexplainedPct` and `unexplainedUsd` are null; total cost and fee are still shown.
 
 The fitted line is preferred because it works for every pool type, including concentrated-liquidity pools where the simple reserve formula is wrong.
 
@@ -250,12 +254,12 @@ Require at least 10 peers. If there are fewer, widen the window to **2 hours bef
 | Level | Conditions | Treatment |
 | --- | --- | --- |
 | High | Reference from a prior trade no more than 15 seconds old, and impact fitted from 20 or more trades | Counted in all totals |
-| Medium | Reference up to 60 seconds old or from a second-level candle, or impact from the fallback, or the median of a block whose order could not be fetched (4.2) | Counted in totals, shown with a marker |
+| Medium | Reference up to 60 seconds old or from a second-level candle, or impact from the fallback or from the 24-hour fit (4.4, decided 9 Dec 2026), or the median of a block whose order could not be fetched (4.2) | Counted in totals, shown with a marker |
 | Low | Reference from a minute candle, or a second-level candle in a pool with a fee above 0.30%, or no recent price (4.2), or pool fee unknown, or no impact estimate (4.4), or fewer than 5 trades in the pool in the 60 minutes before the swap (not the clock hour) | Shown in the table, excluded from totals and grades |
 
 **Decided 7 Dec 2026.** A block median within 0.05% (4.2, no RPC call) counts as a prior-trade reference and is judged by its age: High at 15 seconds or less, Medium up to 60. Only the median used after a failed block-order lookup is capped at Medium. The "fewer than 5 trades" rule counts every stored trade in the pool, any side or size, in blocks before the swap's block with a timestamp at or after `T − 3600`: the same edges as the 6-hour window (4.2).
 
-Caps: a Meteora or Orca adaptive base fee ("at least"), a per-DEX default fee ("fee estimated") and the constant-product fallback each cap a leg at medium. A pool whose fee varies per pool and could not be read is low ("Not judged: pool fee unknown"); see "Effect of the fee source on confidence" in 4.4.
+Caps: a Meteora or Orca adaptive base fee ("at least"), a per-DEX default fee ("fee estimated"), the constant-product fallback and the 24-hour fit ("impact fitted over 24 hours") each cap a leg at medium. A pool whose fee varies per pool and could not be read is low ("Not judged: pool fee unknown"); see "Effect of the fee source on confidence" in 4.4.
 
 ### 4.7 Grade
 
@@ -489,7 +493,7 @@ interface AuditedLeg {
   feeSource: 'pool' | 'name' | 'onchain' | 'program-fixed' | 'default' | 'unknown';
   feeIsLowerBound: boolean;     // true for a Meteora dynamic-fee or Orca adaptive-fee pool's base fee ("at least")
   expectedImpactPct: number | null;
-  impactSource: 'fit' | 'constant_product' | 'none';
+  impactSource: 'fit' | 'fit_24h' | 'constant_product' | 'none';
   unexplainedPct: number | null;
   unexplainedUsd: number | null;
   peers: { count: number; rank: number | null; windowMinutes: number };

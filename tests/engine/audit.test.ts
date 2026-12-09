@@ -13,6 +13,7 @@ import { medianSizeUsd } from "@/engine/reference";
 import { storedTradeCosts } from "@/engine/tradecost";
 import { D, dec, type DecimalInput } from "@/engine/decimal";
 import type { PoolFee } from "@/engine/fee";
+import type { EngineTrade } from "@/engine/reference";
 import { expectedSwaps, impactLegInputs, TOLERANCE_PP } from "./handcheck-harness";
 
 const within = (actual: D | null, expected: DecimalInput | null) => {
@@ -89,6 +90,58 @@ describe("auditLeg on the hand-checked impact legs", () => {
       expect([shared.count, shared.rank?.toString() ?? null, shared.windowMinutes]).toEqual([alone.count, alone.rank?.toString() ?? null, alone.windowMinutes]);
     }
   }, 60_000); // real pool data, costed three times over: under 2 s here, can pass 5 s on a busy machine
+
+  describe("a pool with too few trades in 6 hours: the fit over 24 hours (owner, 9 Dec 2026)", () => {
+    // Fee 0.25%. A costed buy: a sell anchor at 99.75 (pool price 100) and, 5 s later, a buy at 100.45 (0.45%).
+    // 5 such buys in the last hour and 16 more between 6 and 24 hours back: 5 usable in 6 hours, 21 in 24.
+    const T = 1_796_700_000;
+    let n = 0;
+    const tr = (ts: number, side: "buy" | "sell", quote: string): EngineTrade => {
+      n++;
+      return { id: `x${n}`, txHash: `tx${n}`, block: ts, timestamp: ts, side, baseAmount: "1", quoteAmount: quote, sizeUsd: "100" };
+    };
+    const pair = (ts: number) => [tr(ts - 5, "sell", "99.75"), tr(ts, "buy", "100.45")];
+    const recent = [3000, 2400, 1800, 1200, 600].flatMap((d) => pair(T - d));
+    const older = Array.from({ length: 16 }, (_, i) => pair(T - 30_000 - i * 3000)).flat();
+    const swapTrade = tr(T, "buy", "100.6");
+    const anchor = tr(T - 4, "sell", "99.75");
+    const exact: PoolFee = { feePct: new D("0.25"), feeSource: "pool", feeIsLowerBound: false, confidenceCap: null, label: null };
+    const input = (poolTrades: EngineTrade[], tradesFrom: number) => ({
+      trade: swapTrade,
+      order: 0,
+      inputMint: "q",
+      outputMint: "b",
+      pool: { address: "p", dex: "orca", program: "orca-whirlpool", reserveUsd: null, reserveAt: null },
+      fee: exact,
+      poolTrades,
+      tradesFrom,
+    });
+
+    it("is medium, from a 24-hour fit, with the reason and a grade", () => {
+      const r = auditLeg(input([...older, ...recent, anchor, swapTrade], T - 86_460));
+      expect(r.kind).toBe("done");
+      if (r.kind !== "done") return;
+      expect(r.leg.impact.source).toBe("fit_24h");
+      expect(r.leg.fitTrades).toBe(21);
+      // every slope is (0.45 − 0.25) ÷ 100 = 0.002, so impact = 0.002 × 100 = 0.2%; total 0.6%; unexplained 0.15%
+      expect(r.leg.impact.impactPct!.toFixed()).toBe("0.2");
+      expect(r.leg.totalCostPct!.toFixed()).toBe("0.6");
+      expect(r.leg.unexplainedPct!.toFixed()).toBe("0.15");
+      expect(r.leg.confidence.level).toBe("medium");
+      expect(r.leg.confidence.reasons).toEqual([{ level: "medium", reason: "impact_fit_24h" }]);
+      expect(r.leg.grade).not.toBeNull();
+    });
+
+    it("asks for the earlier trades when it was given only the 6 hours", () => {
+      expect(auditLeg(input([...recent, anchor, swapTrade], T - 21_660))).toEqual({ kind: "need", need: { kind: "need_trades_24h", from: T - 86_460 } });
+    });
+
+    it("keeps the 6-hour fit, needing nothing earlier, when the window has 20 usable trades", () => {
+      const more = Array.from({ length: 15 }, (_, i) => pair(T - 4000 - i * 1000)).flat();
+      const r = auditLeg(input([...more, ...recent, anchor, swapTrade], T - 21_660));
+      expect(r.kind === "done" && r.leg.impact.source).toBe("fit");
+    });
+  });
 
   it("returns what it still needs instead of guessing", () => {
     const a1 = cases.find((c) => c.id === "A1")!.input;

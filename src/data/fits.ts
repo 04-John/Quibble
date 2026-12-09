@@ -30,7 +30,7 @@ export function hoursToFit(a: { now: number; position: number | null; count?: nu
  * keep no API trade id, so the id is built from the table's key (tx hash, side, base amount,
  * timestamp), which is unique within a pool. Amounts are engine decimals, read once.
  */
-export async function engineTradesInPool(a: { poolId: number; from: number; to: number }): Promise<EngineTrade[]> {
+export async function engineTradesInPool(a: { poolId: number; from: number; to: number; timeoutMs?: number }): Promise<EngineTrade[]> {
   const t = schema.trades;
   const rows = await withDbTimeout("engineTradesInPool", () =>
     db()
@@ -38,6 +38,7 @@ export async function engineTradesInPool(a: { poolId: number; from: number; to: 
       .from(t)
       .where(and(eq(t.poolId, a.poolId), gte(t.timestamp, a.from), lt(t.timestamp, a.to)))
       .orderBy(asc(t.timestamp), asc(t.blockNumber)),
+    a.timeoutMs,
   );
   return rows.map((r) => {
     const txHash = base58Encode(r.txHash);

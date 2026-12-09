@@ -11,9 +11,9 @@ import { totalCostPct } from "./cost";
 import { D, median, type DecimalInput } from "./decimal";
 import type { PoolFee } from "./fee";
 import { legGrade, type Grade } from "./grade";
-import { expectedImpact, fitImpact, fitPoints, fitWindow, unexplained, type ImpactResult } from "./impact";
+import { expectedImpact, fitImpact, fitPoints, fitWindow, MIN_FIT_TRADES, unexplained, WIDE_WINDOW_SECONDS, type ImpactResult } from "./impact";
 import { peerCandidate, peerRank, WIDE_PEER_WINDOW_SECONDS, walletPeerRank, type PeerResult } from "./peers";
-import { fillPrice, medianSizeUsd, referencePrice, type Candle, type EngineTrade, type ReferenceResult } from "./reference";
+import { fillPrice, MAX_AGE_SECONDS, medianSizeUsd, referencePrice, type Candle, type EngineTrade, type ReferenceResult } from "./reference";
 import { groupSwaps, type SwapSummary } from "./swaps";
 import { storedTradeCosts } from "./tradecost";
 
@@ -39,8 +39,12 @@ export interface AuditLegInput {
   /**
    * The pool's trades from at least T − 6 h − 60 s (the window, and the references of its
    * earliest trades) to T + 2 h (the widest peer window). The audited trade may be among them.
+   * When the 6-hour window has fewer than 20 usable trades, the fit is taken over 24 hours
+   * (owner, 9 Dec 2026), which needs trades from T − 24 h − 60 s: the leg asks for them.
    */
   poolTrades: EngineTrade[];
+  /** The earliest timestamp `poolTrades` is complete from (UNIX seconds). */
+  tradesFrom: number;
   /** Signatures of a block in order, or null when the RPC lookup failed (SPEC 4.2). */
   blockOrders?: Record<number, string[] | null>;
   /** Undefined until fetched; an empty list means the API returned none. */
@@ -48,11 +52,14 @@ export interface AuditLegInput {
   minuteCandles?: Candle[];
 }
 
-/** What the caller must fetch before the leg can be audited. */
-export type LegNeed = Extract<ReferenceResult, { kind: "need_block_order" | "need_second_candles" | "need_minute_candles" }>;
+/** What the reference still needs fetched (SPEC 4.2). */
+type ReferenceNeed = Extract<ReferenceResult, { kind: "need_block_order" | "need_second_candles" | "need_minute_candles" }>;
+
+/** What the caller must fetch before the leg can be audited: data for the reference, or the pool's trades from `from` (the 24-hour fit). */
+export type LegNeed = ReferenceNeed | { kind: "need_trades_24h"; from: number };
 
 /** The judged references, and "no recent price" (SPEC 4.2). */
-export type LegReference = Exclude<ReferenceResult, LegNeed>;
+export type LegReference = Exclude<ReferenceResult, ReferenceNeed>;
 
 export interface LegAudit {
   tradeId: string;
@@ -74,7 +81,7 @@ export interface LegAudit {
   totalCostPct: D | null;
   fee: PoolFee;
   impact: ImpactResult;
-  /** Trades the fit used (sizes above zero). */
+  /** Trades the fit used (sizes above zero): over 24 hours when the 24-hour fit was used, otherwise over 6. */
   fitTrades: number;
   /** SPEC 4.4. Null for a low leg (hard rule 3): it is shown, never counted or graded. */
   unexplainedPct: D | null;
@@ -127,7 +134,20 @@ export function auditLeg(a: AuditLegInput): { kind: "need"; need: LegNeed } | { 
   if (feePct !== null && costs !== null) {
     const points = fitPoints({ swap, feePct, trades: a.poolTrades, medianSizeUsd: med, costs });
     fitTrades = points.filter((p) => p.sizeUsd.gt(0)).length;
-    impact = expectedImpact({ swap: { timestamp: t.timestamp, sizeUsd: t.sizeUsd }, fit: fitImpact({ points, feePct }), pool: a.pool });
+    const fit = fitImpact({ points, feePct });
+    let fit24: ReturnType<typeof fitImpact> = null;
+    if (!fit && fitTrades < MIN_FIT_TRADES) {
+      // Owner, 9 Dec 2026: too few usable trades in 6 hours, so the fit is taken over 24 hours.
+      const wideFrom = t.timestamp - WIDE_WINDOW_SECONDS - MAX_AGE_SECONDS;
+      if (a.tradesFrom > wideFrom) return { kind: "need", need: { kind: "need_trades_24h", from: wideFrom } };
+      const inWide = fitWindow(swap, WIDE_WINDOW_SECONDS);
+      // Trades of the 6-hour window are already costed (or found to need a candle or RPC): only the older ones are new.
+      const older = storedTradeCosts({ trades: a.poolTrades, feePct, medianSizeUsd: med, select: (x) => inWide(x) && !inFit(x) });
+      const widePoints = fitPoints({ swap, feePct, trades: a.poolTrades, medianSizeUsd: med, costs: new Map([...costs, ...older]), spanSeconds: WIDE_WINDOW_SECONDS });
+      fit24 = fitImpact({ points: widePoints, feePct });
+      if (fit24) fitTrades = widePoints.filter((p) => p.sizeUsd.gt(0)).length;
+    }
+    impact = expectedImpact({ swap: { timestamp: t.timestamp, sizeUsd: t.sizeUsd }, fit, fit24, pool: a.pool });
   }
 
   const recentTrades = recentTradeCount({ swap, trades: a.poolTrades });
