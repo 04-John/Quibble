@@ -1,12 +1,16 @@
-import Image from "next/image";
-import { PRODUCT_NAME } from "@/lib/brand";
+import { Logo } from "@/components/Logo";
+import { PageTransition } from "@/components/PageTransition";
+import { SwapLoader } from "@/components/SwapLoader";
 
-// Placeholder until Phase 6 builds screen 01. It carries no figures.
+// Placeholder until screen 01 is built. It carries no figures.
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-container flex-col justify-center gap-4 px-6">
-      <Image src="/logo/quibble-logo-light.svg" alt={PRODUCT_NAME} width={160} height={43} priority />
-      <p className="text-muted">See what your swaps really cost. The audit is being built.</p>
-    </main>
+    <PageTransition>
+      <main className="wrap stack enter g6 pt24">
+        <Logo size="lg" />
+        <p className="lg ink2">See what your swaps really cost. The audit is being built.</p>
+        <SwapLoader label="Loading the report" />
+      </main>
+    </PageTransition>
   );
 }
