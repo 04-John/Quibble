@@ -26,7 +26,8 @@ async function main() {
   const t0 = performance.now();
   const log = (step: string, ms: number, detail?: Record<string, unknown>) =>
     console.error(`[${((performance.now() - t0) / 1000).toFixed(1)} s] ${step}${ms ? ` ${Math.round(ms)} ms` : ""}${detail ? " " + JSON.stringify(detail) : ""}`);
-  const { response, timings, inputs } = await runAudit({ address: wallet, now, keepInputs: true, onStep: log });
+  const { response, timings, inputs, writes } = await runAudit({ address: wallet, now, keepInputs: true, onStep: log });
+  await writes;
   await recordCalls("scripts", takeCallCounts());
   log("calls recorded", 0);
 

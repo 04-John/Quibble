@@ -1,6 +1,7 @@
 import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
-import { capLegs, joinTrades, mergeRanges, missingRanges, rangeFor, toAuditedLeg, toAuditResponse, tradeKey, walletLeg } from "@/data/audit-plan";
+import { capLegs, joinTrades, mergeRanges, missingRanges, rangeFor, slicesAfterFirstPage, toAuditedLeg, toAuditResponse, tradeKey, walletLeg } from "@/data/audit-plan";
+import { concurrency, eachLimited } from "@/lib/concurrency";
 import type { WalletTrade } from "@/data/coingecko";
 import { auditLeg, auditWallet, type LegAudit } from "@/engine/audit";
 import { D } from "@/engine/decimal";
@@ -39,6 +40,49 @@ describe("pool trade ranges", () => {
     expect(missingRanges({ from: 0, to: 100 }, { from: 20, to: 80 })).toEqual([{ from: 0, to: 19 }, { from: 81, to: 100 }]);
     expect(missingRanges({ from: 0, to: 100 }, { from: 0, to: 100 })).toEqual([]);
     expect(missingRanges({ from: 0, to: 100 }, { from: 200, to: 300 })).toEqual([{ from: 0, to: 100 }]);
+  });
+});
+
+describe("parallel slices after a busy range's first page", () => {
+  it("splits the rest by the first page's span, covering it once, the oldest second again", () => {
+    // first page covered [900, 1000] (101 s); the rest [0, 900] is 901 s: 9 slices
+    const s = slicesAfterFirstPage({ from: 0, to: 1000 }, 900);
+    expect(s).toHaveLength(9);
+    expect(s[0].from).toBe(0);
+    expect(s[s.length - 1].to).toBe(900);
+    for (let i = 1; i < s.length; i++) expect(s[i].from).toBe(s[i - 1].to + 1);
+  });
+  it("never more than the cap, and never slices shorter than a second", () => {
+    expect(slicesAfterFirstPage({ from: 0, to: 100_000 }, 99_999, 16)).toHaveLength(16);
+    expect(slicesAfterFirstPage({ from: 0, to: 10 }, 3)).toHaveLength(1);
+    expect(slicesAfterFirstPage({ from: 5, to: 5 }, 5)).toEqual([{ from: 5, to: 5 }]);
+  });
+});
+
+describe("concurrency limit", () => {
+  it("never runs more than n at once, and runs them all", async () => {
+    const run = concurrency(3);
+    let active = 0;
+    let peak = 0;
+    const done: number[] = [];
+    await Promise.all(
+      Array.from({ length: 10 }, (_, i) =>
+        run(async () => {
+          active++;
+          peak = Math.max(peak, active);
+          await new Promise((r) => setTimeout(r, 2));
+          active--;
+          done.push(i);
+        }),
+      ),
+    );
+    expect(peak).toBe(3);
+    expect(done.sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  });
+  it("eachLimited waits for every item", async () => {
+    const seen: number[] = [];
+    await eachLimited([1, 2, 3, 4], 2, async (x) => void seen.push(x));
+    expect(seen.sort()).toEqual([1, 2, 3, 4]);
   });
 });
 

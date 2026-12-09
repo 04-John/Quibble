@@ -117,6 +117,31 @@ export const audits = pgTable(
   (t) => [primaryKey({ columns: [t.wallet, t.createdAt] })],
 );
 
+/**
+ * Audits running as background jobs (owner, 9 Dec 2026): GET /api/audit starts one and returns
+ * its id; the page polls its progress (screen 04). A finished job points at its saved audit.
+ */
+export const auditJobs = pgTable(
+  "audit_jobs",
+  {
+    id: text("id").primaryKey(),
+    wallet: text("wallet").notNull(),
+    /** running, done or failed. */
+    status: text("status").notNull(),
+    /** Screen 04's figures (AuditProgress in src/data/audit.ts). */
+    progress: jsonb("progress").notNull(),
+    startedAt: integer("started_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+    /** The saved audit's created_at, when done. */
+    auditCreatedAt: integer("audit_created_at"),
+    /** When failed: { error, message } as in the contract. */
+    error: jsonb("error"),
+    /** Step timings (AuditTimings), kept to measure speed on the deployed host. */
+    timings: jsonb("timings"),
+  },
+  (t) => [index("audit_jobs_wallet_idx").on(t.wallet, t.startedAt)],
+);
+
 export const indexDaily = pgTable(
   "index_daily",
   {
