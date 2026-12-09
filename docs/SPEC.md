@@ -508,7 +508,7 @@ Nulls are intentional. A leg the engine cannot judge carries nulls and a low con
 ### 7.6 CoinGecko client
 
 - One function per endpoint, each returning parsed and validated data. Amounts and prices arrive as strings; convert them with a decimal library, not floating-point parsing, before any division.
-- A shared limiter holds the app under 300 requests a minute, leaving headroom below the plan's 500.
+- A shared limiter holds the app at **420 requests a minute** and the collector, in its own process, at **80** (owner, 9 Dec 2026; earlier under 300): together within the key's 500, with retries on 429 as before.
 - Retry on 429 and 5xx with backoff, three attempts. Fail the single leg, not the whole audit.
 - Log every call's endpoint and status to a counter, so usage against the 500,000-call allowance is visible.
 

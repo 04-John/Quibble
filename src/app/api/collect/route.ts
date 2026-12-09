@@ -1,7 +1,7 @@
 // GET /api/collect (SPEC 7.3, 7.4): one collector pass, called by the scheduler
 // with the secret header. Works for at most 50 seconds, oldest-fetched first.
 import { timingSafeEqual } from "node:crypto";
-import { coingecko } from "@/data/coingecko";
+import { coingeckoForCollector } from "@/data/coingecko";
 import { scheduledPass } from "@/data/scheduled";
 
 export const maxDuration = 60;
@@ -19,7 +19,7 @@ export async function GET(req: Request) {
     return Response.json({ error: "unauthorised", message: "Missing or wrong collector secret." }, { status: 401 });
   }
   try {
-    const r = await scheduledPass({ client: coingecko(), trigger: "api", budgetMs: 50_000, concurrency: 4 });
+    const r = await scheduledPass({ client: coingeckoForCollector(), trigger: "api", budgetMs: 50_000, concurrency: 4 });
     return Response.json({
       runId: r.runId,
       inserted: r.inserted,

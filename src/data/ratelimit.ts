@@ -1,4 +1,4 @@
-// Sliding-window rate limiter (SPEC 7.6: hold the app under 300 requests a minute).
+// Sliding-window rate limiter (SPEC 7.6; owner, 9 Dec 2026: the app at 420 requests a minute, the collector at 80).
 
 export interface RateLimiter {
   /** Resolves when one more request may be sent. */

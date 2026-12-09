@@ -4,7 +4,7 @@
 // - Amounts, prices and volumes arrive as strings and are parsed with decimal.js,
 //   never parseFloat. OHLCV values arrive as JSON numbers (the API sends them
 //   that way); they are turned into Decimals from their JSON text form.
-// - A shared limiter keeps the process under 300 requests a minute.
+// - A shared limiter keeps the app at 420 requests a minute, the collector at 80 (the key allows 500).
 // - 429, 5xx and network errors are retried with backoff, three attempts in all.
 // - Every call is counted by endpoint and status (see `takeCallCounts`).
 //
@@ -18,8 +18,13 @@ import { createRateLimiter, type RateLimiter } from "./ratelimit";
 export const COINGECKO_BASE = "https://pro-api.coingecko.com/api/v3";
 const N = "/onchain/networks/solana";
 
-/** Requests per minute for this process. The plan allows 500; SPEC 7.6 asks for headroom under 300. */
-export const RATE_LIMIT_PER_MINUTE = 280;
+/**
+ * Requests per minute for the app (audits, pre-trade, scripts). The key allows 500 (owner, 9 Dec
+ * 2026: 420 for the app; the other 80 for the collector and retries).
+ */
+export const RATE_LIMIT_PER_MINUTE = 420;
+/** Requests per minute for the collector, which runs in its own process: the rest of the key's 500. */
+export const COLLECTOR_RATE_LIMIT_PER_MINUTE = 80;
 export const MAX_ATTEMPTS = 3;
 
 // ---------------------------------------------------------------- parsing
@@ -399,6 +404,18 @@ export function backoffMs(attempt: number, retryAfter: string | null): number {
 
 let defaultClient: CoinGeckoClient | null = null;
 /** The process-wide client, keyed from COINGECKO_API_KEY. */
+let collectorClient: CoinGeckoClient | null = null;
+
+/** The collector's client: its own limiter at `COLLECTOR_RATE_LIMIT_PER_MINUTE`, so it and an audit together stay within the key's 500. */
+export function coingeckoForCollector(): CoinGeckoClient {
+  if (!collectorClient) {
+    const apiKey = process.env.COINGECKO_API_KEY;
+    if (!apiKey) throw new Error("COINGECKO_API_KEY is not set");
+    collectorClient = createClient({ apiKey, limiter: createRateLimiter({ maxPerWindow: COLLECTOR_RATE_LIMIT_PER_MINUTE, windowMs: 60_000 }) });
+  }
+  return collectorClient;
+}
+
 export function coingecko(): CoinGeckoClient {
   if (!defaultClient) {
     const apiKey = process.env.COINGECKO_API_KEY;

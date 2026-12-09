@@ -38,7 +38,7 @@ import { decodePoolFee, feeConfigAddress } from "./onchain-fee";
 import { feeFromName } from "./refresh";
 import { getAccounts, getBlockSignatures } from "./rpc";
 
-/** CoinGecko requests in flight at once; the shared limiter (under 300 a minute, SPEC 7.6) still sets the rate. */
+/** CoinGecko requests in flight at once; the shared limiter (420 a minute, SPEC 7.6) still sets the rate. */
 export const API_CONCURRENCY = 12;
 /** Database reads in flight at once (the pool holds 5 connections; one is left for writes). */
 const DB_CONCURRENCY = 4;

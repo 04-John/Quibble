@@ -68,7 +68,7 @@ DESIGN.md
 Work through these in order. Do not start a step until the one before it is done and its checks pass. Section numbers refer to `docs/SPEC.md`.
 
 1. **Scaffold.** Next.js app, TypeScript strict, Tailwind with the design tokens, Vitest, ESLint, a secret scanner in pre-commit, `.env.example`, CI workflow.
-2. **CoinGecko client (`src/data/coingecko.ts`).** One typed function per endpoint in section 5, with Zod parsing, a shared rate limiter under 300 requests a minute, and retry on 429 and 5xx. Save one real response per endpoint under `tests/fixtures/`.
+2. **CoinGecko client (`src/data/coingecko.ts`).** One typed function per endpoint in section 5, with Zod parsing, a shared rate limiter (420 requests a minute for the app, 80 for the collector; owner, 9 Dec 2026), and retry on 429 and 5xx. Save one real response per endpoint under `tests/fixtures/`.
 3. **Confirm the open questions in section 13** with real calls, and write the answers into `docs/SPEC.md`. In particular: whether wallet trades returns Solana swaps. If it does not, build a Helius ingestion module that returns the same shape.
 4. **Schema and database (`src/data/schema.ts`, `db.ts`).** Tables in section 7.2.
 5. **Collector (`/api/collect`).** Section 7.3. Start it running as soon as it works.

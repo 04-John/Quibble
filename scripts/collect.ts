@@ -28,7 +28,7 @@ import { makeRedactor } from "../src/lib/redact";
     process.exit(1);
   });
 }
-import { coingecko } from "../src/data/coingecko";
+import { coingeckoForCollector } from "../src/data/coingecko";
 import { runCollector, trackedPools, type CollectorRunResult, type WindowLog } from "../src/data/collector";
 import { scheduledPass } from "../src/data/scheduled";
 import { closeDb } from "../src/data/db";
@@ -80,7 +80,7 @@ async function main() {
       console.log(`${new Date().toISOString()} ${pools.length} pools more than ${behindHours} h behind`);
     }
     r = await runCollector({
-      client: coingecko(),
+      client: coingeckoForCollector(),
       trigger,
       budgetMs: budgetMinutes * 60_000,
       // Fewer at a time on a slow uplink: each busy window is one large upload.
@@ -92,7 +92,7 @@ async function main() {
     });
   } else {
     // A scheduled pass must finish well inside its 15-minute slot.
-    const s = await scheduledPass({ client: coingecko(), trigger, budgetMs: 10 * 60_000, concurrency: 4, onWindow, fits: !process.argv.includes("--no-fits") });
+    const s = await scheduledPass({ client: coingeckoForCollector(), trigger, budgetMs: 10 * 60_000, concurrency: 4, onWindow, fits: !process.argv.includes("--no-fits") });
     extra = `, ${s.poolsRefreshed} pools refreshed (${s.refreshCalls} calls), ${s.fits ? `fits written for ${s.fits.pools} pools (${s.fits.rows} rows)` : "fits off"}`;
     r = s;
   }
