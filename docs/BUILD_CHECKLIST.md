@@ -84,13 +84,13 @@ Order matters: finish each phase before starting the next.
 - [x] Tailwind theme and global stylesheet ported from `design/ui.css`
 - [x] Fonts loaded: Bricolage Grotesque and Google Sans Flex, Inter fallback
 - [ ] quibble logo from `design/logo/` in the top bar, side menu, mobile header, share card, favicon and app icon; bars black and green on every background
-- [ ] Shared parts: top bar, side menu, footer with attribution, hero card, cost bar, chips, avatars, grades, confidence marker, table rows, dialog, toast
-- [ ] 01 Home
-- [ ] 02 Home, invalid address
-- [ ] 03 Connect wallet dialog (public key only, nothing signed)
+- [x] Shared parts: top bar, side menu, footer with attribution, hero card, cost bar, chips, avatars, grades, confidence marker, table rows, dialog, toast (9 Dec: `src/components/`; top bar and tab bar checked on 01, 02 and 19, side menu on `/dev/parts` until the first app page; "Not judged" rows via `LegGrade` and `CostSplit`)
+- [x] 01 Home (9 Dec: address form, how it works; the sample report card, index headline and sample reports wait for real saved audits and index figures, hard rule 2)
+- [x] 02 Home, invalid address (9 Dec: `/?wallet=…`; checked in the browser and without JavaScript; "Open a sample report" waits for real sample audits)
+- [x] 03 Connect wallet dialog (public key only, nothing signed) (9 Dec: Wallet Standard detection; checked with a registered test wallet: connect opens `/wallet/[address]`, no sign call)
 - [ ] 04 Audit in progress, with a live count of swaps processed
-- [ ] 05 Wallet report: hero, findings, by DEX, per-swap chart, swap list, filters, export toast
-- [ ] 06 Swap evidence: cost split, reference and fill, peer table, verdict, next step
+- [ ] 05 Wallet report: hero, findings, by DEX, per-swap chart, swap list, filters, export toast (owner, 9 Dec 2026: the hero's key figure is unexplained cost, percent and dollars, with total cost underneath, as in `Main.dc.html`; a "Not judged" row has no blank cells: the grade column shows a "Not judged" chip and the cost split shows the reason, via `LegGrade` and `CostSplit`)
+- [ ] 06 Swap evidence: cost split, reference and fill, peer table, verdict, next step (owner, 9 Dec 2026: the hero's key figure is unexplained cost, percent and dollars, with total cost underneath; same "Not judged" rule as 05)
 - [ ] 08 Share report dialog
 - [ ] 09 Shared report card
 - [ ] 10 Execution index
@@ -101,7 +101,7 @@ Order matters: finish each phase before starting the next.
 - [ ] 16 No swaps found
 - [ ] 17 Data unavailable, with the last saved audit
 - [ ] 18 Too many requests
-- [ ] 19 Page not found
+- [x] 19 Page not found
 - [ ] Plain-language findings built from fixed templates and the wallet's own figures
 - [ ] Motion: row stagger, bar growth, dialog, toast, reduced-motion off switch
 - [ ] The swap transition on every route change: old page leaves one way, new page arrives from the other, two bars cross at the top edge, logo bars trade places once
@@ -117,8 +117,8 @@ Order matters: finish each phase before starting the next.
 
 > Owner, 8 Dec 2026: no phase is cut. Each mobile screen is built together with its desktop screen in Phase 6, responsive from the start (lane B, `docs/LANES.md`); every item below is still required.
 
-- [ ] M1 Home
-- [ ] M2 Connect wallet sheet
+- [x] M1 Home (same limits as 01)
+- [x] M2 Connect wallet sheet
 - [ ] M3 Audit in progress
 - [ ] M4 Report
 - [ ] M5 Swaps
@@ -132,7 +132,7 @@ Order matters: finish each phase before starting the next.
 - [ ] M14 Report skeleton
 - [ ] M15 Swaps skeleton
 - [ ] Mobile swap transition between screens and tabs
-- [ ] Mobile versions of the states not yet drawn: validation, data unavailable, rate limit, not found
+- [ ] Mobile versions of the states not yet drawn: validation, data unavailable, rate limit, not found (9 Dec: not found and the invalid address state are responsive; the other three come with their screens)
 - [ ] Tab bar, fixed footer actions, sheets; content scrolls but no scroll bar is ever visible
 
 ## Phase 8: live site (SPEC 11)

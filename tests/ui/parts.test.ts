@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { costBarLabel, costShares } from "@/components/cost-shares";
 import { fmtPct, fmtUsd, shortAddress } from "@/components/format";
 import { activeNav } from "@/components/nav-items";
+import { REASON_TEXT, notJudgedReason } from "@/components/confidence-reasons";
+import { ConfidenceReason } from "@/types/api";
 
 describe("costShares", () => {
   it("splits the bar by each part's size", () => {
@@ -53,5 +55,21 @@ describe("activeNav", () => {
     expect(activeNav("/check/So11111111111111111111111111111111111111112")).toBe("/check");
     expect(activeNav("/method/validation")).toBe("/method");
     expect(activeNav("/r/abc")).toBeNull();
+  });
+});
+
+describe("notJudgedReason", () => {
+  it("names the most fundamental low reason", () => {
+    expect(notJudgedReason(["thin_recent_trading", "no_recent_price"])).toBe("No recent price");
+    expect(notJudgedReason(["fee_lower_bound", "fee_unknown"])).toBe("Pool fee unknown");
+  });
+
+  it("never returns an empty phrase", () => {
+    expect(notJudgedReason([])).toBe("Low confidence");
+    expect(notJudgedReason(["fee_estimated"])).toBe("Low confidence");
+  });
+
+  it("has a sentence for every reason in the API contract", () => {
+    for (const r of ConfidenceReason.options) expect(REASON_TEXT[r]).toMatch(/\S/);
   });
 });

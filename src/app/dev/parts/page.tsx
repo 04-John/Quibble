@@ -4,7 +4,9 @@ import { AVATAR_ROTATION, Avatar } from "@/components/Avatar";
 import { Chip } from "@/components/Chip";
 import { Confidence } from "@/components/Confidence";
 import { CostBar } from "@/components/CostBar";
+import { CostSplit } from "@/components/CostSplit";
 import { Grade } from "@/components/Grade";
+import { LegGrade } from "@/components/LegGrade";
 import { HeroCard } from "@/components/HeroCard";
 import { IconButton } from "@/components/IconButton";
 import { Logo } from "@/components/Logo";
@@ -22,7 +24,7 @@ import { handcheckLeg, type DemoLeg } from "./handcheck";
 // Development only: every shared part on one page, inside the app shell. Returns 404 in production.
 // Figures come from two real hand-checked swaps: M2 (judged) and A2 (not judged).
 
-const COLUMNS = "44px minmax(190px, 1.5fr) 84px 80px 110px 120px 130px 26px";
+const COLUMNS = "44px minmax(190px, 1.5fr) 84px 80px 110px 150px 160px 92px";
 
 function LegRow({ leg, code }: { leg: DemoLeg; code: string }) {
   const judged = leg.unexplainedPct !== null;
@@ -48,10 +50,10 @@ function LegRow({ leg, code }: { leg: DemoLeg; code: string }) {
         <span className="cap ink2">{leg.unexplainedUsd === null ? "unexplained" : fmtUsd(leg.unexplainedUsd)}</span>
       </span>
       <span>
-        <CostBar size="list" feePct={leg.feePct} impactPct={leg.expectedImpactPct} unexplainedPct={leg.unexplainedPct} />
+        <CostSplit feePct={leg.feePct} impactPct={leg.expectedImpactPct} unexplainedPct={leg.unexplainedPct} reasons={leg.reasons} />
       </span>
       <Confidence level={leg.confidence} />
-      {leg.grade ? <Grade grade={leg.grade} /> : <span />}
+      <LegGrade grade={leg.grade} />
     </TableRow>
   );
 }

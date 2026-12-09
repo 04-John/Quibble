@@ -7,7 +7,7 @@ export function Footer({ wide = false }: { wide?: boolean }) {
     <footer className="foot">
       <div className={`wrap ${wide ? "" : "max-w-container"}`}>
         <span className="self-center">Estimates from public onchain trades. Not financial advice.</span>
-        <span className="row g5">
+        <span className="row g5 max-sm:gap-y-0">
           <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">
             On-chain data provided by GeckoTerminal
           </a>

@@ -1,16 +1,12 @@
-import { Logo } from "@/components/Logo";
-import { PageTransition } from "@/components/PageTransition";
-import { SwapLoader } from "@/components/SwapLoader";
+import { Suspense } from "react";
+import { HomeByQuery } from "@/components/HomeByQuery";
+import { HomeLanding } from "@/components/HomeLanding";
 
-// Placeholder until screen 01 is built. It carries no figures.
-export default function Home() {
+/** Screen 01 Home, or 02 for an invalid address. The landing page is the static shell while the query is read. */
+export default function Home(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
-    <PageTransition>
-      <main className="wrap stack enter g6 pt24">
-        <Logo size="lg" />
-        <p className="lg ink2">See what your swaps really cost. The audit is being built.</p>
-        <SwapLoader label="Loading the report" />
-      </main>
-    </PageTransition>
+    <Suspense fallback={<HomeLanding />}>
+      <HomeByQuery searchParams={props.searchParams} />
+    </Suspense>
   );
 }

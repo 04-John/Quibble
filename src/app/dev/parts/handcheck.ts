@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Decimal from "decimal.js";
+import type { AuditedLeg } from "@/types/api";
 
 // Development only. The parts page shows the shared components with real figures from the
 // hand-checked swaps (tests/fixtures/handcheck/expected.json, made by notebooks/handcheck.ipynb),
@@ -19,7 +20,9 @@ type RawLeg = {
     unexplained_usd?: string | null;
     confidence?: "high" | "medium" | "low";
     grade?: "A" | "B" | "C" | "D" | "F" | null;
+    recent_trades?: number;
   };
+  status?: string;
   confidence_note?: string;
 };
 
@@ -38,6 +41,7 @@ export type DemoLeg = {
   confidence: "high" | "medium" | "low";
   grade: "A" | "B" | "C" | "D" | "F" | null;
   note: string | null;
+  reasons: AuditedLeg["confidenceReasons"];
 };
 
 const num = (s: string | null | undefined) => (s == null ? null : new Decimal(s).toNumber());
@@ -64,5 +68,15 @@ export function handcheckLeg(id: string): DemoLeg {
     confidence: leg.impact?.confidence ?? "low",
     grade: leg.impact?.grade ?? null,
     note: leg.confidence_note ?? null,
+    reasons: reasonsOf(leg),
   };
+}
+
+// The hand-check file records the low reasons as text ("not judged: no recent price") and counts, not
+// as the API's reason codes, so the two the set uses are read back here (SPEC 4.2, 4.6).
+function reasonsOf(leg: RawLeg): AuditedLeg["confidenceReasons"] {
+  const out: AuditedLeg["confidenceReasons"] = [];
+  if (leg.status?.includes("no recent price")) out.push("no_recent_price");
+  if (leg.impact?.recent_trades !== undefined && leg.impact.recent_trades < 5) out.push("thin_recent_trading");
+  return out;
 }

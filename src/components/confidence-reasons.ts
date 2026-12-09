@@ -1,0 +1,34 @@
+import type { AuditedLeg } from "@/types/api";
+
+type Reason = AuditedLeg["confidenceReasons"][number];
+
+/**
+ * The sentence for each reason a leg is not high confidence (SPEC 4.6). Wording follows the spec:
+ * "Not judged: no recent price" (4.2), "Not judged: pool fee unknown" (4.4).
+ */
+export const REASON_TEXT: Record<Reason, string> = {
+  no_recent_price: "No recent price",
+  fee_unknown: "Pool fee unknown",
+  no_impact: "No impact estimate",
+  minute_candle: "Price from a minute candle",
+  candle_fee_over_030: "Candle price in a pool with a fee above 0.30%",
+  thin_recent_trading: "Fewer than 5 trades in the hour before",
+  reference_over_15s: "Price more than 15 seconds old",
+  block_order_failed: "Order in the block not known",
+  second_candle: "Price from a one-second candle",
+  fee_lower_bound: "Fee is a lower bound",
+  fee_estimated: "Fee estimated for the DEX",
+  impact_fallback: "Impact from the pool's reserves",
+};
+
+// The reasons that make a leg low ("Not judged"), most fundamental first (SPEC 4.6 table, Low row).
+const LOW_ORDER: Reason[] = ["no_recent_price", "fee_unknown", "no_impact", "minute_candle", "candle_fee_over_030", "thin_recent_trading"];
+
+/**
+ * Why a leg was not judged, as one short phrase for a table cell: the most fundamental low reason it
+ * carries. Falls back to "Low confidence" when the list names no low reason, so a cell is never blank.
+ */
+export function notJudgedReason(reasons: readonly Reason[]): string {
+  const low = LOW_ORDER.find((r) => reasons.includes(r));
+  return low ? REASON_TEXT[low] : "Low confidence";
+}

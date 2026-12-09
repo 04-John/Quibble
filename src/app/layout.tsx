@@ -5,6 +5,7 @@ import { PRODUCT_NAME } from "@/lib/brand";
 import { SwapBars } from "@/components/SwapBars";
 import { ConnectProvider } from "@/components/ConnectProvider";
 import { ToastProvider } from "@/components/ToastProvider";
+import { WalletProviders } from "@/components/WalletProviders";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -39,7 +40,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <SwapBars />
         </Suspense>
         <ToastProvider>
-          <ConnectProvider>{children}</ConnectProvider>
+          <WalletProviders>
+            <ConnectProvider>{children}</ConnectProvider>
+          </WalletProviders>
         </ToastProvider>
       </body>
     </html>

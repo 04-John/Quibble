@@ -4,7 +4,17 @@ import { Icon } from "./Icon";
 import { useConnect } from "./ConnectProvider";
 
 /** "Connect wallet": a pill in the menus, or a round icon button in the mobile header. Opens screen 03. */
-export function ConnectButton({ variant = "pill", primary = false, className = "" }: { variant?: "pill" | "icon"; primary?: boolean; className?: string }) {
+export function ConnectButton({
+  variant = "pill",
+  primary = false,
+  label = "Connect wallet",
+  className = "",
+}: {
+  variant?: "pill" | "icon";
+  primary?: boolean;
+  label?: string;
+  className?: string;
+}) {
   const { open } = useConnect();
   if (variant === "icon") {
     return (
@@ -15,7 +25,7 @@ export function ConnectButton({ variant = "pill", primary = false, className = "
   }
   return (
     <button type="button" className={`btn ${primary ? "pri" : ""} ${className}`} onClick={open}>
-      Connect wallet
+      {label}
     </button>
   );
 }
