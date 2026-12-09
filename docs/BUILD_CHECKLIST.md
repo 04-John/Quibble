@@ -81,8 +81,8 @@ Order matters: finish each phase before starting the next.
 
 ## Phase 6: interface, desktop (DESIGN.md, screens 01 to 19)
 
-- [ ] Tailwind theme and global stylesheet ported from `design/ui.css`
-- [ ] Fonts loaded: Bricolage Grotesque and Google Sans Flex, Inter fallback
+- [x] Tailwind theme and global stylesheet ported from `design/ui.css`
+- [x] Fonts loaded: Bricolage Grotesque and Google Sans Flex, Inter fallback
 - [ ] quibble logo from `design/logo/` in the top bar, side menu, mobile header, share card, favicon and app icon; bars black and green on every background
 - [ ] Shared parts: top bar, side menu, footer with attribution, hero card, cost bar, chips, avatars, grades, confidence marker, table rows, dialog, toast
 - [ ] 01 Home
