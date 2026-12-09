@@ -15,6 +15,7 @@ import { poolFee, type PoolFee } from "../engine/fee";
 import type { Candle, EngineTrade } from "../engine/reference";
 import { concurrency, eachLimited, serial } from "../lib/concurrency";
 import { withDeadline } from "../lib/deadline";
+import { errorText } from "../lib/error-text";
 import { AuditResponse, type AuditedLeg, type AuditStep } from "../types/api";
 import {
   AUDIT_WINDOW_SECONDS,
@@ -490,6 +491,7 @@ export async function runAudit(a: {
     const leg = pool && !failedPools.has(w.poolAddress) ? walletLeg(w, pool.row) : null;
     if (!pool || !leg) {
       legsFailed++;
+      step("leg failed", 0, { pool: pool?.row.name ?? w.poolAddress, error: !pool || failedPools.has(w.poolAddress) ? "pool record not loaded" : "swap not in the pool's tokens" });
       continue;
     }
     pool.walletLegs.push(leg.trade);
@@ -516,7 +518,7 @@ export async function runAudit(a: {
         step("pool trades", nowMs() - ps, { pool: pool.row.name, tracked: pool.row.tracked, legs: pool.walletLegs.length, ranges: pool.loaded.length, trades: pool.trades.reduce((n, x) => n + x.length, 0), apiPagesSoFar: t.apiTradePages });
       } catch (e) {
         failedLoads.add(pool);
-        step("pool trades failed", nowMs() - ps, { pool: pool.row.name, error: (e as Error).message.slice(0, 160) });
+        step("pool trades failed", nowMs() - ps, { pool: pool.row.name, error: errorText(e) });
       }
     }),
   );
@@ -614,7 +616,7 @@ export async function runAudit(a: {
       if (a.keepInputs) inputs.push(input);
     } catch (e) {
       legsFailed++;
-      step("leg failed", 0, { pool: pool.row.name, error: (e as Error).message.slice(0, 160) });
+      step("leg failed", 0, { pool: pool.row.name, error: errorText(e) });
     }
     progress.legsDone++;
     report();

@@ -272,7 +272,7 @@ async function pickWallets(n: number): Promise<string[]> {
     for (let attempt = 1; attempt <= 2; attempt++)
     try {
       const now = Math.floor(Date.now() / 1000);
-      const r = await runAudit({ address: wallet, now, keepInputs: true, deadlineMs: 30 * 60_000, onStep: (name, ms, detail) => (ms ? log(`${wallet.slice(0, 6)} ${name} ${Math.round(ms)} ms${name.includes("failed") && detail ? ` ${JSON.stringify(detail)}` : ""}`) : undefined) });
+      const r = await runAudit({ address: wallet, now, keepInputs: true, deadlineMs: 30 * 60_000, onStep: (name, ms, detail) => (ms || name.includes("failed") ? log(`${wallet.slice(0, 6)} ${name} ${Math.round(ms)} ms${name.includes("failed") && detail ? ` ${JSON.stringify(detail)}` : ""}`) : undefined) });
       writes.push(r.writes);
       const byId = new Map(r.inputs.map((i) => [i.trade.id, i]));
       const legs = r.legs.map((l) => study(wallet, byId.get(l.tradeId)!, l));
