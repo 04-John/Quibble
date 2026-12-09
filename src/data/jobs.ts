@@ -6,8 +6,8 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { AuditJob, AuditResponse, type ApiError } from "../types/api";
 import { runAudit, type AuditProgress } from "./audit";
-import { CoinGeckoError } from "./coingecko";
-import { db, schema, withDbTimeout } from "./db";
+import { CoinGeckoError, takeCallCounts } from "./coingecko";
+import { db, recordCalls, schema, withDbTimeout } from "./db";
 import { serial } from "../lib/concurrency";
 
 /** A running job not updated for this long has stopped (progress is written at least every few seconds while it runs). */
@@ -76,6 +76,9 @@ export async function runJob(jobId: string, wallet: string, now: number): Promis
     clearInterval(beat);
     console.error(`audit job ${jobId} failed:`, e instanceof Error ? e.message.slice(0, 300) : e);
     await write(() => withDbTimeout("job failed", () => db().update(j).set({ status: "failed", error: jobError(e), updatedAt: unixNow() }).where(eq(j.id, jobId)))).catch(() => undefined);
+  } finally {
+    // SPEC 7.6: every CoinGecko call is counted, against the 500,000 allowance.
+    await recordCalls("audit", takeCallCounts()).catch(() => undefined);
   }
 }
 

@@ -46,6 +46,12 @@ const DB_CONCURRENCY = 4;
 const LEG_CONCURRENCY = 8;
 /** At most this many fetch rounds per leg: a block order, candles of each kind and the 24-hour trades, with room to spare. */
 const MAX_ROUNDS = 8;
+/**
+ * CoinGecko ranges end this long before now: a range ending at the current second is refused
+ * ("to/from cannot be in the future") whenever its clock is a moment behind ours. Swaps of the last
+ * minute appear in the next audit; the API indexes them with a delay anyway.
+ */
+export const API_CLOCK_MARGIN_SECONDS = 60;
 /** An untracked pool's record is refreshed when older than this (fee, reserve, SPEC 7.7). */
 const POOL_RECORD_MAX_AGE = 3600;
 
@@ -385,7 +391,9 @@ export async function runAudit(a: {
   const progress: AuditProgress = { step: "find_swaps", legsFound: null, moreSwaps: false, pools: null, legsDone: 0, legs: [] };
   const report = () => a.onProgress?.({ ...progress, legs: [...progress.legs] });
   report();
-  const window = { from: a.now - AUDIT_WINDOW_SECONDS, to: a.now };
+  // The latest time any CoinGecko range may reach.
+  const apiNow = a.now - API_CLOCK_MARGIN_SECONDS;
+  const window = { from: apiNow - AUDIT_WINDOW_SECONDS, to: apiNow };
 
   // 1. The wallet's swaps, one row per pool leg (SPEC 13).
   let s = nowMs();
@@ -461,7 +469,7 @@ export async function runAudit(a: {
       if (!pool.walletLegs.length) return;
       const ps = nowMs();
       try {
-        await Promise.all(mergeRanges(pool.walletLegs.map((l) => rangeFor(l.timestamp, a.now))).map((r) => load(client, api, dbRead, pool, r, t)));
+        await Promise.all(mergeRanges(pool.walletLegs.map((l) => rangeFor(l.timestamp, apiNow))).map((r) => load(client, api, dbRead, pool, r, t)));
         toWrite.add(pool);
         step("pool trades", nowMs() - ps, { pool: pool.row.name, tracked: pool.row.tracked, legs: pool.walletLegs.length, trades: pool.trades.reduce((n, x) => n + x.length, 0) });
       } catch (e) {
@@ -484,7 +492,7 @@ export async function runAudit(a: {
   const loadedAround = (pool: PoolState, T: number) => pool.loaded.find((r) => r.from <= T && T <= r.to)!;
   const fromFor = (pool: PoolState, T: number) => loadedAround(pool, T).from;
   // Held up to now means complete: nothing later exists yet (the engine then asks for nothing after).
-  const toFor = (pool: PoolState, T: number) => (loadedAround(pool, T).to >= a.now ? undefined : loadedAround(pool, T).to);
+  const toFor = (pool: PoolState, T: number) => (loadedAround(pool, T).to >= apiNow ? undefined : loadedAround(pool, T).to);
   await eachLimited(legs, LEG_CONCURRENCY, async ({ leg, pool }) => {
     if (failedLoads.has(pool)) {
       legsFailed++;
@@ -529,7 +537,7 @@ export async function runAudit(a: {
         } else if (need.kind === "need_trades_after") {
           // SPEC 4.5: the ±2-hour peer window.
           await pool.lock(async () => {
-            const to = Math.min(need.to, a.now);
+            const to = Math.min(need.to, apiNow);
             if (loadedAround(pool, T).to < to) {
               await load(client, api, dbRead, pool, { from: loadedAround(pool, T).to + 1, to }, t);
               toWrite.add(pool);
