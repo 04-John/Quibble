@@ -100,6 +100,7 @@ export type ReferenceResult =
  * - `medianSizeUsd`: from `medianSizeUsd`; null means no trade is treated as oversized.
  * - `blockOrders`: transaction signatures of a block in order, or null if the RPC lookup failed.
  * - `secondCandles` / `minuteCandles`: undefined until fetched; an empty list means the API returned none.
+ * - `fillOf`: optional, returns a prior trade's `fillPrice` already worked out (the same value, computed once).
  */
 export function referencePrice(a: {
   swap: { block: number; timestamp: number };
@@ -109,7 +110,9 @@ export function referencePrice(a: {
   blockOrders?: Record<number, string[] | null>;
   secondCandles?: Candle[];
   minuteCandles?: Candle[];
+  fillOf?: (t: EngineTrade) => D;
 }): ReferenceResult {
+  const fillOf = a.fillOf ?? fillPrice;
   const T = a.swap.timestamp;
   const limit = a.medianSizeUsd === null ? null : dec(a.medianSizeUsd).mul(OVERSIZE_FACTOR);
   const byBlock = new Map<number, EngineTrade[]>();
@@ -123,7 +126,7 @@ export function referencePrice(a: {
     const normal = byBlock.get(block)!.filter((t) => limit === null || dec(t.sizeUsd).lte(limit));
     if (normal.length === 0) continue;
     const priced = normal.map((t) => {
-      const fill = fillPrice(t);
+      const fill = fillOf(t);
       return { t, fill, price: poolPrice({ fill, side: t.side, feePct: a.feePct }) };
     });
     const pick = (p: (typeof priced)[number], extra: { blockOrderUsed?: true; spreadPct?: D } = {}): ReferenceResult => ({

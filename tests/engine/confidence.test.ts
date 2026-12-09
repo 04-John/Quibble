@@ -41,6 +41,10 @@ describe("medium", () => {
     expect(level({ impact: { source: "constant_product", confidenceCap: "medium" } })).toBe("medium");
   });
 
+  it("an impact fitted over 24 hours (owner, 9 Dec 2026), with its own reason", () => {
+    expect(reasons({ impact: { source: "fit_24h", confidenceCap: "medium" } })).toEqual([{ level: "medium", reason: "impact_fit_24h" }]);
+  });
+
   it("a block median after a failed order lookup, even when fresh", () => {
     const r = reasons({ reference: { kind: "prior_block_median", ageSeconds: 1, blockOrderFailed: true } });
     expect(r).toEqual([{ level: "medium", reason: "block_order_failed" }]);

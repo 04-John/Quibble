@@ -78,7 +78,7 @@ Work through these in order. Do not start a step until the one before it is done
 9. **Pages.** Wallet report first, then index, token and pre-trade check, home, method. Match the drawn screens.
 10. **Index job and pre-trade route.** Section 4.9.
 11. **Hardening.** Rate limit on `/api/audit`, the 100-leg cap, `/api/health`, error states in section 8.
-12. **Stretch, in this order and only if everything above is stable:** Jupiter hand-off, sandwich flag, best-pool comparison, CSV export, Blink.
+12. **Extras, each behind a flag in `src/config/features.ts`, in this order (owner, 8 Dec 2026):** Jupiter hand-off, sandwich flag, CSV export, best-pool comparison, Blink. On 13 Dec any that is not fully working and tested stays off.
 13. **README** with setup, "How CoinGecko API is used", "How Solana is used", and screenshots.
 
 ## Conventions

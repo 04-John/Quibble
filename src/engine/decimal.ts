@@ -9,9 +9,14 @@ export type D = InstanceType<typeof D>;
 /** Any decimal input the engine accepts: a string from the API, a number, or a Decimal of any configuration. */
 export type DecimalInput = string | number | Decimal | D;
 
-/** A clone's instances are not `instanceof Decimal`, so every object goes through its exact string form. */
+/**
+ * A clone's instances are not `instanceof Decimal`, so any other Decimal goes through its
+ * exact string form. The engine's own decimals are immutable and already in this
+ * configuration, so they are returned as they are (re-parsing them gave the same value).
+ */
 export function dec(x: DecimalInput): D {
-  return new D(typeof x === "object" ? x.toString() : x);
+  if (x instanceof D) return x;
+  return new D(typeof x === "object" ? String(x) : x);
 }
 
 /** Median of a list; the mean of the two middle values when the count is even. Null when empty. */

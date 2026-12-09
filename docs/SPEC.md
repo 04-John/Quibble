@@ -66,11 +66,13 @@ The user is an active Solana trader who swaps long-tail tokens and wants to know
 | Plain-language findings | "What is the short version?" | Core |
 | Execution index | "Which tokens and DEXes are expensive to trade?" | Core |
 | Pre-trade check | "What will this trade cost me now?" | Core |
-| Trade hand-off to Jupiter | "Take me to the cheapest pool for this trade." | Stretch, first |
-| Probable sandwich flag | "Was I front-run?" | Stretch |
-| Best-pool comparison | "Would another pool have been cheaper?" | Stretch |
-| Shareable report card (Blink) | "Show others my result." | Stretch |
-| CSV export | "Give me the raw audit." | Stretch |
+| Trade hand-off to Jupiter | "Take me to the cheapest pool for this trade." | Extra 1, behind a flag |
+| Probable sandwich flag | "Was I front-run?" | Extra 2, behind a flag |
+| CSV export | "Give me the raw audit." | Extra 3, behind a flag |
+| Best-pool comparison | "Would another pool have been cheaper?" | Extra 4, behind a flag |
+| Shareable report card (Blink) | "Show others my result." | Extra 5, behind a flag |
+
+**Extras (owner, 8 Dec 2026).** No feature is cut. All five extras are built, in the order above, each behind its own flag in `src/config/features.ts` (off by default). On 13 Dec (freeze) a flag is turned on only if its feature works end to end and its tests pass; any other stays off, so nothing half-built is visible at submission. Where this document says "stretch" it means one of these flagged extras.
 
 ### Screens
 
@@ -220,9 +222,13 @@ Use a robust fit (the median of the per-trade slopes) so a few sandwiched trades
 
 **Fit details (decided 7 Dec 2026).** Window edges are those of 4.2 (blocks before the swap's block, timestamp at or after `T − 21600`). Only window trades whose own reference comes from stored trades enter the fit: a prior trade, or a block median within 0.05%. Trades that would need a candle or an RPC block lookup are left out, so a fit costs no API or RPC calls; the 20-trade minimum counts usable trades only. Each trade's slope is `(c_j − f) ÷ size_j` with size in USD; `k` is the median slope. **If the median slope is negative, `k = 0`:** price impact cannot help a trader, so expected impact is never negative. Each fit trade's own reference uses the audited swap's 6-hour median trade size for the 10 × oversize rule, not a window of its own.
 
+**Widened fit (decided by the owner, 9 Dec 2026).** When the 6-hour window has fewer than 20 usable trades, the fit is taken over the 24 hours before the swap instead: blocks before the swap's block, timestamp at or after `T − 86400`, each trade costed, counted and fitted exactly as above, its oversize rule still using the swap's 6-hour median. A leg whose impact comes from the 24-hour fit is **capped at medium confidence** and shows the note **"impact fitted over 24 hours"** (`impactSource: 'fit_24h'`, confidence reason `impact_fit_24h`). The order is: 6-hour fit, then 24-hour fit, then the constant-product fallback, then no estimate. An audit fetches the pool's trades back to `T − 24 h − 60 s` only when the 6-hour window falls short.
+- *Measured before deciding* (`scripts/fit-coverage.ts`, every one of the 113,182 stored trades in the 97 tracked pools on 8 Dec 2026, each judged as in 4.2 to 4.6 from stored trades): judged (high or medium) **87.04% with the 6-hour fit alone, 88.00% with the widening**. By liquidity tier: tier 1 93.87% → 94.01%, tier 2 67.51% → 69.66%, **tier 3 65.97% → 70.79%**. High is unchanged at 58.20%, since the widened fit is capped at medium. The main reason a trade stays unjudged is its own reference, not the fit: 12,775 trades (11.3%) have no stored prior trade within 60 s and need a candle (an audit fetches one; the index leaves them out).
+- *Hand-checked legs* (`scripts/fit-coverage-handcheck.ts`): all 30 unchanged (22 high, 5 medium, 3 low). 28 have 20 or more usable trades in 6 hours; A2 has 0 in 6 hours and 11 in 24, M3 has 1 and 1, so both keep their result (A2 the constant-product estimate, M3 none; both low on other grounds).
+
 **Constant-product fallback.** For a standard two-token pool, the average price impact of a trade equals its input amount divided by the pool's reserve of that input token. This needs the reserve at the time of the trade, which the API gives only for the present. **It applies only to constant-product pools, and only when the reserve snapshot is under 1 hour older than the swap.** It is labelled an estimate and caps the leg at medium confidence. It is never used for concentrated-liquidity pools. **Reserve (decided 7 Dec 2026):** the collector stores CoinGecko's reserve in USD, not token reserves, so the input token's reserve is taken as half the pool's USD reserve (a constant-product pool holds equal value on each side): expected impact = input USD ÷ (reserve USD ÷ 2). It applies to Raydium AMM v4 and Raydium CPMM pools only; never to Orca, Raydium CLMM, Meteora DLMM or DAMM v2 (which can have a price range). The snapshot qualifies when it is less than 1 hour from the swap, before or after it (`|snapshot − T| < 3600`).
 
-**No impact estimate.** When there are fewer than 20 trades for the fit and the constant-product fallback does not apply, the leg is low confidence. `expectedImpactPct`, `unexplainedPct` and `unexplainedUsd` are null; total cost and fee are still shown.
+**No impact estimate.** When neither the 6-hour nor the 24-hour window has 20 usable trades and the constant-product fallback does not apply, the leg is low confidence. `expectedImpactPct`, `unexplainedPct` and `unexplainedUsd` are null; total cost and fee are still shown.
 
 The fitted line is preferred because it works for every pool type, including concentrated-liquidity pools where the simple reserve formula is wrong.
 
@@ -248,12 +254,12 @@ Require at least 10 peers. If there are fewer, widen the window to **2 hours bef
 | Level | Conditions | Treatment |
 | --- | --- | --- |
 | High | Reference from a prior trade no more than 15 seconds old, and impact fitted from 20 or more trades | Counted in all totals |
-| Medium | Reference up to 60 seconds old or from a second-level candle, or impact from the fallback, or the median of a block whose order could not be fetched (4.2) | Counted in totals, shown with a marker |
+| Medium | Reference up to 60 seconds old or from a second-level candle, or impact from the fallback or from the 24-hour fit (4.4, decided 9 Dec 2026), or the median of a block whose order could not be fetched (4.2) | Counted in totals, shown with a marker |
 | Low | Reference from a minute candle, or a second-level candle in a pool with a fee above 0.30%, or no recent price (4.2), or pool fee unknown, or no impact estimate (4.4), or fewer than 5 trades in the pool in the 60 minutes before the swap (not the clock hour) | Shown in the table, excluded from totals and grades |
 
 **Decided 7 Dec 2026.** A block median within 0.05% (4.2, no RPC call) counts as a prior-trade reference and is judged by its age: High at 15 seconds or less, Medium up to 60. Only the median used after a failed block-order lookup is capped at Medium. The "fewer than 5 trades" rule counts every stored trade in the pool, any side or size, in blocks before the swap's block with a timestamp at or after `T − 3600`: the same edges as the 6-hour window (4.2).
 
-Caps: a Meteora or Orca adaptive base fee ("at least"), a per-DEX default fee ("fee estimated") and the constant-product fallback each cap a leg at medium. A pool whose fee varies per pool and could not be read is low ("Not judged: pool fee unknown"); see "Effect of the fee source on confidence" in 4.4.
+Caps: a Meteora or Orca adaptive base fee ("at least"), a per-DEX default fee ("fee estimated"), the constant-product fallback and the 24-hour fit ("impact fitted over 24 hours") each cap a leg at medium. A pool whose fee varies per pool and could not be read is low ("Not judged: pool fee unknown"); see "Effect of the fee source on confidence" in 4.4.
 
 ### 4.7 Grade
 
@@ -297,7 +303,7 @@ Both reuse the pieces above; neither needs new maths.
 - A prior trade's price is an approximation of the pool's mid price, not the mid price itself.
 - The fitted impact line assumes cost grows in proportion to size, which is a simplification for concentrated-liquidity pools.
 - A routed swap is judged leg by leg. The audit does not judge whether the route itself was the best one, except through the best-pool comparison.
-- Priority fees and tips are reported separately and are not part of the unexplained cost. They are not fetched during the audit. When a user opens a swap's evidence page, one Solana RPC call fetches that transaction's priority fee and tip, shown on their own. The Method page states that network fees are outside the unexplained cost. **Definitions (decided 7 Dec 2026):** priority fee = `meta.fee` − 5,000 lamports × the number of signatures; tip = SOL sent in the transaction to Jito's eight published tip accounts. Both are shown in SOL and in USD, apart from the cost split.
+- Priority fees and tips are reported separately and are not part of the unexplained cost. They are not fetched during the audit. When a user opens a swap's evidence page, one Solana RPC call fetches that transaction's priority fee and tip, shown on their own. The Method page states that network fees are outside the unexplained cost. **Definitions (decided 7 Dec 2026):** priority fee = `meta.fee` − 5,000 lamports × the number of signatures; tip = SOL sent in the transaction to Jito's eight published tip accounts. Both are shown in SOL and in USD, apart from the cost split. **Built in Phase 6 with the swap evidence page (owner, 8 Dec 2026)**, starting from the `park/network-fees` branch; the route is `GET /api/swap-fees`.
 
 ## 5. Data sources and endpoints
 
@@ -443,7 +449,7 @@ Index `trades` on pool address plus timestamp, since nearly every query is "trad
 - **How it runs.** Until the site is deployed, the collector runs locally (`npm run collect` on a local schedule). After deployment, a cron job calls `/api/collect` every 5 minutes with a secret header. Each run works through as many pools as fit in 50 seconds, oldest-fetched first.
 - **What each pool run does.** Fetch trades by range from the pool's last stored timestamp to now, follow the cursor until empty, insert with "do nothing on conflict", and update `collector_state`.
 - **Backfill.** On first run, fetch the previous 14 days for each pool. This gives the index real depth by submission day.
-- **Hourly job.** Recompute `pool_fits` for the last 6 hours and refresh pool fee and reserve.
+- **Hourly job.** Recompute `pool_fits` for the last 6 hours and refresh pool fee and reserve. **How it is read (8 Dec 2026; follows 4.4 and 4.9, adds no rule):** the row for hour `H` (a multiple of 3600) is the 4.4 fit over trades with a timestamp in `[H − 21600, H)`, by time alone since there is no swap block; each fit trade's 10 × oversize rule uses that window's median trade size, stored as `median_trade_size_usd`; `trade_count` is the usable fit trades, `slope_k` is null below 20. A trade at time `t` takes the row `H = ⌊t ÷ 3600⌋ × 3600`. A row is written only once the collector has stored the pool up to `H`. Each scheduled pass recomputes all 6 rows for the pools the hourly refresh has just updated (so once an hour each, picking up late-stored trades) and fills missing rows for the rest (`src/engine/poolfit.ts`, `src/data/fits.ts`). Pools with no known fee get no row. The owner's local cron skips this step (`--no-fits`).
 - **Daily job.** Recompute `index_daily`.
 
 Start the collector on day 2, before the interface exists. Every day it runs adds data the index will need.
@@ -487,7 +493,7 @@ interface AuditedLeg {
   feeSource: 'pool' | 'name' | 'onchain' | 'program-fixed' | 'default' | 'unknown';
   feeIsLowerBound: boolean;     // true for a Meteora dynamic-fee or Orca adaptive-fee pool's base fee ("at least")
   expectedImpactPct: number | null;
-  impactSource: 'fit' | 'constant_product' | 'none';
+  impactSource: 'fit' | 'fit_24h' | 'constant_product' | 'none';
   unexplainedPct: number | null;
   unexplainedUsd: number | null;
   peers: { count: number; rank: number | null; windowMinutes: number };
@@ -740,13 +746,21 @@ The plan puts the maths first, the interface second and the extras last, and it 
 | --- | --- |
 | 2 to 3 | Verify data, start collector |
 | 4 to 7 | Cost engine and tests |
-| 8 to 10 | Interface and live site |
-| 11 to 12 | Stretch and index study |
-| 13 | Freeze and README |
+| 8 to 12 | Two lanes in parallel: API, jobs and validation (lane A); interface, desktop and mobile together (lane B); then the five flagged extras |
+| 13 | Freeze, flags set, README |
 | 14 | Video and submit |
-| 15 | Deadline |
+| 15 | Spare day; deadline 23:59 UTC |
 
 The first two days decide whether the method works. Nothing after them should start until the hand-checked swaps pass.
+
+**Owner's decisions, 8 Dec 2026.**
+
+- **No phase is cut.** Everything in `docs/BUILD_CHECKLIST.md` is built; nothing half-built may be visible at submission.
+- **Desktop and mobile together.** Each desktop screen is built with its mobile version in Phase 6, responsive from the start. Mobile screens M1 to M15 and the mobile versions of the undrawn states are still required.
+- **Extras behind flags**, in the order Jupiter hand-off, probable sandwich flag, CSV export, best-pool comparison, Blink (section 3). On 13 Dec any that is not fully working and tested stays off.
+- **Priority fee and Jito tip** are built in Phase 6 with the swap evidence page, from the `park/network-fees` branch (section 4.10).
+- **Two lanes** in git worktrees on separate branches: lane A (`lane-a`, `~/quibble-api`) closes Phase 3 (`audit.ts`, the engine-import test, unit tests confirmed in CI, the hourly pool-fit job) and does Phase 4 (API) and Phase 5 (validation); lane B (`lane-b`, `~/quibble-ui`) does Phases 6 and 7 against the response shapes in section 7.5 (`src/types/api.ts`), using lane A's real saved responses until its routes land. Both merge to `main` once a day, only with every check passing. The day-by-day plan, file ownership and merge rules are in `docs/LANES.md`.
+- **Collector trigger.** cron-job.org starts the `collect` workflow every 15 minutes through GitHub's `workflow_dispatch` API, with a fine-grained token the owner creates and keeps (this repository only, Actions read and write, expiring 31 Dec 2026). Steps in `docs/COLLECTOR.md`.
 
 ### 2 to 3 Dec: verify data and start the collector
 
@@ -767,38 +781,22 @@ The first two days decide whether the method works. Nothing after them should st
 - [ ] Property checks run on the collected data (section 10.2)
 - [ ] Unit tests running in GitHub Actions
 
-### 8 to 10 Dec: interface and live site
+### 8 to 15 Dec: two lanes, freeze, submit
 
-- [ ] Home, wallet report and expanded swap row
-- [ ] Index page and daily index job
-- [ ] Token page with the pre-trade check
-- [ ] Wallet connect
-- [ ] Deployed to the live URL, with rate limiting and the health route
+The day-by-day plan for both lanes is in `docs/LANES.md` (rewritten 8 Dec 2026 to fit every phase). In short:
 
-### 11 to 12 Dec: stretch and the index study
+- **8 Dec.** Lane A: `audit.ts`, engine-import test, unit tests in CI, hourly pool-fit job, first real audit responses saved for lane B. Lane B: theme, fonts, logo, shared parts, loader, the swap transition.
+- **9 Dec.** Lane A: `/api/audit` with caching, typed errors, the 100-leg cap and rate limit; daily index job and backfill; `/api/index`, `/api/pretrade`. Lane B: home, connect wallet, audit in progress, wallet report and their mobile versions and skeletons.
+- **10 Dec.** Lane A: `/api/swap-fees`; Phase 5 property checks and validation; first deploy. Lane B: swap evidence with priority fee and tip, share dialog and card, states 16 to 19, all with mobile versions.
+- **11 Dec.** Lane A: API side of the five extras, in order, behind flags; grade cut-off study for the owner; sample-wallet candidates. Lane B: index, pre-trade check, Jupiter hand-off and CSV button behind flags, with mobile versions.
+- **12 Dec.** Lane A: published validation (10.5), three sample wallets saved, index headline figures, production checks. Lane B: method and validation pages, plain-language findings, sandwich evidence, best-pool and Blink behind flags, motion, phone-width pass.
+- **13 Dec: freeze.** No new features. Each flag on only if its feature works and its tests pass. README with setup, the two required sections and screenshots; fresh-clone test; attribution and placeholder sweep; every route checked for a skeleton.
+- **14 Dec.** Record the 3-minute video, submit on Superteam Earn, open the live link, repo and video in a private window to confirm all three are public.
+- **15 Dec.** Spare day. Deadline 23:59 UTC.
 
-- [ ] Compute the headline index findings, reset the grade cut-offs from real data, and write the templates for the plain-language findings
-- [ ] Pick and save the three sample wallets
-- [ ] Probable sandwich flag, only if the core is stable
-- [ ] Trade hand-off to Jupiter from the pre-trade check, then the Blink or a share image if time remains
-- [ ] Method page with the validation results
+### If behind
 
-### 13 Dec: freeze
-
-- [ ] No new features from this day
-- [ ] README with setup, the two required sections and screenshots
-- [ ] Fresh-clone test: follow the README on a clean machine
-- [ ] Attribution checked on every screen
-
-### 14 Dec: video and submit
-
-- [ ] Record the 3-minute video
-- [ ] Submit on Superteam Earn
-- [ ] Open the live link, repo and video in a private window to confirm all three are public
-
-### What to cut if behind
-
-Cut in this order: Blink, sandwich flag, best-pool comparison, CSV export, trade hand-off, token page charts. Never cut the hand-checked tests, the confidence flags or the Method page.
+Nothing is cut (owner, 8 Dec 2026). An extra that is not fully working and tested on 13 Dec stays behind its flag, switched off. The hand-checked tests, the confidence flags and the Method page are never dropped.
 
 ## 13. Risks and open questions
 

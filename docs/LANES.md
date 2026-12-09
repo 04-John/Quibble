@@ -20,6 +20,14 @@ Decided by the owner on 8 Dec 2026: no phase is cut. Two Claude Code sessions wo
 - **Fixtures.** Lane B builds against real responses saved by lane A under `tests/fixtures/api/`, made by running the real engine on real wallets from the collected data. Lane B never writes a figure into a fixture or a component by hand (hard rule 2). Until a fixture lands, lane B builds the parts that need no data: theme, fonts, logo, shared parts, motion, skeletons, empty and error states.
 - **Figures in the drawn screens** (`design/screens/`) are illustrative and must never reach the site.
 
+## Contract changes
+
+- **9 Dec 2026 (owner's decisions): the audit is a background job, and the cap is "100 most recent swaps".**
+  - `GET /api/audit?address=…` returns `AuditStartResponse`: `{ kind: "saved", audit }` for a saved audit newer than 10 minutes (render screen 05 at once), or `{ kind: "job", jobId }`.
+  - Poll `GET /api/audit/jobs/{jobId}` (about once a second) for `AuditJob`. Screen 04: the live count is `legsDone` / `legsFound`; the steps follow `step` (`find_swaps`, `load_trades` with `pools`, `measure`, `rank`); rows fill in from `legs`. On `status: "done"` show `audit` (screen 05); on `"failed"` go to screen 17, or 18 when `error.error` is `rate_limited`.
+  - `AuditResponse.notices`: `cappedAt` and `legsFound` are gone. `legCap` (100) and `moreSwaps` replace them: when `moreSwaps` is true, say the report covers the 100 most recent swaps. The cap counts legs and never splits a transaction.
+  - Fixtures of both shapes land under `tests/fixtures/api/` from the deployed host.
+
 ## Checks and merging
 
 - Before every commit, in the lane's own folder: `npm run lint` (ESLint and type check) and `npm test`. Commit only when both pass. Commit small and often; push the lane branch after each commit. The pre-commit and pre-push hooks run gitleaks; never skip them (`--no-verify`) without asking the owner first.

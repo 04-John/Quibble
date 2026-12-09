@@ -53,3 +53,20 @@ export async function getAccounts(addresses: string[], url = process.env.SOLANA_
   }
   return out;
 }
+
+const blockSignaturesSchema = z.object({ result: z.object({ signatures: z.array(z.string()) }).nullable() });
+
+/**
+ * SPEC 4.2: the transaction signatures of a block (a Solana slot) in the order they ran,
+ * or null when the lookup fails or the slot holds no block. The caller then uses the
+ * block's median, capped at medium.
+ */
+export async function getBlockSignatures(slot: number, url = process.env.SOLANA_RPC_URL): Promise<string[] | null> {
+  if (!url) throw new Error("SOLANA_RPC_URL is not set");
+  try {
+    const r = await call(url, "getBlock", [slot, { encoding: "json", transactionDetails: "signatures", rewards: false, maxSupportedTransactionVersion: 0 }], blockSignaturesSchema);
+    return r.result?.signatures ?? null;
+  } catch {
+    return null;
+  }
+}

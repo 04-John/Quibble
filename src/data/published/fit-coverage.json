@@ -1,0 +1,74 @@
+{
+ "_meta": {
+  "source": "scripts/fit-coverage.ts",
+  "generatedAt": "2026-12-09T05:42:16.984Z",
+  "day": "2026-12-08",
+  "what": "Stored trades in the tracked pools on one UTC day, each judged as in SPEC 4.2 to 4.6 from stored trades only. 'adopted' is the rule in force since 9 Dec 2026 (24-hour fit when the 6-hour window has fewer than 20 usable trades, medium at most); 'sixHourOnly' is the rule before it.",
+  "tiers": "Liquidity tiers of the tracked pool list (src/data/tracked-pools.json), by trading volume."
+ },
+ "pools": 97,
+ "adopted": {
+  "trades": 113182,
+  "judged": 99604,
+  "high": 65867,
+  "medium": 33737,
+  "judgedPct": 88
+ },
+ "sixHourOnly": {
+  "trades": 113182,
+  "judged": 98518,
+  "high": 65867,
+  "medium": 32651,
+  "judgedPct": 87.04
+ },
+ "byTier": {
+  "1": {
+   "adopted": {
+    "trades": 84660,
+    "judged": 79585,
+    "high": 56394,
+    "medium": 23191,
+    "judgedPct": 94.01
+   },
+   "sixHourOnly": {
+    "trades": 84660,
+    "judged": 79467,
+    "high": 56394,
+    "medium": 23073,
+    "judgedPct": 93.87
+   }
+  },
+  "2": {
+   "adopted": {
+    "trades": 15242,
+    "judged": 10618,
+    "high": 5774,
+    "medium": 4844,
+    "judgedPct": 69.66
+   },
+   "sixHourOnly": {
+    "trades": 15242,
+    "judged": 10290,
+    "high": 5774,
+    "medium": 4516,
+    "judgedPct": 67.51
+   }
+  },
+  "3": {
+   "adopted": {
+    "trades": 13280,
+    "judged": 9401,
+    "high": 3699,
+    "medium": 5702,
+    "judgedPct": 70.79
+   },
+   "sixHourOnly": {
+    "trades": 13280,
+    "judged": 8761,
+    "high": 3699,
+    "medium": 5062,
+    "judgedPct": 65.97
+   }
+  }
+ }
+}

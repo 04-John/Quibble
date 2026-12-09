@@ -1,0 +1,245 @@
+// One wallet's audit (SPEC 6 "What happens during a wallet audit", step 5): every leg
+// through the reference price (4.2), total cost (4.3), fee and expected impact (4.4), peer
+// rank (4.5), confidence (4.6) and grade (4.7); then the legs grouped into swaps (4.7) and
+// the summary strip (SPEC 3, counting decided 7 Dec 2026).
+//
+// Pure, like the rest of the engine: the caller fetches the pool's trades, its fee, block
+// orders and candles, and calls again with what a `need` result asks for.
+
+import { confidence, countsInTotals, recentTradeCount, walletUnexplainedTotal, type ConfidenceResult } from "./confidence";
+import { totalCostPct } from "./cost";
+import { D, median, type DecimalInput } from "./decimal";
+import type { PoolFee } from "./fee";
+import { legGrade, type Grade } from "./grade";
+import { expectedImpact, fitImpact, fitPoints, fitWindow, MIN_FIT_TRADES, unexplained, WIDE_WINDOW_SECONDS, type ImpactResult } from "./impact";
+import { peerCandidate, peerRank, WIDE_PEER_WINDOW_SECONDS, walletPeerRank, type PeerResult } from "./peers";
+import { fillPrice, MAX_AGE_SECONDS, medianSizeUsd, referencePrice, type Candle, type EngineTrade, type ReferenceResult } from "./reference";
+import { groupSwaps, type SwapSummary } from "./swaps";
+import { storedTradeCosts } from "./tradecost";
+
+export interface AuditLegInput {
+  /** The wallet's trade, as stored or as fetched (its id is the API trade id). */
+  trade: EngineTrade;
+  /** Position inside the transaction: the fourth segment of the trade id (SPEC 13). */
+  order: number;
+  /** The token the leg takes in and gives out (from_token_address, to_token_address). */
+  inputMint: string;
+  outputMint: string;
+  pool: {
+    address: string;
+    dex: string;
+    /** The owning program (pools.program), for the constant-product fallback; null if unknown. */
+    program: string | null;
+    reserveUsd: DecimalInput | null;
+    /** When the reserve was saved, UNIX seconds. */
+    reserveAt: number | null;
+  };
+  /** From `poolFee` (SPEC 4.4). */
+  fee: PoolFee;
+  /**
+   * The pool's trades from at least T − 6 h − 60 s (the window, and the references of its
+   * earliest trades) to T + 2 h (the widest peer window). The audited trade may be among them.
+   * When the 6-hour window has fewer than 20 usable trades, the fit is taken over 24 hours
+   * (owner, 9 Dec 2026), which needs trades from T − 24 h − 60 s: the leg asks for them.
+   */
+  poolTrades: EngineTrade[];
+  /** The earliest timestamp `poolTrades` is complete from (UNIX seconds). */
+  tradesFrom: number;
+  /** Signatures of a block in order, or null when the RPC lookup failed (SPEC 4.2). */
+  blockOrders?: Record<number, string[] | null>;
+  /** Undefined until fetched; an empty list means the API returned none. */
+  secondCandles?: Candle[];
+  minuteCandles?: Candle[];
+}
+
+/** What the reference still needs fetched (SPEC 4.2). */
+type ReferenceNeed = Extract<ReferenceResult, { kind: "need_block_order" | "need_second_candles" | "need_minute_candles" }>;
+
+/** What the caller must fetch before the leg can be audited: data for the reference, or the pool's trades from `from` (the 24-hour fit). */
+export type LegNeed = ReferenceNeed | { kind: "need_trades_24h"; from: number };
+
+/** The judged references, and "no recent price" (SPEC 4.2). */
+export type LegReference = Exclude<ReferenceResult, ReferenceNeed>;
+
+export interface LegAudit {
+  tradeId: string;
+  txHash: string;
+  order: number;
+  block: number;
+  timestamp: number;
+  poolAddress: string;
+  dex: string;
+  side: EngineTrade["side"];
+  inputMint: string;
+  outputMint: string;
+  sizeUsd: D;
+  fillPrice: D;
+  reference: LegReference;
+  /** The swap's 6-hour median trade size, for the oversize rule (SPEC 4.2). */
+  medianSizeUsd: D | null;
+  /** SPEC 4.3. Null without a reference, and for a minute-candle reference (a rough estimate only). */
+  totalCostPct: D | null;
+  fee: PoolFee;
+  impact: ImpactResult;
+  /** Trades the fit used (sizes above zero): over 24 hours when the 24-hour fit was used, otherwise over 6. */
+  fitTrades: number;
+  /** SPEC 4.4. Null for a low leg (hard rule 3): it is shown, never counted or graded. */
+  unexplainedPct: D | null;
+  unexplainedUsd: D | null;
+  /** SPEC 4.5. No rank without a total cost. */
+  peers: PeerResult;
+  /** Stored trades in the hour before the swap (SPEC 4.6). */
+  recentTrades: number;
+  confidence: ConfidenceResult;
+  grade: Grade | null;
+}
+
+const NO_PEERS: PeerResult = { count: 0, rank: null, windowMinutes: 30 };
+
+/**
+ * SPEC 4.2 to 4.7 for one leg. Returns `need` when the reference needs a block order or
+ * candles the caller has not passed yet; never a guessed figure.
+ */
+export function auditLeg(a: AuditLegInput): { kind: "need"; need: LegNeed } | { kind: "done"; leg: LegAudit } {
+  const t = a.trade;
+  const swap = { block: t.block, timestamp: t.timestamp };
+  const feePct = a.fee.feePct;
+  const med = medianSizeUsd({ swap, trades: a.poolTrades });
+
+  // Without the pool fee no reference can be taken (the prior fill is converted with it).
+  let reference: LegReference = { kind: "no_recent_price" };
+  if (feePct !== null) {
+    const r = referencePrice({ swap, feePct, priorTrades: a.poolTrades, medianSizeUsd: med, blockOrders: a.blockOrders, secondCandles: a.secondCandles, minuteCandles: a.minuteCandles });
+    if (r.kind === "need_block_order" || r.kind === "need_second_candles" || r.kind === "need_minute_candles") return { kind: "need", need: r };
+    reference = r;
+  }
+
+  const fill = fillPrice(t);
+  // A minute-candle reference is a rough estimate only, and "no recent price" has none: no total cost.
+  const ref = reference;
+  const total = ref.kind === "prior_trade" || ref.kind === "prior_block_median" || ref.kind === "second_candle" ? totalCostPct({ side: t.side, fill, reference: ref.price }) : null;
+
+  // The fit's trades and the peers are costed in one pass: a stored trade's cost depends only
+  // on the pool's trades, the fee and the median, so sharing it changes no figure.
+  const peerSwap = { id: t.id, side: t.side, timestamp: t.timestamp, sizeUsd: t.sizeUsd };
+  const inFit = fitWindow(swap);
+  const isPeer = peerCandidate(peerSwap);
+  const costs =
+    feePct === null
+      ? null
+      : storedTradeCosts({ trades: a.poolTrades, feePct, medianSizeUsd: med, select: (x) => inFit(x) || (total !== null && isPeer(x, WIDE_PEER_WINDOW_SECONDS)) });
+
+  let impact: ImpactResult = { impactPct: null, source: "none", confidenceCap: "low" };
+  let fitTrades = 0;
+  if (feePct !== null && costs !== null) {
+    const points = fitPoints({ swap, feePct, trades: a.poolTrades, medianSizeUsd: med, costs });
+    fitTrades = points.filter((p) => p.sizeUsd.gt(0)).length;
+    const fit = fitImpact({ points, feePct });
+    let fit24: ReturnType<typeof fitImpact> = null;
+    if (!fit && fitTrades < MIN_FIT_TRADES) {
+      // Owner, 9 Dec 2026: too few usable trades in 6 hours, so the fit is taken over 24 hours.
+      const wideFrom = t.timestamp - WIDE_WINDOW_SECONDS - MAX_AGE_SECONDS;
+      if (a.tradesFrom > wideFrom) return { kind: "need", need: { kind: "need_trades_24h", from: wideFrom } };
+      const inWide = fitWindow(swap, WIDE_WINDOW_SECONDS);
+      // Trades of the 6-hour window are already costed (or found to need a candle or RPC): only the older ones are new.
+      const older = storedTradeCosts({ trades: a.poolTrades, feePct, medianSizeUsd: med, select: (x) => inWide(x) && !inFit(x) });
+      const widePoints = fitPoints({ swap, feePct, trades: a.poolTrades, medianSizeUsd: med, costs: new Map([...costs, ...older]), spanSeconds: WIDE_WINDOW_SECONDS });
+      fit24 = fitImpact({ points: widePoints, feePct });
+      if (fit24) fitTrades = widePoints.filter((p) => p.sizeUsd.gt(0)).length;
+    }
+    impact = expectedImpact({ swap: { timestamp: t.timestamp, sizeUsd: t.sizeUsd }, fit, fit24, pool: a.pool });
+  }
+
+  const recentTrades = recentTradeCount({ swap, trades: a.poolTrades });
+  const conf = confidence({ reference, fee: a.fee, impact, recentTrades });
+  // With the fee unknown no reference was looked for, so "no recent price" is not a reason.
+  if (feePct === null) conf.reasons = conf.reasons.filter((x) => x.reason !== "no_recent_price");
+
+  const u = total !== null && countsInTotals(conf.level) ? unexplained({ totalCostPct: total, feePct, impactPct: impact.impactPct, sizeUsd: t.sizeUsd }) : { pct: null, usd: null };
+  const peers = total !== null && feePct !== null && costs !== null ? peerRank({ swap: { ...peerSwap, costPct: total }, trades: a.poolTrades, feePct, medianSizeUsd: med, costs }) : NO_PEERS;
+
+  return {
+    kind: "done",
+    leg: {
+      tradeId: t.id,
+      txHash: t.txHash,
+      order: a.order,
+      block: t.block,
+      timestamp: t.timestamp,
+      poolAddress: a.pool.address,
+      dex: a.pool.dex,
+      side: t.side,
+      inputMint: a.inputMint,
+      outputMint: a.outputMint,
+      sizeUsd: new D(t.sizeUsd),
+      fillPrice: fill,
+      reference,
+      medianSizeUsd: med,
+      totalCostPct: total,
+      fee: a.fee,
+      impact,
+      fitTrades,
+      unexplainedPct: u.pct,
+      unexplainedUsd: u.usd,
+      peers,
+      recentTrades,
+      confidence: conf,
+      grade: legGrade({ unexplainedPct: u.pct, confidence: conf.level }),
+    },
+  };
+}
+
+export interface WalletAudit {
+  swaps: SwapSummary[];
+  summary: {
+    /** Σ unexplained USD over judged legs (medium or high); null when none is judged. */
+    totalUnexplainedUsd: D | null;
+    /** Median unexplained % over judged legs. */
+    medianUnexplainedPct: D | null;
+    /** SPEC 4.5 wallet peer rank. */
+    peerRank: D | null;
+    judgedLegs: number;
+    totalLegs: number;
+    /** Transactions whose every leg is high, out of all transactions found. */
+    coverage: { highTransactions: number; transactions: number };
+  };
+  /** Median unexplained % of judged legs per DEX, in order of first appearance. */
+  dex: { dex: string; medianUnexplainedPct: D | null; judgedLegs: number }[];
+}
+
+/** SPEC 3 summary strip and DEX chart, and SPEC 4.7 swaps, from audited legs (counting decided 7 Dec 2026). */
+export function auditWallet(a: { legs: LegAudit[] }): WalletAudit {
+  const judged = a.legs.filter((l) => countsInTotals(l.confidence.level));
+
+  const byTx = new Map<string, LegAudit[]>();
+  for (const l of a.legs) byTx.set(l.txHash, [...(byTx.get(l.txHash) ?? []), l]);
+  const highTransactions = [...byTx.values()].filter((legs) => legs.every((l) => l.confidence.level === "high")).length;
+
+  const dexes = [...new Set(a.legs.map((l) => l.dex))];
+  return {
+    swaps: groupSwaps({
+      legs: a.legs.map((l) => ({
+        txHash: l.txHash,
+        order: l.order,
+        inputMint: l.inputMint,
+        outputMint: l.outputMint,
+        sizeUsd: l.sizeUsd,
+        totalCostPct: l.totalCostPct,
+        unexplainedUsd: l.unexplainedUsd,
+        confidence: l.confidence.level,
+      })),
+    }),
+    summary: {
+      totalUnexplainedUsd: judged.length ? walletUnexplainedTotal({ legs: judged.map((l) => ({ confidence: l.confidence.level, unexplainedUsd: l.unexplainedUsd })) }).usd : null,
+      medianUnexplainedPct: median(judged.map((l) => l.unexplainedPct!)),
+      peerRank: walletPeerRank({ legs: a.legs.map((l) => ({ judged: countsInTotals(l.confidence.level), rank: l.peers.rank })) }).rank,
+      judgedLegs: judged.length,
+      totalLegs: a.legs.length,
+      coverage: { highTransactions, transactions: byTx.size },
+    },
+    dex: dexes.map((dex) => {
+      const mine = judged.filter((l) => l.dex === dex);
+      return { dex, medianUnexplainedPct: median(mine.map((l) => l.unexplainedPct!)), judgedLegs: mine.length };
+    }),
+  };
+}

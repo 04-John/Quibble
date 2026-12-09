@@ -27,6 +27,7 @@ export type ConfidenceReason =
   | "fee_estimated"
   | "fee_unknown"
   | "impact_fallback"
+  | "impact_fit_24h"
   | "no_impact"
   | "thin_recent_trading";
 
@@ -42,7 +43,7 @@ export type ReferenceForConfidence =
 export interface ConfidenceInput {
   reference: ReferenceForConfidence;
   fee: { feePct: DecimalInput | null; confidenceCap: ConfidenceCap; feeIsLowerBound?: boolean };
-  impact: { source: "fit" | "constant_product" | "none"; confidenceCap: ConfidenceCap };
+  impact: { source: "fit" | "fit_24h" | "constant_product" | "none"; confidenceCap: ConfidenceCap };
   /** From `recentTradeCount`. */
   recentTrades: number;
 }
@@ -90,6 +91,7 @@ export function confidence(a: ConfidenceInput): ConfidenceResult {
 
   if (a.impact.source === "none") add("low", "no_impact");
   else if (a.impact.source === "constant_product") add("medium", "impact_fallback");
+  else if (a.impact.source === "fit_24h") add("medium", "impact_fit_24h");
 
   if (a.recentTrades < MIN_RECENT_TRADES) add("low", "thin_recent_trading");
 

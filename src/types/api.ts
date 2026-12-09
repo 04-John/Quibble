@@ -17,7 +17,12 @@ export const Side = z.enum(["buy", "sell"]);
 export const ConfidenceLevel = z.enum(["high", "medium", "low"]);
 export const Grade = z.enum(["A", "B", "C", "D", "F"]);
 export const FeeSource = z.enum(["pool", "name", "onchain", "program-fixed", "default", "unknown"]);
-export const ImpactSource = z.enum(["fit", "constant_product", "none"]);
+/**
+ * SPEC 4.4: "fit" over the 6 hours before the swap; "fit_24h" over 24 hours when the 6-hour
+ * window has fewer than 20 usable trades (owner, 9 Dec 2026; medium at most, shown with the
+ * note "impact fitted over 24 hours"); "constant_product" fallback; "none".
+ */
+export const ImpactSource = z.enum(["fit", "fit_24h", "constant_product", "none"]);
 export const ReferenceSource = z.enum(["prior_trade", "prior_block_median", "second_candle", "minute_candle"]);
 
 /** Why a leg is not high confidence (SPEC 4.6); the page turns each into a sentence. */
@@ -32,6 +37,8 @@ export const ConfidenceReason = z.enum([
   "fee_estimated",
   "fee_unknown",
   "impact_fallback",
+  /** Medium: the impact was fitted over 24 hours, as the 6-hour window had too few trades (owner, 9 Dec 2026). */
+  "impact_fit_24h",
   "no_impact",
   "thin_recent_trading",
 ]);
@@ -134,10 +141,50 @@ export const AuditResponse = z.object({
   notices: z.object({
     /** Legs whose data could not be fetched (SPEC 8 "Some legs failed"). */
     legsFailed: z.number().int(),
-    /** Set when the 100-leg cap cut the audit: how many legs were found in all. */
-    cappedAt: z.number().int().nullable(),
-    legsFound: z.number().int(),
+    /** The cap on audited legs (SPEC 8): an audit covers at most the 100 most recent, in whole transactions. */
+    legCap: z.number().int(),
+    /**
+     * True when the wallet has more swaps in the 30 days than the audit covered (owner, 9 Dec 2026): the
+     * page says "100 most recent swaps". Paging stops once the cap is filled, so no total is known.
+     */
+    moreSwaps: z.boolean(),
   }),
+});
+
+/**
+ * The audit runs as a background job (owner, 9 Dec 2026): no web request waits for a whole audit.
+ * GET /api/audit?address=… returns a saved audit newer than 10 minutes at once (SPEC 7.7), or the id
+ * of the job auditing that wallet (started, or already running), to poll at GET /api/audit/jobs/{jobId}.
+ */
+export const AuditStartResponse = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("saved"), audit: AuditResponse }),
+  z.object({ kind: z.literal("job"), jobId: z.string() }),
+]);
+
+/** Screen 04's steps, in order: find the swaps, load the trades around them, measure each, then rank and sum. */
+export const AuditStep = z.enum(["find_swaps", "load_trades", "measure", "rank"]);
+
+/** GET /api/audit/jobs/{jobId}: progress for screen 04's live count, the finished report when done. */
+export const AuditJob = z.object({
+  jobId: z.string(),
+  wallet: z.string(),
+  status: z.enum(["running", "done", "failed"]),
+  step: AuditStep,
+  /** Legs found in the 30 days, up to the cap; null until the wallet's swaps are fetched. */
+  legsFound: z.number().int().nullable(),
+  moreSwaps: z.boolean(),
+  /** Pools whose trades are being loaded; null until known. */
+  pools: z.number().int().nullable(),
+  /** Legs measured so far, out of `legsFound` (failed legs count as measured). */
+  legsDone: z.number().int(),
+  /** The legs measured so far, newest first, for the rows that fill in on screen 04. */
+  legs: z.array(AuditedLeg),
+  startedAt: unix,
+  updatedAt: unix,
+  /** When done: the report (also saved, so a reload within 10 minutes is instant). */
+  audit: AuditResponse.nullable(),
+  /** When failed: the reason, as in every route's error body (SPEC 8: data error → screen 17, too many requests → 18). */
+  error: z.object({ error: z.enum(["upstream_unavailable", "rate_limited", "internal"]), message: z.string() }).nullable(),
 });
 
 /** GET /api/index (SPEC 4.9, decided 7 Dec 2026): per UTC day and group. */
@@ -197,6 +244,9 @@ export type AuditedSwap = z.infer<typeof AuditedSwap>;
 export type AuditSummary = z.infer<typeof AuditSummary>;
 export type DexBreakdownRow = z.infer<typeof DexBreakdownRow>;
 export type AuditResponse = z.infer<typeof AuditResponse>;
+export type AuditStartResponse = z.infer<typeof AuditStartResponse>;
+export type AuditStep = z.infer<typeof AuditStep>;
+export type AuditJob = z.infer<typeof AuditJob>;
 export type IndexRow = z.infer<typeof IndexRow>;
 export type IndexResponse = z.infer<typeof IndexResponse>;
 export type PretradePool = z.infer<typeof PretradePool>;
