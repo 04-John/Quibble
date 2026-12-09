@@ -1,0 +1,118 @@
+import Decimal from "decimal.js";
+import { describe, expect, it } from "vitest";
+import { capLegs, joinTrades, mergeRanges, missingRanges, rangeFor, toAuditedLeg, toAuditResponse, tradeKey, walletLeg } from "@/data/audit-plan";
+import type { WalletTrade } from "@/data/coingecko";
+import { auditLeg, auditWallet, type LegAudit } from "@/engine/audit";
+import { D } from "@/engine/decimal";
+import type { EngineTrade } from "@/engine/reference";
+import { AuditedLeg, AuditResponse } from "@/types/api";
+import { impactLegInputs } from "../engine/handcheck-harness";
+
+const T = 1_796_700_000;
+
+describe("the 100-leg cap (SPEC 8): whole transactions, newest first", () => {
+  const tx = (h: string, ts: number, n: number) => Array.from({ length: n }, () => ({ txHash: h, timestamp: ts }));
+  it("keeps every leg under the cap", () => {
+    expect(capLegs([...tx("a", 1, 2), ...tx("b", 2, 1)], 3)).toEqual({ legs: [...tx("b", 2, 1), ...tx("a", 1, 2)], legsFound: 3, cappedAt: null });
+  });
+  it("stops before a transaction that would pass the cap, never splitting one", () => {
+    const r = capLegs([...tx("old", 1, 1), ...tx("mid", 2, 2), ...tx("new", 3, 2)], 3);
+    expect(r.legs.map((l) => l.txHash)).toEqual(["new", "new"]);
+    expect(r.cappedAt).toBe(5);
+    expect(r.legsFound).toBe(5);
+  });
+});
+
+describe("pool trade ranges", () => {
+  it("a swap needs T − 6 h − 60 s to T + 2 h, never past now", () => {
+    expect(rangeFor(T, T + 10_000)).toEqual({ from: T - 21_660, to: T + 7200 });
+    expect(rangeFor(T, T + 100)).toEqual({ from: T - 21_660, to: T + 100 });
+  });
+  it("joins overlapping and touching ranges", () => {
+    expect(mergeRanges([{ from: 10, to: 20 }, { from: 0, to: 5 }, { from: 21, to: 30 }, { from: 6, to: 8 }])).toEqual([{ from: 0, to: 8 }, { from: 10, to: 30 }]);
+  });
+  it("finds the parts not held", () => {
+    expect(missingRanges({ from: 0, to: 100 }, null)).toEqual([{ from: 0, to: 100 }]);
+    expect(missingRanges({ from: 0, to: 100 }, { from: 20, to: 80 })).toEqual([{ from: 0, to: 19 }, { from: 81, to: 100 }]);
+    expect(missingRanges({ from: 0, to: 100 }, { from: 0, to: 100 })).toEqual([]);
+    expect(missingRanges({ from: 0, to: 100 }, { from: 200, to: 300 })).toEqual([{ from: 0, to: 100 }]);
+  });
+});
+
+const pool = { id: 1, baseMint: "BASE", quoteMint: "QUOTE" };
+const wt = (over: Partial<WalletTrade> = {}): WalletTrade => ({
+  id: `solana_100_tx1_3_${T}`,
+  legIndex: 3,
+  blockNumber: 100,
+  timestamp: T,
+  txHash: "tx1",
+  sender: "me",
+  kind: "buy",
+  fromToken: "QUOTE",
+  toToken: "BASE",
+  fromAmount: new Decimal("250"),
+  toAmount: new Decimal("2"),
+  priceFromUsd: null,
+  priceToUsd: null,
+  volumeUsd: new Decimal("250"),
+  isAnomalous: false,
+  poolAddress: "P",
+  dex: "orca",
+  ...over,
+});
+
+describe("the wallet's leg in the pool's terms (SPEC 4.1)", () => {
+  it("a buy gives quote for base, keeping the API id and leg order", () => {
+    const l = walletLeg(wt(), pool)!;
+    expect(l.trade.id).toBe(`solana_100_tx1_3_${T}`);
+    expect([l.trade.side, String(l.trade.baseAmount), String(l.trade.quoteAmount), l.order, l.inputMint, l.outputMint]).toEqual(["buy", "2", "250", 3, "QUOTE", "BASE"]);
+  });
+  it("a sell gives base for quote", () => {
+    const l = walletLeg(wt({ kind: "sell", fromToken: "BASE", toToken: "QUOTE", fromAmount: new Decimal("2"), toAmount: new Decimal("249") }), pool)!;
+    expect([l.trade.side, String(l.trade.baseAmount), String(l.trade.quoteAmount)]).toEqual(["sell", "2", "249"]);
+  });
+  it("none for tokens that do not match the pool, or an anomalous row", () => {
+    expect(walletLeg(wt({ toToken: "OTHER" }), pool)).toBeNull();
+    expect(walletLeg(wt({ isAnomalous: true }), pool)).toBeNull();
+  });
+});
+
+describe("joining stored, fetched and wallet trades", () => {
+  const tr = (id: string, txHash: string, base: string, ts: number): EngineTrade => ({ id, txHash, block: ts, timestamp: ts, side: "buy", baseAmount: new D(base), quoteAmount: new D("1"), sizeUsd: new D("1") });
+  it("keeps each trade once, amounts compared as numbers", () => {
+    expect(tradeKey(tr("a", "h", "1.50", T))).toBe(tradeKey(tr("b", "h", "1.5", T)));
+    const j = joinTrades([[tr("s1", "h1", "1", T - 2)], [tr("f1", "h1", "1.0", T - 2), tr("f2", "h2", "1", T - 1)]], []);
+    expect(j.map((x) => x.id)).toEqual(["s1", "f2"]);
+  });
+  it("puts the wallet's leg in the place of its stored copy", () => {
+    const j = joinTrades([[tr("stored", "mine", "2", T), tr("other", "h", "1", T - 1)]], [tr("api-id", "mine", "2.000", T)]);
+    expect(j.map((x) => x.id)).toEqual(["other", "api-id"]);
+  });
+});
+
+describe("the contract shape (SPEC 7.5), from real hand-checked legs", () => {
+  const legs: LegAudit[] = impactLegInputs().map(({ input }) => {
+    const r = auditLeg(input);
+    if (r.kind !== "done") throw new Error("hand-checked leg needs data");
+    return r.leg;
+  });
+  const meta = { name: "X / Y", baseMint: "BASE", quoteMint: "QUOTE" };
+  const audited = legs.map((l) => toAuditedLeg(l, meta, new Map([["BASE", "X"]])));
+
+  it("every leg passes the contract, figures unchanged", () => {
+    for (const [i, a] of audited.entries()) {
+      expect(AuditedLeg.safeParse(a).success).toBe(true);
+      expect(a.totalCostPct).toBe(legs[i].totalCostPct?.toNumber() ?? null);
+      expect(a.unexplainedUsd).toBe(legs[i].unexplainedUsd?.toNumber() ?? null);
+      expect(a.impactSource).toBe(legs[i].impact.source);
+      expect([a.baseSymbol, a.quoteSymbol]).toEqual(["X", null]);
+    }
+  }, 60_000);
+
+  it("the whole response passes the contract, with each swap at its first leg's time", () => {
+    const r = toAuditResponse({ wallet: "W", window: { from: T - 1, to: T }, createdAt: T, audit: auditWallet({ legs }), legs: audited, legsFailed: 1, legsFound: 9, cappedAt: null });
+    expect(AuditResponse.safeParse(r).success).toBe(true);
+    expect(r.swaps.every((s) => s.timestamp === audited.find((l) => l.txHash === s.txHash)!.timestamp)).toBe(true);
+    expect(r.notices).toEqual({ legsFailed: 1, cappedAt: null, legsFound: 9 });
+  }, 60_000);
+});

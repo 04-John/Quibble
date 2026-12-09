@@ -1,0 +1,208 @@
+// The server audit flow's pure steps (SPEC 6 "What happens during a wallet audit", 7.5, 8):
+// which legs are audited, which pool trades each needs, how stored and fetched trades are
+// joined, and how an engine result becomes the API contract. No network or database here,
+// so each step is tested with fixed inputs; src/data/audit.ts does the fetching.
+
+import { D } from "../engine/decimal";
+import type { LegAudit, WalletAudit } from "../engine/audit";
+import { WINDOW_SECONDS, MAX_AGE_SECONDS, type EngineTrade } from "../engine/reference";
+import { WIDE_PEER_WINDOW_SECONDS } from "../engine/peers";
+import type { AuditedLeg, AuditedSwap, AuditResponse } from "../types/api";
+import type { WalletTrade } from "./coingecko";
+import { toTradeRow } from "./collector";
+
+/** SPEC 7.7: a saved audit newer than this is served as it is. */
+export const SAVED_AUDIT_SECONDS = 600;
+/** SPEC 7.6, hardening: an audit covers at most this many legs. */
+export const LEG_CAP = 100;
+/** SPEC 3: an audit covers the last 30 days (one wallet-trades window). */
+export const AUDIT_WINDOW_SECONDS = 30 * 86_400;
+/** How far before a swap its pool's trades are needed: the 6-hour window and the references of its earliest trades (SPEC 4.2, 4.4). */
+export const TRADES_BEFORE_SECONDS = WINDOW_SECONDS + MAX_AGE_SECONDS;
+/** How far after a swap its pool's trades are needed: the widest peer window (SPEC 4.5). */
+export const TRADES_AFTER_SECONDS = WIDE_PEER_WINDOW_SECONDS;
+
+/** A Solana address: base58, 32 to 44 characters. */
+export const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+/**
+ * The legs to audit: whole transactions, newest first, until the next one would pass the
+ * cap (a transaction is never split). `cappedAt` is the number of legs found when the cap
+ * cut the audit, else null (SPEC 8: "say so on the page when the cap applies").
+ */
+export function capLegs<T extends { txHash: string; timestamp: number }>(trades: T[], cap = LEG_CAP): { legs: T[]; legsFound: number; cappedAt: number | null } {
+  const byTx = new Map<string, T[]>();
+  for (const t of trades) byTx.set(t.txHash, [...(byTx.get(t.txHash) ?? []), t]);
+  const txs = [...byTx.values()].sort((a, b) => Math.max(...b.map((t) => t.timestamp)) - Math.max(...a.map((t) => t.timestamp)));
+  const legs: T[] = [];
+  let capped = false;
+  for (const tx of txs) {
+    if (legs.length + tx.length > cap) {
+      capped = true;
+      break;
+    }
+    legs.push(...tx);
+  }
+  return { legs, legsFound: trades.length, cappedAt: capped ? trades.length : null };
+}
+
+/**
+ * The wallet's leg in the pool's base/quote terms (SPEC 4.1), keeping its API trade id.
+ * Null when its tokens do not match the pool, an amount is zero, or it is flagged anomalous.
+ */
+export function walletLeg(t: WalletTrade, pool: { id: number; baseMint: string; quoteMint: string }): { trade: EngineTrade; order: number; inputMint: string; outputMint: string } | null {
+  const row = toTradeRow(t, pool);
+  if (!row || t.legIndex === null) return null;
+  return {
+    trade: { id: t.id, txHash: t.txHash, block: t.blockNumber, timestamp: t.timestamp, side: row.side, baseAmount: row.baseAmount, quoteAmount: row.quoteAmount, sizeUsd: row.volumeUsd },
+    order: t.legIndex,
+    inputMint: t.fromToken,
+    outputMint: t.toToken,
+  };
+}
+
+/** A closed time range, UNIX seconds, both ends included. */
+export interface Range {
+  from: number;
+  to: number;
+}
+
+/** The range of pool trades a swap at `T` needs: from T − 6 h − 60 s to T + 2 h, but never past `now`. */
+export function rangeFor(T: number, now: number): Range {
+  return { from: T - TRADES_BEFORE_SECONDS, to: Math.min(T + TRADES_AFTER_SECONDS, now) };
+}
+
+/** Overlapping or touching ranges joined, in order. */
+export function mergeRanges(ranges: Range[]): Range[] {
+  const sorted = [...ranges].sort((a, b) => a.from - b.from);
+  const out: Range[] = [];
+  for (const r of sorted) {
+    const last = out[out.length - 1];
+    if (last && r.from <= last.to + 1) last.to = Math.max(last.to, r.to);
+    else out.push({ ...r });
+  }
+  return out;
+}
+
+/** The parts of `need` outside `have` (both closed ranges); `have` null means nothing is held. */
+export function missingRanges(need: Range, have: Range | null): Range[] {
+  if (!have || have.to < need.from || have.from > need.to) return [need];
+  const out: Range[] = [];
+  if (need.from < have.from) out.push({ from: need.from, to: have.from - 1 });
+  if (need.to > have.to) out.push({ from: have.to + 1, to: need.to });
+  return out;
+}
+
+/** A trade's identity across sources: the stored table's key (SPEC 7.2), amounts normalised. */
+export function tradeKey(t: Pick<EngineTrade, "txHash" | "side" | "baseAmount" | "timestamp">): string {
+  return `${t.txHash}|${t.side}|${new D(t.baseAmount as D | string).toFixed()}|${t.timestamp}`;
+}
+
+/**
+ * The pool's trades for the engine: stored and fetched trades once each, and each wallet leg
+ * in the place of its stored copy, so the engine finds it by its API id (SPEC 4.2: the swap
+ * is never its own reference or peer).
+ */
+export function joinTrades(sources: EngineTrade[][], walletLegs: EngineTrade[]): EngineTrade[] {
+  const byKey = new Map<string, EngineTrade>();
+  for (const list of sources) for (const t of list) if (!byKey.has(tradeKey(t))) byKey.set(tradeKey(t), t);
+  for (const w of walletLegs) byKey.set(tradeKey(w), w);
+  return [...byKey.values()].sort((a, b) => a.timestamp - b.timestamp || a.block - b.block);
+}
+
+const num = (x: D | null): number | null => (x === null ? null : x.toNumber());
+
+/** SPEC 7.5: one engine leg in the contract's shape. Figures become JSON numbers here only. */
+export function toAuditedLeg(
+  leg: LegAudit,
+  pool: { name: string | null; baseMint: string; quoteMint: string },
+  symbols: Map<string, string | null>,
+): AuditedLeg {
+  const r = leg.reference;
+  const reference: AuditedLeg["reference"] =
+    r.kind === "prior_trade"
+      ? { price: r.price.toNumber(), source: "prior_trade", ageSeconds: r.ageSeconds, txHash: r.txHash, ...(r.spreadPct ? { spreadPct: r.spreadPct.toNumber() } : {}) }
+      : r.kind === "prior_block_median"
+        ? { price: r.price.toNumber(), source: "prior_block_median", ageSeconds: r.ageSeconds, spreadPct: r.spreadPct.toNumber() }
+        : r.kind === "second_candle"
+          ? { price: r.price.toNumber(), source: "second_candle", ageSeconds: r.ageSeconds, uncertaintyPct: r.uncertaintyPct.toNumber() }
+          : r.kind === "minute_candle"
+            ? { price: r.price.toNumber(), source: "minute_candle", ageSeconds: r.ageSeconds }
+            : null;
+  return {
+    txHash: leg.txHash,
+    order: leg.order,
+    blockNumber: leg.block,
+    timestamp: leg.timestamp,
+    poolAddress: leg.poolAddress,
+    poolName: pool.name,
+    dex: leg.dex,
+    side: leg.side,
+    baseMint: pool.baseMint,
+    quoteMint: pool.quoteMint,
+    baseSymbol: symbols.get(pool.baseMint) ?? null,
+    quoteSymbol: symbols.get(pool.quoteMint) ?? null,
+    sizeUsd: leg.sizeUsd.toNumber(),
+    fillPrice: leg.fillPrice.toNumber(),
+    reference,
+    totalCostPct: num(leg.totalCostPct),
+    feePct: num(leg.fee.feePct),
+    feeSource: leg.fee.feeSource,
+    feeIsLowerBound: leg.fee.feeIsLowerBound,
+    expectedImpactPct: num(leg.impact.impactPct),
+    impactSource: leg.impact.source,
+    unexplainedPct: num(leg.unexplainedPct),
+    unexplainedUsd: num(leg.unexplainedUsd),
+    peers: { count: leg.peers.count, rank: num(leg.peers.rank), windowMinutes: leg.peers.windowMinutes },
+    confidence: leg.confidence.level,
+    confidenceReasons: leg.confidence.reasons.map((x) => x.reason),
+    grade: leg.grade,
+    sandwich: { probable: false },
+  };
+}
+
+/** SPEC 4.7 swaps and the summary strip in the contract's shape. Each swap's time is its first leg's. */
+export function toAuditResponse(a: {
+  wallet: string;
+  window: Range;
+  createdAt: number;
+  audit: WalletAudit;
+  legs: AuditedLeg[];
+  legsFailed: number;
+  legsFound: number;
+  cappedAt: number | null;
+}): AuditResponse {
+  const firstTime = new Map<string, number>();
+  for (const l of a.legs) if (!firstTime.has(l.txHash)) firstTime.set(l.txHash, l.timestamp);
+  const swaps: AuditedSwap[] = a.audit.swaps.map((s) => ({
+    txHash: s.txHash,
+    timestamp: firstTime.get(s.txHash)!,
+    legCount: s.legs,
+    inputUsd: num(s.inputUsd),
+    status: s.status,
+    totalCostUsd: num(s.totalCostUsd),
+    totalCostPct: num(s.totalCostPct),
+    unexplainedUsd: num(s.unexplainedUsd),
+    unexplainedPct: num(s.unexplainedPct),
+    grade: s.grade,
+  }));
+  const sm = a.audit.summary;
+  return {
+    wallet: a.wallet,
+    window: { start: a.window.from, end: a.window.to },
+    createdAt: a.createdAt,
+    fromSaved: false,
+    summary: {
+      totalUnexplainedUsd: num(sm.totalUnexplainedUsd),
+      medianUnexplainedPct: num(sm.medianUnexplainedPct),
+      peerRank: num(sm.peerRank),
+      judgedLegs: sm.judgedLegs,
+      totalLegs: sm.totalLegs,
+      coverage: sm.coverage,
+    },
+    dex: a.audit.dex.map((d) => ({ dex: d.dex, medianUnexplainedPct: num(d.medianUnexplainedPct), judgedLegs: d.judgedLegs })),
+    swaps,
+    legs: a.legs,
+    notices: { legsFailed: a.legsFailed, cappedAt: a.cappedAt, legsFound: a.legsFound },
+  };
+}
