@@ -351,7 +351,9 @@ async function load(client: CoinGeckoClient, api: ReturnType<typeof concurrency>
         jobs.push(
           dbRead(async () => {
             const s = nowMs();
-            pool.trades.push(await engineTradesInPool({ poolId: pool.row.id, from: inDb.from, to: inDb.to + 1 }));
+            // A large stored range may take a while over a slow link: it may run to the deadline, which
+            // also ends a hung socket (a fixed 60 s limit failed whole busy pools from a home connection).
+            pool.trades.push(await engineTradesInPool({ poolId: pool.row.id, from: inDb.from, to: inDb.to + 1, timeoutMs: Math.max(5_000, deadline - Date.now()) }));
             t.tradesDbSumMs += nowMs() - s;
           }),
         );
