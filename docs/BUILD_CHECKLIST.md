@@ -105,7 +105,7 @@ Order matters: finish each phase before starting the next.
 - [ ] Plain-language findings built from fixed templates and the wallet's own figures
 - [ ] Motion: row stagger, bar growth, dialog, toast, reduced-motion off switch
 - [ ] The swap transition on every route change: old page leaves one way, new page arrives from the other, two bars cross at the top edge, logo bars trade places once
-- [ ] Logo bars swap on hover; two-bar loader component
+- [x] Logo bars swap on hover; two-bar loader component
 - [ ] 20 Wallet report skeleton
 - [ ] 21 Swap evidence skeleton
 - [ ] 22 Execution index skeleton

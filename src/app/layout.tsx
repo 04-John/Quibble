@@ -3,6 +3,8 @@ import { Bricolage_Grotesque, Google_Sans_Flex, Inter } from "next/font/google";
 import { Suspense } from "react";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { SwapBars } from "@/components/SwapBars";
+import { ConnectProvider } from "@/components/ConnectProvider";
+import { ToastProvider } from "@/components/ToastProvider";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -36,7 +38,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Suspense fallback={null}>
           <SwapBars />
         </Suspense>
-        {children}
+        <ToastProvider>
+          <ConnectProvider>{children}</ConnectProvider>
+        </ToastProvider>
       </body>
     </html>
   );

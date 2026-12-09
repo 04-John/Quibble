@@ -1,0 +1,73 @@
+"use client";
+
+import { useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
+import { Icon } from "./Icon";
+
+/**
+ * Dialog (DESIGN.md, Components): 430px, 22px radius, a title row with a round close button, at most
+ * two pill actions. The scrim fades and the panel pops from 0.96 scale; at phone width it becomes a
+ * sheet that rises from the bottom (stylesheet). Escape, the scrim and the close button all close it;
+ * focus moves into the panel and returns to the opener on close.
+ */
+export function Dialog({
+  open,
+  onClose,
+  title,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: React.ReactNode;
+}) {
+  const titleId = useId();
+  const panel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const first = panel.current?.querySelector<HTMLElement>("a[href],button,input,[tabindex]:not([tabindex='-1'])");
+    first?.focus();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key !== "Tab" || !panel.current) return;
+      const items = [...panel.current.querySelectorAll<HTMLElement>("a[href],button,input,[tabindex]:not([tabindex='-1'])")];
+      if (items.length === 0) return;
+      const [head, tail] = [items[0], items[items.length - 1]];
+      if (e.shiftKey && document.activeElement === head) {
+        e.preventDefault();
+        tail.focus();
+      } else if (!e.shiftKey && document.activeElement === tail) {
+        e.preventDefault();
+        head.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      opener?.focus();
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return createPortal(
+    <div className="scrim" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={panel} className="modal" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+        <div className="row between head pr-2">
+          <h2 className="h2" id={titleId}>
+            {title}
+          </h2>
+          <button type="button" className="ico" onClick={onClose} aria-label="Close">
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+}

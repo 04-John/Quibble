@@ -1,0 +1,21 @@
+// Display formats (DESIGN.md, Voice): percentages to two decimals; USD to the cent below $100 and to
+// the dollar above; addresses as the first four and last four characters. Formatting only: the
+// figures arrive already computed by the engine.
+
+/** 1.2345 -> "1.23%". Percent units in, as everywhere in the engine. */
+export function fmtPct(pct: number): string {
+  return `${pct.toFixed(2)}%`;
+}
+
+/** 0.5304 -> "$0.53"; 1234.5 -> "$1,235". Negative values keep their sign before the dollar sign. */
+export function fmtUsd(usd: number): string {
+  const abs = Math.abs(usd);
+  const digits = abs < 100 ? 2 : 0;
+  const text = abs.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return `${usd < 0 ? "-" : ""}$${text}`;
+}
+
+/** A base58 address or signature as "7xKp…9fQz". */
+export function shortAddress(address: string): string {
+  return address.length <= 10 ? address : `${address.slice(0, 4)}…${address.slice(-4)}`;
+}
