@@ -269,9 +269,9 @@ const toEngine = (r: TradeRow): EngineTrade => ({
 });
 
 /**
- * A pool's trades in a range from trades/range. The first page comes newest first; if more
- * follow, the rest of the range is split into slices fetched in parallel (each again split if
- * busy). A one-second range with more than a page falls back to cursor paging.
+ * A pool's trades in a range from trades/range. The first page comes newest first; if more follow,
+ * the cursor is followed, unless the rest is expected to need more than 12 pages: then it is split
+ * into slices of about 12 pages fetched in parallel, each following its own cursor.
  */
 async function fetchRange(client: CoinGeckoClient, api: ReturnType<typeof concurrency>, row: PoolRow, range: Range, t: AuditTimings): Promise<TradeRow[]> {
   const rows: TradeRow[] = [];
@@ -286,8 +286,9 @@ async function fetchRange(client: CoinGeckoClient, api: ReturnType<typeof concur
   keep(first.trades);
   if (!first.nextCursor || first.trades.length === 0) return rows;
   const oldest = Math.min(...first.trades.map((x) => x.timestamp));
-  if (range.from >= range.to || oldest >= range.to) {
-    // Too many trades in one second for slices: follow the cursor.
+  const slices = range.from < range.to && oldest < range.to ? slicesAfterFirstPage(range, oldest) : [];
+  if (slices.length <= 1) {
+    // Follow the cursor: every page full, no call wasted.
     let cursor: string | null = first.nextCursor;
     while (cursor) {
       const c: string = cursor;
@@ -298,7 +299,7 @@ async function fetchRange(client: CoinGeckoClient, api: ReturnType<typeof concur
     }
     return rows;
   }
-  const parts = await Promise.all(slicesAfterFirstPage(range, oldest).map((s) => fetchRange(client, api, row, s, t)));
+  const parts = await Promise.all(slices.map((x) => fetchRange(client, api, row, x, t)));
   for (const p of parts) rows.push(...p);
   return rows;
 }

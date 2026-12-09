@@ -43,18 +43,21 @@ describe("pool trade ranges", () => {
   });
 });
 
-describe("parallel slices after a busy range's first page", () => {
-  it("splits the rest by the first page's span, covering it once, the oldest second again", () => {
-    // first page covered [900, 1000] (101 s); the rest [0, 900] is 901 s: 9 slices
-    const s = slicesAfterFirstPage({ from: 0, to: 1000 }, 900);
+describe("slices after a range's first page", () => {
+  it("one slice (follow the cursor) when the rest needs at most 12 pages", () => {
+    // first page covered [900, 1000] (101 s); the rest [0, 900] is about 9 pages
+    expect(slicesAfterFirstPage({ from: 0, to: 1000 }, 900)).toEqual([{ from: 0, to: 900 }]);
+  });
+  it("a busy rest is split into slices of about 12 pages, covering it once, the oldest second again", () => {
+    // first page covered [9900, 10000]; the rest [0, 9900] is about 99 pages: 9 slices
+    const s = slicesAfterFirstPage({ from: 0, to: 10_000 }, 9900);
     expect(s).toHaveLength(9);
     expect(s[0].from).toBe(0);
-    expect(s[s.length - 1].to).toBe(900);
-    for (let i = 1; i < s.length; i++) expect(s[i].from).toBe(s[i - 1].to + 1);
+    expect(s[s.length - 1].to).toBe(9900);
+    for (let k = 1; k < s.length; k++) expect(s[k].from).toBe(s[k - 1].to + 1);
   });
   it("never more than the cap, and never slices shorter than a second", () => {
-    expect(slicesAfterFirstPage({ from: 0, to: 100_000 }, 99_999, 16)).toHaveLength(16);
-    expect(slicesAfterFirstPage({ from: 0, to: 10 }, 3)).toHaveLength(1);
+    expect(slicesAfterFirstPage({ from: 0, to: 100_000 }, 99_999)).toHaveLength(16);
     expect(slicesAfterFirstPage({ from: 5, to: 5 }, 5)).toEqual([{ from: 5, to: 5 }]);
   });
 });

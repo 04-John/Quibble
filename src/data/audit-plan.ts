@@ -96,27 +96,28 @@ export function missingRanges(need: Range, have: Range | null): Range[] {
   return out;
 }
 
-/** Most slices a busy range is split into at a time when its first page shows more pages to come. */
+/** Most slices a busy range is split into at a time. */
 export const MAX_SLICES = 16;
+/** Pages one slice is expected to hold: a range expected to need more is split, so no single cursor chain outlasts the rest. */
+export const PAGES_PER_SLICE = 12;
 
 /**
- * A range's first trades/range page covered only `[firstOldest, to]` (newest first). The rest,
- * `[from, firstOldest]`, is split into slices fetched in parallel, each expected to hold about one
- * page: as many as the first page's span fits, at most `MAX_SLICES`. The oldest second is fetched
- * again, as the first page may have stopped inside it; trades are joined by key, so none repeats.
+ * A range's first trades/range page covered only `[firstOldest, to]` (newest first). If the rest,
+ * `[from, firstOldest]`, is expected to need more than `PAGES_PER_SLICE` pages (judged by the first
+ * page's span), it is split into slices of about that many pages, fetched in parallel, each following
+ * its own cursor; otherwise one slice, the whole rest, and the caller simply follows the cursor. Cursor
+ * paging fills every page, so a quiet range costs no extra calls. The oldest second is fetched again,
+ * as the first page may have stopped inside it; trades are joined by key, so none repeats.
  */
-export function slicesAfterFirstPage(range: Range, firstOldest: number, maxSlices = MAX_SLICES): Range[] {
+export function slicesAfterFirstPage(range: Range, firstOldest: number, pagesPerSlice = PAGES_PER_SLICE, maxSlices = MAX_SLICES): Range[] {
   const rest = { from: range.from, to: firstOldest };
   if (rest.to < rest.from) return [];
   const span = Math.max(1, range.to - firstOldest + 1);
   const length = rest.to - rest.from + 1;
-  const n = Math.min(maxSlices, length, Math.max(1, Math.ceil(length / span)));
+  const pages = Math.ceil(length / span);
+  const n = Math.min(maxSlices, length, Math.max(1, Math.ceil(pages / pagesPerSlice)));
   const out: Range[] = [];
-  for (let i = 0; i < n; i++) {
-    const from = rest.from + Math.floor((i * length) / n);
-    const to = rest.from + Math.floor(((i + 1) * length) / n) - 1;
-    out.push({ from, to });
-  }
+  for (let k = 0; k < n; k++) out.push({ from: rest.from + Math.floor((k * length) / n), to: rest.from + Math.floor(((k + 1) * length) / n) - 1 });
   return out;
 }
 
