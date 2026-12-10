@@ -13,6 +13,7 @@ import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { auditLeg, auditWallet, type AuditLegInput, type LegAudit } from "../engine/audit";
 import { poolFee, type PoolFee } from "../engine/fee";
 import type { Candle, EngineTrade } from "../engine/reference";
+import { tradeCostCache, type TradeCostCache } from "../engine/tradecost";
 import { concurrency, eachLimited, serial } from "../lib/concurrency";
 import { withDeadline } from "../lib/deadline";
 import { errorText } from "../lib/error-text";
@@ -151,6 +152,8 @@ interface PoolState {
   joined: EngineTrade[] | null;
   /** Loads of more trades for this pool (the 24-hour window) run one at a time. */
   lock: ReturnType<typeof serial>;
+  /** Stored-trade costs shared by this pool's legs (owner, 10 Dec 2026); exact, see `TradeCostCache`. */
+  costCache: TradeCostCache;
 }
 
 const nowMs = () => performance.now();
@@ -473,7 +476,7 @@ export async function runAudit(a: {
   }
   const pools = new Map<string, PoolState>();
   for (const row of rows) {
-    pools.set(row.address, { row, fee: storedFee(row), stored: storedRanges.get(row.address) ?? null, trades: [], loaded: [], unsaved: [], walletLegs: [], joined: null, lock: serial() });
+    pools.set(row.address, { row, fee: storedFee(row), stored: storedRanges.get(row.address) ?? null, trades: [], loaded: [], unsaved: [], walletLegs: [], joined: null, lock: serial(), costCache: tradeCostCache() });
   }
   const mints = [...new Set(rows.flatMap((r) => [r.baseMint, r.quoteMint]))];
   const symbols = new Map(
@@ -551,6 +554,7 @@ export async function runAudit(a: {
       ...leg,
       pool: { address: pool.row.address, dex: pool.row.dex, program: pool.row.program, reserveUsd: pool.row.reserveUsd, reserveAt: pool.row.reserveUsd === null ? null : pool.row.updatedAt },
       fee: pool.fee,
+      costCache: pool.costCache,
       poolTrades: legTrades(pool, T),
       tradesFrom: fromFor(pool, T),
       tradesTo: toFor(pool, T),
@@ -623,7 +627,7 @@ export async function runAudit(a: {
   });
   t.poolTrades = [...pools.values()].reduce((n, x) => n + x.trades.reduce((m, y) => m + y.length, 0), 0);
   t.legsMs = nowMs() - s;
-  step("legs", t.legsMs, { done: done.length, failed: legsFailed, engineSumMs: Math.round(t.engineSumMs), rpcSumMs: Math.round(t.rpcSumMs), candlesSumMs: Math.round(t.candlesSumMs) });
+  step("legs", t.legsMs, { done: done.length, failed: legsFailed, engineSumMs: Math.round(t.engineSumMs), rpcSumMs: Math.round(t.rpcSumMs), candlesSumMs: Math.round(t.candlesSumMs), costCacheHits: [...pools.values()].reduce((n, p) => n + p.costCache.hits, 0), costCacheMisses: [...pools.values()].reduce((n, p) => n + p.costCache.misses, 0) });
   progress.step = "rank";
   report();
 

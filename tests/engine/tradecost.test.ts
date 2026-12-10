@@ -3,7 +3,7 @@
 // cost. Expected values worked by hand (Python Decimal, 50 digits), fee 0.25%.
 import { describe, expect, it } from "vitest";
 import type { EngineTrade } from "@/engine/reference";
-import { storedTradeCosts } from "@/engine/tradecost";
+import { storedTradeCosts, tradeCostCache } from "@/engine/tradecost";
 
 const t = (id: string, ts: number, side: "buy" | "sell", quote: string, size = "10", block = ts): EngineTrade => ({
   id,
@@ -68,4 +68,74 @@ describe("storedTradeCosts", () => {
     expect([...m.keys()]).toEqual(["b"]);
     expect(m.get("b")!.toString()).toBe("0.5");
   });
+});
+
+// Owner, 10 Dec 2026: one pool's trade costs are shared across the swaps audited in that pool.
+// The cache must never change a figure: each call with it equals the same call without it.
+describe("storedTradeCosts with a cache shared across legs", () => {
+  const same = (a: Map<string, { toString(): string }>, b: Map<string, { toString(): string }>) => {
+    expect([...a.keys()].sort()).toEqual([...b.keys()].sort());
+    for (const [k, v] of a) expect(v.toString()).toBe(b.get(k)!.toString());
+  };
+
+  it("recomputes a trade when a different median changes which prior trades are oversized", () => {
+    const trades = [t("a", 100, "sell", "99.75"), t("b", 110, "buy", "100.5"), t("c", 120, "sell", "199.5", "5000"), t("d", 125, "buy", "100.6")];
+    const cache = tradeCostCache();
+    for (const medianSizeUsd of ["10", "1000", null, "10"]) {
+      same(storedTradeCosts({ ...base, medianSizeUsd, trades, cache }), storedTradeCosts({ ...base, medianSizeUsd, trades }));
+    }
+    // Median 10: d is priced from b; median 1000 or none: from c. Different answers, both right.
+    expect(storedTradeCosts({ ...base, trades, cache }).get("d")!.toFixed(12)).toBe("0.350378433646");
+    expect(storedTradeCosts({ ...base, medianSizeUsd: "1000", trades, cache }).get("d")!.toFixed()).toBe("-49.7");
+  });
+
+  it("recomputes when the fee differs", () => {
+    const trades = [t("a", 100, "sell", "99.75"), t("b", 110, "buy", "100.5")];
+    const cache = tradeCostCache();
+    for (const feePct of ["0.25", "1", "0.25"]) same(storedTradeCosts({ ...base, feePct, trades, cache }), storedTradeCosts({ ...base, feePct, trades }));
+  });
+
+  it("recomputes when a newly loaded trade enters a trade's reference block or becomes its nearest block", () => {
+    const first = [t("a", 100, "sell", "99.75", "10", 100), t("f", 130, "buy", "100.5", "10", 130)];
+    const cache = tradeCostCache();
+    same(storedTradeCosts({ ...base, trades: first, cache }), storedTradeCosts({ ...base, trades: first }));
+    const sameBlock = [...first, t("q", 100, "sell", "99.70", "10", 100)];
+    same(storedTradeCosts({ ...base, trades: sameBlock, cache }), storedTradeCosts({ ...base, trades: sameBlock }));
+    const nearer = [...sameBlock, t("n", 120, "sell", "99.0", "10", 120)];
+    same(storedTradeCosts({ ...base, trades: nearer, cache }), storedTradeCosts({ ...base, trades: nearer }));
+  });
+
+  it("matches the uncached result over many legs with different medians, fees and windows, and reuses work", () => {
+    // A fixed pseudo-random pool: 400 trades over 2 hours, blocks of 1 to 4 trades, sizes over four orders of magnitude.
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const trades: EngineTrade[] = [];
+    let ts = 1000;
+    let block = 5000;
+    let price = 100;
+    for (let i = 0; trades.length < 400; i++) {
+      ts += Math.floor(rnd() * 25);
+      block += 1 + Math.floor(rnd() * 3);
+      const n = 1 + Math.floor(rnd() * 4);
+      for (let k = 0; k < n; k++) {
+        price *= 1 + (rnd() - 0.5) / 500;
+        const side = rnd() < 0.5 ? "buy" : "sell";
+        trades.push(t(`x${i}-${k}`, ts, side, price.toFixed(6), (10 ** (rnd() * 4)).toFixed(2), block));
+      }
+    }
+    const cache = tradeCostCache();
+    let costed = 0;
+    for (let leg = 0; leg < 30; leg++) {
+      const T = 1000 + Math.floor(rnd() * (ts - 1000));
+      const medianSizeUsd = leg % 7 === 3 ? null : (10 ** (rnd() * 3)).toFixed(2);
+      const feePct = leg % 11 === 5 ? "0.3" : "0.25";
+      const window = trades.filter((x) => x.timestamp >= T - 1800 && x.timestamp <= T + 1800);
+      const args = { feePct, medianSizeUsd, trades: window, select: (x: EngineTrade) => x.timestamp >= T - 1200 };
+      const cached = storedTradeCosts({ ...args, cache });
+      same(cached, storedTradeCosts(args));
+      costed += cached.size;
+    }
+    expect(costed).toBeGreaterThan(1000);
+    expect(cache.hits).toBeGreaterThan(cache.misses);
+  }, 60_000);
 });
