@@ -36,6 +36,14 @@ export function fmtDayTime(unix: number): string {
   return `${fmtDay(unix)}, ${hh}:${mm} UTC`;
 }
 
+/** UNIX seconds -> "24 Nov 16:03" (UTC), for a row of swaps inside one 30-day window. */
+export function fmtShortTime(unix: number): string {
+  const d = new Date(unix * 1000);
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mm = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${hh}:${mm}`;
+}
+
 /** A peer rank (share of peers who did better, percent units) as a whole number out of 100: 27.78 -> "28". */
 export function fmtRank(rank: number): string {
   return String(Math.round(rank));

@@ -94,7 +94,7 @@ Order matters: finish each phase before starting the next.
 - [ ] 05 Wallet report: hero, findings, by DEX, per-swap chart, swap list, filters, export toast (owner, 9 Dec 2026: the hero's key figure is unexplained cost, percent and dollars, with total cost underneath, as in `Main.dc.html`; a "Not judged" row has no blank cells: the grade column shows a "Not judged" chip and the cost split shows the reason, via `LegGrade` and `CostSplit`)
 - [ ] 06 Swap evidence: cost split, reference and fill, peer table, verdict, next step (owner, 9 Dec 2026: the hero's key figure is unexplained cost, percent and dollars, with total cost underneath; same "Not judged" rule as 05)
 - [ ] 08 Share report dialog (10 Dec: `ShareDialog` and `ShareCard` built and checked against the hand-check audit at `/dev/share`; copy link, open the shared view. Left unticked: Download as an image waits for the 1200 by 630 image route, which joins 09; it goes on the report with 05)
-- [ ] 09 Shared report card
+- [ ] 09 Shared report card (10 Dec: `SharedReport` built and checked against the hand-check audit at `/dev/shared`; costliest swaps are the top 3 judged swaps by unexplained USD, ties to the most recent, and the copied link is `/r/[address]` (owner, 10 Dec). Left unticked: the wallet-wide cost bar needs fee, impact and unexplained USD summed over judged legs in the audit summary (owner, 10 Dec; a contract change for lane A), and `/r/[address]` needs a way to read a saved audit)
 - [ ] 10 Execution index
 - [ ] 11 Pre-trade check, pick a token
 - [ ] 12 Pre-trade check, result

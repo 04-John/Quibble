@@ -8,16 +8,32 @@ import { NavLinks } from "./NavLinks";
  * on the trailing side. Hidden at phone width, where the mobile header and tab bar take over. On the
  * landing page (`landing`) Connect wallet is the green pill and extra actions can sit before it.
  */
-export function TopBar({ landing = false, actions }: { landing?: boolean; actions?: React.ReactNode }) {
+export function TopBar({
+  landing = false,
+  actions,
+  links = true,
+  cta,
+}: {
+  landing?: boolean;
+  actions?: React.ReactNode;
+  /** False on the shared report (09), whose top bar holds only the logo and its pill. */
+  links?: boolean;
+  /** A pill in place of Connect wallet (09: "Audit your own wallet"). */
+  cta?: React.ReactNode;
+}) {
   return (
     <header className="nav desk-only [view-transition-name:site-nav]">
       <div className="wrap">
         <Logo />
-        <Suspense fallback={<nav aria-label="Main" />}>
-          <NavLinks landing={landing} />
-        </Suspense>
+        {links ? (
+          <Suspense fallback={<nav aria-label="Main" />}>
+            <NavLinks landing={landing} />
+          </Suspense>
+        ) : (
+          <nav aria-hidden="true" />
+        )}
         {actions}
-        <ConnectButton primary={landing} />
+        {cta ?? <ConnectButton primary={landing} />}
       </div>
     </header>
   );
