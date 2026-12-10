@@ -21,22 +21,28 @@ import { AuditResponse, type AuditedLeg, type AuditStep } from "../types/api";
 import {
   AUDIT_WINDOW_SECONDS,
   capLegs,
+  coveredAfterPartial,
+  intersectRanges,
   joinTrades,
+  LEG_TRADES_AFTER_SECONDS,
+  LEG_TRADES_BEFORE_SECONDS,
   mergeRanges,
-  missingRanges,
   rangeFor,
   SAVED_AUDIT_SECONDS,
   slicesAfterFirstPage,
+  subtractRanges,
   toAuditedLeg,
   toAuditResponse,
   tradeKey,
+  tradeSources,
   walletLeg,
   legWindowTrades,
   type Range,
+  type TradeSource,
 } from "./audit-plan";
 import { coingecko, POOLS_PER_MULTI, type CoinGeckoClient, type Pool, type TokenMeta, type WalletTrade } from "./coingecko";
 import { toTradeRow } from "./collector";
-import { db, insertTrades, schema, withDbTimeout, type TradeRow } from "./db";
+import { db, DbTimeoutError, insertTrades, schema, withDbTimeout, type TradeRow } from "./db";
 import { engineTradesInPool } from "./fits";
 import { decodePoolFee, feeConfigAddress } from "./onchain-fee";
 import { feeFromName } from "./refresh";
@@ -57,21 +63,24 @@ const MAX_ROUNDS = 8;
  */
 export const API_CLOCK_MARGIN_SECONDS = 60;
 /**
- * Trades stop being fetched after this long, so the worst case finishes inside 3 minutes (owner,
- * 9 Dec 2026), well inside the 300 s function limit: about 150 s of fetching, then measuring and saving.
+ * One run of an audit stops starting trade fetches this long after loading starts (the wallet and
+ * pool steps before it do not count). What it fetched is stored with
+ * its range, and legs still waiting are measured by the next run of the same job (continuation
+ * jobs, owner, 10 Dec 2026): a time limit never fails a leg.
  */
-export const AUDIT_DEADLINE_MS = 150_000;
-/**
- * No leg starts a new request (candles, block order, more trades) after this long: legs still waiting
- * fail, and the report is saved well inside the 300 s function limit (Vercel Hobby).
- */
-export const AUDIT_HARD_DEADLINE_MS = 240_000;
-/** A leg still unfinished this long after the hard deadline fails, whatever it waits on: the report is saved inside 300 s. */
-export const LEG_GRACE_MS = 30_000;
-/** Thrown when the audit passes its deadline: the pools still loading are counted as failed legs. */
+export const AUDIT_DEADLINE_MS = 140_000;
+/** No leg starts, or makes a new request (candles, block order, more trades), after this long in a run: it waits for the next run. */
+export const AUDIT_HARD_DEADLINE_MS = 190_000;
+/** A leg still unfinished this long after the hard deadline waits for the next run; the run's writes then fit inside 300 s. */
+export const LEG_GRACE_MS = 20_000;
+/** A pool's load or a leg that fails this many runs in a row for a reason other than time counts as failed (SPEC 8 "Some legs failed"). */
+export const MAX_ATTEMPTS = 3;
+/** CoinGecko requests one pool may have in flight, so a busy pool's slices never starve the quiet pools behind it. */
+const POOL_API_CONCURRENCY = 3;
+/** Thrown when a run passes its time budget: the work left goes to the next run, never counted as failed. */
 export class AuditDeadlineError extends Error {
   constructor() {
-    super("audit deadline passed");
+    super("audit run budget passed");
     this.name = "AuditDeadlineError";
   }
 }
@@ -142,10 +151,20 @@ interface PoolState {
   fee: PoolFee;
   /** The range the collector holds every trade for (tracked pools), else null. */
   stored: Range | null;
+  /** Ranges an audit fetched and stored completely (`pool_ranges`), with when. */
+  held: { range: Range; fetchedAt: number }[];
   trades: EngineTrade[][];
+  /** Ranges held in memory completely, merged. */
   loaded: Range[];
-  /** Fetched rows not yet written. */
+  /** Where each loaded range came from, for the evidence (owner, 10 Dec 2026). */
+  segments: { range: Range; source: TradeSource }[];
+  /** Fetched rows not yet written, and the ranges they hold completely. */
   unsaved: TradeRow[];
+  unsavedRanges: Range[];
+  /** Set when the run's time budget stopped a load: its legs wait for the next run. Not a failure. */
+  abandoned: boolean;
+  /** This pool's share of the CoinGecko requests in flight. */
+  api: ReturnType<typeof concurrency>;
   /** The wallet's own legs in this pool, which replace their stored copies. */
   walletLegs: EngineTrade[];
   /** The pool's trades joined for the engine; cleared when more are loaded. */
@@ -305,7 +324,7 @@ const toEngine = (r: TradeRow): EngineTrade => ({
  * the cursor is followed, unless the rest is expected to need more than 12 pages: then it is split
  * into slices of about 12 pages fetched in parallel, each following its own cursor.
  */
-async function fetchRange(client: CoinGeckoClient, api: ReturnType<typeof concurrency>, row: PoolRow, range: Range, t: AuditTimings, deadline: number): Promise<TradeRow[]> {
+async function fetchRange(client: CoinGeckoClient, api: ReturnType<typeof concurrency>, row: PoolRow, range: Range, t: AuditTimings, deadline: number): Promise<{ rows: TradeRow[]; covered: Range[] }> {
   const call = <T>(fn: () => Promise<T>) =>
     api(() => {
       if (Date.now() > deadline) throw new AuditDeadlineError();
@@ -318,75 +337,131 @@ async function fetchRange(client: CoinGeckoClient, api: ReturnType<typeof concur
       if (r && r.timestamp >= range.from && r.timestamp <= range.to) rows.push(r);
     }
   };
-  const first = await call(() => client.poolTradesRange({ pool: row.address, from: range.from, to: range.to }));
+  // Past the run's budget: keep what the pages so far hold completely; the next run fetches the rest.
+  const stopped = (e: unknown, covered: (Range | null)[]) => {
+    if (!(e instanceof AuditDeadlineError)) throw e;
+    return { rows, covered: covered.filter((r): r is Range => r !== null) };
+  };
+  let first: Awaited<ReturnType<CoinGeckoClient["poolTradesRange"]>>;
+  try {
+    first = await call(() => client.poolTradesRange({ pool: row.address, from: range.from, to: range.to }));
+  } catch (e) {
+    return stopped(e, []);
+  }
   t.apiTradePages++;
   keep(first.trades);
-  if (!first.nextCursor || first.trades.length === 0) return rows;
+  if (!first.nextCursor || first.trades.length === 0) return { rows, covered: [range] };
   const oldest = Math.min(...first.trades.map((x) => x.timestamp));
   const slices = range.from < range.to && oldest < range.to ? slicesAfterFirstPage(range, oldest) : [];
   if (slices.length <= 1) {
     // Follow the cursor: every page full, no call wasted.
     let cursor: string | null = first.nextCursor;
+    let reached = oldest;
     while (cursor) {
       const c: string = cursor;
-      const page = await call(() => client.poolTradesRange({ pool: row.address, from: range.from, to: range.to, cursor: c }));
+      let page: Awaited<ReturnType<CoinGeckoClient["poolTradesRange"]>>;
+      try {
+        page = await call(() => client.poolTradesRange({ pool: row.address, from: range.from, to: range.to, cursor: c }));
+      } catch (e) {
+        return stopped(e, [coveredAfterPartial(range, reached)]);
+      }
       t.apiTradePages++;
       keep(page.trades);
+      if (page.trades.length) reached = Math.min(reached, ...page.trades.map((x) => x.timestamp));
       // An empty page, or one that repeats the cursor, ends the range: never ask again forever.
       cursor = page.trades.length > 0 && page.nextCursor && page.nextCursor !== c ? page.nextCursor : null;
     }
-    return rows;
+    return { rows, covered: [range] };
   }
   const parts = await Promise.all(slices.map((x) => fetchRange(client, api, row, x, t, deadline)));
-  for (const p of parts) rows.push(...p);
-  return rows;
+  for (const p of parts) rows.push(...p.rows);
+  return { rows, covered: mergeRanges([coveredAfterPartial(range, oldest), ...parts.flatMap((p) => p.covered)].filter((r): r is Range => r !== null)) };
 }
 
-/** Make sure the pool's trades in `need` are held: stored trades where the collector has them, CoinGecko for the rest (written later). */
-async function load(client: CoinGeckoClient, api: ReturnType<typeof concurrency>, dbRead: ReturnType<typeof concurrency>, pool: PoolState, need: Range, t: AuditTimings, deadline: number): Promise<void> {
-  let gaps = [need];
-  for (const have of pool.loaded) gaps = gaps.flatMap((g) => missingRanges(g, have));
+/**
+ * Make sure the pool's trades in `need` are held (owner, 10 Dec 2026): what the collector stores and
+ * what earlier audits stored completely (`pool_ranges`) are read from the database; only the rest
+ * is fetched, and written later with its range. True when all of `need` is held; false when the
+ * run's budget stopped a fetch (what it got is kept, and the next run fetches the rest).
+ */
+async function load(client: CoinGeckoClient, api: ReturnType<typeof concurrency>, dbRead: ReturnType<typeof concurrency>, pool: PoolState, need: Range, t: AuditTimings, deadline: number, jobStart: number): Promise<boolean> {
+  const gaps = subtractRanges(need, pool.loaded);
+  const got: Range[] = [];
+  let complete = true;
+  const read = (r: Range, source: TradeSource) =>
+    dbRead(async () => {
+      const s = nowMs();
+      // A large stored range may take a while over a slow link: it may run to the deadline, which
+      // also ends a hung socket (a fixed 60 s limit failed whole busy pools from a home connection).
+      // Its time limit is the run's: running out of it means "next run", never a failed leg.
+      const trades = await engineTradesInPool({ poolId: pool.row.id, from: r.from, to: r.to + 1, timeoutMs: Math.max(5_000, deadline + LEG_GRACE_MS - Date.now()) }).catch((e) => {
+        throw e instanceof DbTimeoutError ? new AuditDeadlineError() : e;
+      });
+      t.tradesDbSumMs += nowMs() - s;
+      if (pool.abandoned) return;
+      pool.trades.push(trades);
+      pool.segments.push({ range: r, source });
+      got.push(r);
+    });
   await Promise.all(
     gaps.flatMap((gap) => {
-      const inDb = pool.stored && pool.stored.from <= gap.to && pool.stored.to >= gap.from ? { from: Math.max(gap.from, pool.stored.from), to: Math.min(gap.to, pool.stored.to) } : null;
       const jobs: Promise<void>[] = [];
-      if (inDb) {
-        jobs.push(
-          dbRead(async () => {
-            const s = nowMs();
-            // A large stored range may take a while over a slow link: it may run to the deadline, which
-            // also ends a hung socket (a fixed 60 s limit failed whole busy pools from a home connection).
-            pool.trades.push(await engineTradesInPool({ poolId: pool.row.id, from: inDb.from, to: inDb.to + 1, timeoutMs: Math.max(5_000, deadline - Date.now()) }));
-            t.tradesDbSumMs += nowMs() - s;
-          }),
-        );
+      const fromCollector = pool.stored ? intersectRanges(gap, [pool.stored]) : [];
+      for (const r of fromCollector) jobs.push(read(r, "collector"));
+      // Ranges stored by audits: this job's own earlier runs count as fetched for this audit.
+      const rest = subtractRanges(gap, fromCollector);
+      const fromAudits = rest.flatMap((r) => intersectRanges(r, pool.held.map((h) => h.range)));
+      for (const r of fromAudits) {
+        const fresh = pool.held.some((h) => h.fetchedAt >= jobStart && h.range.from <= r.to && h.range.to >= r.from);
+        jobs.push(read(r, fresh ? "fetched" : "earlier_audit"));
       }
-      for (const part of missingRanges(gap, inDb)) {
+      for (const part of rest.flatMap((r) => subtractRanges(r, fromAudits))) {
         jobs.push(
           (async () => {
             const s = nowMs();
-            const rows = await fetchRange(client, api, pool.row, part, t, deadline);
+            const { rows, covered } = await fetchRange(client, pool.api, pool.row, part, t, deadline);
             t.tradesApiSumMs += nowMs() - s;
+            if (pool.abandoned) return;
             pool.unsaved.push(...rows);
+            pool.unsavedRanges.push(...covered);
             pool.trades.push(rows.map(toEngine));
+            for (const r of covered) pool.segments.push({ range: r, source: "fetched" });
+            got.push(...covered);
+            if (subtractRanges(part, covered).length) complete = false;
           })(),
         );
       }
       return jobs;
     }),
   );
-  pool.loaded = mergeRanges([...pool.loaded, need]);
+  pool.loaded = mergeRanges([...pool.loaded, ...got]);
   pool.joined = null;
+  return complete;
 }
 
-/** Write a pool's fetched trades in one transaction (SPEC 6 step 4). A failure only costs the cache. */
+/**
+ * Write a pool's fetched trades and the ranges they hold completely, in one transaction (SPEC 6
+ * step 4; owner, 10 Dec 2026): a range is recorded only with its trades, so a later audit that
+ * reads it from `pool_ranges` finds every trade in it. A failure only costs the reuse.
+ */
 async function writePool(pool: PoolState, t: AuditTimings): Promise<void> {
-  if (!pool.unsaved.length) return;
+  if (!pool.unsaved.length && !pool.unsavedRanges.length) return;
   const byKey = new Map<string, TradeRow>();
   for (const r of pool.unsaved) byKey.set(tradeKey({ txHash: r.txHash, side: r.side, baseAmount: r.baseAmount, timestamp: r.timestamp }), r);
+  const ranges = mergeRanges(pool.unsavedRanges);
   pool.unsaved = [];
+  pool.unsavedRanges = [];
+  const fetchedAt = Math.floor(Date.now() / 1000);
   try {
-    await withDbTimeout("store fetched trades", () => db().transaction((tx) => insertTrades([...byKey.values()], tx)), 120_000);
+    await withDbTimeout(
+      "store fetched trades",
+      () =>
+        db().transaction(async (tx) => {
+          if (byKey.size) await insertTrades([...byKey.values()], tx);
+          if (ranges.length) await tx.insert(schema.poolRanges).values(ranges.map((r) => ({ poolId: pool.row.id, fromTs: r.from, toTs: r.to, fetchedAt }))).onConflictDoNothing();
+        }),
+      120_000,
+    );
   } catch {
     t.storeFailures++;
   }
@@ -394,14 +469,17 @@ async function writePool(pool: PoolState, t: AuditTimings): Promise<void> {
 
 const toCandles = (list: { t: number; close: unknown }[]): Candle[] => list.map((c) => ({ start: c.t, close: c.close as Candle["close"] }));
 
-/**
- * SPEC 6: audit a wallet's last 30 days, save it and return it in the contract's shape. Throws
- * only when the wallet's own trades cannot be fetched; a pool or leg that fails is counted in
- * `notices.legsFailed`. `writes` settles when the fetched trades are stored: await it before the
- * process ends, after telling the visitor the report is ready.
- */
-export async function runAudit(a: {
+/** What one run of an audit hands the next (continuation jobs, owner, 10 Dec 2026). */
+export interface AuditResume {
+  /** Legs measured in earlier runs, with where their pool trades came from. */
+  measured: { leg: LegAudit; sources: TradeSource[] }[];
+  /** Runs in a row that a pool's load (`pool:<address>`) or a leg (`leg:<trade id>`) failed for a reason other than time. */
+  attempts: Record<string, number>;
+}
+
+export interface AuditRunOptions {
   address: string;
+  /** The audit's own time (the job's start): every run of a job audits the same 30-day window. */
   now: number;
   client?: CoinGeckoClient;
   /** Return each finished leg's engine input too (scripts/audit.ts times the fit with them). */
@@ -410,24 +488,42 @@ export async function runAudit(a: {
   onStep?: (step: string, ms: number, detail?: Record<string, unknown>) => void;
   /** Called whenever screen 04's figures change. */
   onProgress?: (p: AuditProgress) => void;
-  /**
-   * Stop fetching trades after this long (ms from the start): pools still loading become failed legs
-   * (SPEC 8 "Some legs failed"), and the report is built from the rest. Keeps the job inside the
-   * function's time limit. Default `AUDIT_DEADLINE_MS`.
-   */
+  /** This run stops starting trade fetches after this long (ms). Default `AUDIT_DEADLINE_MS`. */
   deadlineMs?: number;
-}): Promise<{ response: AuditResponse; timings: AuditTimings; legs: LegAudit[]; inputs: AuditLegInput[]; writes: Promise<void> }> {
+  /** No leg starts or makes a new request after this long (ms); at least `deadlineMs`. Default `AUDIT_HARD_DEADLINE_MS`. */
+  hardDeadlineMs?: number;
+  /** What earlier runs of this audit measured. */
+  resume?: AuditResume;
+}
+
+export type AuditRun =
+  | { kind: "done"; response: AuditResponse; timings: AuditTimings; legs: LegAudit[]; inputs: AuditLegInput[]; writes: Promise<void> }
+  | { kind: "partial"; resume: AuditResume; progress: AuditProgress; pending: number; timings: AuditTimings; inputs: AuditLegInput[]; writes: Promise<void> };
+
+/**
+ * SPEC 6, one run (continuation jobs, owner, 10 Dec 2026): measure what fits in this run's time
+ * budget. Trades fetched are stored with their ranges as they come, so nothing is fetched twice;
+ * legs still waiting when the budget ends are left to the next run (`kind: "partial"`), never
+ * counted as failed. When no leg is left, the audit is assembled, saved and returned (`kind: "done"`).
+ * Throws only when the wallet's own trades cannot be fetched. Await `writes` before the process ends.
+ */
+export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
   const client = a.client ?? coingecko();
   const api = concurrency(API_CONCURRENCY);
   const dbRead = concurrency(DB_CONCURRENCY);
   const t0 = nowMs();
-  const deadline = Date.now() + (a.deadlineMs ?? AUDIT_DEADLINE_MS);
-  const hardDeadline = Date.now() + Math.max(a.deadlineMs ?? AUDIT_DEADLINE_MS, AUDIT_HARD_DEADLINE_MS);
+  // The budgets count from when loading starts (set below), so the fixed steps before it (the
+  // wallet's swaps, the pool records) can never use up a run and leave it no progress to make.
+  let deadline = Infinity;
+  let hardDeadline = Infinity;
   const t: AuditTimings = {
     walletMs: 0, poolsMs: 0, tradesMs: 0, tradesDbSumMs: 0, tradesApiSumMs: 0, legsMs: 0, engineSumMs: 0, rpcSumMs: 0, candlesSumMs: 0, rankMs: 0, saveMs: 0, totalMs: 0, writesMs: 0,
     walletPages: 0, pools: 0, untrackedPools: 0, poolRecordCalls: 0, poolTrades: 0, apiTradePages: 0, blockLookups: 0, candleCalls: 0, trades24h: 0, tradesAfter: 0, storeFailures: 0,
   };
   const step = a.onStep ?? (() => {});
+  const before = a.resume ?? { measured: [], attempts: {} };
+  const attempts: Record<string, number> = { ...before.attempts };
+  const measuredBefore = new Map(before.measured.map((m) => [m.leg.tradeId, m]));
   const progress: AuditProgress = { step: "find_swaps", legsFound: null, moreSwaps: false, pools: null, legsDone: 0, legs: [] };
   const report = () => a.onProgress?.({ ...progress, legs: [...progress.legs] });
   report();
@@ -435,11 +531,11 @@ export async function runAudit(a: {
   const apiNow = a.now - API_CLOCK_MARGIN_SECONDS;
   const window = { from: apiNow - AUDIT_WINDOW_SECONDS, to: apiNow };
 
-  // 1. The wallet's swaps, one row per pool leg (SPEC 13).
+  // 1. The wallet's swaps, one row per pool leg (SPEC 13). The window is the audit's own, so every run picks the same legs.
   let s = nowMs();
   const { legs: picked, moreSwaps } = await walletTrades(client, a.address, window, t);
   t.walletMs = nowMs() - s;
-  step("wallet", t.walletMs, { pages: t.walletPages, legs: picked.length, moreSwaps });
+  step("wallet", t.walletMs, { pages: t.walletPages, legs: picked.length, moreSwaps, measuredBefore: measuredBefore.size });
   Object.assign(progress, { step: "load_trades", legsFound: picked.length, moreSwaps });
   report();
 
@@ -473,9 +569,33 @@ export async function runAudit(a: {
     );
     for (const h of held) if (h.first != null && h.last != null) storedRanges.set(h.address, { from: Number(h.first), to: Number(h.last) });
   }
+  // Ranges earlier audits fetched and stored completely (owner, 10 Dec 2026).
+  const heldByPool = new Map<number, { range: Range; fetchedAt: number }[]>();
+  if (rows.length) {
+    const pr = schema.poolRanges;
+    const heldRows = await withDbTimeout("held ranges", () => db().select().from(pr).where(inArray(pr.poolId, rows.map((r) => r.id))));
+    for (const h of heldRows) heldByPool.set(h.poolId, [...(heldByPool.get(h.poolId) ?? []), { range: { from: h.fromTs, to: h.toTs }, fetchedAt: h.fetchedAt }]);
+  }
   const pools = new Map<string, PoolState>();
   for (const row of rows) {
-    pools.set(row.address, { row, fee: storedFee(row), stored: storedRanges.get(row.address) ?? null, trades: [], loaded: [], unsaved: [], walletLegs: [], joined: null, lock: serial(), costCache: tradeCostCache() });
+    const own = concurrency(POOL_API_CONCURRENCY);
+    pools.set(row.address, {
+      row,
+      fee: storedFee(row),
+      stored: storedRanges.get(row.address) ?? null,
+      held: heldByPool.get(row.id) ?? [],
+      trades: [],
+      loaded: [],
+      segments: [],
+      unsaved: [],
+      unsavedRanges: [],
+      abandoned: false,
+      api: <T>(fn: () => Promise<T>) => own(() => api(fn)),
+      walletLegs: [],
+      joined: null,
+      lock: serial(),
+      costCache: tradeCostCache(),
+    });
   }
   const mints = [...new Set(rows.flatMap((r) => [r.baseMint, r.quoteMint]))];
   const symbols = new Map(
@@ -483,11 +603,12 @@ export async function runAudit(a: {
   );
   t.pools = pools.size;
   t.poolsMs = nowMs() - s;
-  step("pools", t.poolsMs, { pools: t.pools, newOrStale: stale.length, recordCalls: t.poolRecordCalls, untracked: t.untrackedPools, failed: failedPools.size });
+  step("pools", t.poolsMs, { pools: t.pools, newOrStale: stale.length, recordCalls: t.poolRecordCalls, untracked: t.untrackedPools, failed: failedPools.size, heldRanges: [...heldByPool.values()].reduce((n, x) => n + x.length, 0) });
 
-  // 3. Each leg in its pool's terms; then each pool's trades around its legs, all pools at once.
+  // 3. Each leg in its pool's terms; legs earlier runs measured are kept as they are.
   let legsFailed = 0;
-  const legs: { leg: NonNullable<ReturnType<typeof walletLeg>>; pool: PoolState }[] = [];
+  const todo: { leg: NonNullable<ReturnType<typeof walletLeg>>; pool: PoolState }[] = [];
+  const kept: { leg: LegAudit; sources: TradeSource[]; pool: PoolState }[] = [];
   for (const w of picked) {
     const pool = pools.get(w.poolAddress);
     const leg = pool && !failedPools.has(w.poolAddress) ? walletLeg(w, pool.row) : null;
@@ -496,43 +617,69 @@ export async function runAudit(a: {
       step("leg failed", 0, { pool: pool?.row.name ?? w.poolAddress, error: !pool || failedPools.has(w.poolAddress) ? "pool record not loaded" : "swap not in the pool's tokens" });
       continue;
     }
+    // Every wallet leg replaces its stored copy in its pool's trades, measured already or not (SPEC 4.2: never its own reference or peer).
     pool.walletLegs.push(leg.trade);
-    legs.push({ leg, pool });
+    const m = measuredBefore.get(leg.trade.id);
+    if (m) kept.push({ ...m, pool });
+    else todo.push({ leg, pool });
   }
-  progress.legsDone = legsFailed;
+  progress.legs = kept.map((k) => toAuditedLeg(k.leg, k.pool.row, symbols, k.sources));
+  progress.legs.sort((x, y) => y.timestamp - x.timestamp || x.order - y.order);
+  progress.legsDone = legsFailed + kept.length;
   report();
+
+  deadline = Date.now() + (a.deadlineMs ?? AUDIT_DEADLINE_MS);
+  hardDeadline = Date.now() + Math.max(a.deadlineMs ?? AUDIT_DEADLINE_MS, a.hardDeadlineMs ?? AUDIT_HARD_DEADLINE_MS);
+
+  // 4. Each pool's trades around the legs still to measure, all pools at once. Fee-known pools: the
+  // 6-hour fit window as today; fee-unknown pools: the hour before to 30 minutes after (SPEC 4.4 fetching rule).
   s = nowMs();
+  let pending = 0;
+  const waiting = new Set<PoolState>();
   const failedLoads = new Set<PoolState>();
-  // Pools with fetched trades to write; the writes start once the report is saved, so they never hold up a read.
-  const toWrite = new Set<PoolState>();
+  const todoPools = new Set(todo.map((x) => x.pool));
   await Promise.all(
-    [...pools.values()].map(async (pool) => {
-      if (!pool.walletLegs.length) return;
+    [...todoPools].map(async (pool) => {
       const ps = nowMs();
+      const key = `pool:${pool.row.address}`;
+      const feeKnown = pool.fee.feePct !== null;
+      const ranges = mergeRanges(todo.filter((x) => x.pool === pool).map((x) => rangeFor(x.leg.trade.timestamp, apiNow, feeKnown)));
       try {
-        // The deadline holds for stored trades too, and for a request that never settles.
-        await withDeadline(
-          Promise.all(mergeRanges(pool.walletLegs.map((l) => rangeFor(l.timestamp, apiNow))).map((r) => load(client, api, dbRead, pool, r, t, deadline))),
-          deadline,
+        // The budget holds for stored trades too, and for a request that never settles.
+        const complete = await withDeadline(
+          Promise.all(ranges.map((r) => load(client, api, dbRead, pool, r, t, deadline, a.now))),
+          deadline + LEG_GRACE_MS,
           () => new AuditDeadlineError(),
         );
-        toWrite.add(pool);
-        step("pool trades", nowMs() - ps, { pool: pool.row.name, tracked: pool.row.tracked, legs: pool.walletLegs.length, ranges: pool.loaded.length, trades: pool.trades.reduce((n, x) => n + x.length, 0), apiPagesSoFar: t.apiTradePages });
+        delete attempts[key];
+        if (complete.every(Boolean)) step("pool trades", nowMs() - ps, { pool: pool.row.name, tracked: pool.row.tracked, feeKnown, sources: tradeSources({ from: -Infinity, to: Infinity }, pool.segments), trades: pool.trades.reduce((n, x) => n + x.length, 0), apiPagesSoFar: t.apiTradePages });
+        else {
+          waiting.add(pool);
+          step("pool trades continue next run", nowMs() - ps, { pool: pool.row.name, held: pool.loaded.length });
+        }
       } catch (e) {
-        failedLoads.add(pool);
-        step("pool trades failed", nowMs() - ps, { pool: pool.row.name, error: errorText(e) });
+        if (e instanceof AuditDeadlineError) {
+          pool.abandoned = true;
+          waiting.add(pool);
+          step("pool trades continue next run", nowMs() - ps, { pool: pool.row.name });
+          return;
+        }
+        attempts[key] = (attempts[key] ?? 0) + 1;
+        if (attempts[key] >= MAX_ATTEMPTS) failedLoads.add(pool);
+        else waiting.add(pool);
+        step("pool trades failed", nowMs() - ps, { pool: pool.row.name, attempt: attempts[key], error: errorText(e) });
       }
     }),
   );
   t.tradesMs = nowMs() - s;
-  step("trades", t.tradesMs, { dbSumMs: Math.round(t.tradesDbSumMs), apiSumMs: Math.round(t.tradesApiSumMs), apiPages: t.apiTradePages });
+  step("trades", t.tradesMs, { dbSumMs: Math.round(t.tradesDbSumMs), apiSumMs: Math.round(t.tradesApiSumMs), apiPages: t.apiTradePages, waiting: waiting.size, failed: failedLoads.size });
   progress.step = "measure";
   report();
 
-  // 4. The engine, several legs at a time, fetching what each asks for (SPEC 4.2 block order and candles, 4.4 the 24-hour window).
+  // 5. The engine, several legs at a time, fetching what each asks for (SPEC 4.2 block order and candles, 4.4 the 24-hour window).
   s = nowMs();
   const blocks = new Map<number, Promise<string[] | null>>();
-  const done: { leg: LegAudit; pool: PoolState }[] = [];
+  const done: { leg: LegAudit; sources: TradeSource[]; pool: PoolState }[] = [...kept];
   const inputs: AuditLegInput[] = [];
   const joined = (pool: PoolState) => (pool.joined ??= joinTrades(pool.trades, pool.walletLegs));
   // Each leg gets only the trades its engine pass can look at (T − 24 h − 60 s to T + 2 h).
@@ -541,14 +688,22 @@ export async function runAudit(a: {
   const fromFor = (pool: PoolState, T: number) => loadedAround(pool, T).from;
   // Held up to now means complete: nothing later exists yet (the engine then asks for nothing after).
   const toFor = (pool: PoolState, T: number) => (loadedAround(pool, T).to >= apiNow ? undefined : loadedAround(pool, T).to);
-  await eachLimited(legs, LEG_CONCURRENCY, async ({ leg, pool }) => {
+  const more = async (pool: PoolState, need: Range) => {
+    if (!(await load(client, api, dbRead, pool, need, t, hardDeadline, a.now))) throw new AuditDeadlineError();
+  };
+  await eachLimited(todo, LEG_CONCURRENCY, async ({ leg, pool }) => {
     if (failedLoads.has(pool)) {
       legsFailed++;
       progress.legsDone++;
       report();
       return;
     }
+    if (waiting.has(pool) || Date.now() > hardDeadline) {
+      pending++;
+      return;
+    }
     const T = leg.trade.timestamp;
+    const key = `leg:${leg.trade.id}`;
     const input: AuditLegInput = {
       ...leg,
       pool: { address: pool.row.address, dex: pool.row.dex, program: pool.row.program, reserveUsd: pool.row.reserveUsd, reserveAt: pool.row.reserveUsd === null ? null : pool.row.updatedAt },
@@ -590,8 +745,7 @@ export async function runAudit(a: {
             await pool.lock(async () => {
               const to = Math.min(need.to, apiNow);
               if (loadedAround(pool, T).to < to) {
-                await load(client, api, dbRead, pool, { from: loadedAround(pool, T).to + 1, to }, t, hardDeadline);
-                toWrite.add(pool);
+                await more(pool, { from: loadedAround(pool, T).to + 1, to });
                 t.tradesAfter++;
               }
             });
@@ -600,8 +754,7 @@ export async function runAudit(a: {
           } else {
             await pool.lock(async () => {
               if (fromFor(pool, T) > need.from) {
-                await load(client, api, dbRead, pool, { from: need.from, to: fromFor(pool, T) - 1 }, t, hardDeadline);
-                toWrite.add(pool);
+                await more(pool, { from: need.from, to: fromFor(pool, T) - 1 });
                 t.trades24h++;
               }
             });
@@ -613,27 +766,52 @@ export async function runAudit(a: {
         return result.leg;
       };
       const legDone = await withDeadline(measure(), hardDeadline + LEG_GRACE_MS, () => new AuditDeadlineError());
-      done.push({ leg: legDone, pool });
-      progress.legs.push(toAuditedLeg(legDone, pool.row, symbols));
+      delete attempts[key];
+      const sources = tradeSources({ from: T - LEG_TRADES_BEFORE_SECONDS, to: T + LEG_TRADES_AFTER_SECONDS }, pool.segments);
+      done.push({ leg: legDone, sources, pool });
+      progress.legs.push(toAuditedLeg(legDone, pool.row, symbols, sources));
       progress.legs.sort((x, y) => y.timestamp - x.timestamp || x.order - y.order);
       if (a.keepInputs) inputs.push(input);
     } catch (e) {
+      if (e instanceof AuditDeadlineError) {
+        pending++;
+        return;
+      }
+      attempts[key] = (attempts[key] ?? 0) + 1;
+      step("leg failed", 0, { pool: pool.row.name, attempt: attempts[key], error: errorText(e) });
+      if (attempts[key] < MAX_ATTEMPTS) {
+        pending++;
+        return;
+      }
       legsFailed++;
-      step("leg failed", 0, { pool: pool.row.name, error: errorText(e) });
     }
     progress.legsDone++;
     report();
   });
   t.poolTrades = [...pools.values()].reduce((n, x) => n + x.trades.reduce((m, y) => m + y.length, 0), 0);
   t.legsMs = nowMs() - s;
-  step("legs", t.legsMs, { done: done.length, failed: legsFailed, engineSumMs: Math.round(t.engineSumMs), rpcSumMs: Math.round(t.rpcSumMs), candlesSumMs: Math.round(t.candlesSumMs), costCacheHits: [...pools.values()].reduce((n, p) => n + p.costCache.hits, 0), costCacheMisses: [...pools.values()].reduce((n, p) => n + p.costCache.misses, 0) });
+  step("legs", t.legsMs, { done: done.length, pending, failed: legsFailed, engineSumMs: Math.round(t.engineSumMs), rpcSumMs: Math.round(t.rpcSumMs), candlesSumMs: Math.round(t.candlesSumMs), costCacheHits: [...pools.values()].reduce((n, p) => n + p.costCache.hits, 0), costCacheMisses: [...pools.values()].reduce((n, p) => n + p.costCache.misses, 0) });
+
+  // What was fetched is stored with its ranges: before the next run starts, or in the background once the report is saved.
+  const w0 = nowMs();
+  const writes = () =>
+    eachLimited([...pools.values()], 2, (pool) => writePool(pool, t)).then(() => {
+      t.writesMs = nowMs() - w0;
+      step("writes", t.writesMs, { failures: t.storeFailures });
+    });
+
+  if (pending > 0) {
+    t.totalMs = nowMs() - t0;
+    step("run ends, legs left for the next run", 0, { pending, measured: done.length, failed: legsFailed, totalMs: Math.round(t.totalMs) });
+    return { kind: "partial", resume: { measured: done.map((d) => ({ leg: d.leg, sources: d.sources })), attempts }, progress: { ...progress, legs: [...progress.legs] }, pending, timings: t, inputs, writes: writes() };
+  }
+
+  // 6. Newest first, legs of a transaction in their order; the swaps and summary, checked against the contract, and saved.
   progress.step = "rank";
   report();
-
-  // 5. Newest first, legs of a transaction in their order; the swaps and summary, checked against the contract, and saved.
   s = nowMs();
   done.sort((x, y) => y.leg.timestamp - x.leg.timestamp || (x.leg.txHash < y.leg.txHash ? -1 : x.leg.txHash > y.leg.txHash ? 1 : 0) || x.leg.order - y.leg.order);
-  const auditedLegs = done.map((d) => toAuditedLeg(d.leg, d.pool.row, symbols));
+  const auditedLegs = done.map((d) => toAuditedLeg(d.leg, d.pool.row, symbols, d.sources));
   const response = AuditResponse.parse(
     toAuditResponse({ wallet: a.address, window, createdAt: a.now, audit: auditWallet({ legs: done.map((d) => d.leg) }), legs: auditedLegs, legsFailed, moreSwaps }),
   );
@@ -649,10 +827,23 @@ export async function runAudit(a: {
   t.saveMs = nowMs() - s;
   t.totalMs = nowMs() - t0;
   step("save", t.saveMs, { totalMs: Math.round(t.totalMs) });
-  const w0 = nowMs();
-  const allWrites = eachLimited([...toWrite], 2, (pool) => writePool(pool, t)).then(() => {
-    t.writesMs = nowMs() - w0;
-    step("background writes", t.writesMs, { failures: t.storeFailures });
-  });
-  return { response, timings: t, legs: done.map((d) => d.leg), inputs, writes: allWrites };
+  return { kind: "done", response, timings: t, legs: done.map((d) => d.leg), inputs, writes: writes() };
+}
+
+/**
+ * SPEC 6: audit a wallet's last 30 days in this process, run after run until it is done, and save
+ * it (scripts; a job runs one run per function call, `src/data/jobs.ts`). `writes` settles when the
+ * last run's fetched trades are stored: await it before the process ends.
+ */
+export async function runAudit(a: AuditRunOptions): Promise<Extract<AuditRun, { kind: "done" }>> {
+  let resume = a.resume;
+  const inputs: AuditLegInput[] = [];
+  for (let run = 1; ; run++) {
+    const r = await runAuditRun({ ...a, resume });
+    inputs.push(...r.inputs);
+    if (r.kind === "done") return { ...r, inputs };
+    await r.writes;
+    if (run >= 50) throw new Error("the audit did not finish in 50 runs");
+    resume = r.resume;
+  }
 }

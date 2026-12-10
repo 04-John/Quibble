@@ -43,7 +43,7 @@ describe("GET /api/audit starts a background job", () => {
     expect(runJob).not.toHaveBeenCalled();
     expect(after).toHaveBeenCalledTimes(1);
     after.mock.calls[0][0]();
-    expect(runJob).toHaveBeenCalledWith(JOB, WALLET, expect.any(Number));
+    expect(runJob).toHaveBeenCalledWith(JOB, "http://localhost");
   });
 
   it("joins a running job for the same wallet without starting a second audit", async () => {

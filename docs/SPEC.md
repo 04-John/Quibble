@@ -90,6 +90,8 @@ The user is an active Solana trader who swaps long-tail tokens and wants to know
 - Peer rank: the share of comparable trades that executed better than this wallet.
 - Coverage: how many swaps were audited at high confidence out of the total found.
 
+**Cost bar and peer-rank counts (owner, 10 Dec 2026).** The summary also carries Σ fee USD and Σ expected-impact USD over judged legs (each leg's percent of its size), which with Σ unexplained USD make up the judged legs' total cost: screen 09's cost bar. The wallet peer rank carries the judged legs it covers and the comparable trades behind them (each covered leg's peers added up; a trade compared with two legs counts twice).
+
 **Counting (decided 7 Dec 2026).** The median unexplained cost is over judged legs (medium or high). Coverage is the transactions whose every leg is high, out of all transactions found. The DEX chart shows the median unexplained % of judged legs per DEX.
 
 Coverage is shown on purpose. A report that says "31 of 40 swaps audited at high confidence" is more believable than one that silently grades everything.
@@ -219,6 +221,8 @@ c_{total} = f + i_{expected} + u
 The on-chain readers are timeboxed to one day of work. The Orca Whirlpool and Raydium CLMM readers were finished on 4 Dec 2026 (`scripts/probe-onchain-fee.mjs`, fixtures in `tests/fixtures/onchain/`). **The Meteora base-fee reader is built at the start of Phase 3, with the fee module, with the same one-day limit (decided 5 Dec 2026); Phase 2 comes first so the collector starts gathering data early.** Until it exists, and if it is not done within its timebox, Meteora swaps fall under "no fee could be read" above: low confidence, "Not judged: pool fee unknown". Section 13 records the outcome.
 
 `feeSource` (7.5) gains the value `'onchain'`, and a leg carries `feeIsLowerBound: true` when its fee is a Meteora base fee.
+
+**Fetching rule, not a method rule (owner, 10 Dec 2026).** A leg whose pool fee is unknown can never be fully judged, so its impact fit is never used. For such pools the audit does not fetch the 6-hour fit window: it fetches from one hour before the swap (the 60-minute trade count of 4.6 is shown on the leg) to 30 minutes after, and to 2 hours after when the 30-minute peer window is thin (4.5). Fee-known pools keep the full 6-hour window, and the 24-hour window when the fit needs it. No figure of any leg changes.
 
 **Fitting expected impact.** Take the pool's trades from the 6 hours before the swap. For each, compute its own total cost against its own reference price. Fit a straight line of cost against size, with the intercept fixed at the fee:
 
@@ -375,12 +379,10 @@ The audit runs as a background job (owner, 9 Dec 2026): no web request waits for
 4. The page polls `GET /api/audit/jobs/{id}` about once a second. The job reports its step (`find_swaps`, `load_trades`, `measure`, `rank`), the swaps found, the pools, and each swap as it is measured: screen 04's live count. When the status is `done` the response carries the saved audit; `failed` carries a typed error.
 5. **Swaps.** The job reads the wallet's trades for the last 30 days from CoinGecko, newest first, and groups them by transaction into legs. It keeps the **100 most recent legs**, whole transactions only, and stops paging once the 100th is settled. When the wallet has more swaps in the window, the report says "100 most recent swaps" and sets `moreSwaps`.
 6. **Pools.** Pool records missing or older than an hour (untracked pools) are fetched 30 to a call, with on-chain fees in one RPC batch.
-7. **Trades.** For each pool, only the windows its legs need: T − 6 h − 60 s to T + 30 min (the reference, the 6-hour fit and the 30-minute peer window). Stored trades are read from Postgres first; only the rest is fetched from the trades-by-range endpoint, requests in parallel within the shared rate limit (7.6). A leg asks for more only when the engine needs it: the 24 hours before the swap when the 6-hour fit has too few trades (4.4), and trades to T + 2 h when the 30-minute peer window has fewer than 10 peers (4.5).
+7. **Trades.** For each pool, only the windows its legs need: T − 6 h − 60 s to T + 30 min when the pool fee is known (the reference, the 6-hour fit and the 30-minute peer window), T − 1 h to T + 30 min when it is not (the fetching rule in 4.4). Trades the collector stores, and ranges an earlier audit fetched and stored completely (`pool_ranges`, owner, 10 Dec 2026), are read from Postgres; only the rest is fetched from the trades-by-range endpoint, at most 3 requests per pool at a time within the shared rate limit (7.6), so a busy pool never starves the others. Each leg names its sources on its evidence (`tradeSources`: collector, earlier audit, fetched for this audit). A leg asks for more only when the engine needs it: the 24 hours before the swap when the 6-hour fit has too few trades (4.4), and trades to T + 2 h when the 30-minute peer window has fewer than 10 peers (4.5).
 8. The engine computes reference price, cost split, peer rank, confidence and grade for every leg, 8 legs at a time.
-9. **Deadlines.** Trades stop being fetched 150 s after the start, and legs stop starting new requests at 240 s. Legs not finished by then count as failed ("Some legs failed", section 8), and the report is built from the rest, so a job always ends inside the 300-second function limit.
-10. The job saves the audit, marks itself done, then stores the trades it fetched, one transaction per pool. Storing is best-effort: a failure there loses nothing the report shows.
-
-A job that has not reported progress for 90 seconds reads as failed, and the next request for the wallet starts a new one.
+9. **Runs (continuation jobs, owner, 10 Dec 2026).** A job runs in one or more runs, one per function call, so a time limit never fails a leg. A run claims the job with a 320-second lease, stops starting trade fetches 140 s after loading begins and new leg requests at 190 s, stores what it fetched with the ranges it holds completely, keeps the legs it measured in the job row (`state`), and hands over: it asks `POST /api/audit/jobs/{id}/continue` (server secret) for the next run. If that request is lost or a run is stopped, the next progress poll finds the job stalled (lease expired, or released and unclaimed for 20 s) and starts the next run itself. Every run audits the same window (the job's start time), so the legs never change between runs. The page sees one job whose count keeps rising.
+10. When no leg is left, the run assembles the report, saves it and marks the job done; trades fetched in that run are stored after. A leg counts as failed ("Some legs failed", section 8) only when its pool record cannot be fetched, its tokens do not match the pool, or its pool's trades or its own measurement fail for a reason other than time in 3 runs in a row. A job stops after 20 runs and reads as failed rather than loop.
 
 ### Why a collector and not only on-demand calls
 
@@ -475,6 +477,7 @@ Start the collector on day 2, before the interface exists. Every day it runs add
 | Route | Input | Output |
 | --- | --- | --- |
 | `GET /api/audit` | `address`, optional `days` (default 30, maximum 30) | A saved audit newer than 10 minutes (`kind: "saved"`: summary, DEX breakdown, list of audited legs), or 202 with a job id (`kind: "job"`), section 6 |
+| `GET /api/audit/latest` | `address` | The wallet's latest saved audit, whatever its age (`AuditResponse`), for the shared report card `/r/[address]`; 404 when none is saved. Read only: never starts an audit, never counts against the per-IP limit (owner, 10 Dec 2026) |
 | `GET /api/audit/jobs/{id}` | job id | The job's status, step, counts and the legs measured so far; the audit when done, a typed error when failed. 404 for an unknown id |
 | `GET /api/pretrade` | `mint`, `sizeUsd`, `side` | Per pool: fee, expected impact, typical unexplained range, trade count |
 | `GET /api/index` | optional `group` (dex, tier or size) | Median unexplained cost and trade count per group, plus the date range covered |
@@ -538,7 +541,8 @@ The audit response also carries `notices: { legsFailed, legCap, moreSwaps }`: th
 | Trades and closed candles | Postgres | Permanent |
 | Pool fee, reserve, token metadata | Postgres | Refreshed hourly |
 | A wallet's audit | Postgres | 10 minutes, then recomputed on request |
-| A running audit job | Postgres (`audit_jobs`) | Until done or failed; read as failed after 90 s without progress |
+| A running audit job | Postgres (`audit_jobs`) | Until done or failed; a stalled job is resumed by the next progress poll, up to 20 runs (6, step 9) |
+| Trade ranges fetched by audits | Postgres (`pool_ranges`) | Permanent, with the trades; read by later audits instead of fetching again |
 | Index and pre-trade responses | Next.js route cache | 5 minutes |
 
 Postgres replaces the Redis layer in the original spec. One store is simpler to run and the data needs to persist anyway.
@@ -587,7 +591,7 @@ The interface is a dense, flat data product: Next.js App Router, TypeScript, Tai
 | Loading | The summary skeleton, then rows filling in, with a count of swaps processed, from the job's progress (section 6) |
 | No swaps in 30 days | A plain message and the three sample wallets |
 | Invalid address | An inline error under the search box |
-| Some legs failed | The report, plus a line stating how many legs could not be fetched or finished in time (`notices.legsFailed`) |
+| Some legs failed | The report, plus a line stating how many legs could not be fetched or measured (`notices.legsFailed`). Never for lack of time (6, step 9) |
 | CoinGecko unavailable | The last saved audit if one exists, labelled with its time; otherwise a retry message |
 
 ### Palette
