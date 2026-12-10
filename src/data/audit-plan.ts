@@ -259,7 +259,11 @@ export function toAuditResponse(a: {
     summary: {
       totalUnexplainedUsd: num(sm.totalUnexplainedUsd),
       medianUnexplainedPct: num(sm.medianUnexplainedPct),
+      totalFeeUsd: num(sm.totalFeeUsd),
+      totalImpactUsd: num(sm.totalImpactUsd),
       peerRank: num(sm.peerRank),
+      peerRankLegs: sm.peerRankLegs,
+      peerRankTrades: sm.peerRankTrades,
       judgedLegs: sm.judgedLegs,
       totalLegs: sm.totalLegs,
       coverage: sm.coverage,

@@ -9,7 +9,11 @@
  "summary": {
   "totalUnexplainedUsd": 0.47895239327520195,
   "medianUnexplainedPct": -0.00039096257373755065,
+  "totalFeeUsd": 1.8935029567612056,
+  "totalImpactUsd": 0.07100453871509363,
   "peerRank": 27.77777777777778,
+  "peerRankLegs": 5,
+  "peerRankTrades": 563,
   "judgedLegs": 5,
   "totalLegs": 6,
   "coverage": {

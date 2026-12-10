@@ -202,6 +202,8 @@ const L = (x: { tx: string; order?: number; dex: string; level: "high" | "medium
     inputMint: `in-${x.tx}-${x.order ?? 0}`,
     outputMint: `out-${x.tx}-${x.order ?? 0}`,
     sizeUsd: new D(100),
+    fee: { feePct: new D("0.25") },
+    impact: { impactPct: x.u === null ? null : new D("0.05") },
     totalCostPct: x.u === null ? null : new D(x.u).plus("0.25"),
     unexplainedPct: x.u === null ? null : new D(x.u),
     unexplainedUsd: x.usd === null ? null : new D(x.usd),
@@ -230,6 +232,19 @@ describe("auditWallet summary (SPEC 3, decided 7 Dec 2026)", () => {
     expect(w.summary.peerRank!.toFixed()).toBe("40");
   });
 
+  // Owner, 10 Dec 2026 (screen 09's cost bar): fee, impact and unexplained USD over judged legs only.
+  it("sums fee USD and impact USD over judged legs only, each leg's percent of its size", () => {
+    // Four judged legs of $100: fee 0.25% → $0.25 each, impact 0.05% → $0.05 each; the low leg is left out.
+    expect(w.summary.totalFeeUsd!.toFixed()).toBe("1");
+    expect(w.summary.totalImpactUsd!.toFixed()).toBe("0.2");
+  });
+
+  // SPEC 4.5 "always shown with the number of legs it covers" (owner, 10 Dec 2026: and the comparable trades behind it).
+  it("the wallet peer rank carries the legs it covers and the comparable trades behind them", () => {
+    expect(w.summary.peerRankLegs).toBe(3);
+    expect(w.summary.peerRankTrades).toBe(30);
+  });
+
   it("coverage counts transactions whose every leg is high", () => {
     expect(w.summary.coverage).toEqual({ highTransactions: 2, transactions: 4 });
   });
@@ -243,7 +258,8 @@ describe("auditWallet summary (SPEC 3, decided 7 Dec 2026)", () => {
 
   it("a wallet with no judged leg has no totals, not zeros", () => {
     const none = auditWallet({ legs: [L({ tx: "c", dex: "meteora", level: "low", u: null, usd: null })] });
-    expect([none.summary.totalUnexplainedUsd, none.summary.medianUnexplainedPct, none.summary.peerRank]).toEqual([null, null, null]);
+    expect([none.summary.totalUnexplainedUsd, none.summary.medianUnexplainedPct, none.summary.peerRank, none.summary.totalFeeUsd, none.summary.totalImpactUsd]).toEqual([null, null, null, null, null]);
+    expect([none.summary.peerRankLegs, none.summary.peerRankTrades]).toEqual([0, 0]);
     expect(none.dex).toEqual([{ dex: "meteora", medianUnexplainedPct: null, judgedLegs: 0 }]);
   });
 });

@@ -31,7 +31,10 @@ describe("costShares", () => {
 describe("format", () => {
   it("shows percentages to two decimals", () => {
     expect(fmtPct(1.196219)).toBe("1.20%");
-    expect(fmtPct(-0.0027)).toBe("-0.00%");
+    expect(fmtPct(-0.0027)).toBe("0.00%");
+    expect(fmtPct(0)).toBe("0.00%");
+    expect(fmtPct(-0)).toBe("0.00%");
+    expect(fmtPct(-0.005)).toBe("-0.01%");
   });
 
   it("shows USD to the cent below $100 and to the dollar above", () => {

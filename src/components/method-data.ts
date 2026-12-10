@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { fixed2 } from "./format";
 import { join } from "node:path";
 import Decimal from "decimal.js";
 
@@ -112,7 +113,7 @@ export function workedExample(file: HandcheckFile, id: string): WorkedExample {
   if (!swap || !leg || leg.total_cost_pct == null || imp?.expected_impact_pct == null || imp.unexplained_pct == null || !imp.grade) {
     throw new Error(`hand-checked swap ${id} has no full cost split`);
   }
-  const r = (s: string) => new Decimal(s).toFixed(2);
+  const r = (s: string) => fixed2(new Decimal(s).toFixed(2));
   const [total, fee, impact, unexplained] = [leg.total_cost_pct, leg.fee_pct, imp.expected_impact_pct, imp.unexplained_pct].map(r);
   if (!new Decimal(total).minus(fee).minus(impact).eq(unexplained)) {
     throw new Error(`hand-checked swap ${id}: ${total} − ${fee} − ${impact} ≠ ${unexplained} at two decimals`);

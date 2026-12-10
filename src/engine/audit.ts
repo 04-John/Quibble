@@ -8,7 +8,7 @@
 
 import { confidence, countsInTotals, recentTradeCount, walletUnexplainedTotal, type ConfidenceResult } from "./confidence";
 import { totalCostPct } from "./cost";
-import { D, median, type DecimalInput } from "./decimal";
+import { D, dec, median, type DecimalInput } from "./decimal";
 import type { PoolFee } from "./fee";
 import { legGrade, type Grade } from "./grade";
 import { expectedImpact, fitImpact, fitPoints, fitWindow, MIN_FIT_TRADES, unexplained, WIDE_WINDOW_SECONDS, type ImpactResult } from "./impact";
@@ -207,8 +207,19 @@ export interface WalletAudit {
     totalUnexplainedUsd: D | null;
     /** Median unexplained % over judged legs. */
     medianUnexplainedPct: D | null;
+    /**
+     * Owner, 10 Dec 2026 (screen 09's cost bar): Σ fee USD and Σ expected-impact USD over judged legs,
+     * each leg's percent of its size; with `totalUnexplainedUsd` they add up to the judged legs' total cost.
+     * A fee read as "at least" (4.4) makes its part a lower bound. Null when no leg is judged.
+     */
+    totalFeeUsd: D | null;
+    totalImpactUsd: D | null;
     /** SPEC 4.5 wallet peer rank. */
     peerRank: D | null;
+    /** The judged legs with a peer group that the wallet peer rank covers (SPEC 4.5). */
+    peerRankLegs: number;
+    /** Comparable trades behind the wallet peer rank: each covered leg's peers, added up (a trade compared with two legs counts twice). */
+    peerRankTrades: number;
     judgedLegs: number;
     totalLegs: number;
     /** Transactions whose every leg is high, out of all transactions found. */
@@ -243,7 +254,11 @@ export function auditWallet(a: { legs: LegAudit[] }): WalletAudit {
     summary: {
       totalUnexplainedUsd: judged.length ? walletUnexplainedTotal({ legs: judged.map((l) => ({ confidence: l.confidence.level, unexplainedUsd: l.unexplainedUsd })) }).usd : null,
       medianUnexplainedPct: median(judged.map((l) => l.unexplainedPct!)),
+      totalFeeUsd: judged.length ? judged.reduce((sum, l) => sum.plus(dec(l.fee.feePct!).mul(l.sizeUsd).div(100)), new D(0)) : null,
+      totalImpactUsd: judged.length ? judged.reduce((sum, l) => sum.plus(dec(l.impact.impactPct!).mul(l.sizeUsd).div(100)), new D(0)) : null,
       peerRank: walletPeerRank({ legs: a.legs.map((l) => ({ judged: countsInTotals(l.confidence.level), rank: l.peers.rank })) }).rank,
+      peerRankLegs: judged.filter((l) => l.peers.rank !== null).length,
+      peerRankTrades: judged.filter((l) => l.peers.rank !== null).reduce((n, l) => n + l.peers.count, 0),
       judgedLegs: judged.length,
       totalLegs: a.legs.length,
       coverage: { highTransactions, transactions: byTx.size },

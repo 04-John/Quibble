@@ -90,6 +90,8 @@ The user is an active Solana trader who swaps long-tail tokens and wants to know
 - Peer rank: the share of comparable trades that executed better than this wallet.
 - Coverage: how many swaps were audited at high confidence out of the total found.
 
+**Cost bar and peer-rank counts (owner, 10 Dec 2026).** The summary also carries Σ fee USD and Σ expected-impact USD over judged legs (each leg's percent of its size), which with Σ unexplained USD make up the judged legs' total cost: screen 09's cost bar. The wallet peer rank carries the judged legs it covers and the comparable trades behind them (each covered leg's peers added up; a trade compared with two legs counts twice).
+
 **Counting (decided 7 Dec 2026).** The median unexplained cost is over judged legs (medium or high). Coverage is the transactions whose every leg is high, out of all transactions found. The DEX chart shows the median unexplained % of judged legs per DEX.
 
 Coverage is shown on purpose. A report that says "31 of 40 swaps audited at high confidence" is more believable than one that silently grades everything.
@@ -475,6 +477,7 @@ Start the collector on day 2, before the interface exists. Every day it runs add
 | Route | Input | Output |
 | --- | --- | --- |
 | `GET /api/audit` | `address`, optional `days` (default 30, maximum 30) | A saved audit newer than 10 minutes (`kind: "saved"`: summary, DEX breakdown, list of audited legs), or 202 with a job id (`kind: "job"`), section 6 |
+| `GET /api/audit/latest` | `address` | The wallet's latest saved audit, whatever its age (`AuditResponse`), for the shared report card `/r/[address]`; 404 when none is saved. Read only: never starts an audit, never counts against the per-IP limit (owner, 10 Dec 2026) |
 | `GET /api/audit/jobs/{id}` | job id | The job's status, step, counts and the legs measured so far; the audit when done, a typed error when failed. 404 for an unknown id |
 | `GET /api/pretrade` | `mint`, `sizeUsd`, `side` | Per pool: fee, expected impact, typical unexplained range, trade count |
 | `GET /api/index` | optional `group` (dex, tier or size) | Median unexplained cost and trade count per group, plus the date range covered |
