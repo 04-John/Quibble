@@ -62,7 +62,7 @@ Order matters: finish each phase before starting the next.
 
 ## Phase 4: API (SPEC 7.4, 7.5)
 
-- [ ] `GET /api/audit` returning summary, DEX breakdown and legs in the SPEC 7.5 shape (10 Dec: works on the deployed site as a background job; 17 live audits so far, five saved as `tests/fixtures/api/` and parsed against the contract in `tests/fixtures.test.ts`. Not ticked: the optional `days` parameter of SPEC 7.4 is not read yet)
+- [ ] `GET /api/audit` returning summary, DEX breakdown and legs in the SPEC 7.5 shape (10 Dec: works on the deployed site as a background job; at least 17 live audits so far, five saved as `tests/fixtures/api/` and parsed against the contract in `tests/fixtures.test.ts`. Not ticked: the optional `days` parameter of SPEC 7.4 is not read yet)
 - [ ] Saved audits reused for 10 minutes; index and pre-trade responses cached 5 minutes (SPEC 7.7)
 - [ ] `GET /api/index` with groups by DEX, liquidity tier and trade size
 - [ ] `GET /api/pretrade` with fee, expected impact, typical range and trade count per pool
