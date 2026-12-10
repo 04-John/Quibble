@@ -8,5 +8,8 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.ts"],
     environment: "node",
+    // CPU-heavy suites (decoding saved accounts, the hand-check, randomized equivalence checks) pass
+    // in about 5 s on CI but can take several times that on a loaded development machine.
+    testTimeout: 30_000,
   },
 });
