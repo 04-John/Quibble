@@ -1,12 +1,12 @@
-import Image from "next/image";
-import { PRODUCT_NAME } from "@/lib/brand";
+import { Suspense } from "react";
+import { HomeByQuery } from "@/components/HomeByQuery";
+import { HomeLanding } from "@/components/HomeLanding";
 
-// Placeholder until Phase 6 builds screen 01. It carries no figures.
-export default function Home() {
+/** Screen 01 Home, or 02 for an invalid address. The landing page is the static shell while the query is read. */
+export default function Home(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   return (
-    <main className="mx-auto flex min-h-screen max-w-container flex-col justify-center gap-4 px-6">
-      <Image src="/logo/quibble-logo-light.svg" alt={PRODUCT_NAME} width={160} height={43} priority />
-      <p className="text-muted">See what your swaps really cost. The audit is being built.</p>
-    </main>
+    <Suspense fallback={<HomeLanding />}>
+      <HomeByQuery searchParams={props.searchParams} />
+    </Suspense>
   );
 }

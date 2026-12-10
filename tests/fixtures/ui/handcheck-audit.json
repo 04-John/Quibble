@@ -1,0 +1,360 @@
+{
+ "wallet": "handcheck",
+ "window": {
+  "start": 1794072738,
+  "end": 1796664738
+ },
+ "createdAt": 1796664738,
+ "fromSaved": false,
+ "summary": {
+  "totalUnexplainedUsd": 0.47895239327520195,
+  "medianUnexplainedPct": -0.00039096257373755065,
+  "peerRank": 27.77777777777778,
+  "judgedLegs": 5,
+  "totalLegs": 6,
+  "coverage": {
+   "highTransactions": 2,
+   "transactions": 5
+  }
+ },
+ "dex": [
+  {
+   "dex": "raydium-clmm",
+   "medianUnexplainedPct": 0.002885817430415731,
+   "judgedLegs": 1
+  },
+  {
+   "dex": "orca",
+   "medianUnexplainedPct": -0.00039096257373755065,
+   "judgedLegs": 1
+  },
+  {
+   "dex": "raydium",
+   "medianUnexplainedPct": -0.002760789966407087,
+   "judgedLegs": 1
+  },
+  {
+   "dex": "meteora",
+   "medianUnexplainedPct": 0.21447197474807875,
+   "judgedLegs": 2
+  }
+ ],
+ "swaps": [
+  {
+   "txHash": "1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj",
+   "timestamp": 1796401073,
+   "legCount": 2,
+   "inputUsd": 99.94943947275708,
+   "status": "graded",
+   "totalCostUsd": 0.20718201914142678,
+   "totalCostPct": 0.20728682445277521,
+   "unexplainedUsd": 0.002493593444908698,
+   "unexplainedPct": 0.00249485485667818,
+   "grade": "A"
+  },
+  {
+   "txHash": "8TcNxaJkL2aFaKZvPbr7YcgwbymE1rgmez64is4s68rwfnL4GgEXJjib6Su42GjuYcuPwxyQnDeAVoNL3qDEC44",
+   "timestamp": 1796664738,
+   "legCount": 1,
+   "inputUsd": 104.29610536405356,
+   "status": "graded",
+   "totalCostUsd": 0.263745491668523,
+   "totalCostPct": 0.2528814386193033,
+   "unexplainedUsd": -0.0028793964122441544,
+   "unexplainedPct": -0.002760789966407087,
+   "grade": "A"
+  },
+  {
+   "txHash": "2HmRQqTL41rCSxE6HRRQpRQFpJNvRU5m8ERcXoVz9mUrBTNk8grekgAzkxY5nKSBTatbXPgAmvcXCe9kccmxMWH3",
+   "timestamp": 1796663513,
+   "legCount": 1,
+   "inputUsd": 29.92858307989531,
+   "status": "partly_judged",
+   "totalCostUsd": null,
+   "totalCostPct": null,
+   "unexplainedUsd": null,
+   "unexplainedPct": null,
+   "grade": null
+  },
+  {
+   "txHash": "3kybxpteaxCg8XKN94dWy98YdELA9HPMhQGE9ZKnjamYgVCHYmJAJyzSWfGs3K2XibjXi9Fgw67MPi2wMT19ePEv",
+   "timestamp": 1796663924,
+   "legCount": 1,
+   "inputUsd": 526.0043835654276,
+   "status": "graded",
+   "totalCostUsd": 0.5261286238237248,
+   "totalCostPct": 0.10002361962412845,
+   "unexplainedUsd": -0.051053478633512506,
+   "unexplainedPct": -0.00970590364427299,
+   "grade": "A"
+  },
+  {
+   "txHash": "44oJ3oPmtxznQEpqMabKfwcJAmkXZpj2u4VG4UCRaPu4iR3xpohEsE6UYC4DZy4ejvWhR5uGrX4426QK3wYK1Ca9",
+   "timestamp": 1796663971,
+   "legCount": 1,
+   "inputUsd": 120.91459077868402,
+   "status": "graded",
+   "totalCostUsd": 1.4464037541178267,
+   "totalCostPct": 1.19621936840133,
+   "unexplainedUsd": 0.5303916748760499,
+   "unexplainedPct": 0.4386498531404305,
+   "grade": "B"
+  }
+ ],
+ "legs": [
+  {
+   "txHash": "1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj",
+   "order": 10,
+   "blockNumber": 477438046,
+   "timestamp": 1796401073,
+   "poolAddress": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+   "poolName": "SOL / USDC",
+   "dex": "raydium-clmm",
+   "side": "buy",
+   "baseMint": "So11111111111111111111111111111111111111112",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "SOL",
+   "quoteSymbol": "USDC",
+   "sizeUsd": 99.94943947275708,
+   "fillPrice": 64.64059792325544,
+   "reference": {
+    "price": 64.61096362438698,
+    "source": "prior_trade",
+    "ageSeconds": 1,
+    "txHash": "2777kavgfSd22NyoD5BTYD7xLezMMyHmELsqXHXWAKMWvB13yUqoTbaoM6XQLP6dXikBw6QWDdKkPG77XW2CdGDB"
+   },
+   "totalCostPct": 0.045865743530370644,
+   "feePct": 0.04,
+   "feeSource": "onchain",
+   "feeIsLowerBound": false,
+   "expectedImpactPct": 0.0029799260999549115,
+   "impactSource": "fit",
+   "unexplainedPct": 0.002885817430415731,
+   "unexplainedUsd": 0.0028843583459076446,
+   "peers": {
+    "count": 339,
+    "rank": 59.58702064896755,
+    "windowMinutes": 30
+   },
+   "confidence": "high",
+   "confidenceReasons": [],
+   "grade": "A",
+   "sandwich": {
+    "probable": false
+   }
+  },
+  {
+   "txHash": "1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj",
+   "order": 13,
+   "blockNumber": 477438046,
+   "timestamp": 1796401073,
+   "poolAddress": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+   "poolName": "ZEC / SOL",
+   "dex": "orca",
+   "side": "buy",
+   "baseMint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "ZEC",
+   "quoteSymbol": "SOL",
+   "sizeUsd": 99.94943947275708,
+   "fillPrice": 14.08422146803651,
+   "reference": {
+    "price": 14.061523205284384,
+    "source": "prior_trade",
+    "ageSeconds": 0,
+    "txHash": "qhupG3L6owmHk8YN2VQRYnm1nLAGx9U5Hng148QhL5PQgqNfqmjQo413J6kNm31EbbmK5aAVFMBVCc5LKk4mSjB"
+   },
+   "totalCostPct": 0.1614210809224046,
+   "feePct": 0.16,
+   "feeSource": "onchain",
+   "feeIsLowerBound": false,
+   "expectedImpactPct": 0.0018120434961421343,
+   "impactSource": "fit",
+   "unexplainedPct": -0.00039096257373755065,
+   "unexplainedUsd": -0.0003907649009989464,
+   "peers": {
+    "count": 104,
+    "rank": 17.307692307692307,
+    "windowMinutes": 30
+   },
+   "confidence": "high",
+   "confidenceReasons": [],
+   "grade": "A",
+   "sandwich": {
+    "probable": false
+   }
+  },
+  {
+   "txHash": "8TcNxaJkL2aFaKZvPbr7YcgwbymE1rgmez64is4s68rwfnL4GgEXJjib6Su42GjuYcuPwxyQnDeAVoNL3qDEC44",
+   "order": 10,
+   "blockNumber": 478672470,
+   "timestamp": 1796664738,
+   "poolAddress": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+   "poolName": "SOL / USDC",
+   "dex": "raydium",
+   "side": "buy",
+   "baseMint": "So11111111111111111111111111111111111111112",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "SOL",
+   "quoteSymbol": "USDC",
+   "sizeUsd": 104.29610536405356,
+   "fillPrice": 60.24881465124498,
+   "reference": {
+    "price": 60.096840895423874,
+    "source": "prior_trade",
+    "ageSeconds": 2,
+    "txHash": "5GenSQhFcdnZM5gEaKb3a5XWJfvoAt9JE1waKYtNEuwJTjFLWwWYTiSKMEL66sp3acvsiaaVVzKkPE8EShRWeTi4"
+   },
+   "totalCostPct": 0.2528814386193033,
+   "feePct": 0.25,
+   "feeSource": "onchain",
+   "feeIsLowerBound": false,
+   "expectedImpactPct": 0.0056422285857103995,
+   "impactSource": "fit",
+   "unexplainedPct": -0.002760789966407087,
+   "unexplainedUsd": -0.0028793964122441544,
+   "peers": {
+    "count": 90,
+    "rank": 27.77777777777778,
+    "windowMinutes": 30
+   },
+   "confidence": "high",
+   "confidenceReasons": [],
+   "grade": "A",
+   "sandwich": {
+    "probable": false
+   }
+  },
+  {
+   "txHash": "2HmRQqTL41rCSxE6HRRQpRQFpJNvRU5m8ERcXoVz9mUrBTNk8grekgAzkxY5nKSBTatbXPgAmvcXCe9kccmxMWH3",
+   "order": 70,
+   "blockNumber": 478666724,
+   "timestamp": 1796663513,
+   "poolAddress": "7yMhxapzceFUo24KNgP77mGj1crdAv8ayYfqGvB5skZf",
+   "poolName": "TSUKI / SOL",
+   "dex": "raydium",
+   "side": "buy",
+   "baseMint": "463SK47VkB7uE7XenTHKiVcMtxRsfNE2X4Q9wByaURVA",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "TSUKI",
+   "quoteSymbol": "SOL",
+   "sizeUsd": 29.92858307989531,
+   "fillPrice": 0.000039061961650957335,
+   "reference": null,
+   "totalCostPct": null,
+   "feePct": 0.25,
+   "feeSource": "onchain",
+   "feeIsLowerBound": false,
+   "expectedImpactPct": 0.03082541272094516,
+   "impactSource": "constant_product",
+   "unexplainedPct": null,
+   "unexplainedUsd": null,
+   "peers": {
+    "count": 0,
+    "rank": null,
+    "windowMinutes": 30
+   },
+   "confidence": "low",
+   "confidenceReasons": [
+    "no_recent_price",
+    "thin_recent_trading",
+    "impact_fallback"
+   ],
+   "grade": null,
+   "sandwich": {
+    "probable": false
+   }
+  },
+  {
+   "txHash": "3kybxpteaxCg8XKN94dWy98YdELA9HPMhQGE9ZKnjamYgVCHYmJAJyzSWfGs3K2XibjXi9Fgw67MPi2wMT19ePEv",
+   "order": 30,
+   "blockNumber": 478668657,
+   "timestamp": 1796663924,
+   "poolAddress": "BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y",
+   "poolName": "SOL / USDC",
+   "dex": "meteora",
+   "side": "buy",
+   "baseMint": "So11111111111111111111111111111111111111112",
+   "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "baseSymbol": "SOL",
+   "quoteSymbol": "USDC",
+   "sizeUsd": 526.0043835654276,
+   "fillPrice": 60.289659204539724,
+   "reference": {
+    "price": 60.22941556301514,
+    "source": "prior_trade",
+    "ageSeconds": 1,
+    "txHash": "4xEDFTfkcjceMrneyL4vvgGWt9aCtFYioSLPxDVC3iSbzkC324rrH3XznDp15NsHxLHL3r4vSYr79bZ6fQfGivWq"
+   },
+   "totalCostPct": 0.10002361962412845,
+   "feePct": 0.1,
+   "feeSource": "onchain",
+   "feeIsLowerBound": true,
+   "expectedImpactPct": 0.009729523268401435,
+   "impactSource": "fit",
+   "unexplainedPct": -0.00970590364427299,
+   "unexplainedUsd": -0.051053478633512506,
+   "peers": {
+    "count": 19,
+    "rank": 5.2631578947368425,
+    "windowMinutes": 120
+   },
+   "confidence": "medium",
+   "confidenceReasons": [
+    "fee_lower_bound"
+   ],
+   "grade": "A",
+   "sandwich": {
+    "probable": false
+   }
+  },
+  {
+   "txHash": "44oJ3oPmtxznQEpqMabKfwcJAmkXZpj2u4VG4UCRaPu4iR3xpohEsE6UYC4DZy4ejvWhR5uGrX4426QK3wYK1Ca9",
+   "order": 60,
+   "blockNumber": 478668878,
+   "timestamp": 1796663971,
+   "poolAddress": "CHcTjbnaBMHQFwyA6KpAqgte9GqvnEvWP5jGzDE7e3At",
+   "poolName": "GLDx / SOL",
+   "dex": "meteora",
+   "side": "buy",
+   "baseMint": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "GLDx",
+   "quoteSymbol": "SOL",
+   "sizeUsd": 120.91459077868402,
+   "fillPrice": 5.807684396956041,
+   "reference": {
+    "price": 5.739032972974384,
+    "source": "prior_trade",
+    "ageSeconds": 1,
+    "txHash": "4bWGWEogTyh6whrPrZFMi1jtnKJhZoCMeq6X2zXrdxRZbAT5ExPphEWoDgSDsFVUhNhBXEJqCbKj92jfGBWbixf1"
+   },
+   "totalCostPct": 1.19621936840133,
+   "feePct": 0.75,
+   "feeSource": "onchain",
+   "feeIsLowerBound": true,
+   "expectedImpactPct": 0.007569515260899469,
+   "impactSource": "fit",
+   "unexplainedPct": 0.4386498531404305,
+   "unexplainedUsd": 0.5303916748760499,
+   "peers": {
+    "count": 11,
+    "rank": 90.9090909090909,
+    "windowMinutes": 30
+   },
+   "confidence": "medium",
+   "confidenceReasons": [
+    "fee_lower_bound"
+   ],
+   "grade": "B",
+   "sandwich": {
+    "probable": false
+   }
+  }
+ ],
+ "notices": {
+  "legsFailed": 0,
+  "legCap": 100,
+  "moreSwaps": false
+ }
+}

@@ -15,6 +15,9 @@
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
+    "@solana/wallet-adapter-base": "^0.9.28",
+    "@solana/wallet-adapter-react": "^0.15.40",
+    "@solana/web3.js": "^1.99.0",
     "decimal.js": "^10.6.0",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.0",
@@ -39,5 +42,13 @@
   },
   "engines": {
     "node": ">=20.12"
+  },
+  "overrides": {
+    "@react-native/dev-middleware": {
+      "open": "11.0.4"
+    },
+    "jayson": {
+      "uuid": "11.1.1"
+    }
   }
 }

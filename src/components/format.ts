@@ -1,0 +1,50 @@
+// Display formats (DESIGN.md, Voice): percentages to two decimals; USD to the cent below $100 and to
+// the dollar above; addresses as the first four and last four characters. Formatting only: the
+// figures arrive already computed by the engine.
+
+/** 1.2345 -> "1.23%". Percent units in, as everywhere in the engine. */
+export function fmtPct(pct: number): string {
+  return `${pct.toFixed(2)}%`;
+}
+
+/** 0.5304 -> "$0.53"; 1234.5 -> "$1,235". Negative values keep their sign before the dollar sign. */
+export function fmtUsd(usd: number): string {
+  const abs = Math.abs(usd);
+  const digits = abs < 100 ? 2 : 0;
+  const text = abs.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return `${usd < 0 ? "-" : ""}$${text}`;
+}
+
+/** A base58 address or signature as "7xKp…9fQz". */
+export function shortAddress(address: string): string {
+  return address.length <= 10 ? address : `${address.slice(0, 4)}…${address.slice(-4)}`;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** UNIX seconds -> "3 Nov 2026", in UTC so every visitor sees the same day. */
+export function fmtDay(unix: number): string {
+  const d = new Date(unix * 1000);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+/** UNIX seconds -> "3 Dec 2026, 08:14 UTC". */
+export function fmtDayTime(unix: number): string {
+  const d = new Date(unix * 1000);
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mm = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${fmtDay(unix)}, ${hh}:${mm} UTC`;
+}
+
+/** A peer rank (share of peers who did better, percent units) as a whole number out of 100: 27.78 -> "28". */
+export function fmtRank(rank: number): string {
+  return String(Math.round(rank));
+}
+
+/** Seconds as "00:42" or "1:05:00" past an hour. */
+export function fmtClock(seconds: number): string {
+  const s = Math.max(0, Math.ceil(seconds));
+  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+  const ss = String(s % 60).padStart(2, "0");
+  return s >= 3600 ? `${Math.floor(s / 3600)}:${mm}:${ss}` : `${mm}:${ss}`;
+}

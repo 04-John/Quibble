@@ -1,0 +1,14 @@
+import type { IconName } from "./Icon";
+
+/** The four menu items (DESIGN.md, Screen map): side menu and top bar on desktop, tab bar on mobile. */
+export const NAV_ITEMS: { href: string; label: string; short: string; icon: IconName; match: (path: string) => boolean }[] = [
+  { href: "/", label: "Audit", short: "Audit", icon: "audit", match: (p) => p === "/" || p.startsWith("/wallet") },
+  { href: "/index", label: "Index", short: "Index", icon: "index", match: (p) => p.startsWith("/index") },
+  { href: "/check", label: "Pre-trade check", short: "Check", icon: "check", match: (p) => p.startsWith("/check") },
+  { href: "/method", label: "Method", short: "Method", icon: "method", match: (p) => p.startsWith("/method") },
+];
+
+/** The active menu item for a path, or null on pages outside the four sections. */
+export function activeNav(path: string): string | null {
+  return NAV_ITEMS.find((i) => i.match(path))?.href ?? null;
+}
