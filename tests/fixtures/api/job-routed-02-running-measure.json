@@ -1,0 +1,64 @@
+{
+  "_meta": {
+    "request": "/api/audit/jobs/1f9af27c-7e38-46a6-acf0-0eb7e0790770",
+    "status": 200,
+    "savedAt": "2026-12-10T13:51:49.590Z"
+  },
+  "body": {
+    "jobId": "1f9af27c-7e38-46a6-acf0-0eb7e0790770",
+    "wallet": "GW9uMToYMoCX5hsTgYF2jzLoxmpbv3Rn8jMecsjfgFY1",
+    "status": "running",
+    "step": "measure",
+    "legsFound": 9,
+    "moreSwaps": false,
+    "pools": 4,
+    "legsDone": 1,
+    "legs": [
+      {
+        "txHash": "4z9aps2ZnwCx8g26JVKuGfBgpUrUT8k1seK7dv1J2HsgMvm4BaAcNcdbaY2LuurCZWGL6ph3nGNQvqTBEDw1jQTK",
+        "order": 25,
+        "blockNumber": 479188027,
+        "timestamp": 1796774819,
+        "poolAddress": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+        "poolName": "SOL / USDC",
+        "dex": "raydium",
+        "side": "sell",
+        "baseMint": "So11111111111111111111111111111111111111112",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "SOL",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 145.43598013850158,
+        "fillPrice": 59.509782760322224,
+        "reference": {
+          "price": 59.663903912740935,
+          "source": "prior_trade",
+          "ageSeconds": 11,
+          "txHash": "586VL4HEukdtFWTBtaC7PpmCNFM3ixyvH1vfUR7RoCAzLpTiRgGg7wqa8NcRv7xN2HbuUnzcCJKww2aaM3Jgt17i"
+        },
+        "totalCostPct": 0.2583155682271686,
+        "feePct": 0.25,
+        "feeSource": "onchain",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 0.007398910422001506,
+        "impactSource": "fit",
+        "unexplainedPct": 0.0009166578051671118,
+        "unexplainedUsd": 0.001333150263460865,
+        "peers": {
+          "count": 91,
+          "rank": 83.51648351648352,
+          "windowMinutes": 30
+        },
+        "confidence": "high",
+        "confidenceReasons": [],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      }
+    ],
+    "startedAt": 1796910695,
+    "updatedAt": 1796910709,
+    "audit": null,
+    "error": null
+  }
+}

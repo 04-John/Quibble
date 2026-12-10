@@ -1,0 +1,267 @@
+{
+  "_meta": {
+    "request": "/api/audit/jobs/7e7c4d64-2666-400e-aff4-64e1cf231c98",
+    "status": 200,
+    "savedAt": "2026-12-10T13:54:07.183Z"
+  },
+  "body": {
+    "jobId": "7e7c4d64-2666-400e-aff4-64e1cf231c98",
+    "wallet": "4Ki4ZLTnydWxS7YBJjTsfnEj8Y4pdDzcBQK5NAQEt3w5",
+    "status": "running",
+    "step": "measure",
+    "legsFound": 70,
+    "moreSwaps": false,
+    "pools": 30,
+    "legsDone": 6,
+    "legs": [
+      {
+        "txHash": "5WRc7AAi7WP4Ww5XyVsLLEQvWGmtPajhq6PLhWmTkqRNvnc3hZLcPVoANmuqaKf6Vh8b1JjSVgLebhJWgse6NiRT",
+        "order": 77041611,
+        "blockNumber": 479167436,
+        "timestamp": 1796770416,
+        "poolAddress": "DQfkVMGvZzqdq5jwoCRAyD26rJEioPM6kRGjC7BYts5P",
+        "poolName": "JupUSD / USDC",
+        "dex": "jup-lend-amm",
+        "side": "buy",
+        "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "JupUSD",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 100.062279375782,
+        "fillPrice": 1.000090698225422,
+        "reference": null,
+        "totalCostPct": null,
+        "feePct": null,
+        "feeSource": "unknown",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": null,
+        "impactSource": "none",
+        "unexplainedPct": null,
+        "unexplainedUsd": null,
+        "peers": {
+          "count": 0,
+          "rank": null,
+          "windowMinutes": 30
+        },
+        "confidence": "low",
+        "confidenceReasons": [
+          "fee_unknown",
+          "no_impact"
+        ],
+        "grade": null,
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "3dVXrEtHJCNvKTJSHntLW7p8HYf2jtnYxqKq2DKSwYNqxH7Kk4duFiL8oMDwFVHkamtb69rp6GxAnaKPrSkZMZN6",
+        "order": 30,
+        "blockNumber": 479166717,
+        "timestamp": 1796770262,
+        "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+        "poolName": "JupUSD / USDC",
+        "dex": "orca",
+        "side": "buy",
+        "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "JupUSD",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 29.203380870145285,
+        "fillPrice": 1.0000906182177713,
+        "reference": {
+          "price": 0.9999903990399039,
+          "source": "prior_trade",
+          "ageSeconds": 15,
+          "txHash": "486wfP92jpbSELq1JqPqYc2TKx79igJ3jJixvVyjVLPX8XdYPx26VYqAvaZ4rLwNi7f4A7qQBMmgLe4eA4x5Uox4"
+        },
+        "totalCostPct": 0.010022014007691829,
+        "feePct": 0.01,
+        "feeSource": "onchain",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 0.0000040231161864806435,
+        "impactSource": "fit",
+        "unexplainedPct": 0.000017990891505348953,
+        "unexplainedUsd": 0.0000052539485682416685,
+        "peers": {
+          "count": 24,
+          "rank": 100,
+          "windowMinutes": 30
+        },
+        "confidence": "high",
+        "confidenceReasons": [],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "3JYxNSehMRqnTeVJcP1Kv9C8KNCHMoLFDXuwZkXqTGvUNHFoGqoaBvNfCtitZ76HW7s9f9tTE5RRnD1WoHm9ofec",
+        "order": 30,
+        "blockNumber": 479165771,
+        "timestamp": 1796770059,
+        "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+        "poolName": "JupUSD / USDC",
+        "dex": "orca",
+        "side": "buy",
+        "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "JupUSD",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 50.047957480465406,
+        "fillPrice": 1.0000896680396365,
+        "reference": {
+          "price": 0.9999897038077572,
+          "source": "prior_trade",
+          "ageSeconds": 15,
+          "txHash": "fBxR8P257JabTqjW3uAq8Jf994gM5yHp14Yvja8N3WTTKofbkz1tbmqK1cPPf97iw8UV9bCsXWr2puGAJ9eUPjh"
+        },
+        "totalCostPct": 0.009996526114079292,
+        "feePct": 0.01,
+        "feeSource": "onchain",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 0.000006748494908908254,
+        "impactSource": "fit",
+        "unexplainedPct": -0.000010222380829616817,
+        "unexplainedUsd": -0.000005116092811097872,
+        "peers": {
+          "count": 28,
+          "rank": 42.857142857142854,
+          "windowMinutes": 30
+        },
+        "confidence": "high",
+        "confidenceReasons": [],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "2hRDdznYW9vkpBRHbjSkQ5NVKFiGnp8Ld9pWATnYisLgYZRUE1kEQ2af36aaZPkDHgZPy9g2zeDnQptncZFLz5Eg",
+        "order": 30,
+        "blockNumber": 479164258,
+        "timestamp": 1796769733,
+        "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+        "poolName": "JupUSD / USDC",
+        "dex": "orca",
+        "side": "buy",
+        "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "JupUSD",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 49.93980915642433,
+        "fillPrice": 1.000086827538367,
+        "reference": {
+          "price": 0.9999869723412076,
+          "source": "prior_trade",
+          "ageSeconds": 8,
+          "txHash": "JGFpqTuWzZei4o9AQoC7aFf15HbM143N4qP7y1QC4uhSizfjEd6Jgt5itoXHUMmmfV6nMSVZSDE9YeF4S4FsV4W"
+        },
+        "totalCostPct": 0.009985649805569416,
+        "feePct": 0.01,
+        "feeSource": "onchain",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 0.000006479315440512801,
+        "impactSource": "fit",
+        "unexplainedPct": -0.000020829509871096095,
+        "unexplainedUsd": -0.000010402217477843956,
+        "peers": {
+          "count": 28,
+          "rank": 10.714285714285714,
+          "windowMinutes": 30
+        },
+        "confidence": "high",
+        "confidenceReasons": [],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "32g4K1KKr9jHScjJe2sWAKtWSZEL1CDj2diVuZS1Gc7YMcFF2SfxbLr7ndsbbQYVvBubdn3kHVkFQ4CXZL9FVUFL",
+        "order": 30,
+        "blockNumber": 479164062,
+        "timestamp": 1796769691,
+        "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+        "poolName": "JupUSD / USDC",
+        "dex": "orca",
+        "side": "buy",
+        "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "JupUSD",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 49.94237249752644,
+        "fillPrice": 1.0000867875314219,
+        "reference": {
+          "price": 0.999986841144285,
+          "source": "prior_trade",
+          "ageSeconds": 8,
+          "txHash": "2eKD974QzvRuqjr3C2pY4iBPdtDpNAeMzmrVr1zPsGKbvgRVnRJzWk8qGVTnbB2V1ZNqd1zVJRpwxeuugLf5VATy"
+        },
+        "totalCostPct": 0.00999477023343076,
+        "feePct": 0.01,
+        "feeSource": "onchain",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 0.000006488735749883972,
+        "impactSource": "fit",
+        "unexplainedPct": -0.00001171850231912544,
+        "unexplainedUsd": -0.000005852498079348903,
+        "peers": {
+          "count": 29,
+          "rank": 37.93103448275862,
+          "windowMinutes": 30
+        },
+        "confidence": "high",
+        "confidenceReasons": [],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "5moVPXa3gHF8hWrhZaL594B1NeLHY6mLXZWyASBobdaRKHSadgQBSeeaTemKnNmaKCYk2URBiwPNWAcpZ4KHKbBn",
+        "order": 30,
+        "blockNumber": 479156446,
+        "timestamp": 1796768065,
+        "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+        "poolName": "JupUSD / USDC",
+        "dex": "orca",
+        "side": "buy",
+        "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "JupUSD",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 29.201772374492265,
+        "fillPrice": 1.0000848941152407,
+        "reference": {
+          "price": 0.9999849560431296,
+          "source": "prior_trade",
+          "ageSeconds": 13,
+          "txHash": "2bsSU7r2WGyKoqVn2SRFvGtUhsuyeDpKtkQucTaRwjxXycqWBBuGXHqdrfYs4YZBaqckWMR2T6t32KaABnMiTbDa"
+        },
+        "totalCostPct": 0.009993957559766498,
+        "feePct": 0.01,
+        "feeSource": "onchain",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 0.000003741605962359852,
+        "impactSource": "fit",
+        "unexplainedPct": -0.000009784046195860852,
+        "unexplainedUsd": -0.000002857114899130456,
+        "peers": {
+          "count": 37,
+          "rank": 32.432432432432435,
+          "windowMinutes": 30
+        },
+        "confidence": "high",
+        "confidenceReasons": [],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      }
+    ],
+    "startedAt": 1796910694,
+    "updatedAt": 1796910846,
+    "audit": null,
+    "error": null
+  }
+}
