@@ -8,7 +8,8 @@
 import { writeFileSync } from "node:fs";
 import { AuditJob, AuditStartResponse, type AuditResponse } from "@/types/api";
 
-const MAX_WAIT_MS = 360_000;
+// Continuation jobs (10 Dec 2026) may take several runs of a few minutes each.
+const MAX_WAIT_MS = 40 * 60_000;
 
 async function get(url: string): Promise<{ status: number; body: unknown }> {
   for (let attempt = 1; ; attempt++) {

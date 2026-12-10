@@ -33,7 +33,8 @@ export async function GET(request: Request) {
       return error(429, { error: "rate_limited", message: "Too many new audits from this connection. Try again in a minute.", retryAfter: started.retryAfter }, { "retry-after": String(started.retryAfter) });
     }
     const { jobId, created } = started;
-    if (created) after(() => runJob(jobId, address, now));
+    // The first run; later runs, if the audit needs them, are started from the job itself (continuation).
+    if (created) after(() => runJob(jobId, new URL(request.url).origin));
     return NextResponse.json(AuditStartResponse.parse({ kind: "job", jobId }), { status: 202 });
   } catch (e) {
     console.error("GET /api/audit failed:", e instanceof Error ? e.message.slice(0, 300) : e);

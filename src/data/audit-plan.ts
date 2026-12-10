@@ -25,6 +25,12 @@ export const TRADES_BEFORE_SECONDS = WINDOW_SECONDS + MAX_AGE_SECONDS;
  * leg asks for trades to T + 2 h only when that window has fewer than 10 peers.
  */
 export const TRADES_AFTER_SECONDS = PEER_WINDOW_SECONDS;
+/**
+ * SPEC 4.4 fetching rule (owner, 10 Dec 2026): with the pool fee unknown the impact fit is never
+ * used, so its 6-hour window is not fetched. The hour before the swap is: the 60-minute trade count
+ * (SPEC 4.6) is shown on the leg; the references within 5 minutes and the ±30-minute peers fall inside.
+ */
+export const FEE_UNKNOWN_TRADES_BEFORE_SECONDS = 3600;
 
 /** A Solana address: base58, 32 to 44 characters. */
 export const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -98,9 +104,9 @@ export function legWindowTrades<T extends { timestamp: number }>(sorted: T[], sw
   return sorted.slice(first(swapTimestamp - LEG_TRADES_BEFORE_SECONDS), first(swapTimestamp + LEG_TRADES_AFTER_SECONDS + 1));
 }
 
-/** The range of pool trades a swap at `T` needs first: from T − 6 h − 60 s to T + 30 min, but never past `now`. */
-export function rangeFor(T: number, now: number): Range {
-  return { from: T - TRADES_BEFORE_SECONDS, to: Math.min(T + TRADES_AFTER_SECONDS, now) };
+/** The range of pool trades a swap at `T` needs first: from T − 6 h − 60 s (fee known) or T − 1 h (fee unknown) to T + 30 min, but never past `now`. */
+export function rangeFor(T: number, now: number, feeKnown = true): Range {
+  return { from: T - (feeKnown ? TRADES_BEFORE_SECONDS : FEE_UNKNOWN_TRADES_BEFORE_SECONDS), to: Math.min(T + TRADES_AFTER_SECONDS, now) };
 }
 
 /** Overlapping or touching ranges joined, in order. */
@@ -173,6 +179,8 @@ export function toAuditedLeg(
   leg: LegAudit,
   pool: { name: string | null; baseMint: string; quoteMint: string },
   symbols: Map<string, string | null>,
+  /** Where the pool's trades came from (owner, 10 Dec 2026). */
+  tradeSources: TradeSource[] = [],
 ): AuditedLeg {
   const r = leg.reference;
   const reference: AuditedLeg["reference"] =
@@ -214,6 +222,7 @@ export function toAuditedLeg(
     confidenceReasons: leg.confidence.reasons.map((x) => x.reason),
     grade: leg.grade,
     sandwich: { probable: false },
+    tradeSources,
   };
 }
 
@@ -260,4 +269,37 @@ export function toAuditResponse(a: {
     legs: a.legs,
     notices: { legsFailed: a.legsFailed, legCap: LEG_CAP, moreSwaps: a.moreSwaps, savedOnly: false },
   };
+}
+
+/** The parts of `need` that none of `have` covers, in order (closed ranges). */
+export function subtractRanges(need: Range, have: Range[]): Range[] {
+  let out = [need];
+  for (const h of mergeRanges(have)) out = out.flatMap((r) => missingRanges(r, h));
+  return out;
+}
+
+/** The parts of `need` that `have` covers, merged and in order. */
+export function intersectRanges(need: Range, have: Range[]): Range[] {
+  return mergeRanges(have)
+    .map((h) => ({ from: Math.max(need.from, h.from), to: Math.min(need.to, h.to) }))
+    .filter((r) => r.from <= r.to);
+}
+
+/**
+ * What a trades/range fetch holds completely when it stops after pages reaching back to second
+ * `oldest` (pages come newest first): every trade after `oldest`, up to the range's end. Trades at
+ * `oldest` itself may continue on the next page, so that second is not claimed. Null when nothing is.
+ */
+export function coveredAfterPartial(range: Range, oldest: number): Range | null {
+  return oldest + 1 <= range.to ? { from: oldest + 1, to: range.to } : null;
+}
+
+/** Where a leg's pool trades came from (owner, 10 Dec 2026), shown on the swap's evidence. */
+export type TradeSource = "collector" | "earlier_audit" | "fetched";
+const SOURCE_ORDER: TradeSource[] = ["collector", "earlier_audit", "fetched"];
+
+/** The sources of the segments that `window` touches, in a fixed order. */
+export function tradeSources(window: Range, segments: { range: Range; source: TradeSource }[]): TradeSource[] {
+  const hit = new Set(segments.filter((s) => s.range.from <= window.to && s.range.to >= window.from).map((s) => s.source));
+  return SOURCE_ORDER.filter((s) => hit.has(s));
 }

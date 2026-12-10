@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
-import { capLegs, joinTrades, legWindowTrades, mergeRanges, missingRanges, rangeFor, slicesAfterFirstPage, toAuditedLeg, toAuditResponse, tradeKey, walletLeg } from "@/data/audit-plan";
+import { capLegs, joinTrades, legWindowTrades, mergeRanges, missingRanges, rangeFor, slicesAfterFirstPage, toAuditedLeg, toAuditResponse, tradeKey, walletLeg, subtractRanges, intersectRanges, coveredAfterPartial, tradeSources } from "@/data/audit-plan";
 import { concurrency, eachLimited } from "@/lib/concurrency";
 import type { WalletTrade } from "@/data/coingecko";
 import { auditLeg, auditWallet, type LegAudit } from "@/engine/audit";
@@ -31,6 +31,10 @@ describe("pool trade ranges", () => {
   it("a swap needs T − 6 h − 60 s to T + 30 min first, never past now", () => {
     expect(rangeFor(T, T + 10_000)).toEqual({ from: T - 21_660, to: T + 1800 });
     expect(rangeFor(T, T + 100)).toEqual({ from: T - 21_660, to: T + 100 });
+    // SPEC 4.4 fetching rule (owner, 10 Dec 2026): a fee-unknown pool's fit is never used, so no
+    // 6-hour window; the hour before (the 60-minute trade count, SPEC 4.6) to 30 minutes after.
+    expect(rangeFor(T, T + 10_000, false)).toEqual({ from: T - 3600, to: T + 1800 });
+    expect(rangeFor(T, T + 10_000, true)).toEqual({ from: T - 21_660, to: T + 1800 });
   });
   it("joins overlapping and touching ranges", () => {
     expect(mergeRanges([{ from: 10, to: 20 }, { from: 0, to: 5 }, { from: 21, to: 30 }, { from: 6, to: 8 }])).toEqual([{ from: 0, to: 8 }, { from: 10, to: 30 }]);
@@ -184,5 +188,34 @@ describe("each leg gets only the trades its engine pass can look at", () => {
 
   it("is empty when nothing falls in the window", () => {
     expect(legWindowTrades([at(-100_000), at(10_000)], T)).toEqual([]);
+  });
+});
+
+// Fetching fix (owner, 10 Dec 2026): held ranges are subtracted, partial fetches claim only what
+// they fully hold, and each leg names where its trades came from.
+describe("range bookkeeping for continuation and reuse", () => {
+  it("subtracts several held ranges from a need, and intersects with them", () => {
+    const need = { from: 100, to: 200 };
+    const have = [{ from: 120, to: 130 }, { from: 90, to: 105 }, { from: 150, to: 300 }];
+    expect(subtractRanges(need, have)).toEqual([{ from: 106, to: 119 }, { from: 131, to: 149 }]);
+    expect(intersectRanges(need, have)).toEqual([{ from: 100, to: 105 }, { from: 120, to: 130 }, { from: 150, to: 200 }]);
+    expect(subtractRanges(need, [])).toEqual([need]);
+    expect(intersectRanges(need, [{ from: 0, to: 50 }])).toEqual([]);
+  });
+
+  it("a fetch stopped after pages reaching back to second t holds (t, to] only: trades at t may be on the next page", () => {
+    expect(coveredAfterPartial({ from: 100, to: 200 }, 150)).toEqual({ from: 151, to: 200 });
+    expect(coveredAfterPartial({ from: 100, to: 200 }, 200)).toBeNull();
+  });
+
+  it("names a leg's sources in a fixed order, from the segments its window touches", () => {
+    const segments = [
+      { range: { from: 0, to: 99 }, source: "fetched" as const },
+      { range: { from: 100, to: 199 }, source: "collector" as const },
+      { range: { from: 200, to: 299 }, source: "earlier_audit" as const },
+    ];
+    expect(tradeSources({ from: 150, to: 250 }, segments)).toEqual(["collector", "earlier_audit"]);
+    expect(tradeSources({ from: 50, to: 120 }, segments)).toEqual(["collector", "fetched"]);
+    expect(tradeSources({ from: 400, to: 500 }, segments)).toEqual([]);
   });
 });

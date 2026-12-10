@@ -1,17 +1,30 @@
 // Audits as background jobs (owner, 9 Dec 2026): no web request waits for a whole audit. A job
 // row holds screen 04's progress; the audit writes it as it goes (at most about once a second),
-// and the page polls it. A job that stops updating (its function was stopped) reads as failed.
+// and the page polls it.
+//
+// Continuation (owner, 10 Dec 2026): a job runs in one or more runs, one per function call. A run
+// claims the job with a lease, measures what fits in its time budget, saves what it measured, and
+// hands over to the next run with a request to /api/audit/jobs/{id}/continue. If that request is
+// lost, or a run is stopped, the next progress poll finds the job stalled and starts the next run
+// itself, so an audit never sticks. A time limit never fails a leg.
 
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, gt, gte } from "drizzle-orm";
-import { AuditJob, AuditResponse, type ApiError } from "../types/api";
-import { runAudit, type AuditProgress } from "./audit";
+import { and, desc, eq, gt, gte, isNull, lt, or, sql } from "drizzle-orm";
+import { AuditJob, AuditResponse } from "../types/api";
+import { decodeDecimals, encodeDecimals } from "../lib/decimal-json";
+import { runAuditRun, type AuditProgress, type AuditResume } from "./audit";
 import { CoinGeckoError, takeCallCounts } from "./coingecko";
 import { callsOnDay, db, recordCalls, schema, withDbTimeout } from "./db";
 import { serial } from "../lib/concurrency";
 
-/** A running job not updated for this long has stopped (progress is written at least every few seconds while it runs). */
-export const JOB_STALE_SECONDS = 90;
+/** A run holds its job this long: longer than a function may run (300 s), so a live run is never doubled. */
+export const LEASE_SECONDS = 320;
+/** A released job not claimed this long after its last update is started by the next progress poll. */
+export const START_GRACE_SECONDS = 20;
+/** Runs one job may take: about 20 × 4 minutes, far beyond any audit seen; past it the job fails rather than loop. */
+export const MAX_RUNS = 20;
+/** A job is joined by a new request for the same wallet only while it has been updated this recently. */
+const JOIN_SECONDS = 600;
 /** Progress is written at most this often, plus at every change of step. */
 const PROGRESS_EVERY_MS = 1000;
 
@@ -50,7 +63,7 @@ export async function savedOnlyMode(now: number): Promise<boolean> {
 export async function startOrJoin(wallet: string, now: number, client?: string): Promise<{ jobId: string; created: boolean } | { retryAfter: number }> {
   const j = schema.auditJobs;
   const [running] = await withDbTimeout("running job", () =>
-    db().select({ id: j.id }).from(j).where(and(eq(j.wallet, wallet), eq(j.status, "running"), gte(j.updatedAt, now - JOB_STALE_SECONDS))).orderBy(desc(j.startedAt)).limit(1),
+    db().select({ id: j.id }).from(j).where(and(eq(j.wallet, wallet), eq(j.status, "running"), gte(j.updatedAt, now - JOIN_SECONDS), lt(j.runs, MAX_RUNS))).orderBy(desc(j.startedAt)).limit(1),
   );
   if (running) return { jobId: running.id, created: false };
   if (client) {
@@ -73,9 +86,50 @@ export function jobError(e: unknown): NonNullable<AuditJob["error"]> {
   return { error: "internal", message: "The audit stopped unexpectedly." };
 }
 
-/** Run the audit for a job, writing its progress, then its result or error. Never throws. */
-export async function runJob(jobId: string, wallet: string, now: number): Promise<void> {
+/**
+ * What a progress poll does with a job (owner, 10 Dec 2026): "running" while a run holds its lease,
+ * or for a short grace after a run released it (its follow-up request should claim it); "resume" when
+ * the lease ran out (the run was stopped) or no run claimed it in time (the request was lost);
+ * "failed" after `MAX_RUNS` runs; "leave" once done or failed.
+ */
+export function resumeDecision(job: { status: string; leaseUntil: number | null; runs: number; updatedAt: number }, now: number): "leave" | "running" | "resume" | "failed" {
+  if (job.status !== "running") return "leave";
+  if (job.leaseUntil !== null && job.leaseUntil >= now) return "running";
+  if (job.leaseUntil === null && job.updatedAt >= now - START_GRACE_SECONDS) return "running";
+  return job.runs >= MAX_RUNS ? "failed" : "resume";
+}
+
+/** Claim a running job for one run, atomically: no other run holds it, and it has runs left. Null if not claimed. */
+async function claim(jobId: string, now: number) {
   const j = schema.auditJobs;
+  const [row] = await withDbTimeout("claim job", () =>
+    db()
+      .update(j)
+      .set({ leaseUntil: now + LEASE_SECONDS, runs: sql`${j.runs} + 1`, updatedAt: now })
+      .where(and(eq(j.id, jobId), eq(j.status, "running"), lt(j.runs, MAX_RUNS), or(isNull(j.leaseUntil), lt(j.leaseUntil, now))))
+      .returning(),
+  );
+  return row ?? null;
+}
+
+/** Ask for the next run in a new function call (fire and forget; a lost request is caught by the next poll). */
+async function handOver(jobId: string, origin: string | undefined): Promise<void> {
+  const secret = process.env.COLLECT_SECRET;
+  if (!origin || !secret) return;
+  await fetch(`${origin}/api/audit/jobs/${jobId}/continue`, { method: "POST", headers: { "x-continue-secret": secret }, signal: AbortSignal.timeout(10_000) })
+    .then(() => undefined)
+    .catch(() => undefined);
+}
+
+/**
+ * One run of a job: claim it, measure what fits, then save the report (done), or save what was
+ * measured and hand over to the next run (partial). Never throws. `origin` is the site's own
+ * address, for the hand-over request.
+ */
+export async function runJob(jobId: string, origin?: string): Promise<void> {
+  const j = schema.auditJobs;
+  const row = await claim(jobId, unixNow()).catch(() => null);
+  if (!row) return;
   const write = serial();
   let lastWrite = 0;
   let lastStep = "";
@@ -87,48 +141,76 @@ export async function runJob(jobId: string, wallet: string, now: number): Promis
     return write(() => withDbTimeout("job progress", () => db().update(j).set({ progress, updatedAt: unixNow() }).where(eq(j.id, jobId))).then(() => undefined)).catch(() => undefined);
   };
   let latest = null as AuditProgress | null; // set inside the callback below
-  // A heartbeat, so a long step with no progress (a busy pool's trades) never reads as stopped.
+  // A heartbeat, so a long step with no progress (a busy pool's trades) shows the job is alive.
   const beat = setInterval(() => latest && void save(latest, true), 20_000);
+  const resume = row.state ? (decodeDecimals(row.state) as AuditResume) : undefined;
+  let handOverNext = false;
   try {
-    const r = await runAudit({
-      address: wallet,
-      now,
+    const r = await runAuditRun({
+      address: row.wallet,
+      // Every run audits the same window: the job's start.
+      now: row.startedAt,
+      resume,
       // Step lines in the server log (Vercel's function logs): where a slow audit spends its time.
-      onStep: (name, ms, detail) => console.log(`audit ${jobId.slice(0, 8)} ${name}${ms ? ` ${Math.round(ms)} ms` : ""}${detail ? ` ${JSON.stringify(detail)}` : ""}`),
+      onStep: (name, ms, detail) => console.log(`audit ${jobId.slice(0, 8)} run ${row.runs} ${name}${ms ? ` ${Math.round(ms)} ms` : ""}${detail ? ` ${JSON.stringify(detail)}` : ""}`),
       onProgress: (p) => {
         latest = p;
         void save(p);
       },
     });
     clearInterval(beat);
-    const final: AuditProgress = { step: "rank", legsFound: latest?.legsFound ?? r.response.legs.length, moreSwaps: r.response.notices.moreSwaps, pools: latest?.pools ?? null, legsDone: latest?.legsDone ?? r.response.legs.length, legs: r.response.legs };
-    await write(() =>
-      withDbTimeout("job done", () => db().update(j).set({ status: "done", progress: final, auditCreatedAt: r.response.createdAt, timings: r.timings, updatedAt: unixNow() }).where(eq(j.id, jobId))),
-    );
-    // The fetched trades are written after the report is ready; their time is recorded too.
-    await r.writes;
-    await withDbTimeout("job timings", () => db().update(j).set({ timings: r.timings }).where(eq(j.id, jobId))).catch(() => undefined);
+    if (r.kind === "done") {
+      const final: AuditProgress = { step: "rank", legsFound: latest?.legsFound ?? r.response.legs.length, moreSwaps: r.response.notices.moreSwaps, pools: latest?.pools ?? null, legsDone: latest?.legsDone ?? r.response.legs.length, legs: r.response.legs };
+      await write(() =>
+        withDbTimeout("job done", () =>
+          db().update(j).set({ status: "done", progress: final, auditCreatedAt: r.response.createdAt, timings: r.timings, state: null, leaseUntil: null, updatedAt: unixNow() }).where(eq(j.id, jobId)),
+        ),
+      );
+      // The fetched trades are written after the report is ready; their time is recorded too.
+      await r.writes;
+      await withDbTimeout("job timings", () => db().update(j).set({ timings: r.timings }).where(eq(j.id, jobId))).catch(() => undefined);
+    } else {
+      // Store this run's trades first, so the next run reads them instead of fetching them again.
+      await r.writes;
+      await write(() =>
+        withDbTimeout("job hand-over", () =>
+          db().update(j).set({ progress: r.progress, state: encodeDecimals(r.resume), timings: r.timings, leaseUntil: null, updatedAt: unixNow() }).where(eq(j.id, jobId)),
+        ),
+      );
+      handOverNext = true;
+    }
   } catch (e) {
     clearInterval(beat);
-    console.error(`audit job ${jobId} failed:`, e instanceof Error ? e.message.slice(0, 300) : e);
-    await write(() => withDbTimeout("job failed", () => db().update(j).set({ status: "failed", error: jobError(e), updatedAt: unixNow() }).where(eq(j.id, jobId)))).catch(() => undefined);
+    console.error(`audit job ${jobId} run ${row.runs} failed:`, e instanceof Error ? e.message.slice(0, 300) : e);
+    // The wallet's own trades could not be fetched: try again in the next run, up to MAX_RUNS; then the job fails.
+    if (row.runs < MAX_RUNS && !(e instanceof CoinGeckoError && (e.status === 400 || e.status === 404))) {
+      await write(() => withDbTimeout("job retry", () => db().update(j).set({ leaseUntil: null, updatedAt: unixNow() }).where(eq(j.id, jobId)))).catch(() => undefined);
+      handOverNext = true;
+    } else {
+      await write(() => withDbTimeout("job failed", () => db().update(j).set({ status: "failed", error: jobError(e), leaseUntil: null, updatedAt: unixNow() }).where(eq(j.id, jobId)))).catch(() => undefined);
+    }
   } finally {
     // SPEC 7.6: every CoinGecko call is counted, against the 500,000 allowance.
     await recordCalls("audit", takeCallCounts()).catch(() => undefined);
   }
+  if (handOverNext) await handOver(jobId, origin);
 }
 
-/** A job in the contract's shape, or null when there is none with that id. */
-export async function getJob(jobId: string, now: number): Promise<AuditJob | null> {
+/**
+ * A job in the contract's shape, or null when there is none with that id. `resume` is true when the
+ * job has stalled with work left (owner, 10 Dec 2026): the caller starts its next run.
+ */
+export async function getJob(jobId: string, now: number): Promise<{ job: AuditJob; resume: boolean } | null> {
   const j = schema.auditJobs;
   const [row] = await withDbTimeout("get job", () => db().select().from(j).where(eq(j.id, jobId)).limit(1));
   if (!row) return null;
   const progress = row.progress as AuditProgress;
+  const decision = resumeDecision(row, now);
   let status = row.status as AuditJob["status"];
   let error = (row.error as AuditJob["error"]) ?? null;
-  if (status === "running" && row.updatedAt < now - JOB_STALE_SECONDS) {
+  if (decision === "failed") {
     status = "failed";
-    error = { error: "internal", message: "The audit stopped before it finished. Try again." } satisfies Pick<ApiError, "message"> & { error: "internal" };
+    error = { error: "internal", message: "The audit could not finish. Try again." };
   }
   let audit: AuditResponse | null = null;
   if (status === "done" && row.auditCreatedAt !== null) {
@@ -139,7 +221,7 @@ export async function getJob(jobId: string, now: number): Promise<AuditJob | nul
       if (parsed.success) audit = parsed.data;
     }
   }
-  return AuditJob.parse({
+  const job = AuditJob.parse({
     jobId: row.id,
     wallet: row.wallet,
     status,
@@ -154,4 +236,5 @@ export async function getJob(jobId: string, now: number): Promise<AuditJob | nul
     audit,
     error: status === "failed" ? error : null,
   });
+  return { job, resume: decision === "resume" };
 }

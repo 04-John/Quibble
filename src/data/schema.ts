@@ -140,8 +140,31 @@ export const auditJobs = pgTable(
     timings: jsonb("timings"),
     /** The starting connection's `clientKey` (an HMAC, never the IP address), for the per-IP limit. */
     client: text("client"),
+    /** Runs started (continuation jobs, owner, 10 Dec 2026): a run that reaches its time budget hands over to the next. */
+    runs: integer("runs").notNull().default(0),
+    /** UNIX seconds until which a run holds the job; a running job past it with work left is resumed. */
+    leaseUntil: integer("lease_until"),
+    /** What the next run carries over: legs already measured (Decimals encoded exactly) and retry counts. */
+    state: jsonb("state"),
   },
   (t) => [index("audit_jobs_wallet_idx").on(t.wallet, t.startedAt), index("audit_jobs_client_idx").on(t.client, t.startedAt)],
+);
+
+/**
+ * Time ranges of a pool's trades held completely in `trades` because an audit fetched them (owner,
+ * 10 Dec 2026), so later audits read them instead of fetching again. One row per fetch, never
+ * merged in place, so each keeps the time it was fetched (the evidence names "fetched now" or
+ * "stored from an earlier audit"). The collector's own coverage is `collector_state`.
+ */
+export const poolRanges = pgTable(
+  "pool_ranges",
+  {
+    poolId: integer("pool_id").notNull(),
+    fromTs: integer("from_ts").notNull(),
+    toTs: integer("to_ts").notNull(),
+    fetchedAt: integer("fetched_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.poolId, t.fromTs, t.toTs, t.fetchedAt] })],
 );
 
 export const indexDaily = pgTable(

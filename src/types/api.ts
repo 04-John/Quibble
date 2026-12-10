@@ -86,6 +86,12 @@ export const AuditedLeg = z.object({
   grade: Grade.nullable(),
   /** SPEC 4.8; `probable` stays false while the sandwich feature is off. */
   sandwich: z.object({ probable: z.boolean(), frontTx: z.string().optional(), backTx: z.string().optional() }),
+  /**
+   * Where this leg's pool trades came from (owner, 10 Dec 2026), for the swap's evidence: "collector"
+   * (stored by the collector for a tracked pool), "earlier_audit" (stored when an earlier audit fetched
+   * them), "fetched" (fetched from CoinGecko for this audit). Empty in audits saved before 11 Dec.
+   */
+  tradeSources: z.array(z.enum(["collector", "earlier_audit", "fetched"])).default([]),
 }).superRefine((leg, ctx) => {
   // Hard rule 3: a leg the engine cannot judge never carries a guessed figure.
   if (leg.confidence === "low" && (leg.unexplainedPct !== null || leg.unexplainedUsd !== null || leg.grade !== null)) {
