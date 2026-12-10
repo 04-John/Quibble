@@ -48,3 +48,15 @@ export function fmtClock(seconds: number): string {
   const ss = String(s % 60).padStart(2, "0");
   return s >= 3600 ? `${Math.floor(s / 3600)}:${mm}:${ss}` : `${mm}:${ss}`;
 }
+
+/** A count with thousands separators: 113182 -> "113,182". */
+export function fmtCount(n: number): string {
+  return n.toLocaleString("en-US");
+}
+
+/** A round USD edge, compact: 1000000 -> "$1M", 100000 -> "$100k", 250 -> "$250". */
+export function fmtUsdShort(usd: number): string {
+  if (usd >= 1_000_000) return `$${usd / 1_000_000}M`;
+  if (usd >= 1_000) return `$${usd / 1_000}k`;
+  return `$${usd}`;
+}

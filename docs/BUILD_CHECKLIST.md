@@ -98,8 +98,8 @@ Order matters: finish each phase before starting the next.
 - [ ] 10 Execution index
 - [ ] 11 Pre-trade check, pick a token
 - [ ] 12 Pre-trade check, result
-- [ ] 14 Method, including the four known limits from SPEC 4.10 stated openly; also how many pools are tracked, how they were chosen, and which were excluded and why (owner, 5 Dec); and the judged share by liquidity tier, with its date, read from `src/data/published/fit-coverage.json` (owner, 9 Dec; never typed by hand)
-- [ ] 15 Validation results, filled from the real Phase 5 output
+- [x] 14 Method, including the four known limits from SPEC 4.10 stated openly; also how many pools are tracked, how they were chosen, and which were excluded and why (owner, 5 Dec); and the judged share by liquidity tier, with its date, read from `src/data/published/fit-coverage.json` (owner, 9 Dec; never typed by hand) (10 Dec: `/method`; rule figures from the engine's constants, pools and exclusions from `src/data/tracked-pools.json` and the selection snapshot's volume bands, the worked example from hand-checked swap M2, whose two-decimal parts are checked to add up; "See the validation" joins with screen 15)
+- [ ] 15 Validation results, filled from the real Phase 5 output (when it lands, add "See the validation" to the Method page's contents column)
 - [ ] 16 No swaps found (9 Dec: `AuditEmpty` built with M13, previewed at `/dev/states/empty` from the engine's hand-check audit; ticked once screen 04 shows it for a finished audit with no legs. "Open a sample report" waits for real sample audits)
 - [ ] 17 Data unavailable, with the last saved audit (9 Dec: `AuditUnavailable` built with its phone version, with and without a saved audit, at `/dev/states/unavailable` and `/dev/states/unavailable-none`; ticked once screen 04 shows it for an `upstream_unavailable` job error and the saved audit reaches the page)
 - [ ] 18 Too many requests (9 Dec: `AuditLimited` built with its phone version, countdown from `retryAfter` checked with a fake clock (disabled until 00:00, then a link, announced politely), at `/dev/states/limit`; ticked once the audit route answers `rate_limited` and the wallet page shows it. "Reports you have already opened still load at once" is left out until the route confirms saved audits skip the limit; "Open a sample report" waits for real sample audits)
@@ -129,7 +129,7 @@ Order matters: finish each phase before starting the next.
 - [ ] M8 Index
 - [ ] M9 Pick a token
 - [ ] M10 Pre-trade result
-- [ ] M12 Method (with the judged share by tier, as on 14)
+- [x] M12 Method (with the judged share by tier, as on 14) (10 Dec: the same route at phone width, M12's four steps above the full sections)
 - [ ] M13 No swaps found (built with 16; ticked with it)
 - [ ] M14 Report skeleton
 - [ ] M15 Swaps skeleton
