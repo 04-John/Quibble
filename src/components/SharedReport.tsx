@@ -49,11 +49,13 @@ export function SharedReport({ audit }: { audit: AuditResponse }) {
 
         <SummaryStats summary={audit.summary} />
 
-        {costly.length > 0 && (
-          <section className="card flush" aria-label="Costliest swaps">
-            <div className="head">
-              <h2 className="h2">Costliest swaps</h2>
-            </div>
+        <section className="card flush" aria-label="Costliest swaps">
+          <div className="head">
+            <h2 className="h2">Costliest swaps</h2>
+          </div>
+          {costly.length === 0 ? (
+            <p className="pad sm ink2">No swaps cost more than expected</p>
+          ) : (
             <div className="rows">
               {costly.map(({ swap, pair }) => (
                 <div key={swap.txHash} className="tr grid-cols-[112px_1fr_auto_44px] max-sm:grid-cols-[1fr_auto_36px] max-sm:gap-x-3">
@@ -63,15 +65,15 @@ export function SharedReport({ audit }: { audit: AuditResponse }) {
                     <span className="mono cap ink2 phone-only">{fmtShortTime(swap.timestamp)}</span>
                   </span>
                   <span className="mono sm r whitespace-nowrap">
-                    {swap.unexplainedPct === null ? "" : `${swap.unexplainedPct > 0 ? "+" : ""}${fmtPct(swap.unexplainedPct)} · `}
+                    {swap.unexplainedPct === null ? "" : `${fmtPct(swap.unexplainedPct) === "0.00%" ? "" : "+"}${fmtPct(swap.unexplainedPct)} · `}
                     {fmtUsd(swap.unexplainedUsd)}
                   </span>
                   <LegGrade grade={swap.grade} />
                 </div>
               ))}
             </div>
-          </section>
-        )}
+          )}
+        </section>
 
         <div className="stack g4 items-center text-center">
           <h2 className="h2">What did your swaps cost?</h2>

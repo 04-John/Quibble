@@ -10,7 +10,7 @@ describe("costliest swaps (owner, 10 Dec 2026)", () => {
 
   it("lists judged swaps that cost more than expected, by unexplained USD, largest first", () => {
     const expected = audit.swaps
-      .filter((s) => s.unexplainedUsd !== null && s.unexplainedUsd > 0)
+      .filter((s) => s.unexplainedUsd !== null && s.unexplainedUsd >= 0.01)
       .map((s) => s.unexplainedUsd as number)
       .sort((a, b) => b - a)
       .slice(0, 3);
@@ -31,9 +31,11 @@ describe("costliest swaps (owner, 10 Dec 2026)", () => {
     expect(costliestSwaps(tied).map((c) => c.swap.timestamp)).toEqual([200, 100]);
   });
 
-  it("leaves out swaps that were not judged or did better than expected", () => {
-    const [a, b] = audit.swaps;
-    const none = { swaps: [{ ...a, unexplainedUsd: null }, { ...b, unexplainedUsd: -1 }], legs: audit.legs };
+  it("leaves out swaps that were not judged, did better, or cost under $0.01 more than expected", () => {
+    const [a, b, c] = audit.swaps;
+    const none = { swaps: [{ ...a, unexplainedUsd: null }, { ...b, unexplainedUsd: -1 }, { ...c, unexplainedUsd: 0.0099 }], legs: audit.legs };
     expect(costliestSwaps(none)).toEqual([]);
+    const cent = { swaps: [{ ...c, unexplainedUsd: 0.01 }], legs: audit.legs };
+    expect(costliestSwaps(cent)).toHaveLength(1);
   });
 });

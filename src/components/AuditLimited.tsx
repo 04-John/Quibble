@@ -7,7 +7,8 @@ import { fmtClock } from "./format";
 /**
  * Screen 18 Too many requests (and its phone version): the audit route answered `rate_limited` with
  * `retryAfter` seconds (SPEC 7.4). The timer counts down from when this screen mounted; "Audit wallet"
- * stays disabled until it reaches zero, then starts the audit at `retryHref`. "Open a sample report"
+ * stays disabled until it reaches zero, then starts the audit at `retryHref`. Saved reports are not
+ * limited (lane A, confirmed live 10 Dec 2026), and the screen says so. "Open a sample report"
  * joins once real saved sample audits exist (hard rule 2).
  */
 export function AuditLimited({ retryAfter, retryHref = "/" }: { retryAfter: number; retryHref?: string }) {
@@ -60,12 +61,14 @@ export function AuditLimited({ retryAfter, retryHref = "/" }: { retryAfter: numb
             Browse the index meanwhile
           </Link>
         </div>
+        <p className="sm ink3 desk-only">Reports you have already opened still load at once.</p>
       </section>
       <div className="stack g2 phone-only">
         {audit}
         <Link className="btn m full" href="/index">
           Browse the index meanwhile
         </Link>
+        <p className="cap ink3 c pt-1">Reports you have already opened still load at once.</p>
       </div>
     </main>
   );

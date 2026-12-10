@@ -2,9 +2,14 @@
 // the dollar above; addresses as the first four and last four characters. Formatting only: the
 // figures arrive already computed by the engine.
 
-/** 1.2345 -> "1.23%". Percent units in, as everywhere in the engine. */
+/** Two decimals, with zero always "0.00", never "-0.00" (owner, 10 Dec 2026). */
+export function fixed2(value: string): string {
+  return value === "-0.00" ? "0.00" : value;
+}
+
+/** 1.2345 -> "1.23%"; -0.0027 -> "0.00%". Percent units in, as everywhere in the engine. */
 export function fmtPct(pct: number): string {
-  return `${pct.toFixed(2)}%`;
+  return `${fixed2(pct.toFixed(2))}%`;
 }
 
 /** 0.5304 -> "$0.53"; 1234.5 -> "$1,235". Negative values keep their sign before the dollar sign. */
