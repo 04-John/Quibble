@@ -108,10 +108,10 @@ Order matters: finish each phase before starting the next.
 - [ ] Motion: row stagger, bar growth, dialog, toast, reduced-motion off switch
 - [ ] The swap transition on every route change: old page leaves one way, new page arrives from the other, two bars cross at the top edge, logo bars trade places once
 - [x] Logo bars swap on hover; two-bar loader component
-- [ ] 20 Wallet report skeleton
-- [ ] 21 Swap evidence skeleton
-- [ ] 22 Execution index skeleton
-- [ ] 23 Pre-trade check skeleton
+- [x] 20 Wallet report skeleton (10 Dec: `src/app/wallet/[address]/loading.tsx`, `ReportSkeleton`)
+- [x] 21 Swap evidence skeleton (10 Dec: `src/app/wallet/[address]/swap/[signature]/loading.tsx`, `SwapSkeleton`)
+- [x] 22 Execution index skeleton (10 Dec: `src/app/index/loading.tsx`, `IndexSkeleton`)
+- [x] 23 Pre-trade check skeleton (10 Dec: `src/app/check/[mint]/loading.tsx`, `CheckSkeleton`)
 - [ ] Every other data route has a skeleton in its own layout; no route ever shows a blank screen
 - [ ] Works at phone width: side menu collapses, tables scroll inside their card
 
@@ -131,8 +131,8 @@ Order matters: finish each phase before starting the next.
 - [ ] M10 Pre-trade result
 - [x] M12 Method (with the judged share by tier, as on 14) (10 Dec: the same route at phone width, M12's four steps above the full sections)
 - [ ] M13 No swaps found (built with 16; ticked with it)
-- [ ] M14 Report skeleton
-- [ ] M15 Swaps skeleton
+- [x] M14 Report skeleton (10 Dec: `ReportSkeleton` at phone width, on the 20 route)
+- [ ] M15 Swaps skeleton (10 Dec: `SwapsSkeleton` built and matches the drawing; not wired, because the screen map gives M5 no route yet. Add its `loading.tsx` with M5)
 - [ ] Mobile swap transition between screens and tabs
 - [ ] Mobile versions of the states not yet drawn: validation, data unavailable, rate limit, not found (9 Dec: not found and the invalid address state are responsive; data unavailable and rate limit built with 17 and 18; validation comes with 15)
 - [ ] Tab bar, fixed footer actions, sheets; content scrolls but no scroll bar is ever visible
