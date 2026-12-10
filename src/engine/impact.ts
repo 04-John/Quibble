@@ -9,7 +9,7 @@
 
 import { D, dec, median, type DecimalInput } from "./decimal";
 import { WINDOW_SECONDS, type EngineTrade } from "./reference";
-import { storedTradeCosts } from "./tradecost";
+import { storedTradeCosts, type TradeCostCache } from "./tradecost";
 
 /** Fewest usable trades for a fit (SPEC 4.4). */
 export const MIN_FIT_TRADES = 20;
@@ -77,9 +77,18 @@ export interface ImpactFit {
  * per-trade slopes (c_j − f) / size_j, floored at zero (decided 7 Dec 2026).
  * Null with fewer than 20 usable trades.
  */
-export function fitImpact(a: { points: FitPoint[]; feePct: DecimalInput }): ImpactFit | null {
+export function fitImpact(a: { points: FitPoint[]; feePct: DecimalInput; cache?: TradeCostCache }): ImpactFit | null {
   const f = dec(a.feePct);
-  const slopes = a.points.filter((p) => p.sizeUsd.gt(0)).map((p) => p.costPct.minus(f).div(p.sizeUsd));
+  const fee = a.cache ? f.toString() : "";
+  const slopeOf = (p: FitPoint) => {
+    // A cost from the shared cache keeps its slope: same trade, same fee, same size.
+    const hit = a.cache?.slopes.get(p.costPct);
+    if (hit && hit.fee === fee) return hit.slope;
+    const slope = p.costPct.minus(f).div(p.sizeUsd);
+    a.cache?.slopes.set(p.costPct, { fee, slope });
+    return slope;
+  };
+  const slopes = a.points.filter((p) => p.sizeUsd.gt(0)).map(slopeOf);
   if (slopes.length < MIN_FIT_TRADES) return null;
   const m = median(slopes)!;
   return { k: D.max(m, 0), medianSlope: m, trades: slopes.length };

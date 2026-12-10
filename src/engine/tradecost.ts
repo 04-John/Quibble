@@ -25,13 +25,15 @@ export interface TradeCostCache {
   costs: Map<string, D | null>;
   fills: WeakMap<EngineTrade, D>;
   sizes: WeakMap<EngineTrade, D>;
+  /** A cached cost's fit slope (SPEC 4.4), with the fee it was taken against. */
+  slopes: WeakMap<D, { fee: string; slope: D }>;
   hits: number;
   misses: number;
 }
 
 /** An empty `TradeCostCache`. */
 export function tradeCostCache(): TradeCostCache {
-  return { costs: new Map(), fills: new WeakMap(), sizes: new WeakMap(), hits: 0, misses: 0 };
+  return { costs: new Map(), fills: new WeakMap(), sizes: new WeakMap(), slopes: new WeakMap(), hits: 0, misses: 0 };
 }
 
 export function storedTradeCosts(a: {
