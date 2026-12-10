@@ -33,6 +33,13 @@ describe("medium", () => {
     expect(reasons({ reference: priorTrade(16) })).toEqual([{ level: "medium", reason: "reference_over_15s" }]);
   });
 
+  it("a prior trade or block median 61 s to 5 min old (rule 2b, owner 10 Dec 2026): medium at most, its own reason", () => {
+    expect(reasons({ reference: priorTrade(61) })).toEqual([{ level: "medium", reason: "reference_over_60s" }]);
+    expect(reasons({ reference: priorTrade(300) })).toEqual([{ level: "medium", reason: "reference_over_60s" }]);
+    expect(reasons({ reference: { kind: "prior_block_median", ageSeconds: 200, blockOrderFailed: false } })).toEqual([{ level: "medium", reason: "reference_over_60s" }]);
+    expect(reasons({ reference: priorTrade(60) })).toEqual([{ level: "medium", reason: "reference_over_15s" }]);
+  });
+
   it("a second-level candle, with a pool fee of 0.30% or less", () => {
     expect(level({ reference: { kind: "second_candle", ageSeconds: 2 }, fee: { feePct: new D("0.3"), confidenceCap: null } })).toBe("medium");
   });

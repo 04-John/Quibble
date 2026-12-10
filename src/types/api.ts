@@ -28,6 +28,8 @@ export const ReferenceSource = z.enum(["prior_trade", "prior_block_median", "sec
 /** Why a leg is not high confidence (SPEC 4.6); the page turns each into a sentence. */
 export const ConfidenceReason = z.enum([
   "reference_over_15s",
+  /** Medium: the reference is a prior trade 61 s to 5 minutes old (rule 2b, owner, 10 Dec 2026); its age is in `reference.ageSeconds`. */
+  "reference_over_60s",
   "block_order_failed",
   "second_candle",
   "minute_candle",

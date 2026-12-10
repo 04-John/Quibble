@@ -163,3 +163,45 @@ describe("reference price (SPEC 4.2)", () => {
     });
   });
 });
+
+// Owner, 10 Dec 2026: with no prior trade and no 1-second candle within 60 s, a prior trade up to
+// 5 minutes old is the reference, medium confidence at most (SPEC 4.2 rule 2b, 4.6).
+describe("reference up to 5 minutes old (rule 2b, owner 10 Dec 2026)", () => {
+  const base = { swap, feePct: "0.25", medianSizeUsd: new Decimal(100) };
+  const older = (age: number, extra: Partial<EngineTrade> = {}) => trade({ id: `t${age}`, block: B - age, timestamp: T - age, side: "sell", quoteAmount: "99.75", ...extra });
+
+  it("asks for 1-second candles first: a fresh candle beats an older trade", () => {
+    expect(referencePrice({ ...base, priorTrades: [older(200)] }).kind).toBe("need_second_candles");
+    const r = referencePrice({ ...base, priorTrades: [older(200)], secondCandles: [{ start: T - 30, close: "7" }] });
+    expect(r.kind).toBe("second_candle");
+  });
+
+  it("with only stale 1-second candles, takes the prior trade up to 300 s old, fee removed, with its age", () => {
+    const r = referencePrice({ ...base, priorTrades: [older(200)], secondCandles: [{ start: T - 90, close: "7" }] });
+    expect(r.kind).toBe("prior_trade");
+    if (r.kind === "prior_trade") {
+      expect(r.ageSeconds).toBe(200);
+      expect(r.price.toFixed()).toBe("100");
+    }
+  });
+
+  it("with no 1-second candles at all, takes the older prior trade before the minute candle", () => {
+    const r = referencePrice({ ...base, priorTrades: [older(300)], secondCandles: [] });
+    expect(r.kind === "prior_trade" && r.ageSeconds).toBe(300);
+  });
+
+  it("a trade exactly 300 s old qualifies; 301 s does not", () => {
+    expect(referencePrice({ ...base, priorTrades: [older(301)], secondCandles: [{ start: T - 90, close: "7" }] })).toEqual({ kind: "no_recent_price" });
+    expect(referencePrice({ ...base, priorTrades: [older(301)], secondCandles: [] }).kind).toBe("need_minute_candles");
+  });
+
+  it("steps back past oversized trades within the 5 minutes, as rule 1 does within 60 s", () => {
+    const r = referencePrice({ ...base, priorTrades: [older(100, { sizeUsd: "5000" }), older(250)], secondCandles: [] });
+    expect(r.kind === "prior_trade" && r.tradeId).toBe("t250");
+  });
+
+  it("a block of several trades over 0.05% apart still needs the block order", () => {
+    const r = referencePrice({ ...base, priorTrades: [older(120), older(120, { id: "u", txHash: "tx-u", quoteAmount: "120" })], secondCandles: [] });
+    expect(r).toEqual({ kind: "need_block_order", block: B - 120 });
+  });
+});

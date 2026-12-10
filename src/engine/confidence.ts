@@ -5,6 +5,7 @@
 
 import { D, dec, type DecimalInput } from "./decimal";
 import type { ConfidenceCap } from "./fee";
+import { MAX_AGE_SECONDS } from "./reference";
 
 export type Confidence = "high" | "medium" | "low";
 
@@ -18,6 +19,7 @@ export const RECENT_WINDOW_SECONDS = 3600;
 
 export type ConfidenceReason =
   | "reference_over_15s"
+  | "reference_over_60s"
   | "block_order_failed"
   | "second_candle"
   | "minute_candle"
@@ -65,12 +67,15 @@ export function confidence(a: ConfidenceInput): ConfidenceResult {
 
   const r = a.reference;
   switch (r.kind) {
+    // Over 60 s only by rule 2b (owner, 10 Dec 2026): a prior trade up to 5 minutes old, medium at most.
     case "prior_trade":
-      if (r.ageSeconds > HIGH_MAX_AGE_SECONDS) add("medium", "reference_over_15s");
+      if (r.ageSeconds > MAX_AGE_SECONDS) add("medium", "reference_over_60s");
+      else if (r.ageSeconds > HIGH_MAX_AGE_SECONDS) add("medium", "reference_over_15s");
       break;
     case "prior_block_median":
       if (r.blockOrderFailed) add("medium", "block_order_failed");
-      else if (r.ageSeconds > HIGH_MAX_AGE_SECONDS) add("medium", "reference_over_15s");
+      if (r.ageSeconds > MAX_AGE_SECONDS) add("medium", "reference_over_60s");
+      else if (!r.blockOrderFailed && r.ageSeconds > HIGH_MAX_AGE_SECONDS) add("medium", "reference_over_15s");
       break;
     case "second_candle":
       if (a.fee.feePct !== null && dec(a.fee.feePct).gt(CANDLE_MAX_FEE_PCT)) add("low", "candle_fee_over_030");
