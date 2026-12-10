@@ -93,7 +93,7 @@ Order matters: finish each phase before starting the next.
 - [ ] 04 Audit in progress, with a live count of swaps processed
 - [ ] 05 Wallet report: hero, findings, by DEX, per-swap chart, swap list, filters, export toast (owner, 9 Dec 2026: the hero's key figure is unexplained cost, percent and dollars, with total cost underneath, as in `Main.dc.html`; a "Not judged" row has no blank cells: the grade column shows a "Not judged" chip and the cost split shows the reason, via `LegGrade` and `CostSplit`)
 - [ ] 06 Swap evidence: cost split, reference and fill, peer table, verdict, next step (owner, 9 Dec 2026: the hero's key figure is unexplained cost, percent and dollars, with total cost underneath; same "Not judged" rule as 05)
-- [ ] 08 Share report dialog
+- [ ] 08 Share report dialog (10 Dec: `ShareDialog` and `ShareCard` built and checked against the hand-check audit at `/dev/share`; copy link, open the shared view. Left unticked: Download as an image waits for the 1200 by 630 image route, which joins 09; it goes on the report with 05)
 - [ ] 09 Shared report card
 - [ ] 10 Execution index
 - [ ] 11 Pre-trade check, pick a token
@@ -125,7 +125,7 @@ Order matters: finish each phase before starting the next.
 - [ ] M4 Report
 - [ ] M5 Swaps
 - [ ] M6 Swap evidence
-- [ ] M7 Share sheet
+- [ ] M7 Share sheet (10 Dec: the same dialog as a sheet at phone width; Save as an image waits with 08's download)
 - [ ] M8 Index
 - [ ] M9 Pick a token
 - [ ] M10 Pre-trade result
