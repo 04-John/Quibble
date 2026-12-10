@@ -1,0 +1,65 @@
+name: benchmark
+
+# Audits wallets on the deployed site, one at a time, and reports Found / Judged / Failed and the
+# time each took (owner, 10 Dec 2026: benchmarks after the fetching fix and the peer verdict).
+# Started by hand from the Actions tab. It only calls the site's public API, so it needs no
+# secrets; it runs from GitHub's machines, not the owner's connection. The result is printed and
+# kept as an artifact.
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "The deployed site"
+        required: true
+        default: "https://quibble-rho.vercel.app"
+      wallets:
+        description: "Space-separated wallet addresses"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      # Inputs reach the script through the environment, never pasted into the shell line.
+      BASE_URL: ${{ inputs.base_url }}
+      WALLETS: ${{ inputs.wallets }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund --loglevel=error
+        env:
+          HUSKY: "0"
+
+      - name: Check inputs
+        run: |
+          case "$BASE_URL" in https://*) ;; *) echo "base_url must start with https://"; exit 1;; esac
+          for w in $WALLETS; do
+            if ! printf '%s' "$w" | grep -Eq '^[1-9A-HJ-NP-Za-km-z]{32,44}$'; then echo "Not a Solana address: $w"; exit 1; fi
+          done
+
+      - name: Benchmark
+        run: |
+          # shellcheck disable=SC2086
+          node node_modules/tsx/dist/cli.mjs scripts/benchmark-live.ts "$BASE_URL" benchmark.json $WALLETS
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark
+          path: benchmark.json
+          if-no-files-found: ignore
