@@ -11,7 +11,16 @@ import { fmtClock } from "./format";
  * limited (lane A, confirmed live 10 Dec 2026), and the screen says so. "Open a sample report"
  * joins once real saved sample audits exist (hard rule 2).
  */
-export function AuditLimited({ retryAfter, retryHref = "/" }: { retryAfter: number; retryHref?: string }) {
+export function AuditLimited({
+  retryAfter,
+  retryHref = "/",
+  onRetry,
+}: {
+  retryAfter: number;
+  retryHref?: string;
+  /** On the wallet page itself: start the audit again in place once the timer reaches zero. */
+  onRetry?: () => void;
+}) {
   const [left, setLeft] = useState(retryAfter);
 
   useEffect(() => {
@@ -26,7 +35,11 @@ export function AuditLimited({ retryAfter, retryHref = "/" }: { retryAfter: numb
   }, [retryAfter]);
 
   const ready = left === 0;
-  const audit = ready ? (
+  const audit = ready && onRetry ? (
+    <button type="button" className="btn pri max-sm:h-12 max-sm:text-[15px]" onClick={onRetry}>
+      Audit wallet
+    </button>
+  ) : ready ? (
     <Link className="btn pri max-sm:h-12 max-sm:text-[15px]" href={retryHref}>
       Audit wallet
     </Link>
