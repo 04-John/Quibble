@@ -748,9 +748,9 @@ Only `NEXT_PUBLIC_SITE_URL` may reach the browser. Add a pre-commit secret scann
 
 ### Protecting the live site
 
-- Limit `/api/audit` to a few requests a minute per IP address, since each uncached audit spends API calls.
+- Limit `/api/audit` to a few requests a minute per IP address, since each uncached audit spends API calls. **Built 10 Dec 2026 (owner's plan):** a connection may start 3 new audits a minute (`AUDIT_STARTS_PER_MINUTE` in `src/data/jobs.ts`); a saved audit and joining a wallet's running audit do not count, so reports already opened still load. Over the limit: 429 `rate_limited` with `retryAfter` and a `Retry-After` header (screen 18). The connection is keyed by an HMAC of its IP address under a server secret (`src/lib/client-key.ts`, `audit_jobs.client`); the address itself is never stored.
 - Cap an audit at the 100 most recent legs (owner, 9 Dec 2026). The page says "100 most recent swaps" and flags when the wallet has more in the window (`notices.moreSwaps`).
-- If the day's call counter passes a set threshold, serve saved audits only and show a notice.
+- If the day's call counter passes a set threshold, serve saved audits only and show a notice. **Built 10 Dec 2026:** the threshold is 25,000 recorded calls in the UTC day, all sources (`DAILY_CALL_THRESHOLD`; about 458,000 calls were left for 21 days, some 21,800 a day, and the collector uses about 5,000). Past it no audit starts: the wallet's last saved audit, whatever its age, is served with `notices.savedOnly: true` (the page names its date), or 503 `upstream_unavailable` when none is saved (screen 17). `/api/health` reports `calls.savedOnly` and warns.
 - A `/api/health` route reports the collector's last successful run, so a stalled collector is noticed the same day.
 
 ### After the hackathon

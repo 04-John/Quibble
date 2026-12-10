@@ -163,7 +163,7 @@ describe("the contract shape (SPEC 7.5), from real hand-checked legs", () => {
     const r = toAuditResponse({ wallet: "W", window: { from: T - 1, to: T }, createdAt: T, audit: auditWallet({ legs }), legs: audited, legsFailed: 1, moreSwaps: true });
     expect(AuditResponse.safeParse(r).success).toBe(true);
     expect(r.swaps.every((s) => s.timestamp === audited.find((l) => l.txHash === s.txHash)!.timestamp)).toBe(true);
-    expect(r.notices).toEqual({ legsFailed: 1, legCap: 100, moreSwaps: true });
+    expect(r.notices).toEqual({ legsFailed: 1, legCap: 100, moreSwaps: true, savedOnly: false });
   }, 60_000);
 });
 

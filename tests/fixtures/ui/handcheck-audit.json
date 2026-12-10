@@ -355,6 +355,7 @@
  "notices": {
   "legsFailed": 0,
   "legCap": 100,
-  "moreSwaps": false
+  "moreSwaps": false,
+  "savedOnly": false
  }
 }

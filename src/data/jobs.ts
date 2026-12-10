@@ -3,11 +3,11 @@
 // and the page polls it. A job that stops updating (its function was stopped) reads as failed.
 
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, gte } from "drizzle-orm";
+import { and, desc, eq, gt, gte } from "drizzle-orm";
 import { AuditJob, AuditResponse, type ApiError } from "../types/api";
 import { runAudit, type AuditProgress } from "./audit";
 import { CoinGeckoError, takeCallCounts } from "./coingecko";
-import { db, recordCalls, schema, withDbTimeout } from "./db";
+import { callsOnDay, db, recordCalls, schema, withDbTimeout } from "./db";
 import { serial } from "../lib/concurrency";
 
 /** A running job not updated for this long has stopped (progress is written at least every few seconds while it runs). */
@@ -17,16 +17,50 @@ const PROGRESS_EVERY_MS = 1000;
 
 const unixNow = () => Math.floor(Date.now() / 1000);
 
-/** The running job for this wallet, or a new one. `created` tells the caller to start it. */
-export async function startOrJoin(wallet: string, now: number): Promise<{ jobId: string; created: boolean }> {
+/**
+ * SPEC 11 "Protecting the live site": new audits one connection may start in a minute. Saved
+ * audits and joining a wallet's running audit do not count, so reports already opened still load.
+ */
+export const AUDIT_STARTS_PER_MINUTE = 3;
+
+/**
+ * SPEC 11: once the day's recorded CoinGecko calls (UTC day, every source) reach this, no new audit
+ * starts and saved audits are served with a notice. About 458,000 calls were left on 10 Dec for 21
+ * days (about 21,800 a day); the collector uses about 5,000 a day.
+ */
+export const DAILY_CALL_THRESHOLD = 25_000;
+
+/** Whether one more audit may start, given this connection's start times; else seconds until one may. */
+export function startLimit(a: { recentStarts: number[]; now: number; perMinute?: number }): { ok: true } | { ok: false; retryAfter: number } {
+  const per = a.perMinute ?? AUDIT_STARTS_PER_MINUTE;
+  const inMinute = a.recentStarts.filter((s) => s > a.now - 60).sort((x, y) => x - y);
+  if (inMinute.length < per) return { ok: true };
+  return { ok: false, retryAfter: Math.max(1, inMinute[inMinute.length - per] + 60 - a.now) };
+}
+
+/** True when today's calls have reached `DAILY_CALL_THRESHOLD` (saved-audits-only mode). */
+export async function savedOnlyMode(now: number): Promise<boolean> {
+  return (await callsOnDay(new Date(now * 1000).toISOString().slice(0, 10))) >= DAILY_CALL_THRESHOLD;
+}
+
+/**
+ * The running job for this wallet, or a new one. `created` tells the caller to start it. A new
+ * one is refused with `retryAfter` when `client` has started `AUDIT_STARTS_PER_MINUTE` in the last minute.
+ */
+export async function startOrJoin(wallet: string, now: number, client?: string): Promise<{ jobId: string; created: boolean } | { retryAfter: number }> {
   const j = schema.auditJobs;
   const [running] = await withDbTimeout("running job", () =>
     db().select({ id: j.id }).from(j).where(and(eq(j.wallet, wallet), eq(j.status, "running"), gte(j.updatedAt, now - JOB_STALE_SECONDS))).orderBy(desc(j.startedAt)).limit(1),
   );
   if (running) return { jobId: running.id, created: false };
+  if (client) {
+    const starts = await withDbTimeout("client starts", () => db().select({ at: j.startedAt }).from(j).where(and(eq(j.client, client), gt(j.startedAt, now - 60))));
+    const limit = startLimit({ recentStarts: starts.map((x) => x.at), now });
+    if (!limit.ok) return { retryAfter: limit.retryAfter };
+  }
   const jobId = randomUUID();
   const progress: AuditProgress = { step: "find_swaps", legsFound: null, moreSwaps: false, pools: null, legsDone: 0, legs: [] };
-  await withDbTimeout("new job", () => db().insert(j).values({ id: jobId, wallet, status: "running", progress, startedAt: now, updatedAt: now }));
+  await withDbTimeout("new job", () => db().insert(j).values({ id: jobId, wallet, status: "running", progress, startedAt: now, updatedAt: now, client: client ?? null }));
   return { jobId, created: true };
 }
 

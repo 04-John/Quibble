@@ -168,11 +168,10 @@ export function storedFee(row: Pick<PoolRow, "dex" | "name" | "feePct" | "feeSou
 }
 
 /** A saved audit newer than 10 minutes (SPEC 7.7), or null. */
-export async function savedAudit(wallet: string, now: number): Promise<AuditResponse | null> {
+export async function savedAudit(wallet: string, now: number, maxAgeSeconds: number | null = SAVED_AUDIT_SECONDS): Promise<AuditResponse | null> {
   const a = schema.audits;
-  const [row] = await withDbTimeout("saved audit", () =>
-    db().select().from(a).where(and(eq(a.wallet, wallet), gte(a.createdAt, now - SAVED_AUDIT_SECONDS))).orderBy(desc(a.createdAt)).limit(1),
-  );
+  const fresh = maxAgeSeconds === null ? eq(a.wallet, wallet) : and(eq(a.wallet, wallet), gte(a.createdAt, now - maxAgeSeconds));
+  const [row] = await withDbTimeout("saved audit", () => db().select().from(a).where(fresh).orderBy(desc(a.createdAt)).limit(1));
   if (!row) return null;
   const parsed = AuditResponse.safeParse({ ...(row.summary as object), legs: row.legs, fromSaved: true });
   return parsed.success ? parsed.data : null;

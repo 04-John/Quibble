@@ -148,6 +148,11 @@ export const AuditResponse = z.object({
      * page says "100 most recent swaps". Paging stops once the cap is filled, so no total is known.
      */
     moreSwaps: z.boolean(),
+    /**
+     * True when new audits are paused for the day to stay within the call allowance (SPEC 11) and this
+     * is the wallet's last saved audit, whatever its age: the page says so and shows `createdAt`.
+     */
+    savedOnly: z.boolean().default(false),
   }),
 });
 
