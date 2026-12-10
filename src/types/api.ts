@@ -125,8 +125,20 @@ export const AuditSummary = z.object({
   totalUnexplainedUsd: usd.nullable(),
   /** Median unexplained % over judged legs. */
   medianUnexplainedPct: pct.nullable(),
+  /**
+   * Owner, 10 Dec 2026 (screen 09's cost bar): Σ fee USD and Σ expected-impact USD over judged legs
+   * (medium or high), each leg's percent of its size. With `totalUnexplainedUsd` they make up the
+   * judged legs' total cost. A fee shown as "at least" makes its part a lower bound. Null when no leg is
+   * judged, and in audits saved before 11 Dec (not recorded then).
+   */
+  totalFeeUsd: usd.nullable().default(null),
+  totalImpactUsd: usd.nullable().default(null),
   /** Wallet peer rank (SPEC 4.5): share of comparable trades that executed better. */
   peerRank: pct.nullable(),
+  /** The judged legs with a peer group that `peerRank` covers (SPEC 4.5). Null in audits saved before 11 Dec. */
+  peerRankLegs: z.number().int().nullable().default(null),
+  /** Comparable trades behind `peerRank`: each covered leg's peers, added up (a trade compared with two legs counts twice). Null in audits saved before 11 Dec. */
+  peerRankTrades: z.number().int().nullable().default(null),
   judgedLegs: z.number().int(),
   totalLegs: z.number().int(),
   /** Transactions whose every leg is high, out of all transactions found. */
