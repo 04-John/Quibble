@@ -93,13 +93,13 @@ Order matters: finish each phase before starting the next.
 - [ ] 04 Audit in progress, with a live count of swaps processed
 - [ ] 05 Wallet report: hero, findings, by DEX, per-swap chart, swap list, filters, export toast (owner, 9 Dec 2026: the hero's key figure is unexplained cost, percent and dollars, with total cost underneath, as in `Main.dc.html`; a "Not judged" row has no blank cells: the grade column shows a "Not judged" chip and the cost split shows the reason, via `LegGrade` and `CostSplit`)
 - [ ] 06 Swap evidence: cost split, reference and fill, peer table, verdict, next step (owner, 9 Dec 2026: the hero's key figure is unexplained cost, percent and dollars, with total cost underneath; same "Not judged" rule as 05)
-- [ ] 08 Share report dialog
-- [ ] 09 Shared report card
+- [ ] 08 Share report dialog (10 Dec: `ShareDialog` and `ShareCard` built and checked against the hand-check audit at `/dev/share`; copy link, open the shared view. Left unticked: Download as an image waits for the 1200 by 630 image route, which joins 09; it goes on the report with 05)
+- [ ] 09 Shared report card (10 Dec: `SharedReport` built and checked against the hand-check audit at `/dev/shared`; costliest swaps are the top 3 judged swaps by unexplained USD, ties to the most recent, and the copied link is `/r/[address]` (owner, 10 Dec). Left unticked: the wallet-wide cost bar needs fee, impact and unexplained USD summed over judged legs in the audit summary (owner, 10 Dec; a contract change for lane A), and `/r/[address]` needs a way to read a saved audit)
 - [ ] 10 Execution index
 - [ ] 11 Pre-trade check, pick a token
 - [ ] 12 Pre-trade check, result
-- [ ] 14 Method, including the four known limits from SPEC 4.10 stated openly; also how many pools are tracked, how they were chosen, and which were excluded and why (owner, 5 Dec); and the judged share by liquidity tier, with its date, read from `src/data/published/fit-coverage.json` (owner, 9 Dec; never typed by hand)
-- [ ] 15 Validation results, filled from the real Phase 5 output
+- [x] 14 Method, including the four known limits from SPEC 4.10 stated openly; also how many pools are tracked, how they were chosen, and which were excluded and why (owner, 5 Dec); and the judged share by liquidity tier, with its date, read from `src/data/published/fit-coverage.json` (owner, 9 Dec; never typed by hand) (10 Dec: `/method`; rule figures from the engine's constants, pools and exclusions from `src/data/tracked-pools.json` and the selection snapshot's volume bands, the worked example from hand-checked swap M2, whose two-decimal parts are checked to add up; "See the validation" joins with screen 15)
+- [ ] 15 Validation results, filled from the real Phase 5 output (when it lands, add "See the validation" to the Method page's contents column)
 - [ ] 16 No swaps found (9 Dec: `AuditEmpty` built with M13, previewed at `/dev/states/empty` from the engine's hand-check audit; ticked once screen 04 shows it for a finished audit with no legs. "Open a sample report" waits for real sample audits)
 - [ ] 17 Data unavailable, with the last saved audit (9 Dec: `AuditUnavailable` built with its phone version, with and without a saved audit, at `/dev/states/unavailable` and `/dev/states/unavailable-none`; ticked once screen 04 shows it for an `upstream_unavailable` job error and the saved audit reaches the page)
 - [ ] 18 Too many requests (9 Dec: `AuditLimited` built with its phone version, countdown from `retryAfter` checked with a fake clock (disabled until 00:00, then a link, announced politely), at `/dev/states/limit`; ticked once the audit route answers `rate_limited` and the wallet page shows it. "Reports you have already opened still load at once" is left out until the route confirms saved audits skip the limit; "Open a sample report" waits for real sample audits)
@@ -108,10 +108,10 @@ Order matters: finish each phase before starting the next.
 - [ ] Motion: row stagger, bar growth, dialog, toast, reduced-motion off switch
 - [ ] The swap transition on every route change: old page leaves one way, new page arrives from the other, two bars cross at the top edge, logo bars trade places once
 - [x] Logo bars swap on hover; two-bar loader component
-- [ ] 20 Wallet report skeleton
-- [ ] 21 Swap evidence skeleton
-- [ ] 22 Execution index skeleton
-- [ ] 23 Pre-trade check skeleton
+- [x] 20 Wallet report skeleton (10 Dec: `src/app/wallet/[address]/loading.tsx`, `ReportSkeleton`)
+- [x] 21 Swap evidence skeleton (10 Dec: `src/app/wallet/[address]/swap/[signature]/loading.tsx`, `SwapSkeleton`)
+- [x] 22 Execution index skeleton (10 Dec: `src/app/index/loading.tsx`, `IndexSkeleton`)
+- [x] 23 Pre-trade check skeleton (10 Dec: `src/app/check/[mint]/loading.tsx`, `CheckSkeleton`)
 - [ ] Every other data route has a skeleton in its own layout; no route ever shows a blank screen
 - [ ] Works at phone width: side menu collapses, tables scroll inside their card
 
@@ -125,14 +125,14 @@ Order matters: finish each phase before starting the next.
 - [ ] M4 Report
 - [ ] M5 Swaps
 - [ ] M6 Swap evidence
-- [ ] M7 Share sheet
+- [ ] M7 Share sheet (10 Dec: the same dialog as a sheet at phone width; Save as an image waits with 08's download)
 - [ ] M8 Index
 - [ ] M9 Pick a token
 - [ ] M10 Pre-trade result
-- [ ] M12 Method (with the judged share by tier, as on 14)
+- [x] M12 Method (with the judged share by tier, as on 14) (10 Dec: the same route at phone width, M12's four steps above the full sections)
 - [ ] M13 No swaps found (built with 16; ticked with it)
-- [ ] M14 Report skeleton
-- [ ] M15 Swaps skeleton
+- [x] M14 Report skeleton (10 Dec: `ReportSkeleton` at phone width, on the 20 route)
+- [ ] M15 Swaps skeleton (10 Dec: `SwapsSkeleton` built and matches the drawing; not wired, because the screen map gives M5 no route yet. Add its `loading.tsx` with M5)
 - [ ] Mobile swap transition between screens and tabs
 - [ ] Mobile versions of the states not yet drawn: validation, data unavailable, rate limit, not found (9 Dec: not found and the invalid address state are responsive; data unavailable and rate limit built with 17 and 18; validation comes with 15)
 - [ ] Tab bar, fixed footer actions, sheets; content scrolls but no scroll bar is ever visible
