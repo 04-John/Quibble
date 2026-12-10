@@ -12,7 +12,7 @@ import { SwapsSkeleton } from "@/components/SwapsSkeleton";
 const SKELETONS: Record<string, () => React.ReactNode> = {
   report: ReportSkeleton,
   swaps: SwapsSkeleton,
-  swap: SwapSkeleton,
+  swap: () => <SwapSkeleton />,
   index: IndexSkeleton,
   check: CheckSkeleton,
 };
