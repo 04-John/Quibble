@@ -70,6 +70,7 @@ for name in SPEC["onchain_fee_files"]:
 
 WINDOW_6H = 21600      # seconds, SPEC 4.2 / 4.4
 MAX_AGE = 60           # seconds, SPEC 4.2 rule 1
+MAX_AGE_2B = 300       # seconds, SPEC 4.2 rule 2b (owner, 10 Dec 2026)
 OVERSIZE = D(10)       # "more than 10 times the pool's median trade size"
 
 
@@ -273,65 +274,69 @@ def audit_leg(leg_ref, candles=None):
     print(f"        median size: {how}")
     print(f"        oversize threshold = 10 x median = ${s(OVERSIZE * med, 10)}")
 
-    by_block = defaultdict(list)
-    for t in trades:
-        if t["block_number"] < B and T - t["unix"] <= MAX_AGE:
-            by_block[t["block_number"]].append(t)
-    print(f"Step 5  earlier-block trades no more than 60 s old: {sum(map(len, by_block.values()))} in {len(by_block)} blocks; walk from the newest block:")
     def pool_price(t):
         p, _ = fill_price(t, base, quote)
         return (p * (1 - f), p, "x (1 - f)") if t["kind"] == "buy" else (p / (1 - f), p, "/ (1 - f)")
 
-    chosen, ref = None, None
-    for blk in sorted(by_block, reverse=True):
-        rows = by_block[blk]
-        small = []
-        for t in rows:
-            p, _ = fill_price(t, base, quote)
-            big = D(t["volume_in_usd"]) > OVERSIZE * med
-            print(f"          block {blk}  age {T - t['unix']:>2} s  {t['kind']:<4}  size ${s(D(t['volume_in_usd']), 8):>12}  fill {s(p, 12)}  {'over 10 x median: skip' if big else 'ok'}")
-            if not big:
-                small.append(t)
-        if len(small) == 1:
-            chosen = small[0]
-            note = " (the block's other trades are oversized, so the choice does not depend on order in the block)" if len(rows) > 1 else ""
-            print(f"        -> prior trade: {chosen['id']}{note}")
-            pp, praw, op = pool_price(chosen)
-            ref = pp
-            print(f"Step 6  prior trade was a {chosen['kind']}: reference = p {op} = {s(praw)} {op.replace('f', s(f))} = {s(ref)}")
-            out["reference"] = {"price": ref, "source": "prior_trade", "age_seconds": T - chosen["unix"], "trade_id": chosen["id"],
-                                "tx_hash": chosen["tx_hash"], "prior_fill": praw, "prior_side": chosen["kind"]}
-            break
-        if len(small) > 1:
-            print(f"        -> block {blk} holds {len(small)} normal-sized trades; the API gives no order inside a block (SPEC 4.2, 'Several trades in the nearest block')")
-            print("Step 6  remove the fee from each, then compare:")
-            prices = []
-            for t in small:
-                pp, praw, op = pool_price(t)
-                prices.append(pp)
-                print(f"          {t['kind']:<4} fill {s(praw)} {op.replace('f', s(f))} = {s(pp)}   ({t['tx_hash'][:12]}..)")
-            lo, hi = min(prices), max(prices)
-            spread = (hi - lo) / lo
-            print(f"        spread = (max - min) / min = ({s(hi)} - {s(lo)}) / {s(lo)} = {pct(spread, 6)}   limit 0.05%")
-            if BLOCK_ORDER.get(blk):
-                order = BLOCK_ORDER[blk]
-                pos = sorted((order.index(t["tx_hash"]), t["tx_hash"][:12]) for t in small)
-                print(f"        (cross-check only: RPC getBlock order of these trades in block {blk}: " + ", ".join(f"position {i} of {len(order)} {h}.." for i, h in pos) + ")")
-            if spread > D("0.0005"):
-                print("        -> spread over 0.05%: the block order from the RPC decides (last normal-sized trade in the block)")
-                order = BLOCK_ORDER[blk]
-                chosen = max(small, key=lambda t: order.index(t["tx_hash"]))
-                ref, praw, _ = pool_price(chosen)
-                out["reference"] = {"price": ref, "source": "prior_trade", "age_seconds": T - chosen["unix"], "trade_id": chosen["id"],
-                                    "tx_hash": chosen["tx_hash"], "block_order_used": True, "spread_pct": spread * 100}
-            else:
-                ref, how = median(prices)
-                print(f"        -> within 0.05%: reference = median of the {len(prices)} pool prices; {how}")
-                print(f"           reference = {s(ref)}")
+    def walk(max_age, step):
+        by_block = defaultdict(list)
+        for t in trades:
+            if t["block_number"] < B and T - t["unix"] <= max_age:
+                by_block[t["block_number"]].append(t)
+        print(f"Step {step}  earlier-block trades no more than {max_age} s old: {sum(map(len, by_block.values()))} in {len(by_block)} blocks; walk from the newest block:")
+        chosen, ref = None, None
+        for blk in sorted(by_block, reverse=True):
+            rows = by_block[blk]
+            small = []
+            for t in rows:
+                p, _ = fill_price(t, base, quote)
+                big = D(t["volume_in_usd"]) > OVERSIZE * med
+                print(f"          block {blk}  age {T - t['unix']:>2} s  {t['kind']:<4}  size ${s(D(t['volume_in_usd']), 8):>12}  fill {s(p, 12)}  {'over 10 x median: skip' if big else 'ok'}")
+                if not big:
+                    small.append(t)
+            if len(small) == 1:
                 chosen = small[0]
-                out["reference"] = {"price": ref, "source": "prior_block_median", "age_seconds": T - chosen["unix"], "block": blk,
-                                    "trade_ids": [t["id"] for t in small], "spread_pct": spread * 100}
-            break
+                note = " (the block's other trades are oversized, so the choice does not depend on order in the block)" if len(rows) > 1 else ""
+                print(f"        -> prior trade: {chosen['id']}{note}")
+                pp, praw, op = pool_price(chosen)
+                ref = pp
+                print(f"Step {step}b prior trade was a {chosen['kind']}: reference = p {op} = {s(praw)} {op.replace('f', s(f))} = {s(ref)}")
+                out["reference"] = {"price": ref, "source": "prior_trade", "age_seconds": T - chosen["unix"], "trade_id": chosen["id"],
+                                    "tx_hash": chosen["tx_hash"], "prior_fill": praw, "prior_side": chosen["kind"]}
+                break
+            if len(small) > 1:
+                print(f"        -> block {blk} holds {len(small)} normal-sized trades; the API gives no order inside a block (SPEC 4.2, 'Several trades in the nearest block')")
+                print(f"Step {step}b remove the fee from each, then compare:")
+                prices = []
+                for t in small:
+                    pp, praw, op = pool_price(t)
+                    prices.append(pp)
+                    print(f"          {t['kind']:<4} fill {s(praw)} {op.replace('f', s(f))} = {s(pp)}   ({t['tx_hash'][:12]}..)")
+                lo, hi = min(prices), max(prices)
+                spread = (hi - lo) / lo
+                print(f"        spread = (max - min) / min = ({s(hi)} - {s(lo)}) / {s(lo)} = {pct(spread, 6)}   limit 0.05%")
+                if BLOCK_ORDER.get(blk):
+                    order = BLOCK_ORDER[blk]
+                    pos = sorted((order.index(t["tx_hash"]), t["tx_hash"][:12]) for t in small)
+                    print(f"        (cross-check only: RPC getBlock order of these trades in block {blk}: " + ", ".join(f"position {i} of {len(order)} {h}.." for i, h in pos) + ")")
+                if spread > D("0.0005"):
+                    print("        -> spread over 0.05%: the block order from the RPC decides (last normal-sized trade in the block)")
+                    order = BLOCK_ORDER[blk]
+                    chosen = max(small, key=lambda t: order.index(t["tx_hash"]))
+                    ref, praw, _ = pool_price(chosen)
+                    out["reference"] = {"price": ref, "source": "prior_trade", "age_seconds": T - chosen["unix"], "trade_id": chosen["id"],
+                                        "tx_hash": chosen["tx_hash"], "block_order_used": True, "spread_pct": spread * 100}
+                else:
+                    ref, how = median(prices)
+                    print(f"        -> within 0.05%: reference = median of the {len(prices)} pool prices; {how}")
+                    print(f"           reference = {s(ref)}")
+                    chosen = small[0]
+                    out["reference"] = {"price": ref, "source": "prior_block_median", "age_seconds": T - chosen["unix"], "block": blk,
+                                        "trade_ids": [t["id"] for t in small], "spread_pct": spread * 100}
+                break
+        return chosen, ref
+
+    chosen, ref = walk(MAX_AGE, 5)
     if chosen is None:
         print("        -> no prior trade qualifies: rule 2, the second-level candle (SPEC 4.2)")
         c = json.loads((RAW / candles).read_text())
@@ -339,12 +344,18 @@ def audit_leg(leg_ref, candles=None):
         age = T - sec[0]
         print(f"        last 1-second candle before T: starts {sec[0]}, T - start = {T} - {sec[0]} = {age} s, close {sec[4]}")
         if age > MAX_AGE:
-            print(f"        -> {age} s > 60 s: the price is stale. Not judged: no recent price (low confidence; reference and cost are null).")
+            print(f"        -> {age} s > 60 s: the 1-second candle is stale. Rule 2b (owner, 10 Dec 2026): a prior trade up to {MAX_AGE_2B} s old, medium at most")
+            chosen, ref = walk(MAX_AGE_2B, "5")
+            if chosen is not None:
+                out["confidence_note"] = "medium at most: reference 61 s to 5 minutes old (SPEC 4.2 rule 2b)"
+        if age > MAX_AGE and chosen is None:
+            print(f"        -> none within {MAX_AGE_2B} s: the price is stale. Not judged: no recent price (low confidence; reference and cost are null).")
             out["reference"] = None
             out["total_cost_pct"] = None
             out["status"] = "not judged: no recent price"
             out["confidence_note"] = "low"
             return out
+    if chosen is None:
         ref = D(str(sec[4]))
         print(f"        -> close used as it is, with no fee adjustment; the pool fee {pct(f, 4)} is the uncertainty on this reference")
         out["reference"] = {"price": ref, "source": "second_candle", "age_seconds": age, "uncertainty_pct": f * 100}

@@ -4,6 +4,7 @@
 import { sql } from "drizzle-orm";
 import { connection } from "next/server";
 import { callsOnDay, callsTotal, db } from "@/data/db";
+import { DAILY_CALL_THRESHOLD } from "@/data/jobs";
 import { freshness, POOL_STALE_SECONDS, type PoolPosition, type TierNewest } from "@/lib/freshness";
 
 
@@ -41,13 +42,15 @@ export async function GET() {
     const lastRun = last?.finished_at ?? null;
     if (lastRun === null || now - lastRun > STALE_SECONDS) warnings.push("No successful collector run in the last 45 minutes.");
     if (fresh.warning) warnings.push(fresh.warning);
+    const callsToday = await callsOnDay(today);
+    if (callsToday >= DAILY_CALL_THRESHOLD) warnings.push(`${callsToday} calls today, past the ${DAILY_CALL_THRESHOLD} threshold: only saved audits are served until midnight UTC.`);
     return Response.json({
       ok: warnings.length === 0,
       warnings,
       collector: { lastSuccessfulRun: lastRun, secondsAgo: lastRun === null ? null : now - lastRun, lastRunPools: last?.pools_run ?? 0, lastRunTradesInserted: last?.trades_inserted ?? 0 },
       freshness: { newestTradeByTier: fresh.tiers, poolStaleAfterSeconds: POOL_STALE_SECONDS, stalePools: fresh.stalePools },
       database: { bytes, gb: Number((bytes / 1024 ** 3).toFixed(3)), warnAtGb: 4, limitGb: 5, tradesApprox: Number(trades?.n ?? 0) },
-      calls: { today: await callsOnDay(today), total, allowance: CALL_ALLOWANCE, remaining: CALL_ALLOWANCE - total },
+      calls: { today: callsToday, total, allowance: CALL_ALLOWANCE, remaining: CALL_ALLOWANCE - total, dailyThreshold: DAILY_CALL_THRESHOLD, savedOnly: callsToday >= DAILY_CALL_THRESHOLD },
     });
   } catch {
     return Response.json({ ok: false, error: "health_unavailable", message: "Could not read the database." }, { status: 503 });

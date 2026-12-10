@@ -1,0 +1,49 @@
+{
+  "_meta": {
+    "request": "/api/audit/jobs/ddde311d-b3d9-4d8c-945f-b6b43dd20dab",
+    "status": 200,
+    "savedAt": "2026-12-10T13:51:35.812Z"
+  },
+  "body": {
+    "jobId": "ddde311d-b3d9-4d8c-945f-b6b43dd20dab",
+    "wallet": "3dvuFQTwFhqEHauRQuFZpPXGS3NjZpzgMQVVtxAYp7ic",
+    "status": "done",
+    "step": "rank",
+    "legsFound": 0,
+    "moreSwaps": false,
+    "pools": 0,
+    "legsDone": 0,
+    "legs": [],
+    "startedAt": 1796910695,
+    "updatedAt": 1796910695,
+    "audit": {
+      "wallet": "3dvuFQTwFhqEHauRQuFZpPXGS3NjZpzgMQVVtxAYp7ic",
+      "window": {
+        "start": 1794318635,
+        "end": 1796910635
+      },
+      "createdAt": 1796910695,
+      "fromSaved": false,
+      "summary": {
+        "totalUnexplainedUsd": null,
+        "medianUnexplainedPct": null,
+        "peerRank": null,
+        "judgedLegs": 0,
+        "totalLegs": 0,
+        "coverage": {
+          "highTransactions": 0,
+          "transactions": 0
+        }
+      },
+      "dex": [],
+      "swaps": [],
+      "legs": [],
+      "notices": {
+        "legsFailed": 0,
+        "legCap": 100,
+        "moreSwaps": false
+      }
+    },
+    "error": null
+  }
+}

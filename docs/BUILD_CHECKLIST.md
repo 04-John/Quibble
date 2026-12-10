@@ -62,14 +62,14 @@ Order matters: finish each phase before starting the next.
 
 ## Phase 4: API (SPEC 7.4, 7.5)
 
-- [ ] `GET /api/audit` returning summary, DEX breakdown and legs in the SPEC 7.5 shape
+- [ ] `GET /api/audit` returning summary, DEX breakdown and legs in the SPEC 7.5 shape (10 Dec: works on the deployed site as a background job; at least 17 live audits so far, five saved as `tests/fixtures/api/` and parsed against the contract in `tests/fixtures.test.ts`. Not ticked: the optional `days` parameter of SPEC 7.4 is not read yet)
 - [ ] Saved audits reused for 10 minutes; index and pre-trade responses cached 5 minutes (SPEC 7.7)
 - [ ] `GET /api/index` with groups by DEX, liquidity tier and trade size
 - [ ] `GET /api/pretrade` with fee, expected impact, typical range and trade count per pool
-- [ ] `GET /api/health` reporting the collector's last successful run
+- [x] `GET /api/health` reporting the collector's last successful run (10 Dec: live at https://quibble-rho.vercel.app/api/health: last run, freshness per tier, database size, calls and the saved-only state; `src/app/api/health/route.ts`, `tests/data/freshness.test.ts`)
 - [ ] Every route validates input and returns a typed error
-- [ ] Rate limit on `/api/audit` per IP; 100-leg cap with a visible notice
-- [ ] Saved-audits-only mode when the daily call threshold is passed
+- [ ] Rate limit on `/api/audit` per IP; 100-leg cap with a visible notice (10 Dec, API side done and checked live: 3 new audits a minute per connection, the 4th got 429 with Retry-After 33, a saved audit still loaded; cap with `notices.moreSwaps`; `tests/app/audit-route.test.ts`, `tests/data/start-limit.test.ts`. Ticked once the page shows the notice and screen 18, lane B)
+- [ ] Saved-audits-only mode when the daily call threshold is passed (10 Dec, API side built: 25,000 calls in the UTC day, `notices.savedOnly`, 503 with nothing saved, shown in `/api/health`; route tests only, as the threshold has not been passed live. Ticked once the page shows the notice, lane B)
 
 ## Phase 5: validation (SPEC 10)
 

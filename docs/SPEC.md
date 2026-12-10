@@ -133,6 +133,7 @@ Use the first rule in this list that applies.
 
 1. **Prior trade.** The most recent trade in the same pool from an earlier block, no more than 60 seconds old. Remove the pool fee from its price, because a buy fills above the pool's mid price and a sell below it.
 2. **Second-level candle.** The close of the last 1-second candle that ended before the trade's timestamp, **no more than 60 seconds old** (`T − candle start ≤ 60`).
+2b. **Prior trade up to 5 minutes old (owner, 10 Dec 2026).** When rules 1 and 2 give nothing (no prior trade and no 1-second candle within 60 seconds), the most recent trade from an earlier block no more than 300 seconds old (`T − t ≤ 300`), by the same steps as rule 1: fee removed, oversized trades stepped over, several trades in its block handled as below. The leg is **medium confidence at most** ("Price from a trade 1 to 5 minutes old", reason `reference_over_60s`) and the reference's age is shown. The 1-second candles are fetched first, as a fresh candle is a better reference than an older trade. Only the audited swap's reference changes: a stored trade in the impact fit or the peer group (4.4, 4.5) still needs its own reference within 60 seconds. Measured on 10 wallets on 9 Dec 2026, before the rule: 27 more of 655 swaps judged; a stale reference differed from a fresh one by a median of 0.04% (90th percentile 0.22%). The hand-checked swap S10 has its reference under this rule (164 s, `notebooks/handcheck.ipynb`).
 3. **Minute candle.** The close of the previous 1-minute candle. **(Decided 5 Dec 2026.)** Used only when the API returns no 1-second candles at all. The leg is low confidence and never enters totals or grades; the swap's evidence page shows the figure as a rough estimate under "Not judged". At most one hour of build time goes into this rule. **Which candle (decided 7 Dec 2026):** the last 1-minute candle that ended at or before the trade (`start + 60 ≤ T`), only if `T − start ≤ 3600`; if it is older, or there is none, the leg is "Not judged: no recent price" with no rough estimate.
 
 **Removing the fee from a prior trade (decided 4 Dec 2026).** The fee is taken from the input token. With the prior trade's fill price `p` (quote per base) and the pool fee `f` as a fraction:
@@ -156,7 +157,7 @@ If exactly one trade in the block is normal-sized, it is the prior trade whateve
 
 **Candle closes (decided 4 Dec 2026).** A candle close is a trade's fill price with the fee still in it, and the candle does not say whether that trade was a buy or a sell. It is used as it is, with no fee adjustment, and the pool fee is recorded as the uncertainty on that reference. A second-level candle reference is medium confidence at most, and low if the pool fee is above 0.30%.
 
-**Stale price (decided 4 Dec 2026).** If no prior trade qualifies and the last 1-second candle with a trade is more than 60 seconds old, the price is stale: the leg is low confidence, shown as "Not judged: no recent price", with nulls for reference and cost.
+**Stale price (decided 4 Dec 2026; rule 2b added 10 Dec 2026).** If no prior trade qualifies within 60 seconds, the last 1-second candle with a trade is more than 60 seconds old, and no prior trade qualifies within 5 minutes either (rule 2b), the price is stale: the leg is low confidence, shown as "Not judged: no recent price", with nulls for reference and cost.
 
 Never use the candle that contains the trade itself. In a thin pool the trader's own swap sets that candle's high or low.
 
@@ -261,7 +262,7 @@ Require at least 10 peers. If there are fewer, widen the window to **2 hours bef
 | Level | Conditions | Treatment |
 | --- | --- | --- |
 | High | Reference from a prior trade no more than 15 seconds old, and impact fitted from 20 or more trades | Counted in all totals |
-| Medium | Reference up to 60 seconds old or from a second-level candle, or impact from the fallback or from the 24-hour fit (4.4, decided 9 Dec 2026), or the median of a block whose order could not be fetched (4.2) | Counted in totals, shown with a marker |
+| Medium | Reference up to 60 seconds old or from a second-level candle, or a prior trade 61 seconds to 5 minutes old (rule 2b, owner, 10 Dec 2026), or impact from the fallback or from the 24-hour fit (4.4, decided 9 Dec 2026), or the median of a block whose order could not be fetched (4.2) | Counted in totals, shown with a marker |
 | Low | Reference from a minute candle, or a second-level candle in a pool with a fee above 0.30%, or no recent price (4.2), or pool fee unknown, or no impact estimate (4.4), or fewer than 5 trades in the pool in the 60 minutes before the swap (not the clock hour) | Shown in the table, excluded from totals and grades |
 
 **Decided 7 Dec 2026.** A block median within 0.05% (4.2, no RPC call) counts as a prior-trade reference and is judged by its age: High at 15 seconds or less, Medium up to 60. Only the median used after a failed block-order lookup is capped at Medium. The "fewer than 5 trades" rule counts every stored trade in the pool, any side or size, in blocks before the swap's block with a timestamp at or after `T − 3600`: the same edges as the 6-hour window (4.2).
@@ -748,9 +749,9 @@ Only `NEXT_PUBLIC_SITE_URL` may reach the browser. Add a pre-commit secret scann
 
 ### Protecting the live site
 
-- Limit `/api/audit` to a few requests a minute per IP address, since each uncached audit spends API calls.
+- Limit `/api/audit` to a few requests a minute per IP address, since each uncached audit spends API calls. **Built 10 Dec 2026 (owner's plan):** a connection may start 3 new audits a minute (`AUDIT_STARTS_PER_MINUTE` in `src/data/jobs.ts`); a saved audit and joining a wallet's running audit do not count, so reports already opened still load. Over the limit: 429 `rate_limited` with `retryAfter` and a `Retry-After` header (screen 18). The connection is keyed by an HMAC of its IP address under a server secret (`src/lib/client-key.ts`, `audit_jobs.client`); the address itself is never stored.
 - Cap an audit at the 100 most recent legs (owner, 9 Dec 2026). The page says "100 most recent swaps" and flags when the wallet has more in the window (`notices.moreSwaps`).
-- If the day's call counter passes a set threshold, serve saved audits only and show a notice.
+- If the day's call counter passes a set threshold, serve saved audits only and show a notice. **Built 10 Dec 2026:** the threshold is 25,000 recorded calls in the UTC day, all sources (`DAILY_CALL_THRESHOLD`; about 458,000 calls were left for 21 days, some 21,800 a day, and the collector uses about 5,000). Past it no audit starts: the wallet's last saved audit, whatever its age, is served with `notices.savedOnly: true` (the page names its date), or 503 `upstream_unavailable` when none is saved (screen 17). `/api/health` reports `calls.savedOnly` and warns.
 - A `/api/health` route reports the collector's last successful run, so a stalled collector is noticed the same day.
 
 ### After the hackathon

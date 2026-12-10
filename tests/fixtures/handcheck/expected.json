@@ -640,10 +640,19 @@
      "fee_pct": "0.0500",
      "fee_source": "onchain",
      "median_size_usd": "348.7031699084832253548344",
-     "reference": null,
-     "total_cost_pct": null,
-     "status": "not judged: no recent price",
-     "confidence_note": "low"
+     "reference": {
+      "price": "24.206619108318682302138921941330199049913657213072",
+      "source": "prior_trade",
+      "age_seconds": 164,
+      "trade_id": "solana_477437134_4gN1Hbh9CAByvakfCj11N9iL9tfja3366NWetquwQc77CkJ8kXgdd8soT9RgbqHoRPK6jt79tvGfc7PjNcLe1xuD_20_1796400878",
+      "tx_hash": "4gN1Hbh9CAByvakfCj11N9iL9tfja3366NWetquwQc77CkJ8kXgdd8soT9RgbqHoRPK6jt79tvGfc7PjNcLe1xuD",
+      "prior_fill": "24.218728472554959782029936909785091595711512969557",
+      "prior_side": "buy"
+     },
+     "confidence_note": "medium at most: reference 61 s to 5 minutes old (SPEC 4.2 rule 2b)",
+     "total_cost_pct": "0.052349138355896416870231198570526179277433377180828",
+     "status": "computed",
+     "fee_is_lower_bound": false
     }
    ]
   },

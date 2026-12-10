@@ -22,7 +22,25 @@ export function dec(x: DecimalInput): D {
 /** Median of a list; the mean of the two middle values when the count is even. Null when empty. */
 export function median(values: DecimalInput[]): D | null {
   if (values.length === 0) return null;
-  const v = values.map(dec).sort((a, b) => a.comparedTo(b));
+  const v = sortDecimals(values.map(dec));
   const n = v.length;
   return n % 2 ? v[(n - 1) / 2] : v[n / 2 - 1].plus(v[n / 2]).div(2);
+}
+
+/**
+ * Ascending exact order, fast: by each value's nearest double first, then exact comparison inside
+ * runs of equal doubles. Rounding to the nearest double never reverses two values (a < b gives
+ * double(a) <= double(b)), so only ties can be out of order, and those are settled exactly.
+ */
+function sortDecimals(v: D[]): D[] {
+  const keyed = v.map((d) => ({ d, n: d.toNumber() }));
+  keyed.sort((a, b) => a.n - b.n);
+  const out = keyed.map((x) => x.d);
+  for (let i = 0; i < keyed.length; ) {
+    let j = i + 1;
+    while (j < keyed.length && keyed[j].n === keyed[i].n) j++;
+    if (j - i > 1) out.splice(i, j - i, ...out.slice(i, j).sort((a, b) => a.comparedTo(b)));
+    i = j;
+  }
+  return out;
 }

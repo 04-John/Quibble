@@ -1,0 +1,11 @@
+{
+  "_meta": {
+    "request": "/api/audit?address=GW9uMToYMoCX5hsTgYF2jzLoxmpbv3Rn8jMecsjfgFY1",
+    "status": 202,
+    "savedAt": "2026-12-10T13:51:35.378Z"
+  },
+  "body": {
+    "kind": "job",
+    "jobId": "1f9af27c-7e38-46a6-acf0-0eb7e0790770"
+  }
+}

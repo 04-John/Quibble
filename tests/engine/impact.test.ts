@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { D } from "@/engine/decimal";
 import { expectedImpact, fitImpact, fitPoints, fitWindow, MIN_FIT_TRADES, unexplained, WIDE_WINDOW_SECONDS } from "@/engine/impact";
 import type { EngineTrade } from "@/engine/reference";
+import { tradeCostCache } from "@/engine/tradecost";
 
 const T = 2_000_000;
 const B = 900;
@@ -79,6 +80,17 @@ describe("robust fit: k = median of (c − f) / size", () => {
   const f = new D("0.25");
   // points on c = f + k·size exactly, so each slope is its own k
   const pts = (ks: string[]) => ks.map((k, i) => ({ id: String(i), sizeUsd: new D(100 + i), costPct: f.plus(new D(k).mul(100 + i)) }));
+
+  it("gives the same fit with the shared cache, and a different fee is never served a cached slope", () => {
+    const points = pts([...Array(12).fill("0.001"), ...Array(9).fill("0.003"), "0.002"]);
+    const cache = tradeCostCache();
+    for (const feePct of [f, new D("0.3"), f, new D("1")]) {
+      const plain = fitImpact({ points, feePct })!;
+      const cached = fitImpact({ points, feePct, cache })!;
+      expect(cached.medianSlope.toString()).toBe(plain.medianSlope.toString());
+      expect(cached.k.toString()).toBe(plain.k.toString());
+    }
+  });
 
   it("needs at least 20 trades", () => {
     expect(MIN_FIT_TRADES).toBe(20);

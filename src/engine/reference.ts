@@ -34,6 +34,11 @@ export const MAX_AGE_SECONDS = 60;
 export const OVERSIZE_FACTOR = 10;
 /** Pool prices in one block closer than this fraction are combined by their median (SPEC 4.2). */
 export const BLOCK_SPREAD_LIMIT = new D("0.0005");
+/**
+ * Rule 2b (owner, 10 Dec 2026): with no prior trade and no 1-second candle within 60 s, a prior
+ * trade up to this old is the reference, medium confidence at most, its age shown.
+ */
+export const EXTENDED_MAX_AGE_SECONDS = 300;
 /** Oldest minute candle used as a rough estimate (decided 7 Dec 2026). */
 export const MINUTE_CANDLE_MAX_AGE_SECONDS = 3600;
 
@@ -112,12 +117,41 @@ export function referencePrice(a: {
   minuteCandles?: Candle[];
   fillOf?: (t: EngineTrade) => D;
 }): ReferenceResult {
+  const T = a.swap.timestamp;
+  const near = fromPriorTrades(a, MAX_AGE_SECONDS);
+  if (near) return near;
+
+  // Rule 2: the last 1-second candle that ended before T (the candle starting at T holds the trade itself).
+  if (a.secondCandles === undefined) return { kind: "need_second_candles" };
+  if (a.secondCandles.length > 0) {
+    const before = a.secondCandles.filter((c) => c.start + 1 <= T).sort((x, y) => y.start - x.start)[0];
+    if (before && T - before.start <= MAX_AGE_SECONDS) return { kind: "second_candle", price: dec(before.close), ageSeconds: T - before.start, uncertaintyPct: dec(a.feePct) };
+  }
+
+  // Rule 2b (owner, 10 Dec 2026): a prior trade up to 5 minutes old, by the same steps as rule 1.
+  const older = fromPriorTrades(a, EXTENDED_MAX_AGE_SECONDS);
+  if (older) return older;
+  if (a.secondCandles.length > 0) return { kind: "no_recent_price" };
+
+  // Rule 3, only when the API returned no 1-second candles at all.
+  if (a.minuteCandles === undefined) return { kind: "need_minute_candles" };
+  const minute = a.minuteCandles.filter((c) => c.start + 60 <= T).sort((x, y) => y.start - x.start)[0];
+  if (!minute || T - minute.start > MINUTE_CANDLE_MAX_AGE_SECONDS) return { kind: "no_recent_price" };
+  return { kind: "minute_candle", price: dec(minute.close), ageSeconds: T - minute.start };
+}
+
+/**
+ * SPEC 4.2 rules 1 and 2b: the prior trade (or block median) from the nearest earlier block within
+ * `maxAge` seconds holding a normal-sized trade; a block of only oversized trades is stepped over.
+ * Null when no block qualifies.
+ */
+function fromPriorTrades(a: Parameters<typeof referencePrice>[0], maxAge: number): ReferenceResult | null {
   const fillOf = a.fillOf ?? fillPrice;
   const T = a.swap.timestamp;
   const limit = a.medianSizeUsd === null ? null : dec(a.medianSizeUsd).mul(OVERSIZE_FACTOR);
   const byBlock = new Map<number, EngineTrade[]>();
   for (const t of a.priorTrades) {
-    if (t.block >= a.swap.block || T - t.timestamp > MAX_AGE_SECONDS) continue;
+    if (t.block >= a.swap.block || T - t.timestamp > maxAge) continue;
     byBlock.set(t.block, [...(byBlock.get(t.block) ?? []), t]);
   }
 
@@ -162,18 +196,5 @@ export function referencePrice(a: {
     const last = priced[positions.indexOf(Math.max(...positions))];
     return pick(last, { blockOrderUsed: true, spreadPct: spread.mul(100) });
   }
-
-  // Rule 2: the last 1-second candle that ended before T (the candle starting at T holds the trade itself).
-  if (a.secondCandles === undefined) return { kind: "need_second_candles" };
-  if (a.secondCandles.length > 0) {
-    const before = a.secondCandles.filter((c) => c.start + 1 <= T).sort((x, y) => y.start - x.start)[0];
-    if (!before || T - before.start > MAX_AGE_SECONDS) return { kind: "no_recent_price" };
-    return { kind: "second_candle", price: dec(before.close), ageSeconds: T - before.start, uncertaintyPct: dec(a.feePct) };
-  }
-
-  // Rule 3, only when the API returned no 1-second candles at all.
-  if (a.minuteCandles === undefined) return { kind: "need_minute_candles" };
-  const minute = a.minuteCandles.filter((c) => c.start + 60 <= T).sort((x, y) => y.start - x.start)[0];
-  if (!minute || T - minute.start > MINUTE_CANDLE_MAX_AGE_SECONDS) return { kind: "no_recent_price" };
-  return { kind: "minute_candle", price: dec(minute.close), ageSeconds: T - minute.start };
+  return null;
 }

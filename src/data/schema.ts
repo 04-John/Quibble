@@ -138,8 +138,10 @@ export const auditJobs = pgTable(
     error: jsonb("error"),
     /** Step timings (AuditTimings), kept to measure speed on the deployed host. */
     timings: jsonb("timings"),
+    /** The starting connection's `clientKey` (an HMAC, never the IP address), for the per-IP limit. */
+    client: text("client"),
   },
-  (t) => [index("audit_jobs_wallet_idx").on(t.wallet, t.startedAt)],
+  (t) => [index("audit_jobs_wallet_idx").on(t.wallet, t.startedAt), index("audit_jobs_client_idx").on(t.client, t.startedAt)],
 );
 
 export const indexDaily = pgTable(

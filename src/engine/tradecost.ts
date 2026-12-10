@@ -14,23 +14,54 @@ import { fillPrice, MAX_AGE_SECONDS, OVERSIZE_FACTOR, referencePrice, type Engin
  * median, used for every trade's oversize rule. Trades without such a
  * reference are absent from the result.
  */
+/**
+ * Work shared by every leg audited in one pool (owner, 10 Dec 2026). A stored trade's cost is
+ * fixed by the trade, the fee, its reference block's trades and which of them are oversized, so a
+ * cost is reused only when all four are the same: never a different figure from an uncached call.
+ * Create one per pool and audit; it holds no clock and does no I/O.
+ */
+export interface TradeCostCache {
+  /** Keyed by fee, trade id and the reference block's trades with their oversize flags; null for "no stored reference". */
+  costs: Map<string, D | null>;
+  fills: WeakMap<EngineTrade, D>;
+  sizes: WeakMap<EngineTrade, D>;
+  /** A cached cost's fit slope (SPEC 4.4), with the fee it was taken against. */
+  slopes: WeakMap<D, { fee: string; slope: D }>;
+  hits: number;
+  misses: number;
+}
+
+/** An empty `TradeCostCache`. */
+export function tradeCostCache(): TradeCostCache {
+  return { costs: new Map(), fills: new WeakMap(), sizes: new WeakMap(), slopes: new WeakMap(), hits: 0, misses: 0 };
+}
+
 export function storedTradeCosts(a: {
   trades: EngineTrade[];
   feePct: DecimalInput;
   medianSizeUsd: DecimalInput | null;
   select: (t: EngineTrade) => boolean;
+  /** Optional: shared across the legs of one pool; changes no figure. */
+  cache?: TradeCostCache;
 }): Map<string, D> {
   const sorted = [...a.trades].sort((x, y) => x.timestamp - y.timestamp || x.block - y.block);
   // Each trade's size is compared with the oversize limit once, not once per later trade it could price.
   const limit = a.medianSizeUsd === null ? null : dec(a.medianSizeUsd).mul(OVERSIZE_FACTOR);
-  const normal = sorted.map((t) => limit === null || dec(t.sizeUsd).lte(limit));
+  const sizes = a.cache?.sizes ?? new WeakMap<EngineTrade, D>();
+  const sizeOf = (t: EngineTrade) => {
+    let v = sizes.get(t);
+    if (v === undefined) sizes.set(t, (v = dec(t.sizeUsd)));
+    return v;
+  };
+  const normal = sorted.map((t) => limit === null || sizeOf(t).lte(limit));
   // Each fill price is worked out once, whether the trade is being costed or pricing another.
-  const fills = new Map<EngineTrade, D>();
+  const fills = a.cache?.fills ?? new WeakMap<EngineTrade, D>();
   const fillOf = (t: EngineTrade) => {
     let f = fills.get(t);
     if (f === undefined) fills.set(t, (f = fillPrice(t)));
     return f;
   };
+  const fee = a.cache ? dec(a.feePct).toString() : "";
   const out = new Map<string, D>();
   let lo = 0;
   for (const t of sorted) {
@@ -44,10 +75,25 @@ export function storedTradeCosts(a: {
     for (let j = lo; j < sorted.length && sorted[j].timestamp <= t.timestamp; j++) if (normal[j] && sorted[j].block < t.block && sorted[j].block > block) block = sorted[j].block;
     if (block < 0) continue;
     const candidates: EngineTrade[] = [];
-    for (let j = lo; j < sorted.length && sorted[j].timestamp <= t.timestamp; j++) if (sorted[j].block === block) candidates.push(sorted[j]);
+    let key = a.cache ? `${fee}|${t.id}` : "";
+    for (let j = lo; j < sorted.length && sorted[j].timestamp <= t.timestamp; j++) {
+      if (sorted[j].block !== block) continue;
+      candidates.push(sorted[j]);
+      if (a.cache) key += `|${sorted[j].id}${normal[j] ? "" : "!"}`;
+    }
+    if (a.cache) {
+      const hit = a.cache.costs.get(key);
+      if (hit !== undefined || a.cache.costs.has(key)) {
+        a.cache.hits++;
+        if (hit) out.set(t.id, hit);
+        continue;
+      }
+      a.cache.misses++;
+    }
     const r = referencePrice({ swap: { block: t.block, timestamp: t.timestamp }, feePct: a.feePct, priorTrades: candidates, medianSizeUsd: a.medianSizeUsd, fillOf });
-    if (r.kind !== "prior_trade" && r.kind !== "prior_block_median") continue;
-    out.set(t.id, totalCostPct({ side: t.side, fill: fillOf(t), reference: r.price }));
+    const cost = r.kind === "prior_trade" || r.kind === "prior_block_median" ? totalCostPct({ side: t.side, fill: fillOf(t), reference: r.price }) : null;
+    a.cache?.costs.set(key, cost);
+    if (cost) out.set(t.id, cost);
   }
   return out;
 }

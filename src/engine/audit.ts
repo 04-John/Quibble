@@ -15,9 +15,11 @@ import { expectedImpact, fitImpact, fitPoints, fitWindow, MIN_FIT_TRADES, unexpl
 import { peerCandidate, peerRank, WIDE_PEER_WINDOW_SECONDS, walletPeerRank, type PeerResult } from "./peers";
 import { fillPrice, MAX_AGE_SECONDS, medianSizeUsd, referencePrice, type Candle, type EngineTrade, type ReferenceResult } from "./reference";
 import { groupSwaps, type SwapSummary } from "./swaps";
-import { storedTradeCosts } from "./tradecost";
+import { storedTradeCosts, type TradeCostCache } from "./tradecost";
 
 export interface AuditLegInput {
+  /** Optional: one per pool, shared by the legs audited in it (owner, 10 Dec 2026); changes no figure. */
+  costCache?: TradeCostCache;
   /** The wallet's trade, as stored or as fetched (its id is the API trade id). */
   trade: EngineTrade;
   /** Position inside the transaction: the fourth segment of the trade id (SPEC 13). */
@@ -133,14 +135,14 @@ export function auditLeg(a: AuditLegInput): { kind: "need"; need: LegNeed } | { 
   const costs =
     feePct === null
       ? null
-      : storedTradeCosts({ trades: a.poolTrades, feePct, medianSizeUsd: med, select: (x) => inFit(x) || (total !== null && isPeer(x, WIDE_PEER_WINDOW_SECONDS)) });
+      : storedTradeCosts({ trades: a.poolTrades, feePct, medianSizeUsd: med, select: (x) => inFit(x) || (total !== null && isPeer(x, WIDE_PEER_WINDOW_SECONDS)) , cache: a.costCache });
 
   let impact: ImpactResult = { impactPct: null, source: "none", confidenceCap: "low" };
   let fitTrades = 0;
   if (feePct !== null && costs !== null) {
     const points = fitPoints({ swap, feePct, trades: a.poolTrades, medianSizeUsd: med, costs });
     fitTrades = points.filter((p) => p.sizeUsd.gt(0)).length;
-    const fit = fitImpact({ points, feePct });
+    const fit = fitImpact({ points, feePct, cache: a.costCache });
     let fit24: ReturnType<typeof fitImpact> = null;
     if (!fit && fitTrades < MIN_FIT_TRADES) {
       // Owner, 9 Dec 2026: too few usable trades in 6 hours, so the fit is taken over 24 hours.
@@ -148,9 +150,9 @@ export function auditLeg(a: AuditLegInput): { kind: "need"; need: LegNeed } | { 
       if (a.tradesFrom > wideFrom) return { kind: "need", need: { kind: "need_trades_24h", from: wideFrom } };
       const inWide = fitWindow(swap, WIDE_WINDOW_SECONDS);
       // Trades of the 6-hour window are already costed (or found to need a candle or RPC): only the older ones are new.
-      const older = storedTradeCosts({ trades: a.poolTrades, feePct, medianSizeUsd: med, select: (x) => inWide(x) && !inFit(x) });
+      const older = storedTradeCosts({ trades: a.poolTrades, feePct, medianSizeUsd: med, select: (x) => inWide(x) && !inFit(x) , cache: a.costCache });
       const widePoints = fitPoints({ swap, feePct, trades: a.poolTrades, medianSizeUsd: med, costs: new Map([...costs, ...older]), spanSeconds: WIDE_WINDOW_SECONDS });
-      fit24 = fitImpact({ points: widePoints, feePct });
+      fit24 = fitImpact({ points: widePoints, feePct, cache: a.costCache });
       if (fit24) fitTrades = widePoints.filter((p) => p.sizeUsd.gt(0)).length;
     }
     impact = expectedImpact({ swap: { timestamp: t.timestamp, sizeUsd: t.sizeUsd }, fit, fit24, pool: a.pool });

@@ -1,0 +1,1434 @@
+{
+  "_meta": {
+    "request": "/api/audit?address=9HkpNL3dN6qkApF6wpzmVwzAZQpHppgCukahuy1g8VD1",
+    "status": 200,
+    "savedAt": "2026-12-10T13:51:47.619Z"
+  },
+  "body": {
+    "kind": "saved",
+    "audit": {
+      "wallet": "9HkpNL3dN6qkApF6wpzmVwzAZQpHppgCukahuy1g8VD1",
+      "window": {
+        "start": 1794318634,
+        "end": 1796910634
+      },
+      "createdAt": 1796910694,
+      "fromSaved": true,
+      "summary": {
+        "totalUnexplainedUsd": 24.171824023809744,
+        "medianUnexplainedPct": 0.017248531035605086,
+        "peerRank": 88.46153846153847,
+        "judgedLegs": 2,
+        "totalLegs": 28,
+        "coverage": {
+          "highTransactions": 0,
+          "transactions": 18
+        }
+      },
+      "dex": [
+        {
+          "dex": "jup-lend-amm",
+          "medianUnexplainedPct": null,
+          "judgedLegs": 0
+        },
+        {
+          "dex": "orca",
+          "medianUnexplainedPct": 0.017248531035605086,
+          "judgedLegs": 2
+        },
+        {
+          "dex": "raydium-clmm",
+          "medianUnexplainedPct": null,
+          "judgedLegs": 0
+        },
+        {
+          "dex": "meteora",
+          "medianUnexplainedPct": null,
+          "judgedLegs": 0
+        },
+        {
+          "dex": "humidifi",
+          "medianUnexplainedPct": null,
+          "judgedLegs": 0
+        },
+        {
+          "dex": "zerofi",
+          "medianUnexplainedPct": null,
+          "judgedLegs": 0
+        },
+        {
+          "dex": "pancakeswap-v3-solana",
+          "medianUnexplainedPct": null,
+          "judgedLegs": 0
+        }
+      ],
+      "swaps": [
+        {
+          "txHash": "5Mb56vu9esfDsbgMdTVYywxkQhhbpsKv1L6eLj7T6grYswWRnHFcDwPNsKNfbm8nfNMuJaqpryQhj7pyFg6H5Q6d",
+          "timestamp": 1796832190,
+          "legCount": 1,
+          "inputUsd": 100110.80690578,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "2WcEz7JoZnoyNSDvKEbUS57FWzTtS36RtXKAAKfDWddWYLAJekM4JcdPGna9hdZzykqGwHJFrP4NSa4o1D6knLeZ",
+          "timestamp": 1796744906,
+          "legCount": 1,
+          "inputUsd": 129812.598136284,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "5DFhyGEPcPxyUVnqZsVK1gbhmjGUJhvviu4tY9nHKpGYdpAAQNLPewqPU2tLiFoUHPV6U9cpTBESFUdnGwA4YWH",
+          "timestamp": 1796738075,
+          "legCount": 2,
+          "inputUsd": 9965.12008711453,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "4Mm2vXH9wX4meesbri36UeZFTuTHFAj8rjHP2rZUbcHmWcbANetT6jSY1UWSvKR2JnXsuBrA4kQBXvnkaCdyfTPv",
+          "timestamp": 1796737994,
+          "legCount": 1,
+          "inputUsd": 6.6010534105995795,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "2mRseFbQHfNBKyCJEz8jbCHc2eCMS3pkMwxSAdqnqRDEedNpUCewpnrLSXUFwBnaFbXeVoFwt3iKJ4BtBNFh7YKm",
+          "timestamp": 1796737029,
+          "legCount": 2,
+          "inputUsd": 10011.923456293209,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "4ZaZWCQfp2e7RR8BsHyRnuEcTFpu8BAmXgc3s79aTJuejS9bsLnhDTGoMgBxGTF8HhLTQdzJjXKJHsZQJjMarRR6",
+          "timestamp": 1796737017,
+          "legCount": 2,
+          "inputUsd": 10007.088220725245,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "25mfLuyEQtEftbLgL1PsR9GtwaDSo3umrzxyjbSkmMUgjLgfC1EhC9tAAujim3yiqAWygtiTTc8G98WDkjDnJ7FG",
+          "timestamp": 1796737012,
+          "legCount": 2,
+          "inputUsd": 10007.470145871124,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "3icvpNk8fKrsm932RroefPsoZsSfEtwg9QyQmnZi8BmeaBssUhWdjwZ2AiBoDUg2NsUedoo4R16L84eUe9RpAz67",
+          "timestamp": 1796737007,
+          "legCount": 2,
+          "inputUsd": 10006.656177076435,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "CRddet6YEyKUDqy7M7Rz8FHvA9ybwGFZQgoh4At4yqZVRVdKbAFm8iDohZN6yxU4vFSiFVsQAVYVjLBp5bHSrxC",
+          "timestamp": 1796737004,
+          "legCount": 1,
+          "inputUsd": 9998.573994703584,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "2xZzVphWPD4FGRdXfBM3Fg7g1iVy19qt8ASsPcEG5RdBJJqM2NziVvzBjWRGSRHLkGrMDH7joCcoGiC11AuF272j",
+          "timestamp": 1796680134,
+          "legCount": 1,
+          "inputUsd": 46.192155135194454,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "ugmQ32r4DpbvQWD7y53PWSXEE1khWMwvqqFQ7M8AuxSk6mraKLjJmrHM8PPnr6ybCxfE3xpVNi9NCDeaUegBeR3",
+          "timestamp": 1796678119,
+          "legCount": 2,
+          "inputUsd": 4774.280254870651,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "4QLrNfeQTEpfHzAPaTq2UxhjSXht5DaGLRxTfT6HDGtUwhZedgCmPRfHKSfPvp1PmMdbwDiJaF9dU2KbzsHwXVv5",
+          "timestamp": 1796673579,
+          "legCount": 3,
+          "inputUsd": 4767.344671516327,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "2TDMp1ABeGc5ns4XEAaVvQmrHAsxY5GBCPvJYdntphzChBPJoCMMiCTFGZ9eNMaXsv6ENFAFdsTyVUdxue3Tc2Kt",
+          "timestamp": 1796517496,
+          "legCount": 2,
+          "inputUsd": 1.72934304083167,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "3VFj62zKFUVH4b7FAuUx9dUkH4N28SAPjP1Gxi37B9BHmNkM3ZTWVrmf1K4wEeDcLBdodGinPRRfZwBTUNW4XwtW",
+          "timestamp": 1796393935,
+          "legCount": 1,
+          "inputUsd": 50453.44475065341,
+          "status": "graded",
+          "totalCostUsd": 15.92922247463505,
+          "totalCostPct": 0.03157212070129018,
+          "unexplainedUsd": 10.004804707121654,
+          "unexplainedPct": 0.019829775264239187,
+          "grade": "A"
+        },
+        {
+          "txHash": "48nNy8Nw4zEefGYurvspK1uwsr5JYB8F475A9vyf4BChTbEkF8RndjRpP6b8Fr9TQV7nDeaDz61HBQtpVBoKRdya",
+          "timestamp": 1796393921,
+          "legCount": 2,
+          "inputUsd": 99855.03921021619,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "5QCLMLDkVsYAftDN7GvxuTBXnCV1gqGtRCtHU2XBHao6YmLSgGXNhnh8T62tRTSysVd7d8PMzKHAHRxLW3sKVajV",
+          "timestamp": 1796156847,
+          "legCount": 1,
+          "inputUsd": 13872.606015338095,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "5U7a33QoraTv2E6noxcTa1ZYmr9DbKVfX1wcUk82NAtFdeMT87dsZxBPycudwuVZLQCNbGEUzzZjthJRymqPAtY7",
+          "timestamp": 1796156843,
+          "legCount": 1,
+          "inputUsd": 50840.412097459004,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        },
+        {
+          "txHash": "3ALCRaJUd9SdzVwiWFtCM2BoUHG9ANix2Y1GiGjn6GLDmkZ5xQ52X6o3QhmKWxRxoeuzrcKrqtgMmAWJrw7LJwSh",
+          "timestamp": 1796150715,
+          "legCount": 1,
+          "inputUsd": 100075.00206193299,
+          "status": "partly_judged",
+          "totalCostUsd": null,
+          "totalCostPct": null,
+          "unexplainedUsd": null,
+          "unexplainedPct": null,
+          "grade": null
+        }
+      ],
+      "legs": [
+        {
+          "txHash": "5Mb56vu9esfDsbgMdTVYywxkQhhbpsKv1L6eLj7T6grYswWRnHFcDwPNsKNfbm8nfNMuJaqpryQhj7pyFg6H5Q6d",
+          "order": 83219010,
+          "blockNumber": 479456809,
+          "timestamp": 1796832190,
+          "poolAddress": "B5UUGqshnzEp5XzkbnMn64rpJy5WMFJFU2JP8zd1yBX8",
+          "poolName": "USDGO / USDC",
+          "dex": "jup-lend-amm",
+          "side": "sell",
+          "baseMint": "72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDGO",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 100110.80690578,
+          "fillPrice": 1.0003212901150298,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": null,
+          "feeSource": "unknown",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "fee_unknown",
+            "no_impact",
+            "thin_recent_trading"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "2WcEz7JoZnoyNSDvKEbUS57FWzTtS36RtXKAAKfDWddWYLAJekM4JcdPGna9hdZzykqGwHJFrP4NSa4o1D6knLeZ",
+          "order": 74490610,
+          "blockNumber": 479048009,
+          "timestamp": 1796744906,
+          "poolAddress": "B5UUGqshnzEp5XzkbnMn64rpJy5WMFJFU2JP8zd1yBX8",
+          "poolName": "USDGO / USDC",
+          "dex": "jup-lend-amm",
+          "side": "sell",
+          "baseMint": "72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDGO",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 129812.598136284,
+          "fillPrice": 1.0002140701807762,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": null,
+          "feeSource": "unknown",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "fee_unknown",
+            "no_impact",
+            "thin_recent_trading"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "5DFhyGEPcPxyUVnqZsVK1gbhmjGUJhvviu4tY9nHKpGYdpAAQNLPewqPU2tLiFoUHPV6U9cpTBESFUdnGwA4YWH",
+          "order": 0,
+          "blockNumber": 479016089,
+          "timestamp": 1796738075,
+          "poolAddress": "AxqAWNZqozhTn2pkDPgpf5kc5DeBuhLKKNWnt3dLrxdi",
+          "poolName": "USDS / USDC",
+          "dex": "orca",
+          "side": "buy",
+          "baseMint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDS",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 2323.8660039256715,
+          "fillPrice": 1.0001915701336936,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_recent_price",
+            "no_impact"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "5DFhyGEPcPxyUVnqZsVK1gbhmjGUJhvviu4tY9nHKpGYdpAAQNLPewqPU2tLiFoUHPV6U9cpTBESFUdnGwA4YWH",
+          "order": 3,
+          "blockNumber": 479016089,
+          "timestamp": 1796738075,
+          "poolAddress": "AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM",
+          "poolName": "USDS / USDC",
+          "dex": "raydium-clmm",
+          "side": "buy",
+          "baseMint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDS",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 7641.254083188859,
+          "fillPrice": 1.0001916475659167,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_recent_price",
+            "no_impact"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "4Mm2vXH9wX4meesbri36UeZFTuTHFAj8rjHP2rZUbcHmWcbANetT6jSY1UWSvKR2JnXsuBrA4kQBXvnkaCdyfTPv",
+          "order": 0,
+          "blockNumber": 479015706,
+          "timestamp": 1796737994,
+          "poolAddress": "AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM",
+          "poolName": "USDS / USDC",
+          "dex": "raydium-clmm",
+          "side": "buy",
+          "baseMint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDS",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 6.6010534105995795,
+          "fillPrice": 1.0001725892247653,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_recent_price",
+            "no_impact"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "2mRseFbQHfNBKyCJEz8jbCHc2eCMS3pkMwxSAdqnqRDEedNpUCewpnrLSXUFwBnaFbXeVoFwt3iKJ4BtBNFh7YKm",
+          "order": 0,
+          "blockNumber": 479011173,
+          "timestamp": 1796737029,
+          "poolAddress": "AxqAWNZqozhTn2pkDPgpf5kc5DeBuhLKKNWnt3dLrxdi",
+          "poolName": "USDS / USDC",
+          "dex": "orca",
+          "side": "sell",
+          "baseMint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDS",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 2334.7804171298094,
+          "fillPrice": 0.9999915042881646,
+          "reference": {
+            "price": 1.0001299163711865,
+            "source": "prior_trade",
+            "ageSeconds": 12,
+            "txHash": "4ZaZWCQfp2e7RR8BsHyRnuEcTFpu8BAmXgc3s79aTJuejS9bsLnhDTGoMgBxGTF8HhLTQdzJjXKJHsZQJjMarRR6"
+          },
+          "totalCostPct": 0.013839410336214416,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 2,
+            "rank": null,
+            "windowMinutes": 120
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_impact",
+            "thin_recent_trading"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "2mRseFbQHfNBKyCJEz8jbCHc2eCMS3pkMwxSAdqnqRDEedNpUCewpnrLSXUFwBnaFbXeVoFwt3iKJ4BtBNFh7YKm",
+          "order": 3,
+          "blockNumber": 479011173,
+          "timestamp": 1796737029,
+          "poolAddress": "AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM",
+          "poolName": "USDS / USDC",
+          "dex": "raydium-clmm",
+          "side": "sell",
+          "baseMint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDS",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 7677.143039163399,
+          "fillPrice": 0.9999915785080855,
+          "reference": {
+            "price": 1.0000299075663,
+            "source": "second_candle",
+            "uncertaintyPct": 0.01,
+            "ageSeconds": 12
+          },
+          "totalCostPct": 0.0038327911919882776,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 120
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_impact",
+            "second_candle"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "4ZaZWCQfp2e7RR8BsHyRnuEcTFpu8BAmXgc3s79aTJuejS9bsLnhDTGoMgBxGTF8HhLTQdzJjXKJHsZQJjMarRR6",
+          "order": 0,
+          "blockNumber": 479011115,
+          "timestamp": 1796737017,
+          "poolAddress": "AxqAWNZqozhTn2pkDPgpf5kc5DeBuhLKKNWnt3dLrxdi",
+          "poolName": "USDS / USDC",
+          "dex": "orca",
+          "side": "sell",
+          "baseMint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDS",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 2309.6359539055393,
+          "fillPrice": 1.0000299033795494,
+          "reference": {
+            "price": 1.0001682628202189,
+            "source": "prior_trade",
+            "ageSeconds": 5,
+            "txHash": "25mfLuyEQtEftbLgL1PsR9GtwaDSo3umrzxyjbSkmMUgjLgfC1EhC9tAAujim3yiqAWygtiTTc8G98WDkjDnJ7FG"
+          },
+          "totalCostPct": 0.013833616383633235,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 2,
+            "rank": null,
+            "windowMinutes": 120
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_impact",
+            "thin_recent_trading"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "4ZaZWCQfp2e7RR8BsHyRnuEcTFpu8BAmXgc3s79aTJuejS9bsLnhDTGoMgBxGTF8HhLTQdzJjXKJHsZQJjMarRR6",
+          "order": 3,
+          "blockNumber": 479011115,
+          "timestamp": 1796737017,
+          "poolAddress": "AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM",
+          "poolName": "USDS / USDC",
+          "dex": "raydium-clmm",
+          "side": "sell",
+          "baseMint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDS",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 7697.452266819705,
+          "fillPrice": 1.0000299075663026,
+          "reference": {
+            "price": 1.0000682486022598,
+            "source": "second_candle",
+            "uncertaintyPct": 0.01,
+            "ageSeconds": 5
+          },
+          "totalCostPct": 0.003833841941361007,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 120
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_impact",
+            "second_candle"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "25mfLuyEQtEftbLgL1PsR9GtwaDSo3umrzxyjbSkmMUgjLgfC1EhC9tAAujim3yiqAWygtiTTc8G98WDkjDnJ7FG",
+          "order": 0,
+          "blockNumber": 479011094,
+          "timestamp": 1796737012,
+          "poolAddress": "AxqAWNZqozhTn2pkDPgpf5kc5DeBuhLKKNWnt3dLrxdi",
+          "poolName": "USDS / USDC",
+          "dex": "orca",
+          "side": "sell",
+          "baseMint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDS",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 2310.7248520464987,
+          "fillPrice": 1.0000682459939367,
+          "reference": {
+            "price": 1.0001915594785284,
+            "source": "prior_trade",
+            "ageSeconds": 5,
+            "txHash": "3icvpNk8fKrsm932RroefPsoZsSfEtwg9QyQmnZi8BmeaBssUhWdjwZ2AiBoDUg2NsUedoo4R16L84eUe9RpAz67"
+          },
+          "totalCostPct": 0.012328986724905072,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 2,
+            "rank": null,
+            "windowMinutes": 120
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_impact",
+            "thin_recent_trading"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "25mfLuyEQtEftbLgL1PsR9GtwaDSo3umrzxyjbSkmMUgjLgfC1EhC9tAAujim3yiqAWygtiTTc8G98WDkjDnJ7FG",
+          "order": 3,
+          "blockNumber": 479011094,
+          "timestamp": 1796737012,
+          "poolAddress": "AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM",
+          "poolName": "USDS / USDC",
+          "dex": "raydium-clmm",
+          "side": "sell",
+          "baseMint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDS",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 7696.745293824626,
+          "fillPrice": 1.0000682486022623,
+          "reference": {
+            "price": 1.00011117624158,
+            "source": "second_candle",
+            "uncertaintyPct": 0.01,
+            "ageSeconds": 5
+          },
+          "totalCostPct": 0.004292286731454953,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 120
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_impact",
+            "second_candle"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "3icvpNk8fKrsm932RroefPsoZsSfEtwg9QyQmnZi8BmeaBssUhWdjwZ2AiBoDUg2NsUedoo4R16L84eUe9RpAz67",
+          "order": 0,
+          "blockNumber": 479011073,
+          "timestamp": 1796737007,
+          "poolAddress": "AxqAWNZqozhTn2pkDPgpf5kc5DeBuhLKKNWnt3dLrxdi",
+          "poolName": "USDS / USDC",
+          "dex": "orca",
+          "side": "sell",
+          "baseMint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDS",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 496.3208849016433,
+          "fillPrice": 1.0000915403225807,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_recent_price",
+            "no_impact",
+            "thin_recent_trading"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "3icvpNk8fKrsm932RroefPsoZsSfEtwg9QyQmnZi8BmeaBssUhWdjwZ2AiBoDUg2NsUedoo4R16L84eUe9RpAz67",
+          "order": 3,
+          "blockNumber": 479011073,
+          "timestamp": 1796737007,
+          "poolAddress": "AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM",
+          "poolName": "USDS / USDC",
+          "dex": "raydium-clmm",
+          "side": "sell",
+          "baseMint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDS",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 9510.335292174792,
+          "fillPrice": 1.0001111762415824,
+          "reference": {
+            "price": 1.0001600443,
+            "source": "second_candle",
+            "uncertaintyPct": 0.01,
+            "ageSeconds": 3
+          },
+          "totalCostPct": 0.004886023861482146,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 120
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_impact",
+            "thin_recent_trading",
+            "second_candle"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "CRddet6YEyKUDqy7M7Rz8FHvA9ybwGFZQgoh4At4yqZVRVdKbAFm8iDohZN6yxU4vFSiFVsQAVYVjLBp5bHSrxC",
+          "order": 0,
+          "blockNumber": 479011054,
+          "timestamp": 1796737004,
+          "poolAddress": "AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM",
+          "poolName": "USDS / USDC",
+          "dex": "raydium-clmm",
+          "side": "sell",
+          "baseMint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDS",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 9998.573994703584,
+          "fillPrice": 1.0001600443,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_recent_price",
+            "no_impact",
+            "thin_recent_trading"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "2xZzVphWPD4FGRdXfBM3Fg7g1iVy19qt8ASsPcEG5RdBJJqM2NziVvzBjWRGSRHLkGrMDH7joCcoGiC11AuF272j",
+          "order": 0,
+          "blockNumber": 478744624,
+          "timestamp": 1796680134,
+          "poolAddress": "AmwBErg7v39CRnwYirbG5Ssy7Ps3qHo6nA9ttmsZmfDm",
+          "poolName": "zBTC / cbBTC",
+          "dex": "meteora",
+          "side": "sell",
+          "baseMint": "zBTCug3er3tLyffELcvDNrKkCymbPWysGcWihESYfLg",
+          "quoteMint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+          "baseSymbol": "zBTC",
+          "quoteSymbol": "cbBTC",
+          "sizeUsd": 46.192155135194454,
+          "fillPrice": 0.9957990961380444,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": true,
+          "expectedImpactPct": 0.007131461462612234,
+          "impactSource": "fit",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_recent_price",
+            "fee_lower_bound"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "ugmQ32r4DpbvQWD7y53PWSXEE1khWMwvqqFQ7M8AuxSk6mraKLjJmrHM8PPnr6ybCxfE3xpVNi9NCDeaUegBeR3",
+          "order": 7,
+          "blockNumber": 478735182,
+          "timestamp": 1796678119,
+          "poolAddress": "B5KcmVe9VpJuvWVdEphCF25mMbvrEZxXw82A299bwcYK",
+          "poolName": "zBTC / SOL",
+          "dex": "meteora",
+          "side": "buy",
+          "baseMint": "zBTCug3er3tLyffELcvDNrKkCymbPWysGcWihESYfLg",
+          "quoteMint": "So11111111111111111111111111111111111111112",
+          "baseSymbol": "zBTC",
+          "quoteSymbol": "SOL",
+          "sizeUsd": 685.0247974499475,
+          "fillPrice": 789.6501941247209,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": 0.15,
+          "feeSource": "onchain",
+          "feeIsLowerBound": true,
+          "expectedImpactPct": 0.01899965402534965,
+          "impactSource": "fit",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_recent_price",
+            "fee_lower_bound"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "ugmQ32r4DpbvQWD7y53PWSXEE1khWMwvqqFQ7M8AuxSk6mraKLjJmrHM8PPnr6ybCxfE3xpVNi9NCDeaUegBeR3",
+          "order": 12,
+          "blockNumber": 478735182,
+          "timestamp": 1796678119,
+          "poolAddress": "AmwBErg7v39CRnwYirbG5Ssy7Ps3qHo6nA9ttmsZmfDm",
+          "poolName": "zBTC / cbBTC",
+          "dex": "meteora",
+          "side": "buy",
+          "baseMint": "zBTCug3er3tLyffELcvDNrKkCymbPWysGcWihESYfLg",
+          "quoteMint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+          "baseSymbol": "zBTC",
+          "quoteSymbol": "cbBTC",
+          "sizeUsd": 4089.255457420704,
+          "fillPrice": 0.9961451440018438,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": true,
+          "expectedImpactPct": 1.1127685135279888,
+          "impactSource": "fit",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_recent_price",
+            "fee_lower_bound"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "4QLrNfeQTEpfHzAPaTq2UxhjSXht5DaGLRxTfT6HDGtUwhZedgCmPRfHKSfPvp1PmMdbwDiJaF9dU2KbzsHwXVv5",
+          "order": 4,
+          "blockNumber": 478713880,
+          "timestamp": 1796673579,
+          "poolAddress": "8sKQHfjNhvmAw94PhfvfMcytmqW6jmxvwieYyzXCCPu",
+          "poolName": "SOL / USDC",
+          "dex": "humidifi",
+          "side": "buy",
+          "baseMint": "So11111111111111111111111111111111111111112",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "SOL",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 893.5195264801594,
+          "fillPrice": 59.569978589820366,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": null,
+          "feeSource": "unknown",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "fee_unknown",
+            "no_impact"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "4QLrNfeQTEpfHzAPaTq2UxhjSXht5DaGLRxTfT6HDGtUwhZedgCmPRfHKSfPvp1PmMdbwDiJaF9dU2KbzsHwXVv5",
+          "order": 7,
+          "blockNumber": 478713880,
+          "timestamp": 1796673579,
+          "poolAddress": "B5KcmVe9VpJuvWVdEphCF25mMbvrEZxXw82A299bwcYK",
+          "poolName": "zBTC / SOL",
+          "dex": "meteora",
+          "side": "buy",
+          "baseMint": "zBTCug3er3tLyffELcvDNrKkCymbPWysGcWihESYfLg",
+          "quoteMint": "So11111111111111111111111111111111111111112",
+          "baseSymbol": "zBTC",
+          "quoteSymbol": "SOL",
+          "sizeUsd": 893.5195264801595,
+          "fillPrice": 790.8298356272951,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": 0.15,
+          "feeSource": "onchain",
+          "feeIsLowerBound": true,
+          "expectedImpactPct": 0.022437764465069347,
+          "impactSource": "fit",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_recent_price",
+            "fee_lower_bound"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "4QLrNfeQTEpfHzAPaTq2UxhjSXht5DaGLRxTfT6HDGtUwhZedgCmPRfHKSfPvp1PmMdbwDiJaF9dU2KbzsHwXVv5",
+          "order": 12,
+          "blockNumber": 478713880,
+          "timestamp": 1796673579,
+          "poolAddress": "AmwBErg7v39CRnwYirbG5Ssy7Ps3qHo6nA9ttmsZmfDm",
+          "poolName": "zBTC / cbBTC",
+          "dex": "meteora",
+          "side": "buy",
+          "baseMint": "zBTCug3er3tLyffELcvDNrKkCymbPWysGcWihESYfLg",
+          "quoteMint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+          "baseSymbol": "zBTC",
+          "quoteSymbol": "cbBTC",
+          "sizeUsd": 3873.8251450361677,
+          "fillPrice": 0.9961205504215707,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": true,
+          "expectedImpactPct": 0.7905372462868436,
+          "impactSource": "fit_24h",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_recent_price",
+            "thin_recent_trading",
+            "fee_lower_bound",
+            "impact_fit_24h"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "2TDMp1ABeGc5ns4XEAaVvQmrHAsxY5GBCPvJYdntphzChBPJoCMMiCTFGZ9eNMaXsv6ENFAFdsTyVUdxue3Tc2Kt",
+          "order": 56,
+          "blockNumber": 477981972,
+          "timestamp": 1796517496,
+          "poolAddress": "4z3sxEbjTZbg6UP74uzwJ4J3YYYsX5kGmkQ7GsWPbvuZ",
+          "poolName": "cbBTC / zBTC",
+          "dex": "orca",
+          "side": "sell",
+          "baseMint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+          "quoteMint": "zBTCug3er3tLyffELcvDNrKkCymbPWysGcWihESYfLg",
+          "baseSymbol": "cbBTC",
+          "quoteSymbol": "zBTC",
+          "sizeUsd": 1.714130398975693,
+          "fillPrice": 1.003265511178096,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": 0.0015070485954341508,
+          "impactSource": "fit",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_recent_price"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "2TDMp1ABeGc5ns4XEAaVvQmrHAsxY5GBCPvJYdntphzChBPJoCMMiCTFGZ9eNMaXsv6ENFAFdsTyVUdxue3Tc2Kt",
+          "order": 51749613,
+          "blockNumber": 477981972,
+          "timestamp": 1796517496,
+          "poolAddress": "J2gBtnqvzBkWEeNHKrph5WRckxD1waWhVEjRUrUhGhjc",
+          "poolName": "cbBTC / USDC",
+          "dex": "zerofi",
+          "side": "buy",
+          "baseMint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "cbBTC",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 1.72934304083167,
+          "fillPrice": 43150.48982667675,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": null,
+          "feeSource": "unknown",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "fee_unknown",
+            "no_impact"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "3VFj62zKFUVH4b7FAuUx9dUkH4N28SAPjP1Gxi37B9BHmNkM3ZTWVrmf1K4wEeDcLBdodGinPRRfZwBTUNW4XwtW",
+          "order": 0,
+          "blockNumber": 477404818,
+          "timestamp": 1796393935,
+          "poolAddress": "6fteKNvMdv7tYmBoJHhj1jx6rHcEwC6RdSEmVpyS613J",
+          "poolName": "syrupUSDC / USDC",
+          "dex": "orca",
+          "side": "buy",
+          "baseMint": "AvZZF1YaZDziPY2RCK4oJrRVrbN3mTD9NL24hPeaZeUj",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "syrupUSDC",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 50453.44475065341,
+          "fillPrice": 1.1961633460212355,
+          "reference": {
+            "price": 1.195785811081632,
+            "source": "prior_trade",
+            "ageSeconds": 34,
+            "txHash": "2jpZwvUU6zRMwJhzr3a8EqXD1VNWEJLuWAPXc5em8ZtBtQG2vo6FWZajQQdUmk5b45fq7o5eTGmn8QQm2xMGffAD"
+          },
+          "totalCostPct": 0.03157212070129018,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": 0.0017423454370509978,
+          "impactSource": "fit",
+          "unexplainedPct": 0.019829775264239187,
+          "unexplainedUsd": 10.004804707121654,
+          "peers": {
+            "count": 13,
+            "rank": 92.3076923076923,
+            "windowMinutes": 30
+          },
+          "confidence": "medium",
+          "confidenceReasons": [
+            "reference_over_15s"
+          ],
+          "grade": "A",
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "48nNy8Nw4zEefGYurvspK1uwsr5JYB8F475A9vyf4BChTbEkF8RndjRpP6b8Fr9TQV7nDeaDz61HBQtpVBoKRdya",
+          "order": 10,
+          "blockNumber": 477404756,
+          "timestamp": 1796393921,
+          "poolAddress": "6fteKNvMdv7tYmBoJHhj1jx6rHcEwC6RdSEmVpyS613J",
+          "poolName": "syrupUSDC / USDC",
+          "dex": "orca",
+          "side": "buy",
+          "baseMint": "AvZZF1YaZDziPY2RCK4oJrRVrbN3mTD9NL24hPeaZeUj",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "syrupUSDC",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 96589.22950872459,
+          "fillPrice": 1.1961191152721866,
+          "reference": {
+            "price": 1.195785811081632,
+            "source": "prior_trade",
+            "ageSeconds": 20,
+            "txHash": "2jpZwvUU6zRMwJhzr3a8EqXD1VNWEJLuWAPXc5em8ZtBtQG2vo6FWZajQQdUmk5b45fq7o5eTGmn8QQm2xMGffAD"
+          },
+          "totalCostPct": 0.027873235111674926,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": 0.0032059483047039367,
+          "impactSource": "fit",
+          "unexplainedPct": 0.01466728680697099,
+          "unexplainedUsd": 14.16701931668809,
+          "peers": {
+            "count": 13,
+            "rank": 84.61538461538461,
+            "windowMinutes": 30
+          },
+          "confidence": "medium",
+          "confidenceReasons": [
+            "reference_over_15s"
+          ],
+          "grade": "A",
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "48nNy8Nw4zEefGYurvspK1uwsr5JYB8F475A9vyf4BChTbEkF8RndjRpP6b8Fr9TQV7nDeaDz61HBQtpVBoKRdya",
+          "order": 16,
+          "blockNumber": 477404756,
+          "timestamp": 1796393921,
+          "poolAddress": "9goWMLg5ZxayhTinjtfNQLCZg2VBzdwERqHqP5tYSP9Z",
+          "poolName": "syrupUSDC / USDG",
+          "dex": "orca",
+          "side": "buy",
+          "baseMint": "AvZZF1YaZDziPY2RCK4oJrRVrbN3mTD9NL24hPeaZeUj",
+          "quoteMint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+          "baseSymbol": "syrupUSDC",
+          "quoteSymbol": "USDG",
+          "sizeUsd": 3265.8097014915998,
+          "fillPrice": 1.1957105920027324,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": 0.01,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": 0.07361390168388941,
+          "impactSource": "fit_24h",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_recent_price",
+            "impact_fit_24h"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "5QCLMLDkVsYAftDN7GvxuTBXnCV1gqGtRCtHU2XBHao6YmLSgGXNhnh8T62tRTSysVd7d8PMzKHAHRxLW3sKVajV",
+          "order": 7,
+          "blockNumber": 476299763,
+          "timestamp": 1796156847,
+          "poolAddress": "4sC7TFsmHodm4sfFFBcKXKbL1K2V5pav52zAiokufnQy",
+          "poolName": "USDT / USDC",
+          "dex": "pancakeswap-v3-solana",
+          "side": "buy",
+          "baseMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDT",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 13872.606015338095,
+          "fillPrice": 0.9977887394094934,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": null,
+          "feeSource": "unknown",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "fee_unknown",
+            "no_impact"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "5U7a33QoraTv2E6noxcTa1ZYmr9DbKVfX1wcUk82NAtFdeMT87dsZxBPycudwuVZLQCNbGEUzzZjthJRymqPAtY7",
+          "order": 23,
+          "blockNumber": 476299742,
+          "timestamp": 1796156843,
+          "poolAddress": "4sC7TFsmHodm4sfFFBcKXKbL1K2V5pav52zAiokufnQy",
+          "poolName": "USDT / USDC",
+          "dex": "pancakeswap-v3-solana",
+          "side": "buy",
+          "baseMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDT",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 50840.412097459004,
+          "fillPrice": 0.9974767357543507,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": null,
+          "feeSource": "unknown",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": null,
+          "impactSource": "none",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "fee_unknown",
+            "no_impact"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        },
+        {
+          "txHash": "3ALCRaJUd9SdzVwiWFtCM2BoUHG9ANix2Y1GiGjn6GLDmkZ5xQ52X6o3QhmKWxRxoeuzrcKrqtgMmAWJrw7LJwSh",
+          "order": 10,
+          "blockNumber": 476271188,
+          "timestamp": 1796150715,
+          "poolAddress": "AGXrswVDRoUf62UX9voTXv6TCGw6fBUEwDpyUd9YdZfD",
+          "poolName": "USDY / USDC",
+          "dex": "orca",
+          "side": "buy",
+          "baseMint": "A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6",
+          "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "baseSymbol": "USDY",
+          "quoteSymbol": "USDC",
+          "sizeUsd": 100075.00206193299,
+          "fillPrice": 1.1548685057546832,
+          "reference": null,
+          "totalCostPct": null,
+          "feePct": 0.16,
+          "feeSource": "onchain",
+          "feeIsLowerBound": false,
+          "expectedImpactPct": 32.89271919502245,
+          "impactSource": "fit_24h",
+          "unexplainedPct": null,
+          "unexplainedUsd": null,
+          "peers": {
+            "count": 0,
+            "rank": null,
+            "windowMinutes": 30
+          },
+          "confidence": "low",
+          "confidenceReasons": [
+            "no_recent_price",
+            "thin_recent_trading",
+            "impact_fit_24h"
+          ],
+          "grade": null,
+          "sandwich": {
+            "probable": false
+          }
+        }
+      ],
+      "notices": {
+        "legsFailed": 0,
+        "legCap": 100,
+        "moreSwaps": false
+      }
+    }
+  }
+}

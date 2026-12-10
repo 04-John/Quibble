@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "request": "/api/audit/jobs/c7c06d1d-3c51-401e-bea6-970d55403b53",
+    "status": 200,
+    "savedAt": "2026-12-10T13:51:35.763Z"
+  },
+  "body": {
+    "jobId": "c7c06d1d-3c51-401e-bea6-970d55403b53",
+    "wallet": "9HkpNL3dN6qkApF6wpzmVwzAZQpHppgCukahuy1g8VD1",
+    "status": "running",
+    "step": "load_trades",
+    "legsFound": 28,
+    "moreSwaps": false,
+    "pools": null,
+    "legsDone": 0,
+    "legs": [],
+    "startedAt": 1796910694,
+    "updatedAt": 1796910695,
+    "audit": null,
+    "error": null
+  }
+}

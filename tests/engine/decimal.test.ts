@@ -35,3 +35,36 @@ describe("median", () => {
     expect(median(["4", "1", "2", "10"])!.toString()).toBe("3");
   });
 });
+
+// Speed (owner, 10 Dec 2026): the median orders values by their nearest double first and settles
+// only ties with exact decimal comparison. Doubles keep the order of the decimals they round from,
+// so the result must equal a full decimal sort, even for values a double cannot tell apart.
+describe("median matches a full decimal sort", () => {
+  const exact = (values: string[]) => {
+    const v = values.map((x) => dec(x)).sort((a, b) => a.comparedTo(b));
+    const n = v.length;
+    return (n % 2 ? v[(n - 1) / 2] : v[n / 2 - 1].plus(v[n / 2]).div(2)).toString();
+  };
+
+  it("for values closer than a double can resolve", () => {
+    const near = ["1.00000000000000000003", "1.00000000000000000001", "1.00000000000000000002", "0.99999999999999999999", "1"];
+    expect(median(near)!.toString()).toBe(exact(near));
+    expect(median(near)!.toString()).toBe("1.00000000000000000001");
+    const even = [...near, "1.000000000000000000015"];
+    expect(median(even)!.toString()).toBe(exact(even));
+  });
+
+  it("over many pseudo-random lists with long decimals, negatives and duplicates", () => {
+    let seed = 11;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    for (let k = 0; k < 300; k++) {
+      const n = 1 + Math.floor(rnd() * 40);
+      const values = Array.from({ length: n }, () => {
+        const whole = Math.floor(rnd() * 5) - 2;
+        const frac = String(Math.floor(rnd() * 1e9)).padStart(9, "0") + String(Math.floor(rnd() * 1e9)).padStart(9, "0") + String(Math.floor(rnd() * 3));
+        return rnd() < 0.2 ? "0.5" : `${whole}.${frac}`;
+      });
+      expect(median(values)!.toString()).toBe(exact(values));
+    }
+  });
+});

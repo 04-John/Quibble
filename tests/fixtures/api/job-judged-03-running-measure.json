@@ -1,0 +1,807 @@
+{
+  "_meta": {
+    "request": "/api/audit/jobs/e897ee3c-ff56-4861-a54a-3e714ccb2c90",
+    "status": 200,
+    "savedAt": "2026-12-10T13:58:20.838Z"
+  },
+  "body": {
+    "jobId": "e897ee3c-ff56-4861-a54a-3e714ccb2c90",
+    "wallet": "B32UrrnVzBknL5TPSeTuWJbpg3qibDnzshh7Vw89GXKA",
+    "status": "running",
+    "step": "measure",
+    "legsFound": 100,
+    "moreSwaps": true,
+    "pools": 17,
+    "legsDone": 19,
+    "legs": [
+      {
+        "txHash": "2REjt3AZfKD7fpT8RbvYsUEjXQnn9GAt15ennxjoYaVUt1ajaiLqixQayyvjj9eKnmsfU1RosDLEnTBbBWeEfjx",
+        "order": 31,
+        "blockNumber": 479822180,
+        "timestamp": 1796910553,
+        "poolAddress": "B8YAwjGYk6qidWzGBXMAxP7nYfG8g74EZ3Y4gFSsobRw",
+        "poolName": "GOOGLx / USDC",
+        "dex": "raydium-clmm",
+        "side": "sell",
+        "baseMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGLx",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 366.07186841274444,
+        "fillPrice": 280.91429232096294,
+        "reference": {
+          "price": 281.657797426121,
+          "source": "prior_trade",
+          "ageSeconds": 2,
+          "txHash": "y64BCSDuZdCZwCVUBPgVZB7XjAUdxvLLKDiL4wVELErPZYtTsUycYVp1vMLbJ8eHrFZvyiwoHuVvuR2vfoH2pa8"
+        },
+        "totalCostPct": 0.26397462166944136,
+        "feePct": 0.25,
+        "feeSource": "onchain",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 0.016099210246009306,
+        "impactSource": "fit",
+        "unexplainedPct": -0.00212458857656794,
+        "unexplainedUsd": -0.007777521098325989,
+        "peers": {
+          "count": 26,
+          "rank": 57.69230769230769,
+          "windowMinutes": 30
+        },
+        "confidence": "high",
+        "confidenceReasons": [],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "2REjt3AZfKD7fpT8RbvYsUEjXQnn9GAt15ennxjoYaVUt1ajaiLqixQayyvjj9eKnmsfU1RosDLEnTBbBWeEfjx",
+        "order": 37,
+        "blockNumber": 479822180,
+        "timestamp": 1796910553,
+        "poolAddress": "4k43WcUS8kPXkmL7PhgpwCteYYaSgzXvfKU63FEE1WS5",
+        "poolName": "GOOGLx / USDC",
+        "dex": "byreal",
+        "side": "sell",
+        "baseMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGLx",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 68.66769638580624,
+        "fillPrice": 280.9151685674807,
+        "reference": null,
+        "totalCostPct": null,
+        "feePct": null,
+        "feeSource": "unknown",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": null,
+        "impactSource": "none",
+        "unexplainedPct": null,
+        "unexplainedUsd": null,
+        "peers": {
+          "count": 0,
+          "rank": null,
+          "windowMinutes": 30
+        },
+        "confidence": "low",
+        "confidenceReasons": [
+          "fee_unknown",
+          "no_impact"
+        ],
+        "grade": null,
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "2REjt3AZfKD7fpT8RbvYsUEjXQnn9GAt15ennxjoYaVUt1ajaiLqixQayyvjj9eKnmsfU1RosDLEnTBbBWeEfjx",
+        "order": 310,
+        "blockNumber": 479822180,
+        "timestamp": 1796910553,
+        "poolAddress": "9sw1NZjXFsy5GKkqMpQWV7wopGgMcdkanDqg3f15zQZv",
+        "poolName": "GOOGLx / USDC",
+        "dex": "raydium-clmm",
+        "side": "sell",
+        "baseMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGLx",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 2.5029665703155426,
+        "fillPrice": 280.9599595948259,
+        "reference": null,
+        "totalCostPct": null,
+        "feePct": 0.16,
+        "feeSource": "onchain",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 0.041900362007798814,
+        "impactSource": "fit",
+        "unexplainedPct": null,
+        "unexplainedUsd": null,
+        "peers": {
+          "count": 0,
+          "rank": null,
+          "windowMinutes": 30
+        },
+        "confidence": "low",
+        "confidenceReasons": [
+          "no_recent_price"
+        ],
+        "grade": null,
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "y64BCSDuZdCZwCVUBPgVZB7XjAUdxvLLKDiL4wVELErPZYtTsUycYVp1vMLbJ8eHrFZvyiwoHuVvuR2vfoH2pa8",
+        "order": 31,
+        "blockNumber": 479822171,
+        "timestamp": 1796910551,
+        "poolAddress": "B8YAwjGYk6qidWzGBXMAxP7nYfG8g74EZ3Y4gFSsobRw",
+        "poolName": "GOOGLx / USDC",
+        "dex": "raydium-clmm",
+        "side": "sell",
+        "baseMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGLx",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 303.1301089006019,
+        "fillPrice": 280.9536529325557,
+        "reference": null,
+        "totalCostPct": null,
+        "feePct": 0.25,
+        "feeSource": "onchain",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 0.013331140074342267,
+        "impactSource": "fit",
+        "unexplainedPct": null,
+        "unexplainedUsd": null,
+        "peers": {
+          "count": 0,
+          "rank": null,
+          "windowMinutes": 30
+        },
+        "confidence": "low",
+        "confidenceReasons": [
+          "no_recent_price"
+        ],
+        "grade": null,
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "y64BCSDuZdCZwCVUBPgVZB7XjAUdxvLLKDiL4wVELErPZYtTsUycYVp1vMLbJ8eHrFZvyiwoHuVvuR2vfoH2pa8",
+        "order": 34,
+        "blockNumber": 479822171,
+        "timestamp": 1796910551,
+        "poolAddress": "3o1hzVmT4VcaEnQjAVTiX17D9qqMfSPNjVFCW9mkXB7K",
+        "poolName": "GOOGL / GOOGLx",
+        "dex": "orca",
+        "side": "buy",
+        "baseMint": "GooGLMvZtJZXHdNZy95RUrAMCCKxV6ghK3qE5ddBgVm5",
+        "quoteMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "baseSymbol": "GOOGL",
+        "quoteSymbol": "GOOGLx",
+        "sizeUsd": 34.42635801713363,
+        "fillPrice": 0.9985958164587391,
+        "reference": null,
+        "totalCostPct": null,
+        "feePct": 0.01,
+        "feeSource": "onchain",
+        "feeIsLowerBound": true,
+        "expectedImpactPct": 0.001079181457631831,
+        "impactSource": "fit",
+        "unexplainedPct": null,
+        "unexplainedUsd": null,
+        "peers": {
+          "count": 0,
+          "rank": null,
+          "windowMinutes": 30
+        },
+        "confidence": "low",
+        "confidenceReasons": [
+          "no_recent_price",
+          "fee_lower_bound"
+        ],
+        "grade": null,
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "y64BCSDuZdCZwCVUBPgVZB7XjAUdxvLLKDiL4wVELErPZYtTsUycYVp1vMLbJ8eHrFZvyiwoHuVvuR2vfoH2pa8",
+        "order": 37,
+        "blockNumber": 479822171,
+        "timestamp": 1796910551,
+        "poolAddress": "GxgCVoHKS4yWz2DqYML2vgXDLVHCwGSy76MMjbKejnZk",
+        "poolName": "GOOGLx / USDC",
+        "dex": "orca",
+        "side": "sell",
+        "baseMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGLx",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 162.47397007269663,
+        "fillPrice": 280.93361359272456,
+        "reference": {
+          "price": 281.10928240678874,
+          "source": "prior_trade",
+          "ageSeconds": 4,
+          "txHash": "3nZJjWHMQdPqys5TZ7eyz38yDtc7qXngMy3n73d7FrUn5msjojrzSh9RDUx1PAYHgEi2VwuqmyzsBj2jz1x2Cpfg"
+        },
+        "totalCostPct": 0.06249128899627544,
+        "feePct": 0.05,
+        "feeSource": "onchain",
+        "feeIsLowerBound": true,
+        "expectedImpactPct": 0.003985922084451205,
+        "impactSource": "fit",
+        "unexplainedPct": 0.00850536691182424,
+        "unexplainedUsd": 0.013819007290890358,
+        "peers": {
+          "count": 94,
+          "rank": 85.1063829787234,
+          "windowMinutes": 30
+        },
+        "confidence": "medium",
+        "confidenceReasons": [
+          "fee_lower_bound"
+        ],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "y64BCSDuZdCZwCVUBPgVZB7XjAUdxvLLKDiL4wVELErPZYtTsUycYVp1vMLbJ8eHrFZvyiwoHuVvuR2vfoH2pa8",
+        "order": 310,
+        "blockNumber": 479822171,
+        "timestamp": 1796910551,
+        "poolAddress": "7VCCqayp2EN5JhFAfe8LTxcU2yvw7KNjePLqDrWG1BhE",
+        "poolName": "GOOGL / USDC",
+        "dex": "raydium-clmm",
+        "side": "sell",
+        "baseMint": "GooGLMvZtJZXHdNZy95RUrAMCCKxV6ghK3qE5ddBgVm5",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGL",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 34.44279991847242,
+        "fillPrice": 280.57361125824036,
+        "reference": null,
+        "totalCostPct": null,
+        "feePct": 0.25,
+        "feeSource": "onchain",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 0.022465883222347157,
+        "impactSource": "fit",
+        "unexplainedPct": null,
+        "unexplainedUsd": null,
+        "peers": {
+          "count": 0,
+          "rank": null,
+          "windowMinutes": 30
+        },
+        "confidence": "low",
+        "confidenceReasons": [
+          "no_recent_price"
+        ],
+        "grade": null,
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "5K9TdZ8jK972ytV1co23eKM5rYtLAYwPHGJSwAbSVDsYDxJMWwYNKoGjkEUEo7gZgehPjmXKffSb5wTEqndPUX7Y",
+        "order": 31,
+        "blockNumber": 479821481,
+        "timestamp": 1796910403,
+        "poolAddress": "GxgCVoHKS4yWz2DqYML2vgXDLVHCwGSy76MMjbKejnZk",
+        "poolName": "GOOGLx / USDC",
+        "dex": "orca",
+        "side": "sell",
+        "baseMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGLx",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 191.70801291796198,
+        "fillPrice": 280.9781622005977,
+        "reference": {
+          "price": 281.17702923137307,
+          "source": "prior_block_median",
+          "spreadPct": 0.01683966446642192,
+          "ageSeconds": 8
+        },
+        "totalCostPct": 0.07072662774728938,
+        "feePct": 0.05,
+        "feeSource": "onchain",
+        "feeIsLowerBound": true,
+        "expectedImpactPct": 0.004695315095713866,
+        "impactSource": "fit",
+        "unexplainedPct": 0.016031312651575518,
+        "unexplainedUsd": 0.030733310929001268,
+        "peers": {
+          "count": 96,
+          "rank": 92.70833333333333,
+          "windowMinutes": 30
+        },
+        "confidence": "medium",
+        "confidenceReasons": [
+          "fee_lower_bound"
+        ],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "5K9TdZ8jK972ytV1co23eKM5rYtLAYwPHGJSwAbSVDsYDxJMWwYNKoGjkEUEo7gZgehPjmXKffSb5wTEqndPUX7Y",
+        "order": 34,
+        "blockNumber": 479821481,
+        "timestamp": 1796910403,
+        "poolAddress": "CmcVVxuMMCdsevwThLwU4PdESB5NxiZJU4mGrxB6QDE4",
+        "poolName": "GOOGLx / SOL",
+        "dex": "meteora",
+        "side": "sell",
+        "baseMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "quoteMint": "So11111111111111111111111111111111111111112",
+        "baseSymbol": "GOOGLx",
+        "quoteSymbol": "SOL",
+        "sizeUsd": 309.0934778703513,
+        "fillPrice": 4.671872744490277,
+        "reference": {
+          "price": 4.681226260333334,
+          "source": "prior_trade",
+          "ageSeconds": 3,
+          "txHash": "4jSNxyLTd7uKxAHNnGauV8T6ZX2tRuMobtFGwtCGh3MxXQnouJy73me7Yq7ojsdSwtvg7mqjyt6wMheAbAGDjXNQ"
+        },
+        "totalCostPct": 0.19980909537133124,
+        "feePct": 0.2,
+        "feeSource": "onchain",
+        "feeIsLowerBound": true,
+        "expectedImpactPct": 0.017356148010226728,
+        "impactSource": "fit",
+        "unexplainedPct": -0.017547052638895486,
+        "unexplainedUsd": -0.054236795265303304,
+        "peers": {
+          "count": 3,
+          "rank": null,
+          "windowMinutes": 120
+        },
+        "confidence": "medium",
+        "confidenceReasons": [
+          "fee_lower_bound"
+        ],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "3eQSFiKKDHUvYeF6xK3gMdVW28iMMMoEdgrr8s7DvkkY1hVzgPbC7GGAdFo6yx8jHLUr6S1aJNWdV71Bw6SrHw5P",
+        "order": 50,
+        "blockNumber": 479820125,
+        "timestamp": 1796910109,
+        "poolAddress": "GxgCVoHKS4yWz2DqYML2vgXDLVHCwGSy76MMjbKejnZk",
+        "poolName": "GOOGLx / USDC",
+        "dex": "orca",
+        "side": "sell",
+        "baseMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGLx",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 379.1346220293937,
+        "fillPrice": 281.01373346538105,
+        "reference": {
+          "price": 281.1760564965086,
+          "source": "prior_trade",
+          "ageSeconds": 1,
+          "txHash": "67ib6e2L16uqaYmueW3T7k1TdUwr7V73jD1SjZDmBVhWRL4utDGnuWV1mYYs7b9nfzg7TVk7NtNUxTSLWxHujACu"
+        },
+        "totalCostPct": 0.057730033328619305,
+        "feePct": 0.05,
+        "feeSource": "onchain",
+        "feeIsLowerBound": true,
+        "expectedImpactPct": 0.009261635996179511,
+        "impactSource": "fit",
+        "unexplainedPct": -0.001531602667560203,
+        "unexplainedUsd": -0.0058068359846464865,
+        "peers": {
+          "count": 87,
+          "rank": 35.632183908045974,
+          "windowMinutes": 30
+        },
+        "confidence": "medium",
+        "confidenceReasons": [
+          "fee_lower_bound"
+        ],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "3eQSFiKKDHUvYeF6xK3gMdVW28iMMMoEdgrr8s7DvkkY1hVzgPbC7GGAdFo6yx8jHLUr6S1aJNWdV71Bw6SrHw5P",
+        "order": 53,
+        "blockNumber": 479820125,
+        "timestamp": 1796910109,
+        "poolAddress": "3o1hzVmT4VcaEnQjAVTiX17D9qqMfSPNjVFCW9mkXB7K",
+        "poolName": "GOOGL / GOOGLx",
+        "dex": "orca",
+        "side": "buy",
+        "baseMint": "GooGLMvZtJZXHdNZy95RUrAMCCKxV6ghK3qE5ddBgVm5",
+        "quoteMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "baseSymbol": "GOOGL",
+        "quoteSymbol": "GOOGLx",
+        "sizeUsd": 82.21171531174582,
+        "fillPrice": 0.9985848225264365,
+        "reference": null,
+        "totalCostPct": null,
+        "feePct": 0.01,
+        "feeSource": "onchain",
+        "feeIsLowerBound": true,
+        "expectedImpactPct": 0.0025771346106488323,
+        "impactSource": "fit",
+        "unexplainedPct": null,
+        "unexplainedUsd": null,
+        "peers": {
+          "count": 0,
+          "rank": null,
+          "windowMinutes": 30
+        },
+        "confidence": "low",
+        "confidenceReasons": [
+          "no_recent_price",
+          "fee_lower_bound"
+        ],
+        "grade": null,
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "3eQSFiKKDHUvYeF6xK3gMdVW28iMMMoEdgrr8s7DvkkY1hVzgPbC7GGAdFo6yx8jHLUr6S1aJNWdV71Bw6SrHw5P",
+        "order": 56,
+        "blockNumber": 479820125,
+        "timestamp": 1796910109,
+        "poolAddress": "7VCCqayp2EN5JhFAfe8LTxcU2yvw7KNjePLqDrWG1BhE",
+        "poolName": "GOOGL / USDC",
+        "dex": "raydium-clmm",
+        "side": "sell",
+        "baseMint": "GooGLMvZtJZXHdNZy95RUrAMCCKxV6ghK3qE5ddBgVm5",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGL",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 82.27959868632871,
+        "fillPrice": 280.6882702134055,
+        "reference": null,
+        "totalCostPct": null,
+        "feePct": 0.25,
+        "feeSource": "onchain",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 0.05366822267771754,
+        "impactSource": "fit",
+        "unexplainedPct": null,
+        "unexplainedUsd": null,
+        "peers": {
+          "count": 0,
+          "rank": null,
+          "windowMinutes": 30
+        },
+        "confidence": "low",
+        "confidenceReasons": [
+          "no_recent_price"
+        ],
+        "grade": null,
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "579bwoMf2oj7YhcmwrYFyVXQgajtRbxX8mMisFwiLezi5FNMxcAEz1Lzq2Zy55554dAUvFxHaHgqTBorxKKaRsDx",
+        "order": 53,
+        "blockNumber": 479817733,
+        "timestamp": 1796909595,
+        "poolAddress": "7VCCqayp2EN5JhFAfe8LTxcU2yvw7KNjePLqDrWG1BhE",
+        "poolName": "GOOGL / USDC",
+        "dex": "raydium-clmm",
+        "side": "sell",
+        "baseMint": "GooGLMvZtJZXHdNZy95RUrAMCCKxV6ghK3qE5ddBgVm5",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGL",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 72.70351302610335,
+        "fillPrice": 280.8408539002398,
+        "reference": {
+          "price": 281.62777924617075,
+          "source": "prior_trade",
+          "ageSeconds": 24,
+          "txHash": "DYQcXrQFiCCMtZ53m16uv6QFfoxAG2LRFuN7cFWKVeswxcL92Q6KHUdnyj5HsrBMuQCZvutVcV6JmkPxzt8SCVn"
+        },
+        "totalCostPct": 0.27942035691129863,
+        "feePct": 0.25,
+        "feeSource": "onchain",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 0.04985639301516315,
+        "impactSource": "fit",
+        "unexplainedPct": null,
+        "unexplainedUsd": null,
+        "peers": {
+          "count": 1,
+          "rank": null,
+          "windowMinutes": 120
+        },
+        "confidence": "low",
+        "confidenceReasons": [
+          "thin_recent_trading",
+          "reference_over_15s"
+        ],
+        "grade": null,
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "579bwoMf2oj7YhcmwrYFyVXQgajtRbxX8mMisFwiLezi5FNMxcAEz1Lzq2Zy55554dAUvFxHaHgqTBorxKKaRsDx",
+        "order": 56,
+        "blockNumber": 479817733,
+        "timestamp": 1796909595,
+        "poolAddress": "GxgCVoHKS4yWz2DqYML2vgXDLVHCwGSy76MMjbKejnZk",
+        "poolName": "GOOGLx / USDC",
+        "dex": "orca",
+        "side": "sell",
+        "baseMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGLx",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 425.2339003931312,
+        "fillPrice": 281.1824899063211,
+        "reference": {
+          "price": 281.3430758876058,
+          "source": "prior_trade",
+          "ageSeconds": 3,
+          "txHash": "Z4hrPsjYBxJrzp6XPpV2YVaXf55b6MG3viM1AeL3oUaWaWWs1QPDVTccACHSqfy8qiA5nyYW3zYSyVHvZUQv4ix"
+        },
+        "totalCostPct": 0.057078348481837925,
+        "feePct": 0.05,
+        "feeSource": "onchain",
+        "feeIsLowerBound": true,
+        "expectedImpactPct": 0.010347602722110428,
+        "impactSource": "fit",
+        "unexplainedPct": -0.0032692542402725025,
+        "unexplainedUsd": -0.013901977319678592,
+        "peers": {
+          "count": 85,
+          "rank": 30.58823529411765,
+          "windowMinutes": 30
+        },
+        "confidence": "medium",
+        "confidenceReasons": [
+          "fee_lower_bound"
+        ],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "DYQcXrQFiCCMtZ53m16uv6QFfoxAG2LRFuN7cFWKVeswxcL92Q6KHUdnyj5HsrBMuQCZvutVcV6JmkPxzt8SCVn",
+        "order": 31,
+        "blockNumber": 479817620,
+        "timestamp": 1796909571,
+        "poolAddress": "GxgCVoHKS4yWz2DqYML2vgXDLVHCwGSy76MMjbKejnZk",
+        "poolName": "GOOGLx / USDC",
+        "dex": "orca",
+        "side": "sell",
+        "baseMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGLx",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 488.8779039960991,
+        "fillPrice": 281.3313829879747,
+        "reference": {
+          "price": 281.51183604200895,
+          "source": "prior_trade",
+          "ageSeconds": 2,
+          "txHash": "2U6QgYue1k51pUEC6UZCAHTWXGytgKLRmGUWyZ5N76VixX8FQumxNdSrGLtyvVUzJYTBzTQLRuSsDQKDDFEKJKcc"
+        },
+        "totalCostPct": 0.06410140922365455,
+        "feePct": 0.05,
+        "feeSource": "onchain",
+        "feeIsLowerBound": true,
+        "expectedImpactPct": 0.011844122244544735,
+        "impactSource": "fit",
+        "unexplainedPct": 0.0022572869791098148,
+        "unexplainedUsd": 0.011035377270648926,
+        "peers": {
+          "count": 78,
+          "rank": 78.2051282051282,
+          "windowMinutes": 30
+        },
+        "confidence": "medium",
+        "confidenceReasons": [
+          "fee_lower_bound"
+        ],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "DYQcXrQFiCCMtZ53m16uv6QFfoxAG2LRFuN7cFWKVeswxcL92Q6KHUdnyj5HsrBMuQCZvutVcV6JmkPxzt8SCVn",
+        "order": 37,
+        "blockNumber": 479817620,
+        "timestamp": 1796909571,
+        "poolAddress": "7VCCqayp2EN5JhFAfe8LTxcU2yvw7KNjePLqDrWG1BhE",
+        "poolName": "GOOGL / USDC",
+        "dex": "raydium-clmm",
+        "side": "sell",
+        "baseMint": "GooGLMvZtJZXHdNZy95RUrAMCCKxV6ghK3qE5ddBgVm5",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGL",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 11.287956660563975,
+        "fillPrice": 280.92370979805537,
+        "reference": {
+          "price": 281.6871623691904,
+          "source": "prior_trade",
+          "ageSeconds": 2,
+          "txHash": "2U6QgYue1k51pUEC6UZCAHTWXGytgKLRmGUWyZ5N76VixX8FQumxNdSrGLtyvVUzJYTBzTQLRuSsDQKDDFEKJKcc"
+        },
+        "totalCostPct": 0.27102852849731374,
+        "feePct": 0.25,
+        "feeSource": "onchain",
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 0.007362755547034902,
+        "impactSource": "fit",
+        "unexplainedPct": null,
+        "unexplainedUsd": null,
+        "peers": {
+          "count": 0,
+          "rank": null,
+          "windowMinutes": 120
+        },
+        "confidence": "low",
+        "confidenceReasons": [
+          "thin_recent_trading"
+        ],
+        "grade": null,
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "2U6QgYue1k51pUEC6UZCAHTWXGytgKLRmGUWyZ5N76VixX8FQumxNdSrGLtyvVUzJYTBzTQLRuSsDQKDDFEKJKcc",
+        "order": 31,
+        "blockNumber": 479817609,
+        "timestamp": 1796909569,
+        "poolAddress": "GxgCVoHKS4yWz2DqYML2vgXDLVHCwGSy76MMjbKejnZk",
+        "poolName": "GOOGLx / USDC",
+        "dex": "orca",
+        "side": "sell",
+        "baseMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGLx",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 451.11366105418386,
+        "fillPrice": 281.37108012398795,
+        "reference": {
+          "price": 281.53204434253706,
+          "source": "prior_trade",
+          "ageSeconds": 3,
+          "txHash": "32Y28USDsbrvBeHPpeWKx7m64pdP9VghecDnHadNKP6r68Ya7JegMhJ4STsFMvkpNkGSvbbPJdXt7VQebmDpdVmG"
+        },
+        "totalCostPct": 0.057174386285227856,
+        "feePct": 0.05,
+        "feeSource": "onchain",
+        "feeIsLowerBound": true,
+        "expectedImpactPct": 0.010952832725475073,
+        "impactSource": "fit",
+        "unexplainedPct": -0.003778446440247216,
+        "unexplainedUsd": -0.0170450880675707,
+        "peers": {
+          "count": 82,
+          "rank": 30.48780487804878,
+          "windowMinutes": 30
+        },
+        "confidence": "medium",
+        "confidenceReasons": [
+          "fee_lower_bound"
+        ],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "5NYwShS1MoRmqi3HmmthuYJ6voXFtn3y7gYCRgaFGdhEyQ9XXzbCPcyi5hmM5RZokg4ae3LGtAZUiGFcaFEQtLuD",
+        "order": 53,
+        "blockNumber": 479817554,
+        "timestamp": 1796909557,
+        "poolAddress": "GxgCVoHKS4yWz2DqYML2vgXDLVHCwGSy76MMjbKejnZk",
+        "poolName": "GOOGLx / USDC",
+        "dex": "orca",
+        "side": "sell",
+        "baseMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGLx",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 184.29923747926856,
+        "fillPrice": 281.39841432457104,
+        "reference": {
+          "price": 281.556191426213,
+          "source": "prior_block_median",
+          "spreadPct": 0.003910274175576284,
+          "ageSeconds": 0
+        },
+        "totalCostPct": 0.05603751806796988,
+        "feePct": 0.05,
+        "feeSource": "onchain",
+        "feeIsLowerBound": true,
+        "expectedImpactPct": 0.004465046753878766,
+        "impactSource": "fit",
+        "unexplainedPct": 0.0015724713140911125,
+        "unexplainedUsd": 0.002898052641450154,
+        "peers": {
+          "count": 97,
+          "rank": 51.54639175257732,
+          "windowMinutes": 30
+        },
+        "confidence": "medium",
+        "confidenceReasons": [
+          "fee_lower_bound"
+        ],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      },
+      {
+        "txHash": "5NYwShS1MoRmqi3HmmthuYJ6voXFtn3y7gYCRgaFGdhEyQ9XXzbCPcyi5hmM5RZokg4ae3LGtAZUiGFcaFEQtLuD",
+        "order": 59,
+        "blockNumber": 479817554,
+        "timestamp": 1796909557,
+        "poolAddress": "JCTYQ5RdzEe9zFTbzhHDRaAMrLW5EY99wAiwpGYmnqNp",
+        "poolName": "GOOGL / USDC",
+        "dex": "meteora",
+        "side": "sell",
+        "baseMint": "GooGLMvZtJZXHdNZy95RUrAMCCKxV6ghK3qE5ddBgVm5",
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "baseSymbol": "GOOGL",
+        "quoteSymbol": "USDC",
+        "sizeUsd": 316.5660428644986,
+        "fillPrice": 280.9977256015642,
+        "reference": {
+          "price": 281.71880654734485,
+          "source": "prior_block_median",
+          "spreadPct": 0.0000012834652838059131,
+          "ageSeconds": 0
+        },
+        "totalCostPct": 0.2559576886676609,
+        "feePct": 0.25,
+        "feeSource": "onchain",
+        "feeIsLowerBound": true,
+        "expectedImpactPct": 8.072267897858094e-50,
+        "impactSource": "fit",
+        "unexplainedPct": 0.005957688667660889,
+        "unexplainedUsd": 0.01886001926140075,
+        "peers": {
+          "count": 1,
+          "rank": null,
+          "windowMinutes": 120
+        },
+        "confidence": "medium",
+        "confidenceReasons": [
+          "fee_lower_bound"
+        ],
+        "grade": "A",
+        "sandwich": {
+          "probable": false
+        }
+      }
+    ],
+    "startedAt": 1796911095,
+    "updatedAt": 1796911099,
+    "audit": null,
+    "error": null
+  }
+}

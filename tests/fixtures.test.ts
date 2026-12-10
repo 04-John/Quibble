@@ -57,3 +57,24 @@ describe("hand-check fixtures", () => {
     expect(expected.swaps).toHaveLength(25);
   });
 });
+
+// Real responses from the deployed site for the interface (docs/LANES.md, "Fixtures"), saved by
+// scripts/save-api-fixtures.ts: each parses against the contract it was sent under.
+const apiDir = join(__dirname, "fixtures", "api");
+const apiFiles = readdirSync(apiDir).filter((f) => f.endsWith(".json"));
+
+describe("api fixtures", () => {
+  it("cover the start, the job's progress and the saved audit", () => {
+    for (const prefix of ["audit-start-", "job-", "audit-saved-"]) expect(apiFiles.some((f) => f.startsWith(prefix))).toBe(true);
+  });
+
+  it.each(apiFiles)("%s parses against src/types/api.ts and has no key in it", async (f) => {
+    const { AuditJob, AuditStartResponse } = await import("@/types/api");
+    const text = readFileSync(join(apiDir, f), "utf8");
+    const doc = JSON.parse(text) as { _meta: { status: number; request: string }; body: unknown };
+    expect([200, 202]).toContain(doc._meta.status);
+    expectNoKey(text);
+    if (f.startsWith("job-")) AuditJob.parse(doc.body);
+    else AuditStartResponse.parse(doc.body);
+  });
+});

@@ -1,0 +1,38 @@
+{
+  "_meta": {
+    "request": "/api/audit?address=3dvuFQTwFhqEHauRQuFZpPXGS3NjZpzgMQVVtxAYp7ic",
+    "status": 200,
+    "savedAt": "2026-12-10T13:51:36.824Z"
+  },
+  "body": {
+    "kind": "saved",
+    "audit": {
+      "wallet": "3dvuFQTwFhqEHauRQuFZpPXGS3NjZpzgMQVVtxAYp7ic",
+      "window": {
+        "start": 1794318635,
+        "end": 1796910635
+      },
+      "createdAt": 1796910695,
+      "fromSaved": true,
+      "summary": {
+        "totalUnexplainedUsd": null,
+        "medianUnexplainedPct": null,
+        "peerRank": null,
+        "judgedLegs": 0,
+        "totalLegs": 0,
+        "coverage": {
+          "highTransactions": 0,
+          "transactions": 0
+        }
+      },
+      "dex": [],
+      "swaps": [],
+      "legs": [],
+      "notices": {
+        "legsFailed": 0,
+        "legCap": 100,
+        "moreSwaps": false
+      }
+    }
+  }
+}

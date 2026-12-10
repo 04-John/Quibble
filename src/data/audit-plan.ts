@@ -258,6 +258,6 @@ export function toAuditResponse(a: {
     dex: a.audit.dex.map((d) => ({ dex: d.dex, medianUnexplainedPct: num(d.medianUnexplainedPct), judgedLegs: d.judgedLegs })),
     swaps,
     legs: a.legs,
-    notices: { legsFailed: a.legsFailed, legCap: LEG_CAP, moreSwaps: a.moreSwaps },
+    notices: { legsFailed: a.legsFailed, legCap: LEG_CAP, moreSwaps: a.moreSwaps, savedOnly: false },
   };
 }

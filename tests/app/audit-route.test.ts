@@ -1,6 +1,8 @@
 // GET /api/audit (owner, 9 Dec 2026): the audit runs as a background job scheduled with Next's after(),
 // which Vercel backs with waitUntil, so the function keeps running after the response. The response
 // must never wait for the audit.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const after = vi.fn<(task: () => unknown) => void>();
@@ -10,14 +12,17 @@ const savedAudit = vi.fn();
 vi.mock("@/data/audit", () => ({ savedAudit: (...a: unknown[]) => savedAudit(...a) }));
 const startOrJoin = vi.fn();
 const runJob = vi.fn();
-vi.mock("@/data/jobs", () => ({ startOrJoin: (...a: unknown[]) => startOrJoin(...a), runJob: (...a: unknown[]) => runJob(...a) }));
+const savedOnlyMode = vi.fn();
+vi.mock("@/data/jobs", () => ({ startOrJoin: (...a: unknown[]) => startOrJoin(...a), runJob: (...a: unknown[]) => runJob(...a), savedOnlyMode: (...a: unknown[]) => savedOnlyMode(...a) }));
 
 const { GET } = await import("@/app/api/audit/route");
 
 // A real wallet (audited on 9 Dec 2026); the route only checks its form here.
 const WALLET = "9HkpNL3dN6qkApF6wpzmVwzAZQpHppgCukahuy1g8VD1";
 const JOB = "7d0c0a8e-4a0b-4c5e-9a43-2f1d2b6e9c11";
-const get = (address: string) => GET(new Request(`http://localhost/api/audit?address=${address}`));
+const get = (address: string, ip = "203.0.113.7") => GET(new Request(`http://localhost/api/audit?address=${address}`, { headers: { "x-real-ip": ip } }));
+// A real saved audit from the deployed site (tests/fixtures/api), so the route's parse sees a real shape.
+const SAVED = JSON.parse(readFileSync(join(__dirname, "..", "fixtures", "api", "audit-saved-routed.json"), "utf8")).body.audit;
 
 describe("GET /api/audit starts a background job", () => {
   beforeEach(() => {
@@ -25,6 +30,7 @@ describe("GET /api/audit starts a background job", () => {
     savedAudit.mockReset().mockResolvedValue(null);
     startOrJoin.mockReset();
     runJob.mockReset();
+    savedOnlyMode.mockReset().mockResolvedValue(false);
   });
 
   it("answers 202 with the job id while the audit is still running, and hands the audit to after()", async () => {
@@ -51,6 +57,62 @@ describe("GET /api/audit starts a background job", () => {
   it("rejects an address that is not a Solana wallet, starting nothing", async () => {
     const res = await get("not-a-wallet");
     expect(res.status).toBe(400);
+    expect(startOrJoin).not.toHaveBeenCalled();
+    expect(after).not.toHaveBeenCalled();
+  });
+});
+
+// SPEC 11 "Protecting the live site" (owner, 10 Dec 2026).
+describe("GET /api/audit protects the call allowance", () => {
+  beforeEach(() => {
+    after.mockReset();
+    savedAudit.mockReset().mockResolvedValue(null);
+    startOrJoin.mockReset();
+    runJob.mockReset();
+    savedOnlyMode.mockReset().mockResolvedValue(false);
+  });
+
+  it("passes a key for the connection, never the address itself", async () => {
+    startOrJoin.mockResolvedValue({ jobId: JOB, created: true });
+    await get(WALLET);
+    const key = startOrJoin.mock.calls[0][2] as string;
+    expect(key).toMatch(/^[0-9a-f]{32}$/);
+    expect(key).not.toContain("203.0.113.7");
+  });
+
+  it("answers 429 with retryAfter and a Retry-After header when the connection has started too many audits", async () => {
+    startOrJoin.mockResolvedValue({ retryAfter: 41 });
+    const res = await get(WALLET);
+    expect(res.status).toBe(429);
+    expect(res.headers.get("retry-after")).toBe("41");
+    expect(await res.json()).toMatchObject({ error: "rate_limited", retryAfter: 41 });
+    expect(after).not.toHaveBeenCalled();
+  });
+
+  it("serves a saved audit under 10 minutes old without counting it against the limit", async () => {
+    savedAudit.mockResolvedValue(SAVED);
+    const res = await get(WALLET);
+    expect(res.status).toBe(200);
+    expect((await res.json()).kind).toBe("saved");
+    expect(startOrJoin).not.toHaveBeenCalled();
+  });
+
+  it("past the day's threshold, serves the wallet's last saved audit of any age with the savedOnly notice", async () => {
+    savedOnlyMode.mockResolvedValue(true);
+    savedAudit.mockImplementation(async (_w: string, _now: number, maxAge?: number | null) => (maxAge === null ? SAVED : null));
+    const res = await get(WALLET);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.kind).toBe("saved");
+    expect(body.audit.notices.savedOnly).toBe(true);
+    expect(startOrJoin).not.toHaveBeenCalled();
+  });
+
+  it("past the day's threshold with nothing saved, answers 503 upstream_unavailable and starts nothing", async () => {
+    savedOnlyMode.mockResolvedValue(true);
+    const res = await get(WALLET);
+    expect(res.status).toBe(503);
+    expect((await res.json()).error).toBe("upstream_unavailable");
     expect(startOrJoin).not.toHaveBeenCalled();
     expect(after).not.toHaveBeenCalled();
   });

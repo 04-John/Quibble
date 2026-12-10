@@ -28,6 +28,20 @@ Decided by the owner on 8 Dec 2026: no phase is cut. Two Claude Code sessions wo
   - `AuditResponse.notices`: `cappedAt` and `legsFound` are gone. `legCap` (100) and `moreSwaps` replace them: when `moreSwaps` is true, say the report covers the 100 most recent swaps. The cap counts legs and never splits a transaction.
   - Fixtures of both shapes land under `tests/fixtures/api/` from the deployed host.
 
+- **10 Dec 2026: new confidence reason `reference_over_60s`** (SPEC 4.2 rule 2b): a medium leg whose reference is a prior trade 61 s to 5 minutes old; show its age from `reference.ageSeconds`. Lane A added its label to `src/components/confidence-reasons.ts` ("Price from a trade 1 to 5 minutes old") so the `Record` over every reason still type-checks; change the wording freely.
+- **10 Dec 2026: protecting the live site (SPEC 11).** `GET /api/audit` may now answer **429** `{ error: "rate_limited", message, retryAfter }` with a `Retry-After` header, when one connection starts more than 3 new audits in a minute (screen 18; a saved audit and joining a running audit never count, so "Reports you have already opened still load at once" holds). New field **`AuditResponse.notices.savedOnly`** (boolean, false when absent): true when new audits are paused for the day and this is the wallet's last saved audit, of any age; say so and show `createdAt`. With nothing saved in that mode the route answers **503** `upstream_unavailable` (screen 17).
+- **10 Dec 2026: real fixtures are in `tests/fixtures/api/`**, saved from the deployed site (https://quibble-rho.vercel.app) by `scripts/save-api-fixtures.ts`. Each file is `{ _meta: { request, status, savedAt }, body }`, with `body` exactly as the route sent it; `tests/fixtures.test.ts` parses every one against `src/types/api.ts`. Five wallets:
+
+  | Label | Wallet | What it shows |
+  | --- | --- | --- |
+  | `judged` | B32Urr…GXKA | 100 legs, 56 judged, 30 routed transactions, `moreSwaps: true` (the "100 most recent swaps" notice) |
+  | `routed` | GW9uMT…gFY1 | 9 legs in 5 transactions, 4 of them routed; 4 judged, 5 "Not judged" (fee unknown) |
+  | `notjudged` | 9HkpNL…8VD1 | 28 legs, 2 judged: mostly "Not judged" rows with their reasons |
+  | `somefailed` | 4Ki4ZL…t3w5 | 70 legs found, 25 measured, `legsFailed: 45` (SPEC 8 "Some legs failed": busy pools still loading at the 150 s limit) |
+  | `empty` | 3dvuFQ…p7ic | No swaps (screen 16). A freshly generated valid address with no history, not someone's wallet |
+
+  Per wallet: `audit-start-<label>.json` (202, `kind: "job"`), `job-<label>-NN-<status>-<step>.json` (one snapshot per step change, the first with measured legs, and the finished job with its `audit`), and `audit-saved-<label>.json` (the second request within 10 minutes: 200, `kind: "saved"`). No failed-job fixture yet (screens 17, 18): none occurred, and one is not faked.
+
 ## Checks and merging
 
 - Before every commit, in the lane's own folder: `npm run lint` (ESLint and type check) and `npm test`. Commit only when both pass. Commit small and often; push the lane branch after each commit. The pre-commit and pre-push hooks run gitleaks; never skip them (`--no-verify`) without asking the owner first.
