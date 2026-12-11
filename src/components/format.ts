@@ -80,3 +80,8 @@ export function fmtUsdShort(usd: number): string {
   if (usd >= 1_000) return `$${usd / 1_000}k`;
   return `$${usd}`;
 }
+
+/** A USD amount with a true minus sign, never "-$0.00": -0.12 -> "−$0.12", 0.004 -> "$0.00". */
+export function fmtUsdSigned(usd: number): string {
+  return usd < 0 && fmtUsd(-usd) !== "$0.00" ? `−${fmtUsd(-usd)}` : fmtUsd(Math.abs(usd) < 0.005 ? 0 : usd);
+}

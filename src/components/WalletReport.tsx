@@ -11,6 +11,7 @@ import { costliestSwaps, pairOf } from "./costliest";
 import { CostBar } from "./CostBar";
 import { dexName } from "./dex-names";
 import { fmtCount, fmtDay, fmtDayTime, fmtPct, fmtRank, fmtShortTime, fmtSignedPct, fmtUsd, shortAddress } from "./format";
+import { Findings } from "./Findings";
 import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
 import { LegGrade } from "./LegGrade";
@@ -440,12 +441,18 @@ export function WalletReport({ audit }: { audit: AuditResponse }) {
           </div>
         </div>
         <div className="phone-only stack">
+          <Findings audit={audit} />
+        </div>
+        <div className="phone-only stack">
           <PhoneCostliest audit={audit} symbols={symbols} onAll={openList} />
         </div>
 
         <div className="grid2 g5 desk-only">
-          <PerSwapChart audit={audit} />
+          <Findings audit={audit} />
           <ByDex audit={audit} />
+        </div>
+        <div className="desk-only stack">
+          <PerSwapChart audit={audit} />
         </div>
         <SwapTable audit={audit} symbols={symbols} />
       </div>
