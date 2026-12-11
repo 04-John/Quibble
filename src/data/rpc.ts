@@ -70,3 +70,33 @@ export async function getBlockSignatures(slot: number, url = process.env.SOLANA_
     return null;
   }
 }
+
+const transactionSchema = z.object({
+  result: z
+    .object({
+      meta: z
+        .object({
+          logMessages: z.array(z.string()).nullable().optional(),
+          innerInstructions: z.array(z.object({ instructions: z.array(z.object({ data: z.string() })) })).nullable().optional(),
+        })
+        .nullable(),
+    })
+    .nullable(),
+});
+
+/**
+ * A transaction's log lines and inner instruction data (base58), for the PumpSwap event that names the
+ * fee a swap paid (SPEC 4.4, owner, 11 Dec 2026). Null when the lookup fails or the transaction is unknown.
+ */
+export async function getTransaction(signature: string, url = process.env.SOLANA_RPC_URL): Promise<{ logMessages: string[]; innerInstructionData: string[] } | null> {
+  if (!url) throw new Error("SOLANA_RPC_URL is not set");
+  try {
+    // Version 1 transactions exist since late 2026; version 0 and legacy ones are read the same way.
+    const r = await call(url, "getTransaction", [signature, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "confirmed" }], transactionSchema);
+    const meta = r.result?.meta;
+    if (!meta) return null;
+    return { logMessages: meta.logMessages ?? [], innerInstructionData: (meta.innerInstructions ?? []).flatMap((g) => g.instructions.map((i) => i.data)) };
+  } catch {
+    return null;
+  }
+}

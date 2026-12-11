@@ -37,8 +37,15 @@ export interface AuditLegInput {
     /** When the reserve was saved, UNIX seconds. */
     reserveAt: number | null;
   };
-  /** From `poolFee` (SPEC 4.4). */
+  /** From `poolFee` (SPEC 4.4); for PumpSwap the swap's own fee, from its event (owner, 11 Dec 2026). */
   fee: PoolFee;
+  /**
+   * Optional: each window trade's own fee (PumpSwap market-cap tiers, SPEC 4.4), for references, the
+   * fit and peers; without it every trade pays `fee.feePct`. `feeNearBoundary` marks a trade within 2%
+   * of a tier boundary: a leg whose reference trade is one is medium at most.
+   */
+  feeOf?: (t: EngineTrade) => D;
+  feeNearBoundary?: (t: EngineTrade) => boolean;
   /**
    * The pool's trades from at least T − 6 h − 60 s (the window, and the references of its
    * earliest trades) to T + 2 h (the widest peer window). The audited trade may be among them.
@@ -131,7 +138,7 @@ export function auditLeg(a: AuditLegInput): { kind: "need"; need: LegNeed } | { 
   // Without the pool fee no reference can be taken (the prior fill is converted with it).
   let reference: LegReference = { kind: "no_recent_price" };
   if (feePct !== null) {
-    const r = referencePrice({ swap, feePct, priorTrades: a.poolTrades, medianSizeUsd: med, blockOrders: a.blockOrders, secondCandles: a.secondCandles, minuteCandles: a.minuteCandles });
+    const r = referencePrice({ swap, feePct, feeOf: a.feeOf, priorTrades: a.poolTrades, medianSizeUsd: med, blockOrders: a.blockOrders, secondCandles: a.secondCandles, minuteCandles: a.minuteCandles });
     if (r.kind === "need_block_order" || r.kind === "need_second_candles" || r.kind === "need_minute_candles") return { kind: "need", need: r };
     reference = r;
   }
@@ -149,12 +156,12 @@ export function auditLeg(a: AuditLegInput): { kind: "need"; need: LegNeed } | { 
   const costs =
     feePct === null
       ? null
-      : storedTradeCosts({ trades: a.poolTrades, feePct, medianSizeUsd: med, select: (x) => inFit(x) || (total !== null && isPeer(x, WIDE_PEER_WINDOW_SECONDS)) , cache: a.costCache });
+      : storedTradeCosts({ trades: a.poolTrades, feePct, feeOf: a.feeOf, medianSizeUsd: med, select: (x) => inFit(x) || (total !== null && isPeer(x, WIDE_PEER_WINDOW_SECONDS)) , cache: a.costCache });
 
   let impact: ImpactResult = { impactPct: null, source: "none", confidenceCap: "low" };
   let fitTrades = 0;
   if (feePct !== null && costs !== null) {
-    const points = fitPoints({ swap, feePct, trades: a.poolTrades, medianSizeUsd: med, costs });
+    const points = fitPoints({ swap, feePct, feeOf: a.feeOf, trades: a.poolTrades, medianSizeUsd: med, costs });
     fitTrades = points.filter((p) => p.sizeUsd.gt(0)).length;
     const fit = fitImpact({ points, feePct, cache: a.costCache });
     let fit24: ReturnType<typeof fitImpact> = null;
@@ -164,8 +171,8 @@ export function auditLeg(a: AuditLegInput): { kind: "need"; need: LegNeed } | { 
       if (a.tradesFrom > wideFrom) return { kind: "need", need: { kind: "need_trades_24h", from: wideFrom } };
       const inWide = fitWindow(swap, WIDE_WINDOW_SECONDS);
       // Trades of the 6-hour window are already costed (or found to need a candle or RPC): only the older ones are new.
-      const older = storedTradeCosts({ trades: a.poolTrades, feePct, medianSizeUsd: med, select: (x) => inWide(x) && !inFit(x) , cache: a.costCache });
-      const widePoints = fitPoints({ swap, feePct, trades: a.poolTrades, medianSizeUsd: med, costs: new Map([...costs, ...older]), spanSeconds: WIDE_WINDOW_SECONDS });
+      const older = storedTradeCosts({ trades: a.poolTrades, feePct, feeOf: a.feeOf, medianSizeUsd: med, select: (x) => inWide(x) && !inFit(x) , cache: a.costCache });
+      const widePoints = fitPoints({ swap, feePct, feeOf: a.feeOf, trades: a.poolTrades, medianSizeUsd: med, costs: new Map([...costs, ...older]), spanSeconds: WIDE_WINDOW_SECONDS });
       fit24 = fitImpact({ points: widePoints, feePct, cache: a.costCache });
       if (fit24) fitTrades = widePoints.filter((p) => p.sizeUsd.gt(0)).length;
     }
@@ -173,7 +180,10 @@ export function auditLeg(a: AuditLegInput): { kind: "need"; need: LegNeed } | { 
   }
 
   const recentTrades = recentTradeCount({ swap, trades: a.poolTrades });
-  const conf = confidence({ reference, fee: a.fee, impact, recentTrades });
+  // PumpSwap tiers: a reference trade within 2% of a tier boundary may have paid the next tier (owner, 11 Dec 2026).
+  const refIds = reference.kind === "prior_trade" ? [reference.tradeId] : reference.kind === "prior_block_median" ? reference.tradeIds : [];
+  const feeTierBoundary = a.feeNearBoundary !== undefined && a.poolTrades.some((x) => refIds.includes(x.id) && a.feeNearBoundary!(x));
+  const conf = confidence({ reference, fee: a.fee, impact, recentTrades, feeTierBoundary });
   // With the fee unknown no reference was looked for, so "no recent price" is not a reason.
   if (feePct === null) conf.reasons = conf.reasons.filter((x) => x.reason !== "no_recent_price");
 
@@ -199,7 +209,7 @@ export function auditLeg(a: AuditLegInput): { kind: "need"; need: LegNeed } | { 
   }
   let verdict: PeerVerdict | null = null;
   if (ownRef) {
-    const v = peerVerdict({ swap: { ...peerSwap, block: t.block, fill }, reference: ownRef, trades: a.poolTrades, feePct, medianSizeUsd: verdictMedian, tradesFrom: a.tradesFrom, tradesTo: a.tradesTo, feeMayVary });
+    const v = peerVerdict({ swap: { ...peerSwap, block: t.block, fill }, reference: ownRef, trades: a.poolTrades, feePct, feeOf: feePct === null ? undefined : a.feeOf, cache: a.costCache, medianSizeUsd: verdictMedian, tradesFrom: a.tradesFrom, tradesTo: a.tradesTo, feeMayVary });
     if (v.kind === "need_after") return { kind: "need", need: { kind: "need_trades_after", to: v.to } };
     if (v.kind === "need_before") return { kind: "need", need: { kind: "need_trades_before", from: v.from } };
     verdict = v.verdict;
