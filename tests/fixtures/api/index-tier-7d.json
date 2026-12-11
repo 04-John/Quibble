@@ -1,0 +1,162 @@
+{
+  "_meta": {
+    "request": "/api/index?group=tier",
+    "status": 200,
+    "savedAt": "2026-12-11T14:46:12.562067Z"
+  },
+  "body": {
+    "range": {
+      "from": "2026-12-04",
+      "to": "2026-12-10"
+    },
+    "rows": [
+      {
+        "date": "2026-12-04",
+        "groupType": "tier",
+        "groupValue": "1",
+        "medianUnexplainedPct": 4.4038311159125487e-07,
+        "tradeCount": 128142
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "tier",
+        "groupValue": "2",
+        "medianUnexplainedPct": 3.4380997257667574e-06,
+        "tradeCount": 25031
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "tier",
+        "groupValue": "3",
+        "medianUnexplainedPct": 0.0009031539939682032,
+        "tradeCount": 10354
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "tier",
+        "groupValue": "1",
+        "medianUnexplainedPct": -1.0899389463143354e-06,
+        "tradeCount": 133303
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "tier",
+        "groupValue": "2",
+        "medianUnexplainedPct": 4.584115440137102e-07,
+        "tradeCount": 20199
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "tier",
+        "groupValue": "3",
+        "medianUnexplainedPct": -7.123559317623863e-06,
+        "tradeCount": 4821
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "tier",
+        "groupValue": "1",
+        "medianUnexplainedPct": -6.023794561948221e-07,
+        "tradeCount": 84328
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "tier",
+        "groupValue": "2",
+        "medianUnexplainedPct": -6.982897694128173e-06,
+        "tradeCount": 11932
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "tier",
+        "groupValue": "3",
+        "medianUnexplainedPct": -1.6068336906314582e-06,
+        "tradeCount": 10038
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "tier",
+        "groupValue": "1",
+        "medianUnexplainedPct": -3.874774634544553e-07,
+        "tradeCount": 79734
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "tier",
+        "groupValue": "2",
+        "medianUnexplainedPct": -3.008195733276583e-08,
+        "tradeCount": 11004
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "tier",
+        "groupValue": "3",
+        "medianUnexplainedPct": -2.3843182739044366e-07,
+        "tradeCount": 24671
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "tier",
+        "groupValue": "1",
+        "medianUnexplainedPct": -5.653564625571452e-07,
+        "tradeCount": 79067
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "tier",
+        "groupValue": "2",
+        "medianUnexplainedPct": -3.3288042338908074e-06,
+        "tradeCount": 9757
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "tier",
+        "groupValue": "3",
+        "medianUnexplainedPct": 0.000199779787879643,
+        "tradeCount": 7973
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "tier",
+        "groupValue": "1",
+        "medianUnexplainedPct": 7.522295608793326e-07,
+        "tradeCount": 82064
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "tier",
+        "groupValue": "2",
+        "medianUnexplainedPct": 3.774749835140438e-07,
+        "tradeCount": 10423
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "tier",
+        "groupValue": "3",
+        "medianUnexplainedPct": -0.00031878130203541737,
+        "tradeCount": 12773
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "tier",
+        "groupValue": "1",
+        "medianUnexplainedPct": 6.1e-49,
+        "tradeCount": 80133
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "tier",
+        "groupValue": "2",
+        "medianUnexplainedPct": -1.3250798634358413e-07,
+        "tradeCount": 12180
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "tier",
+        "groupValue": "3",
+        "medianUnexplainedPct": 7.253996035136609e-05,
+        "tradeCount": 12323
+      }
+    ]
+  }
+}

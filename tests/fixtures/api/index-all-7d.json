@@ -1,0 +1,617 @@
+{
+  "_meta": {
+    "request": "/api/index",
+    "status": 200,
+    "savedAt": "2026-12-11T14:45:52.210775Z"
+  },
+  "body": {
+    "range": {
+      "from": "2026-12-04",
+      "to": "2026-12-10"
+    },
+    "rows": [
+      {
+        "date": "2026-12-04",
+        "groupType": "all",
+        "groupValue": "all",
+        "medianUnexplainedPct": 2.3203277618389593e-06,
+        "tradeCount": 163527
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "dex",
+        "groupValue": "meteora",
+        "medianUnexplainedPct": -1.2223995441768808e-06,
+        "tradeCount": 50973
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "dex",
+        "groupValue": "meteora-damm-v2",
+        "medianUnexplainedPct": 0.2034884635965737,
+        "tradeCount": 66
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "dex",
+        "groupValue": "orca",
+        "medianUnexplainedPct": 1.7463170033661832e-06,
+        "tradeCount": 29103
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "dex",
+        "groupValue": "raydium",
+        "medianUnexplainedPct": 3.289983105040808e-05,
+        "tradeCount": 55284
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "dex",
+        "groupValue": "raydium-clmm",
+        "medianUnexplainedPct": 5.252915664517255e-06,
+        "tradeCount": 28101
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "size",
+        "groupValue": "100to1k",
+        "medianUnexplainedPct": -0.00021278117514566695,
+        "tradeCount": 49517
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "size",
+        "groupValue": "1kto10k",
+        "medianUnexplainedPct": -0.0069165528663204315,
+        "tradeCount": 11631
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "size",
+        "groupValue": "gte10k",
+        "medianUnexplainedPct": -0.04029346311349648,
+        "tradeCount": 948
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "size",
+        "groupValue": "lt100",
+        "medianUnexplainedPct": 5.290482865986208e-05,
+        "tradeCount": 101431
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "tier",
+        "groupValue": "1",
+        "medianUnexplainedPct": 4.4038311159125487e-07,
+        "tradeCount": 128142
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "tier",
+        "groupValue": "2",
+        "medianUnexplainedPct": 3.4380997257667574e-06,
+        "tradeCount": 25031
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "tier",
+        "groupValue": "3",
+        "medianUnexplainedPct": 0.0009031539939682032,
+        "tradeCount": 10354
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "all",
+        "groupValue": "all",
+        "medianUnexplainedPct": -6.451056383718144e-07,
+        "tradeCount": 158323
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "dex",
+        "groupValue": "meteora",
+        "medianUnexplainedPct": -1.7700276015682705e-05,
+        "tradeCount": 61312
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "dex",
+        "groupValue": "meteora-damm-v2",
+        "medianUnexplainedPct": 0.006761540249854282,
+        "tradeCount": 6
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "dex",
+        "groupValue": "orca",
+        "medianUnexplainedPct": -3.5069013647867715e-07,
+        "tradeCount": 28225
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "dex",
+        "groupValue": "raydium",
+        "medianUnexplainedPct": -5.462478921891195e-07,
+        "tradeCount": 47323
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "dex",
+        "groupValue": "raydium-clmm",
+        "medianUnexplainedPct": 5.3823241557100836e-06,
+        "tradeCount": 21457
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "size",
+        "groupValue": "100to1k",
+        "medianUnexplainedPct": -0.000580260693726595,
+        "tradeCount": 51287
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "size",
+        "groupValue": "1kto10k",
+        "medianUnexplainedPct": -0.014019220033385568,
+        "tradeCount": 12255
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "size",
+        "groupValue": "gte10k",
+        "medianUnexplainedPct": -0.013366015922373246,
+        "tradeCount": 529
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "size",
+        "groupValue": "lt100",
+        "medianUnexplainedPct": 4.4838618881935784e-05,
+        "tradeCount": 94252
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "tier",
+        "groupValue": "1",
+        "medianUnexplainedPct": -1.0899389463143354e-06,
+        "tradeCount": 133303
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "tier",
+        "groupValue": "2",
+        "medianUnexplainedPct": 4.584115440137102e-07,
+        "tradeCount": 20199
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "tier",
+        "groupValue": "3",
+        "medianUnexplainedPct": -7.123559317623863e-06,
+        "tradeCount": 4821
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "all",
+        "groupValue": "all",
+        "medianUnexplainedPct": -6.136703571716975e-07,
+        "tradeCount": 106298
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "dex",
+        "groupValue": "meteora",
+        "medianUnexplainedPct": -1.0977348642148017e-07,
+        "tradeCount": 30366
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "dex",
+        "groupValue": "orca",
+        "medianUnexplainedPct": 6.507300680810783e-07,
+        "tradeCount": 20144
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "dex",
+        "groupValue": "raydium",
+        "medianUnexplainedPct": -6.018987530817305e-07,
+        "tradeCount": 38535
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "dex",
+        "groupValue": "raydium-clmm",
+        "medianUnexplainedPct": -4.71032400818675e-06,
+        "tradeCount": 17253
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "size",
+        "groupValue": "100to1k",
+        "medianUnexplainedPct": -0.0010995451326465246,
+        "tradeCount": 25244
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "size",
+        "groupValue": "1kto10k",
+        "medianUnexplainedPct": -0.007154831387698181,
+        "tradeCount": 3519
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "size",
+        "groupValue": "gte10k",
+        "medianUnexplainedPct": -0.04350878009132169,
+        "tradeCount": 92
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "size",
+        "groupValue": "lt100",
+        "medianUnexplainedPct": 1.839109843265187e-05,
+        "tradeCount": 77443
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "tier",
+        "groupValue": "1",
+        "medianUnexplainedPct": -6.023794561948221e-07,
+        "tradeCount": 84328
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "tier",
+        "groupValue": "2",
+        "medianUnexplainedPct": -6.982897694128173e-06,
+        "tradeCount": 11932
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "tier",
+        "groupValue": "3",
+        "medianUnexplainedPct": -1.6068336906314582e-06,
+        "tradeCount": 10038
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "all",
+        "groupValue": "all",
+        "medianUnexplainedPct": -2.550458381829665e-07,
+        "tradeCount": 115409
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "dex",
+        "groupValue": "meteora",
+        "medianUnexplainedPct": -8.5e-49,
+        "tradeCount": 27233
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "dex",
+        "groupValue": "orca",
+        "medianUnexplainedPct": -5.387689077673514e-06,
+        "tradeCount": 31672
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "dex",
+        "groupValue": "raydium",
+        "medianUnexplainedPct": -5.746585475283665e-07,
+        "tradeCount": 38933
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "dex",
+        "groupValue": "raydium-clmm",
+        "medianUnexplainedPct": 3.4140437049815114e-07,
+        "tradeCount": 17571
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "size",
+        "groupValue": "100to1k",
+        "medianUnexplainedPct": -0.0006369785567765603,
+        "tradeCount": 24590
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "size",
+        "groupValue": "1kto10k",
+        "medianUnexplainedPct": -0.006861647336144656,
+        "tradeCount": 4147
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "size",
+        "groupValue": "gte10k",
+        "medianUnexplainedPct": -0.0559493063105327,
+        "tradeCount": 111
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "size",
+        "groupValue": "lt100",
+        "medianUnexplainedPct": 2.197066440803535e-05,
+        "tradeCount": 86561
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "tier",
+        "groupValue": "1",
+        "medianUnexplainedPct": -3.874774634544553e-07,
+        "tradeCount": 79734
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "tier",
+        "groupValue": "2",
+        "medianUnexplainedPct": -3.008195733276583e-08,
+        "tradeCount": 11004
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "tier",
+        "groupValue": "3",
+        "medianUnexplainedPct": -2.3843182739044366e-07,
+        "tradeCount": 24671
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "all",
+        "groupValue": "all",
+        "medianUnexplainedPct": -5.2393077333212e-07,
+        "tradeCount": 96797
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "dex",
+        "groupValue": "meteora",
+        "medianUnexplainedPct": -3.2170327141774674e-05,
+        "tradeCount": 20780
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "dex",
+        "groupValue": "orca",
+        "medianUnexplainedPct": 5.756453522754101e-07,
+        "tradeCount": 23465
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "dex",
+        "groupValue": "raydium",
+        "medianUnexplainedPct": -5.17352574649328e-07,
+        "tradeCount": 34373
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "dex",
+        "groupValue": "raydium-clmm",
+        "medianUnexplainedPct": -1.4584625667559308e-07,
+        "tradeCount": 18179
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "size",
+        "groupValue": "100to1k",
+        "medianUnexplainedPct": -0.0008498419525554381,
+        "tradeCount": 19807
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "size",
+        "groupValue": "1kto10k",
+        "medianUnexplainedPct": -0.006673051670329788,
+        "tradeCount": 3094
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "size",
+        "groupValue": "gte10k",
+        "medianUnexplainedPct": -0.027646830580212382,
+        "tradeCount": 129
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "size",
+        "groupValue": "lt100",
+        "medianUnexplainedPct": 8.550251438096812e-06,
+        "tradeCount": 73767
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "tier",
+        "groupValue": "1",
+        "medianUnexplainedPct": -5.653564625571452e-07,
+        "tradeCount": 79067
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "tier",
+        "groupValue": "2",
+        "medianUnexplainedPct": -3.3288042338908074e-06,
+        "tradeCount": 9757
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "tier",
+        "groupValue": "3",
+        "medianUnexplainedPct": 0.000199779787879643,
+        "tradeCount": 7973
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "all",
+        "groupValue": "all",
+        "medianUnexplainedPct": -1.0330858160937262e-08,
+        "tradeCount": 105260
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "dex",
+        "groupValue": "meteora",
+        "medianUnexplainedPct": 4.8820008588928434e-05,
+        "tradeCount": 19726
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "dex",
+        "groupValue": "orca",
+        "medianUnexplainedPct": -1.1615042595696344e-06,
+        "tradeCount": 28387
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "dex",
+        "groupValue": "raydium",
+        "medianUnexplainedPct": 9.998355872313571e-06,
+        "tradeCount": 39715
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "dex",
+        "groupValue": "raydium-clmm",
+        "medianUnexplainedPct": -6.554582865008177e-07,
+        "tradeCount": 17432
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "size",
+        "groupValue": "100to1k",
+        "medianUnexplainedPct": -0.0006353223993045315,
+        "tradeCount": 21065
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "size",
+        "groupValue": "1kto10k",
+        "medianUnexplainedPct": -0.0037754872891923494,
+        "tradeCount": 3309
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "size",
+        "groupValue": "gte10k",
+        "medianUnexplainedPct": -0.004748131452385441,
+        "tradeCount": 285
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "size",
+        "groupValue": "lt100",
+        "medianUnexplainedPct": 7.635067346433755e-06,
+        "tradeCount": 80601
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "tier",
+        "groupValue": "1",
+        "medianUnexplainedPct": 7.522295608793326e-07,
+        "tradeCount": 82064
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "tier",
+        "groupValue": "2",
+        "medianUnexplainedPct": 3.774749835140438e-07,
+        "tradeCount": 10423
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "tier",
+        "groupValue": "3",
+        "medianUnexplainedPct": -0.00031878130203541737,
+        "tradeCount": 12773
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "all",
+        "groupValue": "all",
+        "medianUnexplainedPct": 1.0120384929874061e-07,
+        "tradeCount": 104636
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "dex",
+        "groupValue": "meteora",
+        "medianUnexplainedPct": -8.426191828025671e-06,
+        "tradeCount": 19244
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "dex",
+        "groupValue": "orca",
+        "medianUnexplainedPct": 6.748060261854194e-07,
+        "tradeCount": 25523
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "dex",
+        "groupValue": "raydium",
+        "medianUnexplainedPct": -5.158581108039432e-07,
+        "tradeCount": 42139
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "dex",
+        "groupValue": "raydium-clmm",
+        "medianUnexplainedPct": 7.479762127193436e-07,
+        "tradeCount": 17730
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "size",
+        "groupValue": "100to1k",
+        "medianUnexplainedPct": -0.001760946218590307,
+        "tradeCount": 18844
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "size",
+        "groupValue": "1kto10k",
+        "medianUnexplainedPct": -0.005464175937046595,
+        "tradeCount": 1948
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "size",
+        "groupValue": "gte10k",
+        "medianUnexplainedPct": -0.002270923490142288,
+        "tradeCount": 124
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "size",
+        "groupValue": "lt100",
+        "medianUnexplainedPct": 1.0212891219069438e-05,
+        "tradeCount": 83720
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "tier",
+        "groupValue": "1",
+        "medianUnexplainedPct": 6.1e-49,
+        "tradeCount": 80133
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "tier",
+        "groupValue": "2",
+        "medianUnexplainedPct": -1.3250798634358413e-07,
+        "tradeCount": 12180
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "tier",
+        "groupValue": "3",
+        "medianUnexplainedPct": 7.253996035136609e-05,
+        "tradeCount": 12323
+      }
+    ]
+  }
+}
