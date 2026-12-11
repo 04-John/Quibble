@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
 
@@ -23,14 +23,23 @@ export function Dialog({
   onClose,
   title,
   children,
+  wide = false,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: React.ReactNode;
+  /** 520px instead of 430px, for a dialog that holds a card (08 Share). */
+  wide?: boolean;
 }) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
+  // The portal needs document.body, so nothing renders on the server, even when opened at once.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -60,10 +69,10 @@ export function Dialog({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
   return createPortal(
     <div className="scrim" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={panel} className="modal" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div ref={panel} className={`modal ${wide ? "max-w-[520px]" : ""}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="row between head pr-2 max-sm:pr-4">
           <h2 className="h2" id={titleId}>
             {title}

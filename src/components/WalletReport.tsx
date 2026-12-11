@@ -1,0 +1,463 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import type { AuditedLeg, AuditResponse } from "@/types/api";
+import { Avatar } from "./Avatar";
+import { Chip } from "./Chip";
+import { Confidence } from "./Confidence";
+import { notJudgedReason } from "./confidence-reasons";
+import { costliestSwaps, pairOf } from "./costliest";
+import { CostBar } from "./CostBar";
+import { dexName } from "./dex-names";
+import { fmtCount, fmtDay, fmtDayTime, fmtPct, fmtRank, fmtShortTime, fmtSignedPct, fmtUsd, shortAddress } from "./format";
+import { Findings } from "./Findings";
+import { Icon } from "./Icon";
+import { IconButton } from "./IconButton";
+import { LegGrade } from "./LegGrade";
+import { QuickAction } from "./QuickAction";
+import { avatarFor, dexBars, feeIsLowerBound, filterLegs, type LegFilter, swapColumns } from "./report-data";
+import { Segmented } from "./Segmented";
+import { ShareDialog } from "./ShareDialog";
+import { swapCountText } from "./ShareCard";
+import { TableRow } from "./TableRow";
+
+const FILTERS: { value: LegFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "worst", label: "Worst first" },
+  { value: "high", label: "High confidence" },
+];
+/** Rows shown before "Show all swaps". */
+const FIRST_ROWS = 20;
+const ROW_COLUMNS = "44px minmax(190px,1.5fr) 84px 72px 110px 80px 100px 92px";
+
+const swapHref = (wallet: string, leg: AuditedLeg) => `/wallet/${wallet}/swap/${leg.txHash}`;
+const sideText = (leg: AuditedLeg) => (leg.side === "buy" ? "Buy" : "Sell");
+const signedUsd = (usd: number) => (usd < 0 && fmtUsd(-usd) !== "$0.00" ? `\u2212${fmtUsd(-usd)}` : fmtUsd(Math.abs(usd) < 0.005 ? 0 : usd));
+const isBetter = (pct: number) => pct < 0 && fmtSignedPct(pct) !== "0.00%";
+
+/** Peer rank's line under the figure, with the comparable trades behind it when the audit records them (SPEC 4.5). */
+function rankNote(audit: AuditResponse): string {
+  const { peerRank, peerRankTrades, peerRankLegs } = audit.summary;
+  if (peerRank === null) return "Too few comparable trades";
+  if (peerRankTrades === null || peerRankLegs === null) return `${fmtRank(peerRank)}% of similar trades did better`;
+  return `${fmtRank(peerRank)}% of ${fmtCount(peerRankTrades)} comparable trades did better, across ${fmtCount(peerRankLegs)} ${peerRankLegs === 1 ? "swap" : "swaps"}`;
+}
+
+/** The notices the report must state (SPEC 8 "Some legs failed"; SPEC 11 saved-only mode). */
+function Notices({ audit }: { audit: AuditResponse }) {
+  const { legsFailed, savedOnly } = audit.notices;
+  if (!legsFailed && !savedOnly) return null;
+  return (
+    <div className="card stack g2 py-4" role="note">
+      {savedOnly && (
+        <p className="row g2 flex-nowrap items-start sm">
+          <Icon name="info" size={16} />
+          <span>New audits are paused for today to stay within the data allowance. This is the report saved on {fmtDayTime(audit.createdAt)}.</span>
+        </p>
+      )}
+      {legsFailed > 0 && (
+        <p className="row g2 flex-nowrap items-start sm">
+          <Icon name="warning" size={16} />
+          <span>
+            {fmtCount(legsFailed)} {legsFailed === 1 ? "swap" : "swaps"} could not be fetched or finished in time, so the report is built from the rest.
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CostParts({ audit }: { audit: AuditResponse }) {
+  const lower = feeIsLowerBound(audit.legs);
+  return (
+    <>
+      <Chip className="bg-white/10 text-white">
+        <span className="sw k-fee" />
+        Pool fees{lower ? ", at least" : ""}
+      </Chip>
+      <Chip className="bg-white/10 text-white">
+        <span className="sw k-imp" />
+        Expected impact
+      </Chip>
+      <Chip tone="yellow">Unexplained</Chip>
+    </>
+  );
+}
+
+function Hero({ audit, onShare, onSwaps }: { audit: AuditResponse; onShare: () => void; onSwaps: () => void }) {
+  const s = audit.summary;
+  const bar = { feePct: s.totalFeeUsd, impactPct: s.totalImpactUsd, unexplainedPct: s.totalUnexplainedUsd };
+  const hasBar = bar.feePct !== null && bar.impactPct !== null && bar.unexplainedPct !== null;
+  const median = s.medianUnexplainedPct === null ? "Median not judged" : `${fmtPct(s.medianUnexplainedPct)} median`;
+  return (
+    <section className="hero big stack gap-[18px]" aria-label="Headline">
+      <div className="row end gap-5">
+        <div className="stack gap-1 grow basis-[300px]">
+          <span className="sm ink2">
+            <span className="desk-only">Unexplained cost, {swapCountText(audit)}</span>
+            <span className="phone-only">Unexplained cost</span>
+          </span>
+          <span className={`num-xl ${s.totalUnexplainedUsd !== null && s.totalUnexplainedUsd <= -0.005 ? "sig" : ""}`}>
+            {s.totalUnexplainedUsd === null ? "Not judged" : signedUsd(s.totalUnexplainedUsd)}
+          </span>
+        </div>
+        <div className="stack gap-0.5 desk-only">
+          <span className="sm ink2">Peer rank</span>
+          <span className="num-lg hi">{s.peerRank === null ? "No peer group" : `${fmtRank(s.peerRank)} / 100`}</span>
+          <span className="sm ink2">{rankNote(audit)}</span>
+        </div>
+      </div>
+      {hasBar && <CostBar {...bar} size="headline" onHero />}
+      <div className="row g2">
+        {hasBar && (
+          <span className="desk-only contents">
+            <CostParts audit={audit} />
+          </span>
+        )}
+        <span className="grow" />
+        <Chip tone="green">{median}</Chip>
+        <Chip className="bg-white/10 text-white phone-only">{s.peerRank === null ? "No peer rank" : `Rank ${fmtRank(s.peerRank)} / 100`}</Chip>
+        <Chip className="bg-white/10 text-white desk-only">
+          {fmtCount(s.judgedLegs)} of {fmtCount(s.totalLegs)} judged
+        </Chip>
+        <Chip className="bg-white/10 text-white desk-only">
+          {fmtCount(s.coverage.highTransactions)} of {fmtCount(s.coverage.transactions)} at high confidence
+        </Chip>
+      </div>
+      <div className="row gap-3.5 max-sm:justify-between">
+        <span className="phone-only">
+          <QuickAction icon="list" label="Swaps" onClick={onSwaps} />
+        </span>
+        <QuickAction icon="share" label="Share" onClick={onShare} />
+        <QuickAction icon="check" label="Pre-trade" href="/check" />
+        <QuickAction icon="method" label="Method" href="/method" />
+      </div>
+    </section>
+  );
+}
+
+function ByDex({ audit }: { audit: AuditResponse }) {
+  const bars = dexBars(audit.dex);
+  return (
+    <section className="card stack gap-[18px]" aria-label="Median unexplained cost by DEX">
+      <div className="row g2">
+        <h2 className="h1 grow">By DEX</h2>
+        <span className="sm ink2">Median unexplained</span>
+      </div>
+      {bars.length === 0 && <p className="sm ink2">No DEX had a judged swap.</p>}
+      {bars.map(({ row, width }) => (
+        <div key={row.dex} className="stack g2">
+          <div className="row between">
+            <span className="font-bold">
+              {dexName(row.dex)}{" "}
+              <span className="cap ink2 font-medium">
+                {fmtCount(row.judgedLegs)} judged {row.judgedLegs === 1 ? "swap" : "swaps"}
+              </span>
+            </span>
+            <span className={`font-extrabold ${row.medianUnexplainedPct !== null && isBetter(row.medianUnexplainedPct) ? "sig" : ""}`}>
+              {row.medianUnexplainedPct === null ? "Not judged" : fmtSignedPct(row.medianUnexplainedPct)}
+            </span>
+          </div>
+          {width !== null && (
+            <span className="bar">
+              <i className={row.medianUnexplainedPct !== null && row.medianUnexplainedPct < 0 ? "sig" : ""} style={{ width: `${width}%` }} />
+            </span>
+          )}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function PerSwapChart({ audit }: { audit: AuditResponse }) {
+  const cols = swapColumns(audit.legs);
+  const { start, end } = audit.window;
+  return (
+    <section className="card stack g5" aria-label="Unexplained cost per swap">
+      <div className="row between g3">
+        <h2 className="h1">Unexplained cost per swap</h2>
+        <span className="row g4 sm ink2">
+          <span>
+            <span className="sw k-un" />
+            Worse than expected
+          </span>
+          <span>
+            <span className="sw k-good" />
+            Better
+          </span>
+        </span>
+      </div>
+      {cols.length === 0 ? (
+        <p className="sm ink2">No swap was judged, so there is nothing to chart.</p>
+      ) : (
+        <div className="cols" role="img" aria-label={`Bar chart of unexplained cost for each of ${cols.length} judged swaps, oldest first`}>
+          {cols.map(({ leg, up, down }) => (
+            <span key={`${leg.txHash}:${leg.order}`} title={`${pairOf(leg)}, ${fmtShortTime(leg.timestamp)}: ${fmtSignedPct(leg.unexplainedPct ?? 0)}`}>
+              <span className="up">
+                <i style={{ height: `${up}px` }} />
+              </span>
+              <span className="dn">
+                <i style={{ height: `${down}px` }} />
+              </span>
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="row between sm ink2">
+        <span>{fmtDay(start).replace(/ \d{4}$/, "")}</span>
+        <span>{fmtDay(Math.round((start + end) / 2)).replace(/ \d{4}$/, "")}</span>
+        <span>{fmtDay(end).replace(/ \d{4}$/, "")}</span>
+      </div>
+    </section>
+  );
+}
+
+function UnexplainedCell({ leg }: { leg: AuditedLeg }) {
+  if (leg.unexplainedPct === null || leg.unexplainedUsd === null) {
+    return (
+      <span className="stack r gap-0.5">
+        <span className="font-extrabold ink2">Not judged</span>
+        <span className="cap ink2 truncate">{notJudgedReason(leg.confidenceReasons)}</span>
+      </span>
+    );
+  }
+  return (
+    <span className="stack r gap-0.5">
+      <span className={`font-extrabold ${isBetter(leg.unexplainedPct) ? "sig" : ""}`}>{fmtSignedPct(leg.unexplainedPct)}</span>
+      <span className="cap ink2">{signedUsd(leg.unexplainedUsd)}</span>
+    </span>
+  );
+}
+
+function SwapTable({ audit, symbols }: { audit: AuditResponse; symbols: string[] }) {
+  const [filter, setFilter] = useState<LegFilter>("all");
+  const [all, setAll] = useState(false);
+  const legs = filterLegs(audit.legs, filter);
+  const shown = all ? legs : legs.slice(0, FIRST_ROWS);
+  return (
+    <section className="stack g4 desk-only" aria-label="Swaps">
+      <div className="row g3">
+        <h2 className="h1 grow">Your swaps</h2>
+        <Segmented options={FILTERS} value={filter} onChange={setFilter} label="Order and filter the swaps" />
+      </div>
+      <div className="card flush">
+        <div className="scroll">
+          <div className="rows min-w-[900px]">
+            {shown.length === 0 && <p className="pad sm ink2">No swap was audited at high confidence.</p>}
+            {shown.map((leg) => {
+              const av = avatarFor(leg.baseSymbol, symbols);
+              return (
+                <TableRow
+                  key={`${leg.txHash}:${leg.order}`}
+                  columns={ROW_COLUMNS}
+                  href={swapHref(audit.wallet, leg)}
+                  dim={leg.confidence === "low"}
+                  label={`Open the evidence for the ${pairOf(leg)} swap`}
+                  className="min-h-14"
+                >
+                  <Avatar code={av.code} tone={av.tone} />
+                  <span className="stack gap-0.5">
+                    <span className="h3">{pairOf(leg)}</span>
+                    <span className="cap ink2">
+                      {sideText(leg)} · {dexName(leg.dex)} · {fmtShortTime(leg.timestamp)}
+                    </span>
+                  </span>
+                  <span className="stack r gap-0.5">
+                    <span className="font-bold">{fmtUsd(leg.sizeUsd)}</span>
+                    <span className="cap ink2">size</span>
+                  </span>
+                  <span className="stack r gap-0.5">
+                    <span className="font-bold">{leg.totalCostPct === null ? "No price" : fmtPct(leg.totalCostPct)}</span>
+                    <span className="cap ink2">total</span>
+                  </span>
+                  <UnexplainedCell leg={leg} />
+                  <span className="stack r gap-0.5">
+                    <span className="font-bold">{leg.peers.rank === null ? "None" : fmtRank(leg.peers.rank)}</span>
+                    <span className="cap ink2">peer rank</span>
+                  </span>
+                  <Confidence level={leg.confidence} label={{ high: "High", medium: "Medium", low: "Low" }[leg.confidence]} />
+                  <LegGrade grade={leg.grade} />
+                </TableRow>
+              );
+            })}
+          </div>
+        </div>
+        <div className="head row between border-b-0 border-t border-line">
+          <span className="sm ink2">
+            {fmtCount(shown.length)} of {fmtCount(legs.length)} swaps
+          </span>
+          {legs.length > shown.length && (
+            <button type="button" className="link" onClick={() => setAll(true)}>
+              Show all swaps
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PhoneLegs({ audit, onBack }: { audit: AuditResponse; onBack: () => void }) {
+  const [filter, setFilter] = useState<LegFilter>("all");
+  const legs = filterLegs(audit.legs, filter);
+  return (
+    <div className="stack g4">
+      <div className="row g3 flex-nowrap">
+        <button type="button" className="ico flex-none" onClick={onBack} aria-label="Back to the report">
+          <Icon name="chevron" size={16} className="rotate-180" />
+        </button>
+        <div className="stack grow">
+          <span className="label">{shortAddress(audit.wallet)}</span>
+          <h1 className="title text-[21px]">Swaps</h1>
+        </div>
+        <span className="sm ink2">{fmtCount(audit.legs.length)}</span>
+      </div>
+      <Segmented options={FILTERS} value={filter} onChange={setFilter} label="Order and filter the swaps" />
+      <div className="rows">
+        {legs.length === 0 && <p className="sm ink2">No swap was audited at high confidence.</p>}
+        {legs.map((leg) => (
+          <Link key={`${leg.txHash}:${leg.order}`} href={swapHref(audit.wallet, leg)} className={`mrow ${leg.confidence === "low" ? "opacity-70" : ""}`}>
+            <span className="stack grow min-w-0">
+              <span className="h3 truncate">{pairOf(leg)}</span>
+              <span className="cap ink2 truncate">
+                {fmtShortTime(leg.timestamp)} · {dexName(leg.dex)} · {fmtUsd(leg.sizeUsd)}
+              </span>
+            </span>
+            {leg.unexplainedPct === null || leg.unexplainedUsd === null ? (
+              <span className="cap ink2 r max-w-[40%]">{notJudgedReason(leg.confidenceReasons)}</span>
+            ) : (
+              <span className="stack r">
+                <span className={`sm font-bold ${isBetter(leg.unexplainedPct) ? "sig" : ""}`}>{fmtSignedPct(leg.unexplainedPct)}</span>
+                <span className={`cap ${isBetter(leg.unexplainedPct) ? "sig" : "ink2"}`}>{signedUsd(leg.unexplainedUsd)}</span>
+              </span>
+            )}
+            <LegGrade grade={leg.grade} />
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PhoneCostliest({ audit, symbols, onAll }: { audit: AuditResponse; symbols: string[]; onAll: () => void }) {
+  const costly = costliestSwaps(audit);
+  return (
+    <section className="stack g3" aria-label="Costliest swaps">
+      <div className="row between">
+        <h2 className="h1">Costliest swaps</h2>
+        <button type="button" className="link" onClick={onAll}>
+          See all {fmtCount(audit.legs.length)}
+        </button>
+      </div>
+      {costly.length === 0 && <p className="card sm ink2">No swaps cost more than expected</p>}
+      {costly.map(({ swap, pair }) => {
+        const first = audit.legs.find((l) => l.txHash === swap.txHash);
+        const av = avatarFor(first?.baseSymbol ?? null, symbols);
+        return (
+          <Link key={swap.txHash} href={first ? swapHref(audit.wallet, first) : "#"} className="card stack g3">
+            <span className="row g3 flex-nowrap">
+              <Avatar code={av.code} tone={av.tone} />
+              <span className="stack grow min-w-0">
+                <span className="h3 truncate">{pair}</span>
+                <span className="cap ink2">{fmtShortTime(swap.timestamp)}</span>
+              </span>
+              <LegGrade grade={swap.grade} />
+            </span>
+            <span className="row between sm">
+              <span className="ink2">Unexplained</span>
+              <span className="font-bold">
+                {swap.unexplainedPct === null ? "" : `${fmtSignedPct(swap.unexplainedPct)} · `}
+                {fmtUsd(swap.unexplainedUsd)}
+              </span>
+            </span>
+          </Link>
+        );
+      })}
+    </section>
+  );
+}
+
+/**
+ * Screen 05 Wallet report (M4 at phone width, with M5's full swap list behind "See all"): the header,
+ * notices, the hero (total unexplained, peer rank, the wallet's cost bar from the judged legs' summed
+ * fee, impact and unexplained USD, median, judged and coverage), by DEX, the per-swap chart and the
+ * swap list with its filters. Plain-language findings, CSV export and the sandwich flag join with
+ * their own items.
+ */
+export function WalletReport({ audit }: { audit: AuditResponse }) {
+  const [sharing, setSharing] = useState(false);
+  const [phoneList, setPhoneList] = useState(false);
+  const symbols = [...new Set(audit.legs.map((l) => l.baseSymbol ?? "?"))];
+  const s = audit.summary;
+  const openList = () => {
+    setPhoneList(true);
+    window.scrollTo({ top: 0 });
+  };
+
+  return (
+    <main className="wrap stack pb16 enter gap-[18px] max-sm:pt-2">
+      <div className={phoneList ? "phone-only stack" : "hidden"}>
+        <PhoneLegs audit={audit} onBack={() => setPhoneList(false)} />
+      </div>
+
+      <div className={`stack gap-[18px] ${phoneList ? "desk-only" : ""}`}>
+        <div className="row g3 flex-nowrap">
+          <div className="stack grow min-w-0">
+            <span className="label">
+              <span className="desk-only" title={audit.wallet}>
+                {shortAddress(audit.wallet)} · {fmtDay(audit.window.start)} to {fmtDay(audit.window.end)}
+              </span>
+              <span className="phone-only">Wallet report, 30 days</span>
+            </span>
+            <h1 className="title max-sm:text-[21px]">
+              <span className="desk-only">Wallet report</span>
+              <span className="phone-only" title={audit.wallet}>
+                {shortAddress(audit.wallet)}
+              </span>
+            </h1>
+          </div>
+          <span className="desk-only">
+            <IconButton icon="audit" label="Audit another wallet" href="/" />
+          </span>
+          <IconButton icon="share" label="Share report" onClick={() => setSharing(true)} />
+        </div>
+
+        <Notices audit={audit} />
+        <Hero audit={audit} onShare={() => setSharing(true)} onSwaps={openList} />
+
+        <div className="row g3 flex-nowrap items-stretch phone-only">
+          <div className="card stack g2 grow basis-0">
+            <span className="num-md">
+              {fmtCount(s.judgedLegs)} of {fmtCount(s.totalLegs)}
+            </span>
+            <span className="sm ink2">Swaps that could be judged</span>
+          </div>
+          <div className="card stack g2 grow basis-0">
+            <span className="num-md">
+              {fmtCount(s.coverage.highTransactions)} of {fmtCount(s.coverage.transactions)}
+            </span>
+            <span className="sm ink2">Audited at high confidence</span>
+          </div>
+        </div>
+        <div className="phone-only stack">
+          <Findings audit={audit} />
+        </div>
+        <div className="phone-only stack">
+          <PhoneCostliest audit={audit} symbols={symbols} onAll={openList} />
+        </div>
+
+        <div className="grid2 g5 desk-only">
+          <Findings audit={audit} />
+          <ByDex audit={audit} />
+        </div>
+        <div className="desk-only stack">
+          <PerSwapChart audit={audit} />
+        </div>
+        <SwapTable audit={audit} symbols={symbols} />
+      </div>
+
+      <ShareDialog audit={audit} open={sharing} onClose={() => setSharing(false)} imageHref={`/r/${audit.wallet}/card`} />
+    </main>
+  );
+}

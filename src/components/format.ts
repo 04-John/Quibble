@@ -2,9 +2,21 @@
 // the dollar above; addresses as the first four and last four characters. Formatting only: the
 // figures arrive already computed by the engine.
 
-/** 1.2345 -> "1.23%". Percent units in, as everywhere in the engine. */
+/** Two decimals, with zero always "0.00", never "-0.00" (owner, 10 Dec 2026). */
+export function fixed2(value: string): string {
+  return value === "-0.00" ? "0.00" : value;
+}
+
+/** 1.2345 -> "1.23%"; -0.0027 -> "0.00%". Percent units in, as everywhere in the engine. */
 export function fmtPct(pct: number): string {
-  return `${pct.toFixed(2)}%`;
+  return `${fixed2(pct.toFixed(2))}%`;
+}
+
+/** Signed, as in a swap row: 1.28 -> "+1.28%", -0.02 -> "−0.02%" (true minus sign), zero "0.00%". */
+export function fmtSignedPct(pct: number): string {
+  const text = fmtPct(Math.abs(pct));
+  if (text === "0.00%") return text;
+  return `${pct > 0 ? "+" : "\u2212"}${text}`;
 }
 
 /** 0.5304 -> "$0.53"; 1234.5 -> "$1,235". Negative values keep their sign before the dollar sign. */
@@ -36,6 +48,14 @@ export function fmtDayTime(unix: number): string {
   return `${fmtDay(unix)}, ${hh}:${mm} UTC`;
 }
 
+/** UNIX seconds -> "24 Nov 16:03" (UTC), for a row of swaps inside one 30-day window. */
+export function fmtShortTime(unix: number): string {
+  const d = new Date(unix * 1000);
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mm = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${hh}:${mm}`;
+}
+
 /** A peer rank (share of peers who did better, percent units) as a whole number out of 100: 27.78 -> "28". */
 export function fmtRank(rank: number): string {
   return String(Math.round(rank));
@@ -47,4 +67,21 @@ export function fmtClock(seconds: number): string {
   const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
   const ss = String(s % 60).padStart(2, "0");
   return s >= 3600 ? `${Math.floor(s / 3600)}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+/** A count with thousands separators: 113182 -> "113,182". */
+export function fmtCount(n: number): string {
+  return n.toLocaleString("en-US");
+}
+
+/** A round USD edge, compact: 1000000 -> "$1M", 100000 -> "$100k", 250 -> "$250". */
+export function fmtUsdShort(usd: number): string {
+  if (usd >= 1_000_000) return `$${usd / 1_000_000}M`;
+  if (usd >= 1_000) return `$${usd / 1_000}k`;
+  return `$${usd}`;
+}
+
+/** A USD amount with a true minus sign, never "-$0.00": -0.12 -> "−$0.12", 0.004 -> "$0.00". */
+export function fmtUsdSigned(usd: number): string {
+  return usd < 0 && fmtUsd(-usd) !== "$0.00" ? `−${fmtUsd(-usd)}` : fmtUsd(Math.abs(usd) < 0.005 ? 0 : usd);
 }

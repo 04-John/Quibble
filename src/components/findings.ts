@@ -1,0 +1,160 @@
+import Decimal from "decimal.js";
+import type { AuditedLeg, AuditResponse } from "@/types/api";
+import { notJudgedReason } from "./confidence-reasons";
+import { MIN_COSTLY_USD, pairOf } from "./costliest";
+import { dexName } from "./dex-names";
+import { fmtCount, fmtPct, fmtUsd, fmtUsdSigned } from "./format";
+
+/**
+ * Plain-language findings for screen 05 and M4 (SPEC 3, "Plain-language findings"; templates and
+ * conditions decided by the owner, 11 Dec 2026). Each finding is a fixed template filled with the
+ * audit's own figures, shown only when its condition holds, never advice. At most three, in a fixed
+ * order: main driver, peers, size, routing, clean result, fees and unexplained. Coverage is not one of
+ * the three: when any swap is unjudged it is always shown as its own line under them.
+ *
+ * "Swap" here is a leg (a priced trade in one pool), as the report counts swaps; the routing finding
+ * compares whole transactions. "Judged" is a leg with an unexplained cost (medium or high confidence).
+ */
+
+export type FindingKind = "driver" | "peers" | "size" | "routing" | "clean" | "fees";
+export type Finding = { kind: FindingKind; text: string; mark: string };
+
+export const MAX_FINDINGS = 3;
+export const DRIVER_SHARE = 0.4;
+export const SIZE_MIN_EACH = 5;
+export const ROUTING_MIN_EACH = 3;
+export const CLEAN_SHARE = 0.7;
+
+type Audit = Pick<AuditResponse, "legs" | "swaps" | "summary">;
+type JudgedLeg = AuditedLeg & { unexplainedUsd: number; unexplainedPct: number };
+
+const judged = (legs: AuditedLeg[]): JudgedLeg[] => legs.filter((l): l is JudgedLeg => l.unexplainedPct !== null && l.unexplainedUsd !== null);
+const swaps = (n: number) => `${fmtCount(n)} swap${n === 1 ? "" : "s"}`;
+const sum = (xs: number[]) => xs.reduce((a, x) => a.plus(x), new Decimal(0));
+/** Dollar-weighted extra cost of a group in percent: Σ unexplained USD ÷ Σ swapped USD (owner, 11 Dec 2026). */
+export function weightedPct(group: { unexplainedUsd: number; sizeUsd: number }[]): number {
+  return sum(group.map((g) => g.unexplainedUsd)).div(sum(group.map((g) => g.sizeUsd))).times(100).toNumber();
+}
+
+/** Median of the judged legs' sizes, the cut for the size finding (owner, 11 Dec 2026). */
+export function medianSize(legs: { sizeUsd: number }[]): number {
+  const s = legs.map((l) => l.sizeUsd).sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : new Decimal(s[m - 1]).plus(s[m]).div(2).toNumber();
+}
+
+/**
+ * Main driver: one pool carries at least 40% of the judged legs' unexplained USD, and that pool's
+ * amount is at least $0.01, the same floor as the costliest swaps (owner, 11 Dec 2026).
+ */
+export function driverFinding(audit: Audit): Finding | null {
+  const legs = judged(audit.legs);
+  const total = sum(legs.map((l) => l.unexplainedUsd));
+  if (total.lte(0)) return null;
+  const pools = new Map<string, JudgedLeg[]>();
+  for (const l of legs) pools.set(l.poolAddress, [...(pools.get(l.poolAddress) ?? []), l]);
+  let best: { legs: JudgedLeg[]; usd: Decimal } | null = null;
+  for (const group of pools.values()) {
+    const usd = sum(group.map((l) => l.unexplainedUsd));
+    if (!best || usd.gt(best.usd)) best = { legs: group, usd };
+  }
+  if (!best || best.usd.lt(MIN_COSTLY_USD) || best.usd.div(total).lt(DRIVER_SHARE)) return null;
+  const first = best.legs[0];
+  const pool = `${pairOf(first)} on ${dexName(first.dex)}`;
+  return {
+    kind: "driver",
+    mark: (first.baseSymbol ?? "?").replace(/[^A-Za-z0-9$]/g, "").slice(0, 3).toUpperCase() || "?",
+    text: `Most of your extra cost came from ${pool}: ${swaps(best.legs.length)}, ${fmtUsd(best.usd.toNumber())} unexplained.`,
+  };
+}
+
+/** Size: at least 5 judged legs above the median size and at least 5 at or below it. */
+export function sizeFinding(audit: Audit): Finding | null {
+  const legs = judged(audit.legs);
+  if (legs.length === 0) return null;
+  const cut = medianSize(legs);
+  const over = legs.filter((l) => l.sizeUsd > cut);
+  const under = legs.filter((l) => l.sizeUsd <= cut);
+  if (over.length < SIZE_MIN_EACH || under.length < SIZE_MIN_EACH) return null;
+  return {
+    kind: "size",
+    mark: "$",
+    text: `Swaps over ${fmtUsd(cut)} cost ${fmtPct(weightedPct(over))} extra on average; smaller ones ${fmtPct(weightedPct(under))}.`,
+  };
+}
+
+/** Routing: at least 3 graded routed transactions and 3 graded direct ones, each weighted by its input USD. */
+export function routingFinding(audit: Audit): Finding | null {
+  const graded = audit.swaps
+    .filter((s) => s.status === "graded" && s.unexplainedUsd !== null && s.inputUsd !== null && s.inputUsd > 0)
+    .map((s) => ({ legCount: s.legCount, unexplainedUsd: s.unexplainedUsd as number, sizeUsd: s.inputUsd as number }));
+  const routed = graded.filter((s) => s.legCount > 1);
+  const direct = graded.filter((s) => s.legCount === 1);
+  if (routed.length < ROUTING_MIN_EACH || direct.length < ROUTING_MIN_EACH) return null;
+  return {
+    kind: "routing",
+    mark: "2+",
+    text: `Routed swaps cost ${fmtPct(weightedPct(routed))} extra on average; direct swaps ${fmtPct(weightedPct(direct))}.`,
+  };
+}
+
+/** Clean result: at least 70% of judged legs graded A or B. */
+export function cleanFinding(audit: Audit): Finding | null {
+  const legs = judged(audit.legs);
+  const good = legs.filter((l) => l.grade === "A" || l.grade === "B").length;
+  if (legs.length === 0 || new Decimal(good).div(legs.length).lt(CLEAN_SHARE)) return null;
+  const m = legs.length;
+  return { kind: "clean", mark: "A", text: `${fmtCount(good)} of ${fmtCount(m)} judged swap${m === 1 ? "" : "s"} ${good === 1 ? "was" : "were"} graded A or B.` };
+}
+
+/** Fees and unexplained: whenever any transaction is fully judged and the audit records the sums. */
+export function feesFinding(audit: Audit): Finding | null {
+  const { totalFeeUsd, totalUnexplainedUsd } = audit.summary;
+  if (!audit.swaps.some((s) => s.status === "graded") || totalFeeUsd === null || totalUnexplainedUsd === null) return null;
+  // A fee read as "at least" makes the sum a lower bound, as the report's cost bar says.
+  const atLeast = judged(audit.legs).some((l) => l.feeIsLowerBound) ? "at least " : "";
+  return { kind: "fees", mark: "%", text: `Pool fees were ${atLeast}${fmtUsd(totalFeeUsd)}; the unexplained part was ${fmtUsdSigned(totalUnexplainedUsd)}.` };
+}
+
+/**
+ * Peers: "In {k} of {n} swaps, you paid more than most traders in the same pool." From the peer
+ * verdicts (SPEC 4.5): n is the legs with a verdict, judged against peers included, and k those in the
+ * "costlier" band. Shown when k is at least 1.
+ */
+export function peersFinding(audit: Pick<AuditResponse, "legs">): Finding | null {
+  const withVerdict = audit.legs.filter((l) => l.peerVerdict !== null);
+  const k = withVerdict.filter((l) => l.peerVerdict?.band === "costlier").length;
+  if (k === 0) return null;
+  return { kind: "peers", mark: "vs", text: `In ${fmtCount(k)} of ${swaps(withVerdict.length)}, you paid more than most traders in the same pool.` };
+}
+
+/** The findings in the owner's order, the first three whose condition holds. */
+export function findings(audit: Audit): Finding[] {
+  return [driverFinding(audit), peersFinding(audit), sizeFinding(audit), routingFinding(audit), cleanFinding(audit), feesFinding(audit)]
+    .filter((f): f is Finding => f !== null)
+    .slice(0, MAX_FINDINGS);
+}
+
+const mode = (xs: string[]): string => {
+  const counts = new Map<string, number>();
+  for (const x of xs) counts.set(x, (counts.get(x) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
+};
+
+/**
+ * Coverage, always shown under the findings when any swap is unjudged (neither fully judged nor judged
+ * against peers, SPEC 4.5): the most common reason among
+ * the unjudged legs and the DEX where that reason is most common.
+ */
+export function coverageLine(audit: Pick<AuditResponse, "legs">): { count: number; text: string } | null {
+  // A leg judged against peers (SPEC 4.5) counts as judged here.
+  const unjudged = audit.legs.filter((l) => l.unexplainedPct === null && l.peerVerdict === null);
+  if (unjudged.length === 0) return null;
+  const reason = mode(unjudged.map((l) => notJudgedReason(l.confidenceReasons)));
+  const dex = mode(unjudged.filter((l) => notJudgedReason(l.confidenceReasons) === reason).map((l) => dexName(l.dex)));
+  const n = unjudged.length;
+  return {
+    count: n,
+    text: `${swaps(n)} couldn't be judged, mostly because ${reason.charAt(0).toLowerCase()}${reason.slice(1)} on ${dex}.`,
+  };
+}
