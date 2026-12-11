@@ -1,0 +1,1144 @@
+{
+  "_meta": {
+    "request": "/api/audit/peers?address=GW9uMToYMoCX5hsTgYF2jzLoxmpbv3Rn8jMecsjfgFY1&createdAt=1797002646&tx=rsA5TWYthZC1B2CcP76MXmL2Mc3jBeY5VJNDS132XcHoEqrS7FZ4SNBWUJLTtrG7haeqbXsfuVjsrAFtpNVQ3A1&order=50",
+    "status": 200,
+    "savedAt": "2026-12-11T15:35:07.841Z",
+    "note": "Read by the route's own function (readPeerTable in src/data/peers-read.ts) from the audit saved by the deployed site on 11 Dec; the route returns this object unchanged. The site was unreachable from the machine that saved it."
+  },
+  "body": {
+    "windowMinutes": 30,
+    "basis": "fill_ratio",
+    "swapGapPct": 0.31850501194213304,
+    "swapPosition": 108,
+    "peers": [
+      {
+        "timestamp": 1796974846,
+        "trader": "7gzo…8gLz",
+        "sizeUsd": 13.054855287449213,
+        "totalCostPct": null,
+        "gapPct": -19.909124111643806,
+        "position": 1
+      },
+      {
+        "timestamp": 1796975679,
+        "trader": "FKCe…XHpD",
+        "sizeUsd": 22.343510649108346,
+        "totalCostPct": null,
+        "gapPct": -16.49385757829526,
+        "position": 2
+      },
+      {
+        "timestamp": 1796975679,
+        "trader": "Fnyt…jWMP",
+        "sizeUsd": 14.456443030877763,
+        "totalCostPct": null,
+        "gapPct": -16.363060752456985,
+        "position": 3
+      },
+      {
+        "timestamp": 1796974918,
+        "trader": "3qbU…Fc8r",
+        "sizeUsd": 14.237656313499341,
+        "totalCostPct": null,
+        "gapPct": -13.858619300385241,
+        "position": 4
+      },
+      {
+        "timestamp": 1796974918,
+        "trader": "2wbW…1TUp",
+        "sizeUsd": 20.428999706422644,
+        "totalCostPct": null,
+        "gapPct": -13.263039991591535,
+        "position": 5
+      },
+      {
+        "timestamp": 1796974918,
+        "trader": "13bE…rKK6",
+        "sizeUsd": 16.677221479538087,
+        "totalCostPct": null,
+        "gapPct": -13.01042637102958,
+        "position": 6
+      },
+      {
+        "timestamp": 1796974853,
+        "trader": "FHpc…7wCT",
+        "sizeUsd": 18.104881957584265,
+        "totalCostPct": null,
+        "gapPct": -8.764421627443197,
+        "position": 7
+      },
+      {
+        "timestamp": 1796974842,
+        "trader": "AgmL…zN51",
+        "sizeUsd": 17.920841561960504,
+        "totalCostPct": null,
+        "gapPct": -7.300044022214392,
+        "position": 8
+      },
+      {
+        "timestamp": 1796975870,
+        "trader": "4Yu5…mfSf",
+        "sizeUsd": 20.61345301244488,
+        "totalCostPct": null,
+        "gapPct": -6.578012749578774,
+        "position": 9
+      },
+      {
+        "timestamp": 1796974809,
+        "trader": "DVi9…TN7N",
+        "sizeUsd": 22.960532993817374,
+        "totalCostPct": null,
+        "gapPct": -4.3806749411730905,
+        "position": 10
+      },
+      {
+        "timestamp": 1796974750,
+        "trader": "666A…Dcox",
+        "sizeUsd": 9.351586145753377,
+        "totalCostPct": null,
+        "gapPct": -4.105938269038074,
+        "position": 11
+      },
+      {
+        "timestamp": 1796974751,
+        "trader": "7Nk2…Wb98",
+        "sizeUsd": 22.87893002007792,
+        "totalCostPct": null,
+        "gapPct": -3.2337074228012614,
+        "position": 12
+      },
+      {
+        "timestamp": 1796974871,
+        "trader": "5CGT…CG6B",
+        "sizeUsd": 12.084188937460276,
+        "totalCostPct": null,
+        "gapPct": -2.2277766368897045,
+        "position": 13
+      },
+      {
+        "timestamp": 1796975703,
+        "trader": "227S…sKjF",
+        "sizeUsd": 15.946735890430574,
+        "totalCostPct": null,
+        "gapPct": -2.2029933169830542,
+        "position": 14
+      },
+      {
+        "timestamp": 1796975119,
+        "trader": "4H3Z…kw8F",
+        "sizeUsd": 14.721811473987009,
+        "totalCostPct": null,
+        "gapPct": -2.007982999060042,
+        "position": 15
+      },
+      {
+        "timestamp": 1796975923,
+        "trader": "5dCn…svcm",
+        "sizeUsd": 13.626599069551645,
+        "totalCostPct": null,
+        "gapPct": -1.8905610059572777,
+        "position": 16
+      },
+      {
+        "timestamp": 1796974849,
+        "trader": "D6N9…BEWD",
+        "sizeUsd": 7.564641151708646,
+        "totalCostPct": null,
+        "gapPct": -1.8730999097836123,
+        "position": 17
+      },
+      {
+        "timestamp": 1796975626,
+        "trader": "4c14…zZ49",
+        "sizeUsd": 13.705786482888922,
+        "totalCostPct": null,
+        "gapPct": -1.7999796820264047,
+        "position": 18
+      },
+      {
+        "timestamp": 1796974742,
+        "trader": "haqq…qqqq",
+        "sizeUsd": 14.197295834297908,
+        "totalCostPct": null,
+        "gapPct": -1.6564422709078392,
+        "position": 19
+      },
+      {
+        "timestamp": 1796975176,
+        "trader": "4bHU…WNpL",
+        "sizeUsd": 20.60838978737089,
+        "totalCostPct": null,
+        "gapPct": -1.6179559346588592,
+        "position": 20
+      },
+      {
+        "timestamp": 1796974839,
+        "trader": "6Ly5…XjYe",
+        "sizeUsd": 11.587992804674291,
+        "totalCostPct": null,
+        "gapPct": -1.5936141972002884,
+        "position": 21
+      },
+      {
+        "timestamp": 1796974849,
+        "trader": "6d3f…EUdu",
+        "sizeUsd": 12.877527149974432,
+        "totalCostPct": null,
+        "gapPct": -1.3751455948012463,
+        "position": 22
+      },
+      {
+        "timestamp": 1796975341,
+        "trader": "Bfxv…8EWX",
+        "sizeUsd": 15.560916261790412,
+        "totalCostPct": null,
+        "gapPct": -1.3314252129504978,
+        "position": 23
+      },
+      {
+        "timestamp": 1796975096,
+        "trader": "8MmB…7aku",
+        "sizeUsd": 13.222364717058518,
+        "totalCostPct": null,
+        "gapPct": -1.1863773580632808,
+        "position": 24
+      },
+      {
+        "timestamp": 1796974879,
+        "trader": "3w1R…shYd",
+        "sizeUsd": 11.60256169886135,
+        "totalCostPct": null,
+        "gapPct": -1.0433027855982782,
+        "position": 25
+      },
+      {
+        "timestamp": 1796974879,
+        "trader": "6Z91…VtAb",
+        "sizeUsd": 16.827192664128017,
+        "totalCostPct": null,
+        "gapPct": -0.9892038275706052,
+        "position": 26
+      },
+      {
+        "timestamp": 1796975857,
+        "trader": "AgmL…zN51",
+        "sizeUsd": 17.5424126402986,
+        "totalCostPct": null,
+        "gapPct": -0.9834024647699425,
+        "position": 27
+      },
+      {
+        "timestamp": 1796975626,
+        "trader": "4oN1…NT2z",
+        "sizeUsd": 16.999875471204447,
+        "totalCostPct": null,
+        "gapPct": -0.9549711102911876,
+        "position": 28
+      },
+      {
+        "timestamp": 1796975172,
+        "trader": "9E5v…HbPa",
+        "sizeUsd": 11.894979466365418,
+        "totalCostPct": null,
+        "gapPct": -0.8771458166894228,
+        "position": 29
+      },
+      {
+        "timestamp": 1796974885,
+        "trader": "3xJN…KgMz",
+        "sizeUsd": 16.48687435737574,
+        "totalCostPct": null,
+        "gapPct": -0.8513758892602764,
+        "position": 30
+      },
+      {
+        "timestamp": 1796974808,
+        "trader": "5abu…VzLa",
+        "sizeUsd": 11.948434025250611,
+        "totalCostPct": null,
+        "gapPct": -0.6163053671764441,
+        "position": 31
+      },
+      {
+        "timestamp": 1796974789,
+        "trader": "haqq…qqqq",
+        "sizeUsd": 12.747494188798196,
+        "totalCostPct": null,
+        "gapPct": -0.5768042949789303,
+        "position": 32
+      },
+      {
+        "timestamp": 1796974747,
+        "trader": "666A…Dcox",
+        "sizeUsd": 9.544485272711833,
+        "totalCostPct": null,
+        "gapPct": -0.5259079651654007,
+        "position": 33
+      },
+      {
+        "timestamp": 1796974843,
+        "trader": "5A53…JNac",
+        "sizeUsd": 12.358548062262834,
+        "totalCostPct": null,
+        "gapPct": -0.47621408435694884,
+        "position": 34
+      },
+      {
+        "timestamp": 1796974962,
+        "trader": "8waf…7nqf",
+        "sizeUsd": 19.696822130573633,
+        "totalCostPct": null,
+        "gapPct": -0.4428413894420381,
+        "position": 35
+      },
+      {
+        "timestamp": 1796974754,
+        "trader": "DPYi…VA52",
+        "sizeUsd": 8.351470850017838,
+        "totalCostPct": null,
+        "gapPct": -0.4091236028589955,
+        "position": 36
+      },
+      {
+        "timestamp": 1796974948,
+        "trader": "AZ6y…WtLd",
+        "sizeUsd": 19.276565430510203,
+        "totalCostPct": null,
+        "gapPct": -0.38746622919743756,
+        "position": 37
+      },
+      {
+        "timestamp": 1796974828,
+        "trader": "GpFg…AUYD",
+        "sizeUsd": 11.567442086080119,
+        "totalCostPct": null,
+        "gapPct": -0.38114437810613844,
+        "position": 38
+      },
+      {
+        "timestamp": 1796975763,
+        "trader": "3KaM…mwkZ",
+        "sizeUsd": 7.967050281556224,
+        "totalCostPct": null,
+        "gapPct": -0.3498315184772442,
+        "position": 39
+      },
+      {
+        "timestamp": 1796975294,
+        "trader": "688f…Q5Z9",
+        "sizeUsd": 19.26253450478573,
+        "totalCostPct": null,
+        "gapPct": -0.3488166580361069,
+        "position": 40
+      },
+      {
+        "timestamp": 1796974855,
+        "trader": "51Xc…TUbV",
+        "sizeUsd": 21.28617445808953,
+        "totalCostPct": null,
+        "gapPct": -0.3160393577120276,
+        "position": 41
+      },
+      {
+        "timestamp": 1796975843,
+        "trader": "AgmL…zN51",
+        "sizeUsd": 22.27433523047162,
+        "totalCostPct": null,
+        "gapPct": -0.30284049346013914,
+        "position": 42
+      },
+      {
+        "timestamp": 1796975204,
+        "trader": "4bHU…WNpL",
+        "sizeUsd": 13.603162843062497,
+        "totalCostPct": null,
+        "gapPct": -0.2824904787165595,
+        "position": 43
+      },
+      {
+        "timestamp": 1796974887,
+        "trader": "F3Q6…hbhc",
+        "sizeUsd": 22.7239684532569,
+        "totalCostPct": null,
+        "gapPct": -0.26863052763938244,
+        "position": 44
+      },
+      {
+        "timestamp": 1796974781,
+        "trader": "Km45…qW1E",
+        "sizeUsd": 21.40781316142576,
+        "totalCostPct": null,
+        "gapPct": -0.26694241786786216,
+        "position": 45
+      },
+      {
+        "timestamp": 1796975495,
+        "trader": "5CqL…ip8A",
+        "sizeUsd": 10.248702344441549,
+        "totalCostPct": null,
+        "gapPct": -0.23842627814931433,
+        "position": 46
+      },
+      {
+        "timestamp": 1796975275,
+        "trader": "GBg7…3WKF",
+        "sizeUsd": 20.359105930072925,
+        "totalCostPct": null,
+        "gapPct": -0.21834766002774408,
+        "position": 47
+      },
+      {
+        "timestamp": 1796975752,
+        "trader": "5wo9…hBvT",
+        "sizeUsd": 25.151884451115404,
+        "totalCostPct": null,
+        "gapPct": -0.20472590791500916,
+        "position": 48
+      },
+      {
+        "timestamp": 1796974869,
+        "trader": "FHpc…7wCT",
+        "sizeUsd": 7.332760929566617,
+        "totalCostPct": null,
+        "gapPct": -0.2019024403391791,
+        "position": 49
+      },
+      {
+        "timestamp": 1796975299,
+        "trader": "6UAr…Suj2",
+        "sizeUsd": 9.967739463629602,
+        "totalCostPct": null,
+        "gapPct": -0.18012552949927377,
+        "position": 50
+      },
+      {
+        "timestamp": 1796975286,
+        "trader": "9fAY…e7Jj",
+        "sizeUsd": 24.426554022602286,
+        "totalCostPct": null,
+        "gapPct": -0.17996636695541368,
+        "position": 51
+      },
+      {
+        "timestamp": 1796975325,
+        "trader": "9fAY…e7Jj",
+        "sizeUsd": 25.800461102925766,
+        "totalCostPct": null,
+        "gapPct": -0.17871668846773628,
+        "position": 52
+      },
+      {
+        "timestamp": 1796975878,
+        "trader": "ax6y…L4bG",
+        "sizeUsd": 9.240523711403624,
+        "totalCostPct": null,
+        "gapPct": -0.14367647921628318,
+        "position": 53
+      },
+      {
+        "timestamp": 1796974884,
+        "trader": "3w1R…shYd",
+        "sizeUsd": 7.483774160223919,
+        "totalCostPct": null,
+        "gapPct": -0.11073526048741837,
+        "position": 54
+      },
+      {
+        "timestamp": 1796974765,
+        "trader": "7gzo…8gLz",
+        "sizeUsd": 11.026740435253261,
+        "totalCostPct": null,
+        "gapPct": -0.10247640070979193,
+        "position": 55
+      },
+      {
+        "timestamp": 1796974924,
+        "trader": "13bE…rKK6",
+        "sizeUsd": 14.719718270677165,
+        "totalCostPct": null,
+        "gapPct": -0.10035424904622435,
+        "position": 56
+      },
+      {
+        "timestamp": 1796974742,
+        "trader": "3Pgu…4UTb",
+        "sizeUsd": 13.149207796340828,
+        "totalCostPct": null,
+        "gapPct": -0.09860181669968007,
+        "position": 57
+      },
+      {
+        "timestamp": 1796974858,
+        "trader": "51Xc…TUbV",
+        "sizeUsd": 16.79115613236388,
+        "totalCostPct": null,
+        "gapPct": -0.09763048936324185,
+        "position": 58
+      },
+      {
+        "timestamp": 1796975706,
+        "trader": "227S…sKjF",
+        "sizeUsd": 11.134607939550088,
+        "totalCostPct": null,
+        "gapPct": -0.08058771016670555,
+        "position": 59
+      },
+      {
+        "timestamp": 1796974973,
+        "trader": "2wbW…1TUp",
+        "sizeUsd": 8.809640441520836,
+        "totalCostPct": null,
+        "gapPct": -0.08008892899798369,
+        "position": 60
+      },
+      {
+        "timestamp": 1796975052,
+        "trader": "DVi9…TN7N",
+        "sizeUsd": 26.58357992288723,
+        "totalCostPct": null,
+        "gapPct": -0.06520355017720282,
+        "position": 61
+      },
+      {
+        "timestamp": 1796975712,
+        "trader": "227S…sKjF",
+        "sizeUsd": 14.48905809871302,
+        "totalCostPct": null,
+        "gapPct": -0.062035110692911684,
+        "position": 62
+      },
+      {
+        "timestamp": 1796975687,
+        "trader": "2QMb…UD38",
+        "sizeUsd": 8.644596881646503,
+        "totalCostPct": null,
+        "gapPct": -0.04307401980375094,
+        "position": 63
+      },
+      {
+        "timestamp": 1796975092,
+        "trader": "3xJN…KgMz",
+        "sizeUsd": 11.893396437921407,
+        "totalCostPct": null,
+        "gapPct": -0.035450019512324966,
+        "position": 64
+      },
+      {
+        "timestamp": 1796975665,
+        "trader": "8WDE…Sma9",
+        "sizeUsd": 10.321584130380874,
+        "totalCostPct": null,
+        "gapPct": -0.021105749567766847,
+        "position": 65
+      },
+      {
+        "timestamp": 1796975442,
+        "trader": "FHpc…7wCT",
+        "sizeUsd": 11.2164153898674,
+        "totalCostPct": null,
+        "gapPct": -0.00811628469525363,
+        "position": 66
+      },
+      {
+        "timestamp": 1796974999,
+        "trader": "688f…Q5Z9",
+        "sizeUsd": 22.303228500512336,
+        "totalCostPct": null,
+        "gapPct": -0.006533043806395132,
+        "position": 67
+      },
+      {
+        "timestamp": 1796975110,
+        "trader": "64fc…QzQw",
+        "sizeUsd": 7.2665263115493,
+        "totalCostPct": null,
+        "gapPct": -0.00523299538010459,
+        "position": 68
+      },
+      {
+        "timestamp": 1796975891,
+        "trader": "ax6y…L4bG",
+        "sizeUsd": 8.700371465492921,
+        "totalCostPct": null,
+        "gapPct": -0.0020815407498849755,
+        "position": 69
+      },
+      {
+        "timestamp": 1796975125,
+        "trader": "6VHh…9TMU",
+        "sizeUsd": 20.438342223228158,
+        "totalCostPct": null,
+        "gapPct": -0.0002902492722905765,
+        "position": 70
+      },
+      {
+        "timestamp": 1796974822,
+        "trader": "9rWs…GCVi",
+        "sizeUsd": 9.696080011124835,
+        "totalCostPct": null,
+        "gapPct": 0,
+        "position": 71
+      },
+      {
+        "timestamp": 1796974848,
+        "trader": "DdPK…6Q7Q",
+        "sizeUsd": 11.56522198061311,
+        "totalCostPct": null,
+        "gapPct": 0.008446140851738733,
+        "position": 72
+      },
+      {
+        "timestamp": 1796974880,
+        "trader": "3w1R…shYd",
+        "sizeUsd": 10.413226833088517,
+        "totalCostPct": null,
+        "gapPct": 0.012321627686719173,
+        "position": 73
+      },
+      {
+        "timestamp": 1796975709,
+        "trader": "227S…sKjF",
+        "sizeUsd": 11.394404789403756,
+        "totalCostPct": null,
+        "gapPct": 0.016288935237112227,
+        "position": 74
+      },
+      {
+        "timestamp": 1796975283,
+        "trader": "ExMa…Zq5U",
+        "sizeUsd": 16.86436344721896,
+        "totalCostPct": null,
+        "gapPct": 0.018633411286684748,
+        "position": 75
+      },
+      {
+        "timestamp": 1796974796,
+        "trader": "k72H…Fycp",
+        "sizeUsd": 10.481442500673296,
+        "totalCostPct": null,
+        "gapPct": 0.025470262293434687,
+        "position": 76
+      },
+      {
+        "timestamp": 1796974987,
+        "trader": "3Gv2…hstb",
+        "sizeUsd": 8.521171998806253,
+        "totalCostPct": null,
+        "gapPct": 0.030560388224592498,
+        "position": 77
+      },
+      {
+        "timestamp": 1796975026,
+        "trader": "8888…3ENu",
+        "sizeUsd": 8.84855713702661,
+        "totalCostPct": null,
+        "gapPct": 0.04597746007233703,
+        "position": 78
+      },
+      {
+        "timestamp": 1796974791,
+        "trader": "2yKV…hMT4",
+        "sizeUsd": 17.766721609655576,
+        "totalCostPct": null,
+        "gapPct": 0.04646313492169486,
+        "position": 79
+      },
+      {
+        "timestamp": 1796975072,
+        "trader": "haqq…qqqq",
+        "sizeUsd": 14.14752442301562,
+        "totalCostPct": null,
+        "gapPct": 0.04725121169982033,
+        "position": 80
+      },
+      {
+        "timestamp": 1796974798,
+        "trader": "DtNX…ojaD",
+        "sizeUsd": 7.266721276703778,
+        "totalCostPct": null,
+        "gapPct": 0.06783210300414068,
+        "position": 81
+      },
+      {
+        "timestamp": 1796975038,
+        "trader": "9p3q…vdmG",
+        "sizeUsd": 14.75119517671251,
+        "totalCostPct": null,
+        "gapPct": 0.08008285399727819,
+        "position": 82
+      },
+      {
+        "timestamp": 1796975895,
+        "trader": "2zn1…e1oC",
+        "sizeUsd": 24.757400061665074,
+        "totalCostPct": null,
+        "gapPct": 0.08028415457183874,
+        "position": 83
+      },
+      {
+        "timestamp": 1796975226,
+        "trader": "GN75…ZgQi",
+        "sizeUsd": 16.01645870332771,
+        "totalCostPct": null,
+        "gapPct": 0.08273077221218374,
+        "position": 84
+      },
+      {
+        "timestamp": 1796974775,
+        "trader": "4bL3…Bmwr",
+        "sizeUsd": 9.606313779261034,
+        "totalCostPct": null,
+        "gapPct": 0.08536356389284393,
+        "position": 85
+      },
+      {
+        "timestamp": 1796974889,
+        "trader": "6Z91…VtAb",
+        "sizeUsd": 16.51338477424301,
+        "totalCostPct": null,
+        "gapPct": 0.09343882572985107,
+        "position": 86
+      },
+      {
+        "timestamp": 1796975151,
+        "trader": "FHpc…7wCT",
+        "sizeUsd": 15.13835108986053,
+        "totalCostPct": null,
+        "gapPct": 0.10106989754996516,
+        "position": 87
+      },
+      {
+        "timestamp": 1796974943,
+        "trader": "2wbW…1TUp",
+        "sizeUsd": 7.334132950920932,
+        "totalCostPct": null,
+        "gapPct": 0.11652807945476475,
+        "position": 88
+      },
+      {
+        "timestamp": 1796974794,
+        "trader": "7d9Q…yNAC",
+        "sizeUsd": 23.048720338715402,
+        "totalCostPct": null,
+        "gapPct": 0.12627194596694788,
+        "position": 89
+      },
+      {
+        "timestamp": 1796975082,
+        "trader": "8swV…mW53",
+        "sizeUsd": 15.433410313692137,
+        "totalCostPct": null,
+        "gapPct": 0.12640509337346864,
+        "position": 90
+      },
+      {
+        "timestamp": 1796975929,
+        "trader": "7X79…drA9",
+        "sizeUsd": 14.540673293762822,
+        "totalCostPct": null,
+        "gapPct": 0.13243364805605057,
+        "position": 91
+      },
+      {
+        "timestamp": 1796975246,
+        "trader": "FHpc…7wCT",
+        "sizeUsd": 13.83614957497648,
+        "totalCostPct": null,
+        "gapPct": 0.15043417301981282,
+        "position": 92
+      },
+      {
+        "timestamp": 1796974878,
+        "trader": "8VxK…GBCE",
+        "sizeUsd": 7.564755014302968,
+        "totalCostPct": null,
+        "gapPct": 0.1553731284122739,
+        "position": 93
+      },
+      {
+        "timestamp": 1796974885,
+        "trader": "6Z91…VtAb",
+        "sizeUsd": 16.480327478821266,
+        "totalCostPct": null,
+        "gapPct": 0.1631262644007489,
+        "position": 94
+      },
+      {
+        "timestamp": 1796975057,
+        "trader": "KKKK…CeFc",
+        "sizeUsd": 14.718017714545308,
+        "totalCostPct": null,
+        "gapPct": 0.16740189918080572,
+        "position": 95
+      },
+      {
+        "timestamp": 1796974871,
+        "trader": "6Z91…VtAb",
+        "sizeUsd": 16.674765020247342,
+        "totalCostPct": null,
+        "gapPct": 0.18674962632454162,
+        "position": 96
+      },
+      {
+        "timestamp": 1796975700,
+        "trader": "227S…sKjF",
+        "sizeUsd": 21.883394609395292,
+        "totalCostPct": null,
+        "gapPct": 0.1934721621025469,
+        "position": 97
+      },
+      {
+        "timestamp": 1796975031,
+        "trader": "HaLy…FQzd",
+        "sizeUsd": 16.549211241759952,
+        "totalCostPct": null,
+        "gapPct": 0.2060029646354873,
+        "position": 98
+      },
+      {
+        "timestamp": 1796975733,
+        "trader": null,
+        "sizeUsd": 17.997399341465677,
+        "totalCostPct": null,
+        "gapPct": 0.2126747151882443,
+        "position": 99
+      },
+      {
+        "timestamp": 1796975106,
+        "trader": "5gLW…yeez",
+        "sizeUsd": 22.70451448716053,
+        "totalCostPct": null,
+        "gapPct": 0.22858193726466938,
+        "position": 100
+      },
+      {
+        "timestamp": 1796976028,
+        "trader": "Brpz…fECq",
+        "sizeUsd": 18.71343613889412,
+        "totalCostPct": null,
+        "gapPct": 0.22960263038762613,
+        "position": 101
+      },
+      {
+        "timestamp": 1796975200,
+        "trader": "9NHt…4tHG",
+        "sizeUsd": 20.564996664003864,
+        "totalCostPct": null,
+        "gapPct": 0.2622439086095457,
+        "position": 102
+      },
+      {
+        "timestamp": 1796975068,
+        "trader": "FHpc…7wCT",
+        "sizeUsd": 19.461422663402576,
+        "totalCostPct": null,
+        "gapPct": 0.2627301434415708,
+        "position": 103
+      },
+      {
+        "timestamp": 1796975400,
+        "trader": "6FJh…pj2J",
+        "sizeUsd": 26.12554589318997,
+        "totalCostPct": null,
+        "gapPct": 0.2683468747933394,
+        "position": 104
+      },
+      {
+        "timestamp": 1796975569,
+        "trader": "k72H…Fycp",
+        "sizeUsd": 15.999384802391884,
+        "totalCostPct": null,
+        "gapPct": 0.2709811422441436,
+        "position": 105
+      },
+      {
+        "timestamp": 1796975638,
+        "trader": "FKCe…XHpD",
+        "sizeUsd": 16.641279828524688,
+        "totalCostPct": null,
+        "gapPct": 0.31673963445612374,
+        "position": 106
+      },
+      {
+        "timestamp": 1796975017,
+        "trader": "FKCe…XHpD",
+        "sizeUsd": 21.442837240224762,
+        "totalCostPct": null,
+        "gapPct": 0.3181280990855314,
+        "position": 107
+      },
+      {
+        "timestamp": 1796974990,
+        "trader": "G9Pv…sk4F",
+        "sizeUsd": 22.48654470641014,
+        "totalCostPct": null,
+        "gapPct": 0.33456289427326924,
+        "position": 108
+      },
+      {
+        "timestamp": 1796975614,
+        "trader": "95mk…5m92",
+        "sizeUsd": 22.673972969054766,
+        "totalCostPct": null,
+        "gapPct": 0.33806311488945967,
+        "position": 109
+      },
+      {
+        "timestamp": 1796975265,
+        "trader": "G4XS…LqWc",
+        "sizeUsd": 23.539493786505535,
+        "totalCostPct": null,
+        "gapPct": 0.38258410162149975,
+        "position": 110
+      },
+      {
+        "timestamp": 1796974783,
+        "trader": "Km45…qW1E",
+        "sizeUsd": 21.287103144603208,
+        "totalCostPct": null,
+        "gapPct": 0.3842365995473478,
+        "position": 111
+      },
+      {
+        "timestamp": 1796975763,
+        "trader": "ssss…Q57E",
+        "sizeUsd": 24.19857870239151,
+        "totalCostPct": null,
+        "gapPct": 0.3871636211681618,
+        "position": 112
+      },
+      {
+        "timestamp": 1796975431,
+        "trader": "ssss…Q57E",
+        "sizeUsd": 21.32012972010762,
+        "totalCostPct": null,
+        "gapPct": 0.39421699440865354,
+        "position": 113
+      },
+      {
+        "timestamp": 1796974981,
+        "trader": "9fAY…e7Jj",
+        "sizeUsd": 27.190981819922296,
+        "totalCostPct": null,
+        "gapPct": 0.42299361732842633,
+        "position": 114
+      },
+      {
+        "timestamp": 1796975891,
+        "trader": null,
+        "sizeUsd": 12.942027098886859,
+        "totalCostPct": null,
+        "gapPct": 0.4470556139341405,
+        "position": 115
+      },
+      {
+        "timestamp": 1796975377,
+        "trader": "FHpc…7wCT",
+        "sizeUsd": 20.6089239812211,
+        "totalCostPct": null,
+        "gapPct": 0.4492997833830599,
+        "position": 116
+      },
+      {
+        "timestamp": 1796975585,
+        "trader": "HvM1…mUaQ",
+        "sizeUsd": 26.649765247271173,
+        "totalCostPct": null,
+        "gapPct": 0.4711983574561277,
+        "position": 117
+      },
+      {
+        "timestamp": 1796975329,
+        "trader": "EZHy…2TwF",
+        "sizeUsd": 21.71745097854755,
+        "totalCostPct": null,
+        "gapPct": 0.47245038419728463,
+        "position": 118
+      },
+      {
+        "timestamp": 1796975160,
+        "trader": "4oN1…NT2z",
+        "sizeUsd": 23.158620806208923,
+        "totalCostPct": null,
+        "gapPct": 0.48759421599458586,
+        "position": 119
+      },
+      {
+        "timestamp": 1796975396,
+        "trader": "ssss…Q57E",
+        "sizeUsd": 19.518206649979714,
+        "totalCostPct": null,
+        "gapPct": 0.5244981972125587,
+        "position": 120
+      },
+      {
+        "timestamp": 1796974837,
+        "trader": "AU3s…91gd",
+        "sizeUsd": 27.34341361797778,
+        "totalCostPct": null,
+        "gapPct": 0.5588226560856973,
+        "position": 121
+      },
+      {
+        "timestamp": 1796974848,
+        "trader": "JBvY…GUjq",
+        "sizeUsd": 10.438245994089133,
+        "totalCostPct": null,
+        "gapPct": 0.6005638060226511,
+        "position": 122
+      },
+      {
+        "timestamp": 1796975286,
+        "trader": "ERwe…L3QJ",
+        "sizeUsd": 8.436539240156437,
+        "totalCostPct": null,
+        "gapPct": 0.6036462344042064,
+        "position": 123
+      },
+      {
+        "timestamp": 1796975092,
+        "trader": "FKCe…XHpD",
+        "sizeUsd": 23.0422701313017,
+        "totalCostPct": null,
+        "gapPct": 0.7278801360852142,
+        "position": 124
+      },
+      {
+        "timestamp": 1796975031,
+        "trader": "3gJY…Xyrb",
+        "sizeUsd": 15.278782043833361,
+        "totalCostPct": null,
+        "gapPct": 0.9403560301102689,
+        "position": 125
+      },
+      {
+        "timestamp": 1796974798,
+        "trader": "432H…1BDi",
+        "sizeUsd": 19.668475740776984,
+        "totalCostPct": null,
+        "gapPct": 0.9530672214458148,
+        "position": 126
+      },
+      {
+        "timestamp": 1796975895,
+        "trader": "5X5e…y6Rt",
+        "sizeUsd": 17.215031744818518,
+        "totalCostPct": null,
+        "gapPct": 0.9766311671133383,
+        "position": 127
+      },
+      {
+        "timestamp": 1796975733,
+        "trader": "ax6y…L4bG",
+        "sizeUsd": 17.063014046641378,
+        "totalCostPct": null,
+        "gapPct": 1.0573389703234193,
+        "position": 128
+      },
+      {
+        "timestamp": 1796975763,
+        "trader": "3BHs…LoU3",
+        "sizeUsd": 11.92874989680879,
+        "totalCostPct": null,
+        "gapPct": 1.5034810046331737,
+        "position": 129
+      },
+      {
+        "timestamp": 1796974745,
+        "trader": "haqq…qqqq",
+        "sizeUsd": 16.421053747281928,
+        "totalCostPct": null,
+        "gapPct": 1.5951973477970602,
+        "position": 130
+      },
+      {
+        "timestamp": 1796975495,
+        "trader": "4oN1…NT2z",
+        "sizeUsd": 23.4878783909419,
+        "totalCostPct": null,
+        "gapPct": 2.3141912505616076,
+        "position": 131
+      },
+      {
+        "timestamp": 1796975770,
+        "trader": "HJhj…YgZT",
+        "sizeUsd": 15.739944041064499,
+        "totalCostPct": null,
+        "gapPct": 2.5172067587742974,
+        "position": 132
+      },
+      {
+        "timestamp": 1796974786,
+        "trader": "CuEg…TUp7",
+        "sizeUsd": 11.658359607912944,
+        "totalCostPct": null,
+        "gapPct": 2.918722129682569,
+        "position": 133
+      },
+      {
+        "timestamp": 1796975056,
+        "trader": "3BHs…LoU3",
+        "sizeUsd": 12.646035261334566,
+        "totalCostPct": null,
+        "gapPct": 3.929215523520983,
+        "position": 134
+      },
+      {
+        "timestamp": 1796975231,
+        "trader": "8aVt…yo4k",
+        "sizeUsd": 24.38645184895375,
+        "totalCostPct": null,
+        "gapPct": 4.061527613877457,
+        "position": 135
+      },
+      {
+        "timestamp": 1796975907,
+        "trader": "Fnyt…jWMP",
+        "sizeUsd": 11.088618081541952,
+        "totalCostPct": null,
+        "gapPct": 4.250278056719105,
+        "position": 136
+      },
+      {
+        "timestamp": 1796974798,
+        "trader": "3xJN…KgMz",
+        "sizeUsd": 7.5870693470028,
+        "totalCostPct": null,
+        "gapPct": 4.264831504173395,
+        "position": 137
+      },
+      {
+        "timestamp": 1796974776,
+        "trader": "6N9r…BX1F",
+        "sizeUsd": 7.470108894850586,
+        "totalCostPct": null,
+        "gapPct": 4.8306854955161365,
+        "position": 138
+      },
+      {
+        "timestamp": 1796974786,
+        "trader": "HGxA…wFLn",
+        "sizeUsd": 20.852290832978355,
+        "totalCostPct": null,
+        "gapPct": 6.315365396739614,
+        "position": 139
+      },
+      {
+        "timestamp": 1796974786,
+        "trader": "CuEg…TUp7",
+        "sizeUsd": 9.97762679089276,
+        "totalCostPct": null,
+        "gapPct": 6.505521286163431,
+        "position": 140
+      },
+      {
+        "timestamp": 1796974957,
+        "trader": "GZXm…CRpP",
+        "sizeUsd": 15.021921523036283,
+        "totalCostPct": null,
+        "gapPct": 8.521587950170398,
+        "position": 141
+      }
+    ]
+  }
+}
