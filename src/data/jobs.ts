@@ -133,12 +133,15 @@ export async function runJob(jobId: string, origin?: string): Promise<void> {
   const write = serial();
   let lastWrite = 0;
   let lastStep = "";
+  const runStarted = Date.now();
+  const steps: string[] = [];
   const save = (progress: AuditProgress, force = false) => {
     const ms = Date.now();
     if (!force && progress.step === lastStep && ms - lastWrite < PROGRESS_EVERY_MS) return Promise.resolve();
     lastWrite = ms;
     lastStep = progress.step;
-    return write(() => withDbTimeout("job progress", () => db().update(j).set({ progress, updatedAt: unixNow() }).where(eq(j.id, jobId))).then(() => undefined)).catch(() => undefined);
+    // The run's latest step lines go with each progress write, so a run stopped before its hand-over leaves where it was.
+    return write(() => withDbTimeout("job progress", () => db().update(j).set({ progress, timings: { runSteps: steps.slice(-40) }, updatedAt: unixNow() }).where(eq(j.id, jobId))).then(() => undefined)).catch(() => undefined);
   };
   let latest = null as AuditProgress | null; // set inside the callback below
   // A heartbeat, so a long step with no progress (a busy pool's trades) shows the job is alive.
@@ -152,7 +155,11 @@ export async function runJob(jobId: string, origin?: string): Promise<void> {
       now: row.startedAt,
       resume,
       // Step lines in the server log (Vercel's function logs): where a slow audit spends its time.
-      onStep: (name, ms, detail) => console.log(`audit ${jobId.slice(0, 8)} run ${row.runs} ${name}${ms ? ` ${Math.round(ms)} ms` : ""}${detail ? ` ${JSON.stringify(detail)}` : ""}`),
+      onStep: (name, ms, detail) => {
+        const line = `${Math.round((Date.now() - runStarted) / 1000)}s ${name}${ms ? ` ${Math.round(ms)} ms` : ""}${detail ? ` ${JSON.stringify(detail).slice(0, 300)}` : ""}`;
+        steps.push(line);
+        console.log(`audit ${jobId.slice(0, 8)} run ${row.runs} ${line}`);
+      },
       onProgress: (p) => {
         latest = p;
         void save(p);
