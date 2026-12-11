@@ -341,6 +341,16 @@ Both reuse the pieces above; neither needs new maths.
 
 **Index rules (decided 7 Dec 2026).** Each collected trade is costed from stored trades only (a prior trade, or a block median within 0.05%; no candle or RPC calls), with its expected impact from the `pool_fits` row of the hour before it (the fit over the 6 hours up to that hour; 4.4 and 7.3), and its confidence as in 4.6. Only medium and high trades enter the index. A trade's day is its UTC date. Groups: the DEX; the liquidity tier of the tracked pool list (the three volume tiers, not reserve, which SPEC 13 found unreliable); and the size band by `volume_in_usd`, lower edge inclusive: under $100, $100 to $1,000, $1,000 to $10,000, $10,000 and over.
 
+**Index figures (owner, 11 Dec 2026; frozen with the index rules).** Per UTC day and group (overall, DEX, liquidity tier, size band), from the same daily job:
+
+- **Median total cost** (4.3) of the index trades: the lead figure.
+- The unexplained part, whose median is about zero by construction (the expected impact is fitted to each pool's typical trade; 10.2): its **median**, its **90th percentile** by nearest rank (the ⌈0.9 × n⌉-th smallest), and the **share graded C or worse** (unexplained above 0.50%, 4.7).
+- The **high-confidence share**: high-confidence trades ÷ every collected trade in the group, judged or not.
+- The **number of pools** with a collected trade in the group, and the trade count behind each figure.
+- A **tracked-tokens table**: per base token of the tracked pools, its main DEX (the most index trades; ties by name), pools, trades and the same figures (`index_tokens`).
+- Shown in **basis points with one decimal** (1 bp = 0.01%). The Method page says: "The index leads with what trades cost in total. The unexplained part is close to zero at the median by design, because expected impact is fitted to each pool's typical trade, so the index shows how far the costly tail reaches instead: the 90th percentile of unexplained cost and the share of trades graded C or worse."
+- Validation counts on screen 10 come from Phase 5 (10.5); the screen hides that block until they exist.
+
 **Index rule for the oversize median (owner, 11 Dec 2026).** A trade's reference skips trades over 10 times the median size of its hour's `pool_fits` row (the 6 hours up to that hour), the same median that row's fit costed its own trades with. **Built 11 Dec 2026:** `src/engine/indexday.ts`, run daily at 01:30 UTC by `.github/workflows/index.yml` (`scripts/index-daily.ts`, also by hand with a date range to backfill). The job first computes the day's 24 `pool_fits` rows per tracked pool from stored trades, as the collector does (the collector misses hours when a pass is skipped; a missing row would leave that hour's trades out), and leaves out, by name, any pool the collector has not stored past the day's end. A trade whose hour's row has no slope (under 20 usable trades) has no expected impact and is low, so it is left out.
 
 ### 4.10 Known limits to state openly
@@ -750,6 +760,8 @@ For a sample of 200 legs, compute the reference price both from the prior trade 
 - **Client tests** that parse saved responses from each CoinGecko endpoint, so a changed field name fails loudly.
 - **One end-to-end test** that audits a saved wallet from fixtures and compares the full output to a stored result.
 - **Edge cases to cover:** a wallet with no swaps, a pool with one trade, a leg with an empty pool fee, a transaction with three legs, two legs in the same pool in one transaction, and string amounts with 18 or more digits.
+
+**The execution index (owner, 11 Dec 2026).** The index rules, figures and their display are recorded in 4.9 ("Index rules", "Index figures", "Index rule for the oversize median") and frozen on 11 Dec 2026. The property "median unexplained cost across all trades is near zero" (above) holds on the index: about 10⁻⁶ percentage points overall per day, 4 to 10 Dec 2026.
 
 ### 10.5 What to publish
 

@@ -1,5 +1,5 @@
 // Reading the daily execution index (SPEC 4.9, 7.2 index_daily) for GET /api/index.
-import { and, asc, eq, gte, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte } from "drizzle-orm";
 import { db, schema, withDbTimeout } from "./db";
 import type { IndexResponse } from "../types/api";
 
@@ -12,8 +12,32 @@ export async function readIndex(a: { days: number; group: "all" | "dex" | "tier"
   const d = schema.indexDaily;
   const where = and(gte(d.date, range.from), lte(d.date, range.to), a.group ? eq(d.groupType, a.group) : undefined);
   const rows = await withDbTimeout("read index", () => db().select().from(d).where(where).orderBy(asc(d.date), asc(d.groupType), asc(d.groupValue)));
+  const it = schema.indexTokens;
+  // Each token's latest day in the range.
+  const tokenRows = await withDbTimeout("read index tokens", () =>
+    db()
+      .selectDistinctOn([it.mint])
+      .from(it)
+      .where(and(gte(it.date, range.from), lte(it.date, range.to)))
+      .orderBy(asc(it.mint), desc(it.date)),
+  );
+  const n = (x: string | null) => (x === null ? null : Number(x));
   return {
     range,
-    rows: rows.map((r) => ({ date: r.date, groupType: r.groupType as "all" | "dex" | "tier" | "size", groupValue: r.groupValue, medianUnexplainedPct: r.medianUnexplainedPct === null ? null : Number(r.medianUnexplainedPct), tradeCount: r.tradeCount })),
+    rows: rows.map((r) => ({
+      date: r.date,
+      groupType: r.groupType as "all" | "dex" | "tier" | "size",
+      groupValue: r.groupValue,
+      tradeCount: r.tradeCount,
+      medianTotalPct: n(r.medianTotalPct),
+      medianUnexplainedPct: n(r.medianUnexplainedPct),
+      p90UnexplainedPct: n(r.p90UnexplainedPct),
+      shareCOrWorse: n(r.shareCOrWorse),
+      highShare: n(r.highShare),
+      pools: r.pools,
+    })),
+    tokens: tokenRows
+      .map((k) => ({ date: k.date, mint: k.mint, symbol: k.symbol, mainDex: k.mainDex, pools: k.pools, tradeCount: k.tradeCount, medianTotalPct: n(k.medianTotalPct), medianUnexplainedPct: n(k.medianUnexplainedPct), p90UnexplainedPct: n(k.p90UnexplainedPct), shareCOrWorse: n(k.shareCOrWorse), highShare: n(k.highShare) }))
+      .sort((x, y) => y.tradeCount - x.tradeCount),
   };
 }

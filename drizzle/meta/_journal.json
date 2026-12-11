@@ -50,6 +50,13 @@
       "when": 1796998957651,
       "tag": "0006_light_havok",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797010414987,
+      "tag": "0007_square_wrecking_crew",
+      "breakpoints": true
     }
   ]
 }
