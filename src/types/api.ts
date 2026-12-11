@@ -92,6 +92,25 @@ export const AuditedLeg = z.object({
    * them), "fetched" (fetched from CoinGecko for this audit). Empty in audits saved before 11 Dec.
    */
   tradeSources: z.array(z.enum(["collector", "earlier_audit", "fetched"])).default([]),
+  /**
+   * SPEC 4.5 peer verdict (owner, 10 Dec 2026): the swap's gap to its same-side peers' median, in
+   * percent (positive: costlier), and its band. A leg is "Judged against peers" when its confidence is
+   * low and this is set: show the verdict, never a grade or unexplained cost (medium at most). A fully
+   * judged leg (medium or high) may carry it too. `basis` "fill_ratio": the pool fee is unknown and the
+   * fee cancels between the swap and its peers. `feeMayVary`: say "fee may vary". Null when the leg has
+   * no reference trade or fewer than 10 same-side peers, and in audits saved before 11 Dec.
+   */
+  peerVerdict: z
+    .object({
+      gapPct: pct,
+      band: z.enum(["cheaper", "in_line", "costlier"]),
+      peers: z.number().int(),
+      windowMinutes: z.union([z.literal(30), z.literal(120)]),
+      basis: z.enum(["total_cost", "fill_ratio"]),
+      feeMayVary: z.boolean(),
+    })
+    .nullable()
+    .default(null),
 }).superRefine((leg, ctx) => {
   // Hard rule 3: a leg the engine cannot judge never carries a guessed figure.
   if (leg.confidence === "low" && (leg.unexplainedPct !== null || leg.unexplainedUsd !== null || leg.grade !== null)) {
@@ -139,6 +158,10 @@ export const AuditSummary = z.object({
   peerRankLegs: z.number().int().nullable().default(null),
   /** Comparable trades behind `peerRank`: each covered leg's peers, added up (a trade compared with two legs counts twice). Null in audits saved before 11 Dec. */
   peerRankTrades: z.number().int().nullable().default(null),
+  /** Legs judged against peers only (low, with a peer verdict, SPEC 4.5); `judgedLegs` are the fully judged. Null before 11 Dec. */
+  peerJudgedLegs: z.number().int().nullable().default(null),
+  /** Median peer gap (percent) over every leg with a peer verdict. Null when none has one, and before 11 Dec. */
+  medianPeerGapPct: pct.nullable().default(null),
   judgedLegs: z.number().int(),
   totalLegs: z.number().int(),
   /** Transactions whose every leg is high, out of all transactions found. */

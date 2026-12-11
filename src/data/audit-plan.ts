@@ -223,6 +223,9 @@ export function toAuditedLeg(
     grade: leg.grade,
     sandwich: { probable: false },
     tradeSources,
+    peerVerdict: leg.peerVerdict
+      ? { gapPct: leg.peerVerdict.gapPct.toNumber(), band: leg.peerVerdict.band, peers: leg.peerVerdict.peers, windowMinutes: leg.peerVerdict.windowMinutes, basis: leg.peerVerdict.basis, feeMayVary: leg.peerVerdict.feeMayVary }
+      : null,
   };
 }
 
@@ -264,6 +267,8 @@ export function toAuditResponse(a: {
       peerRank: num(sm.peerRank),
       peerRankLegs: sm.peerRankLegs,
       peerRankTrades: sm.peerRankTrades,
+      peerJudgedLegs: sm.peerJudgedLegs,
+      medianPeerGapPct: num(sm.medianPeerGapPct),
       judgedLegs: sm.judgedLegs,
       totalLegs: sm.totalLegs,
       coverage: sm.coverage,
