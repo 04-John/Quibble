@@ -13,7 +13,7 @@ const SKELETONS: Record<string, () => React.ReactNode> = {
   report: ReportSkeleton,
   swaps: SwapsSkeleton,
   swap: () => <SwapSkeleton />,
-  index: IndexSkeleton,
+  index: () => <IndexSkeleton />,
   check: CheckSkeleton,
 };
 
