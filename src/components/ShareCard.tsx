@@ -1,5 +1,5 @@
 import type { AuditResponse } from "@/types/api";
-import { fmtRank, fmtUsd, shortAddress } from "./format";
+import { fmtRank, fmtUsdSigned, shortAddress } from "./format";
 import { Logo } from "./Logo";
 
 /** Days the audit window spans, as the report states it ("30 days"). */
@@ -33,7 +33,7 @@ export function ShareCard({ audit }: { audit: AuditResponse }) {
           <span className="desk-only"> · {windowDays(audit)} days</span>
         </span>
       </span>
-      <span className="num-xl max-sm:!text-[28px] max-sm:!leading-[32px]">{total === null ? "Not judged" : fmtUsd(total)}</span>
+      <span className="num-xl max-sm:!text-[28px] max-sm:!leading-[32px]">{total === null ? "Not judged" : fmtUsdSigned(total)}</span>
       <span className="row between ink2 sm">
         <span>
           Unexplained<span className="desk-only"> cost</span>, {swapCountText(audit)}

@@ -457,7 +457,7 @@ export function WalletReport({ audit }: { audit: AuditResponse }) {
         <SwapTable audit={audit} symbols={symbols} />
       </div>
 
-      <ShareDialog audit={audit} open={sharing} onClose={() => setSharing(false)} />
+      <ShareDialog audit={audit} open={sharing} onClose={() => setSharing(false)} imageHref={`/r/${audit.wallet}/card`} />
     </main>
   );
 }
