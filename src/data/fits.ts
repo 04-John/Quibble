@@ -34,7 +34,7 @@ export async function engineTradesInPool(a: { poolId: number; from: number; to: 
   const t = schema.trades;
   const rows = await withDbTimeout("engineTradesInPool", () =>
     db()
-      .select({ timestamp: t.timestamp, txHash: t.txHash, side: t.side, baseAmount: t.baseAmount, quoteAmount: t.quoteAmount, block: t.blockNumber, sizeUsd: t.volumeUsd })
+      .select({ timestamp: t.timestamp, txHash: t.txHash, side: t.side, baseAmount: t.baseAmount, quoteAmount: t.quoteAmount, block: t.blockNumber, sizeUsd: t.volumeUsd, sender: t.sender })
       .from(t)
       .where(and(eq(t.poolId, a.poolId), gte(t.timestamp, a.from), lt(t.timestamp, a.to)))
       .orderBy(asc(t.timestamp), asc(t.blockNumber)),
@@ -51,6 +51,7 @@ export async function engineTradesInPool(a: { poolId: number; from: number; to: 
       baseAmount: new D(r.baseAmount),
       quoteAmount: new D(r.quoteAmount),
       sizeUsd: new D(r.sizeUsd),
+      sender: base58Encode(r.sender),
     };
   });
 }

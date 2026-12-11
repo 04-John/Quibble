@@ -3,12 +3,13 @@
 // joined, and how an engine result becomes the API contract. No network or database here,
 // so each step is tested with fixed inputs; src/data/audit.ts does the fetching.
 
-import { D } from "../engine/decimal";
+import { D, median } from "../engine/decimal";
+import type { PeerVerdict } from "../engine/peerverdict";
 import type { LegAudit, WalletAudit } from "../engine/audit";
-import { WINDOW_SECONDS, MAX_AGE_SECONDS, type EngineTrade } from "../engine/reference";
+import { WINDOW_SECONDS, MAX_AGE_SECONDS, type EngineTrade, type Side } from "../engine/reference";
 import { WIDE_WINDOW_SECONDS } from "../engine/impact";
 import { PEER_WINDOW_SECONDS, WIDE_PEER_WINDOW_SECONDS } from "../engine/peers";
-import type { AuditedLeg, AuditedSwap, AuditResponse } from "../types/api";
+import type { AuditedLeg, AuditedSwap, AuditPeersResponse, AuditResponse } from "../types/api";
 import type { WalletTrade } from "./coingecko";
 import { toTradeRow } from "./collector";
 
@@ -311,4 +312,29 @@ const SOURCE_ORDER: TradeSource[] = ["collector", "earlier_audit", "fetched"];
 export function tradeSources(window: Range, segments: { range: Range; source: TradeSource }[]): TradeSource[] {
   const hit = new Set(segments.filter((s) => s.range.from <= window.to && s.range.to >= window.from).map((s) => s.source));
   return SOURCE_ORDER.filter((s) => hit.has(s));
+}
+
+/**
+ * Screen 06's peer table for one leg (owner, 11 Dec 2026; SPEC 4.5 peer verdict): the peers the verdict
+ * used, cheapest first, each with its gap to the peers' median on the verdict's own formula, its total cost
+ * when the pool fee is known, its size, time and shortened trader address; and where the swap stands.
+ */
+export function peerTable(a: { verdict: PeerVerdict; side: Side; trades: Map<string, EngineTrade> }): AuditPeersResponse {
+  const med = median(a.verdict.members.map((m) => m.ratio))!;
+  const gap = (r: D) => (a.side === "buy" ? r.div(med) : med.div(r)).minus(1).mul(100);
+  const short = (s: string | undefined) => (s ? `${s.slice(0, 4)}…${s.slice(-4)}` : null);
+  const rows = a.verdict.members
+    .map((m) => {
+      const t = a.trades.get(m.id)!;
+      const cost = a.verdict.basis === "total_cost" ? (a.side === "buy" ? m.ratio.minus(1) : new D(1).minus(m.ratio)).mul(100) : null;
+      return { g: gap(m.ratio), timestamp: t.timestamp, trader: short(t.sender), sizeUsd: new D(t.sizeUsd as D | string).toNumber(), totalCostPct: cost === null ? null : cost.toNumber() };
+    })
+    .sort((x, y) => x.g.comparedTo(y.g) || x.timestamp - y.timestamp);
+  return {
+    windowMinutes: a.verdict.windowMinutes,
+    basis: a.verdict.basis,
+    swapGapPct: a.verdict.gapPct.toNumber(),
+    swapPosition: 1 + rows.filter((r) => r.g.lt(a.verdict.gapPct)).length,
+    peers: rows.map((r, i) => ({ timestamp: r.timestamp, trader: r.trader, sizeUsd: r.sizeUsd, totalCostPct: r.totalCostPct, gapPct: r.g.toNumber(), position: i + 1 })),
+  };
 }

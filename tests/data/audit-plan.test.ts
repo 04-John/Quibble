@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
-import { capLegs, joinTrades, legWindowTrades, mergeRanges, missingRanges, rangeFor, slicesAfterFirstPage, toAuditedLeg, toAuditResponse, tradeKey, walletLeg, subtractRanges, intersectRanges, coveredAfterPartial, tradeSources } from "@/data/audit-plan";
+import { capLegs, joinTrades, legWindowTrades, mergeRanges, missingRanges, rangeFor, slicesAfterFirstPage, toAuditedLeg, toAuditResponse, tradeKey, walletLeg, subtractRanges, intersectRanges, coveredAfterPartial, tradeSources, peerTable } from "@/data/audit-plan";
 import { concurrency, eachLimited } from "@/lib/concurrency";
 import type { WalletTrade } from "@/data/coingecko";
 import { auditLeg, auditWallet, type LegAudit } from "@/engine/audit";
@@ -217,5 +217,47 @@ describe("range bookkeeping for continuation and reuse", () => {
     expect(tradeSources({ from: 150, to: 250 }, segments)).toEqual(["collector", "earlier_audit"]);
     expect(tradeSources({ from: 50, to: 120 }, segments)).toEqual(["collector", "fetched"]);
     expect(tradeSources({ from: 400, to: 500 }, segments)).toEqual([]);
+  });
+});
+
+// Screen 06's peer table (owner, 11 Dec 2026): the peers a verdict used, each with its gap and position.
+describe("peerTable", () => {
+  const T = 1000;
+  const trade = (id: string, sender?: string) => ({ id, txHash: id, block: T, timestamp: T + Number(id.slice(1)), side: "buy" as const, baseAmount: "1", quoteAmount: "1", sizeUsd: "25", sender });
+  const trades = new Map(["p1", "p2", "p3"].map((id) => [id, trade(id, id === "p2" ? "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU" : undefined)]));
+  const verdict = {
+    gapPct: new D("0.5"),
+    band: "costlier" as const,
+    peers: 3,
+    windowMinutes: 30 as const,
+    basis: "total_cost" as const,
+    feeMayVary: false,
+    members: [
+      { id: "p1", ratio: new D("1.003") },
+      { id: "p2", ratio: new D("1.001") },
+      { id: "p3", ratio: new D("1.002") },
+    ],
+  };
+
+  it("orders peers cheapest first, with each one's gap to the median, total cost, size and shortened trader", () => {
+    const t = peerTable({ verdict, side: "buy", trades })!;
+    expect(t.peers.map((p) => [p.position, p.trader, p.totalCostPct, p.gapPct])).toEqual([
+      [1, "7xKX…gAsU", Number(new D("0.1").toFixed()), Number(new D("1.001").div("1.002").minus(1).mul(100).toFixed())],
+      [2, null, 0.2, 0],
+      [3, null, 0.3, Number(new D("1.003").div("1.002").minus(1).mul(100).toFixed())],
+    ]);
+    expect(t.peers[0]).toMatchObject({ timestamp: T + 2, sizeUsd: 25 });
+  });
+
+  it("places the swap among them: one more than the peers cheaper than it", () => {
+    expect(peerTable({ verdict, side: "buy", trades })).toMatchObject({ swapGapPct: 0.5, swapPosition: 4, windowMinutes: 30, basis: "total_cost" });
+  });
+
+  it("gives no total cost when the fee is unknown, and none for a sell's costs on a buy's formula", () => {
+    const t = peerTable({ verdict: { ...verdict, basis: "fill_ratio" }, side: "sell", trades })!;
+    expect(t.peers.every((p) => p.totalCostPct === null)).toBe(true);
+    // A sell's cheapest peer is the highest ratio.
+    expect(t.peers[0].gapPct).toBeLessThan(0);
+    expect(t.peers[0].timestamp).toBe(T + 1);
   });
 });

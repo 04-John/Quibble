@@ -43,6 +43,13 @@
       "when": 1796933821163,
       "tag": "0005_lean_dracula",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796998957651,
+      "tag": "0006_light_havok",
+      "breakpoints": true
     }
   ]
 }

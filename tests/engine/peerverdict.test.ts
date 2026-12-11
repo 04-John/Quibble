@@ -93,6 +93,9 @@ describe("peerVerdict", () => {
     expect(known.verdict!.band).toBe("costlier");
     expect([known.verdict!.basis, unknown.verdict!.basis]).toEqual(["total_cost", "fill_ratio"]);
     expect(known.verdict!.peers).toBeGreaterThanOrEqual(10);
+    // The members are exactly the peers counted, for screen 06's table.
+    expect(known.verdict!.members).toHaveLength(known.verdict!.peers);
+    expect(known.verdict!.members.map((m) => m.id)).not.toContain("swap");
   });
 
   it("leaves out peers whose reference trade is on the other side", () => {

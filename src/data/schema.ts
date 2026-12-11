@@ -151,6 +151,24 @@ export const auditJobs = pgTable(
 );
 
 /**
+ * Screen 06's peer table (owner, 11 Dec 2026): for each leg of a saved audit, the peers its peer verdict
+ * used (SPEC 4.5), read on demand by GET /api/audit/peers, never carried in a job's progress or state.
+ */
+export const auditPeers = pgTable(
+  "audit_peers",
+  {
+    wallet: text("wallet").notNull(),
+    /** The audit's `created_at`. */
+    createdAt: integer("created_at").notNull(),
+    txHash: text("tx_hash").notNull(),
+    legOrder: integer("leg_order").notNull(),
+    /** AuditPeersResponse in the contract (src/types/api.ts), as JSON. */
+    data: jsonb("data").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.wallet, t.createdAt, t.txHash, t.legOrder] })],
+);
+
+/**
  * Time ranges of a pool's trades held completely in `trades` because an audit fetched them (owner,
  * 10 Dec 2026), so later audits read them instead of fetching again. One row per fetch, never
  * merged in place, so each keeps the time it was fetched (the evidence names "fetched now" or
