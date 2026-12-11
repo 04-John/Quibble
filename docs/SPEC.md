@@ -324,6 +324,8 @@ Both reuse the pieces above; neither needs new maths.
 
 **Index rules (decided 7 Dec 2026).** Each collected trade is costed from stored trades only (a prior trade, or a block median within 0.05%; no candle or RPC calls), with its expected impact from the `pool_fits` row of the hour before it (the fit over the 6 hours up to that hour; 4.4 and 7.3), and its confidence as in 4.6. Only medium and high trades enter the index. A trade's day is its UTC date. Groups: the DEX; the liquidity tier of the tracked pool list (the three volume tiers, not reserve, which SPEC 13 found unreliable); and the size band by `volume_in_usd`, lower edge inclusive: under $100, $100 to $1,000, $1,000 to $10,000, $10,000 and over.
 
+**Index rule for the oversize median (owner, 11 Dec 2026).** A trade's reference skips trades over 10 times the median size of its hour's `pool_fits` row (the 6 hours up to that hour), the same median that row's fit costed its own trades with. **Built 11 Dec 2026:** `src/engine/indexday.ts`, run daily at 01:30 UTC by `.github/workflows/index.yml` (`scripts/index-daily.ts`, also by hand with a date range to backfill). The job first computes the day's 24 `pool_fits` rows per tracked pool from stored trades, as the collector does (the collector misses hours when a pass is skipped; a missing row would leave that hour's trades out), and leaves out, by name, any pool the collector has not stored past the day's end. A trade whose hour's row has no slope (under 20 usable trades) has no expected impact and is low, so it is left out.
+
 ### 4.10 Known limits to state openly
 
 - A prior trade's price is an approximation of the pool's mid price, not the mid price itself.
@@ -494,7 +496,7 @@ Start the collector on day 2, before the interface exists. Every day it runs add
 | `GET /api/audit/latest` | `address` | The wallet's latest saved audit, whatever its age (`AuditResponse`), for the shared report card `/r/[address]`; 404 when none is saved. Read only: never starts an audit, never counts against the per-IP limit (owner, 10 Dec 2026) |
 | `GET /api/audit/jobs/{id}` | job id | The job's status, step, counts and the legs measured so far; the audit when done, a typed error when failed. 404 for an unknown id |
 | `GET /api/pretrade` | `mint`, `sizeUsd`, `side` | Per pool: fee, expected impact, typical unexplained range, trade count |
-| `GET /api/index` | optional `group` (dex, tier or size) | Median unexplained cost and trade count per group, plus the date range covered |
+| `GET /api/index` | optional `group` (all, dex, tier or size; default every group), optional `days` (1 to 30, default 7) | Median unexplained cost and trade count per group and UTC day up to yesterday, plus the date range covered (`IndexResponse`); cached 5 minutes |
 | `GET /api/collect` | secret header | Count of trades inserted |
 | `GET` and `POST /api/actions/report` | `address` | Blink metadata and transaction (section 9) |
 
