@@ -11,7 +11,18 @@ import { fmtDayTime, fmtUsd } from "./format";
  * with the time it was saved; without one, only the notice and the retry button. "Try again" restarts
  * the audit (screen 04); `savedHref` opens the saved report (screen 05).
  */
-export function AuditUnavailable({ wallet, saved, savedHref }: { wallet: string; saved: AuditResponse | null; savedHref?: string }) {
+export function AuditUnavailable({
+  wallet,
+  saved,
+  savedHref,
+  onRetry,
+}: {
+  wallet: string;
+  saved: AuditResponse | null;
+  savedHref?: string;
+  /** On the wallet page itself: restart the audit in place (a link to the same URL would not). */
+  onRetry?: () => void;
+}) {
   const retry = `/wallet/${wallet}`;
   return (
     <main className="wrap stack g8 pt16 pb16 enter max-sm:gap-4 max-sm:pt-3">
@@ -28,9 +39,15 @@ export function AuditUnavailable({ wallet, saved, savedHref }: { wallet: string;
             </span>
           </span>
         </span>
-        <Link className={`btn flex-none max-sm:h-12 max-sm:self-stretch max-sm:text-[15px] ${saved ? "" : "pri"}`} href={retry}>
-          Try again
-        </Link>
+        {onRetry ? (
+          <button type="button" className={`btn flex-none max-sm:h-12 max-sm:self-stretch max-sm:text-[15px] ${saved ? "" : "pri"}`} onClick={onRetry}>
+            Try again
+          </button>
+        ) : (
+          <Link className={`btn flex-none max-sm:h-12 max-sm:self-stretch max-sm:text-[15px] ${saved ? "" : "pri"}`} href={retry}>
+            Try again
+          </Link>
+        )}
       </section>
 
       {saved && (

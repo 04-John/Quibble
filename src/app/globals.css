@@ -232,7 +232,7 @@ a.tr:hover,.tr.hov:hover{background:var(--color-soft)}
 .c-swaps{grid-template-columns:24px 100px minmax(110px,1.2fr) 60px 44px 78px 68px 56px 68px 124px 68px 90px 34px;min-width:1000px}
 .c-pools{grid-template-columns:minmax(160px,1.2fr) 80px 54px 68px minmax(180px,1.6fr) 104px 60px 150px;min-width:940px}
 .c-tokens{grid-template-columns:minmax(130px,1.4fr) 84px 92px 100px 100px 140px 24px;min-width:780px}
-.c-peers{grid-template-columns:96px minmax(110px,1fr) 80px 84px 100px;min-width:560px}
+.c-peers{grid-template-columns:96px minmax(110px,1fr) 80px 110px 100px;min-width:586px}
 .c-checks{grid-template-columns:minmax(200px,2fr) minmax(150px,1.4fr) 100px;min-width:580px}
 
 /* data marks: pill segments */
@@ -249,7 +249,7 @@ a.tr:hover,.tr.hov:hover{background:var(--color-soft)}
 .cols>span{flex:1 1 0;min-width:4px;display:flex;flex-direction:column}
 .cols .up{height:100px;display:flex;align-items:flex-end;border-bottom:1.5px solid var(--color-line)}
 .cols .dn{height:40px;display:flex;align-items:flex-start}
-.cols i{display:block;width:100%;max-height:100%;background:var(--color-ink);border-radius:999px 999px 0 0;transform-origin:bottom;animation:growy var(--duration-slow) var(--ease-quibble) both}
+.cols i{display:block;width:100%;max-width:28px;margin-inline:auto;max-height:100%;background:var(--color-ink);border-radius:999px 999px 0 0;transform-origin:bottom;animation:growy var(--duration-slow) var(--ease-quibble) both}
 .cols .dn i{background:var(--color-primary);border-radius:0 0 999px 999px;transform-origin:top}
 .cols>span:nth-child(n+2) i{animation-delay:.04s}.cols>span:nth-child(n+5) i{animation-delay:.1s}.cols>span:nth-child(n+9) i{animation-delay:.16s}.cols>span:nth-child(n+13) i{animation-delay:.22s}
 .grade{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--color-soft-strong);font-size:12px;font-weight:700;flex:none}
