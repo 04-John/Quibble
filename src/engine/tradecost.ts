@@ -5,7 +5,7 @@
 
 import { totalCostPct } from "./cost";
 import { dec, type D, type DecimalInput } from "./decimal";
-import { fillPrice, MAX_AGE_SECONDS, OVERSIZE_FACTOR, referencePrice, type EngineTrade } from "./reference";
+import { fillPrice, MAX_AGE_SECONDS, OVERSIZE_FACTOR, referencePrice, type EngineTrade, type Side } from "./reference";
 
 /**
  * SPEC 4.4 and 4.5: for each selected trade, its total cost (SPEC 4.3) against
@@ -22,7 +22,7 @@ import { fillPrice, MAX_AGE_SECONDS, OVERSIZE_FACTOR, referencePrice, type Engin
  */
 export interface TradeCostCache {
   /** Keyed by fee, trade id and the reference block's trades with their oversize flags; null for "no stored reference". */
-  costs: Map<string, D | null>;
+  costs: Map<string, CostWithSide | null>;
   fills: WeakMap<EngineTrade, D>;
   sizes: WeakMap<EngineTrade, D>;
   /** A cached cost's fit slope (SPEC 4.4), with the fee it was taken against. */
@@ -36,7 +36,31 @@ export function tradeCostCache(): TradeCostCache {
   return { costs: new Map(), fills: new WeakMap(), sizes: new WeakMap(), slopes: new WeakMap(), hits: 0, misses: 0 };
 }
 
-export function storedTradeCosts(a: {
+/** A stored trade's total cost and its reference trade's side (null for a block of both sides), for the peer verdict (SPEC 4.5). */
+export interface CostWithSide {
+  cost: D;
+  refSide: Side | null;
+}
+
+/** As `storedTradeCostsWithSide`, the costs alone (the same objects, so a cost's cached fit slope still matches). */
+export function storedTradeCosts(a: Parameters<typeof storedTradeCostsWithSide>[0]): Map<string, D> {
+  const out = new Map<string, D>();
+  for (const [id, v] of storedTradeCostsWithSide(a)) out.set(id, v.cost);
+  return out;
+}
+
+/** The side of a stored reference's trade: a prior trade's; a block median's trades' common side, else null. */
+function refSideOf(r: Extract<ReturnType<typeof referencePrice>, { kind: "prior_trade" | "prior_block_median" }>, candidates: EngineTrade[]): Side | null {
+  if (r.kind === "prior_trade") return r.priorSide;
+  const sides = new Set(candidates.filter((c) => r.tradeIds.includes(c.id)).map((c) => c.side));
+  return sides.size === 1 ? [...sides][0] : null;
+}
+
+/**
+ * SPEC 4.4 and 4.5: for each selected trade, its total cost (SPEC 4.3) against its own reference
+ * (SPEC 4.2), and that reference trade's side, taken from the trades passed in.
+ */
+export function storedTradeCostsWithSide(a: {
   trades: EngineTrade[];
   feePct: DecimalInput;
   medianSizeUsd: DecimalInput | null;
@@ -45,7 +69,7 @@ export function storedTradeCosts(a: {
   cache?: TradeCostCache;
   /** Optional: each trade's own fee (PumpSwap tiers, SPEC 4.4); a reference removes its own trade's fee. */
   feeOf?: (t: EngineTrade) => DecimalInput;
-}): Map<string, D> {
+}): Map<string, CostWithSide> {
   const sorted = [...a.trades].sort((x, y) => x.timestamp - y.timestamp || x.block - y.block);
   // Each trade's size is compared with the oversize limit once, not once per later trade it could price.
   const limit = a.medianSizeUsd === null ? null : dec(a.medianSizeUsd).mul(OVERSIZE_FACTOR);
@@ -65,7 +89,7 @@ export function storedTradeCosts(a: {
   };
   // With fees per trade the reference trades' fees are fixed by their own ids, which the key holds.
   const fee = a.cache ? (a.feeOf ? "per-trade" : dec(a.feePct).toString()) : "";
-  const out = new Map<string, D>();
+  const out = new Map<string, CostWithSide>();
   let lo = 0;
   for (const t of sorted) {
     if (!a.select(t)) continue;
@@ -94,7 +118,7 @@ export function storedTradeCosts(a: {
       a.cache.misses++;
     }
     const r = referencePrice({ swap: { block: t.block, timestamp: t.timestamp }, feePct: a.feePct, feeOf: a.feeOf, priorTrades: candidates, medianSizeUsd: a.medianSizeUsd, fillOf });
-    const cost = r.kind === "prior_trade" || r.kind === "prior_block_median" ? totalCostPct({ side: t.side, fill: fillOf(t), reference: r.price }) : null;
+    const cost = r.kind === "prior_trade" || r.kind === "prior_block_median" ? { cost: totalCostPct({ side: t.side, fill: fillOf(t), reference: r.price }), refSide: refSideOf(r, candidates) } : null;
     a.cache?.costs.set(key, cost);
     if (cost) out.set(t.id, cost);
   }

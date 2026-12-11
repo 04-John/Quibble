@@ -12,6 +12,7 @@
 import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { auditLeg, auditWallet, type AuditLegInput, type LegAudit } from "../engine/audit";
 import { poolFee, type PoolFee } from "../engine/fee";
+import { D } from "../engine/decimal";
 import type { Candle, EngineTrade } from "../engine/reference";
 import { tradeCostCache, type TradeCostCache } from "../engine/tradecost";
 import { concurrency, eachLimited, serial } from "../lib/concurrency";
@@ -46,6 +47,7 @@ import { db, DbTimeoutError, insertTrades, schema, withDbTimeout, type TradeRow 
 import { engineTradesInPool } from "./fits";
 import { decodePoolFee, feeConfigAddress } from "./onchain-fee";
 import { feeFromName } from "./refresh";
+import { pumpSwapEventFee, pumpSwapFeeModel, pumpSwapTradeFees, type PumpSwapFeeModel } from "./pumpswap-audit";
 import { getAccounts, getBlockSignatures } from "./rpc";
 
 /** CoinGecko requests in flight at once; the shared limiter (420 a minute, SPEC 7.6) still sets the rate. */
@@ -54,8 +56,12 @@ export const API_CONCURRENCY = 12;
 const DB_CONCURRENCY = 4;
 /** Legs measured at once: their candle and block lookups overlap. */
 const LEG_CONCURRENCY = 8;
-/** At most this many fetch rounds per leg: a block order, candles of each kind and the 24-hour trades, with room to spare. */
-const MAX_ROUNDS = 8;
+/**
+ * At most this many fetch rounds per leg: block orders (the swap's reference, and the peer verdict's for
+ * a fee-unknown pool), candles of each kind, the 24-hour trades, and the trades before and after for the
+ * 2-hour peer windows, with room to spare. A need repeated exactly is a bug and fails the leg at once.
+ */
+const MAX_ROUNDS = 16;
 /**
  * CoinGecko ranges end this long before now: a range ending at the current second is refused
  * ("to/from cannot be in the future") whenever its clock is a moment behind ours. Swaps of the last
@@ -167,6 +173,8 @@ interface PoolState {
   unsavedRanges: Range[];
   /** This pool's share of the CoinGecko requests in flight. */
   api: ReturnType<typeof concurrency>;
+  /** PumpSwap (SPEC 4.4, owner, 11 Dec 2026): the pool's on-chain fee model and each trade's fee from it. */
+  pump: { model: PumpSwapFeeModel; feeOf: (t: EngineTrade) => D; nearBoundary: (t: EngineTrade) => boolean } | null;
   /** The wallet's own legs in this pool, which replace their stored copies. */
   walletLegs: EngineTrade[];
   /** The pool's trades joined for the engine; cleared when more are loaded. */
@@ -596,8 +604,23 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
       joined: null,
       lock: serial(),
       costCache: tradeCostCache(),
+      pump: null,
     });
   }
+  // PumpSwap (SPEC 4.4, owner, 11 Dec 2026): each pool's fee tiers from PumpSwap's on-chain FeeConfig and its
+  // coin's supply from the mint. The pool is then fee-known (its 6-hour window is fetched and its fit used);
+  // window trades pay their own tiers, and each leg its exact fee from its own event (set per leg below).
+  await Promise.all(
+    [...pools.values()]
+      .filter((pool) => pool.row.dex === "pumpswap")
+      .map(async (pool) => {
+        const model = await pumpSwapFeeModel(pool.row.address).catch(() => null);
+        if (!model) return;
+        pool.pump = { model, ...pumpSwapTradeFees(model) };
+        const capped = model.estimated;
+        pool.fee = { feePct: model.kind === "flat" ? model.feePct : new D(0), feeSource: "onchain", feeIsLowerBound: false, confidenceCap: capped ? "medium" : null, label: capped ? "fee estimated" : null };
+      }),
+  );
   const mints = [...new Set(rows.flatMap((r) => [r.baseMint, r.quoteMint]))];
   const symbols = new Map(
     (mints.length ? await withDbTimeout("token symbols", () => db().select({ mint: schema.tokens.mint, symbol: schema.tokens.symbol }).from(schema.tokens).where(inArray(schema.tokens.mint, mints))) : []).map((r) => [r.mint, r.symbol]),
@@ -727,10 +750,22 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
     }
     const T = leg.trade.timestamp;
     const key = `leg:${leg.trade.id}`;
+    // PumpSwap: the swap's exact fee from its own event; if that cannot be read, its own tier's fee, medium at most.
+    let legFee = pool.fee;
+    if (pool.pump) {
+      const f = nowMs();
+      const ev = await pumpSwapEventFee(leg.trade.txHash, pool.row.address, leg.trade.side).catch(() => null);
+      t.rpcSumMs += nowMs() - f;
+      // A flat-fee pool's fee is exact from its config even without the event.
+      const capped = (ev === null && pool.pump.model.kind === "tiers") || (ev?.extra ?? false) || pool.pump.model.estimated;
+      legFee = { feePct: ev ? ev.feePct : pool.pump.feeOf(leg.trade), feeSource: "onchain", feeIsLowerBound: false, confidenceCap: capped ? "medium" : null, label: capped ? "fee estimated" : null };
+    }
     const input: AuditLegInput = {
       ...leg,
       pool: { address: pool.row.address, dex: pool.row.dex, program: pool.row.program, reserveUsd: pool.row.reserveUsd, reserveAt: pool.row.reserveUsd === null ? null : pool.row.updatedAt },
-      fee: pool.fee,
+      fee: legFee,
+      feeOf: pool.pump?.feeOf,
+      feeNearBoundary: pool.pump?.nearBoundary,
       costCache: pool.costCache,
       poolTrades: legTrades(pool, T),
       tradesFrom: fromFor(pool, T),
@@ -740,6 +775,7 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
     try {
       const measure = async (): Promise<LegAudit> => {
         let result: ReturnType<typeof auditLeg> | null = null;
+        const asked = new Set<string>();
         for (let round = 0; round < MAX_ROUNDS; round++) {
           const e = nowMs();
           result = auditLeg(input);
@@ -747,6 +783,9 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
           if (result.kind === "done") break;
           if (Date.now() > hardDeadline) throw new AuditDeadlineError();
           const need = result.need;
+          const needKey = JSON.stringify(need);
+          if (asked.has(needKey)) throw new Error(`the engine asked again for ${needKey}`);
+          asked.add(needKey);
           const f = nowMs();
           if (need.kind === "need_block_order") {
             if (!blocks.has(need.block)) {
@@ -786,7 +825,7 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
             input.tradesFrom = fromFor(pool, T);
           }
         }
-        if (!result || result.kind !== "done") throw new Error("leg still needs data");
+        if (!result || result.kind !== "done") throw new Error(`leg still needs data after ${MAX_ROUNDS} rounds: ${[...asked].join(", ").slice(0, 300)}`);
         return result.leg;
       };
       const legDone = await withDeadline(measure(), hardDeadline + LEG_GRACE_MS, () => new AuditDeadlineError());

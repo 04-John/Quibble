@@ -9,7 +9,8 @@
 import { D, dec, median, type DecimalInput } from "./decimal";
 import { peerGapPct } from "./peergap";
 import { MIN_PEERS, peerCandidate, PEER_WINDOW_SECONDS, WIDE_PEER_WINDOW_SECONDS } from "./peers";
-import { fillPrice, MAX_AGE_SECONDS, OVERSIZE_FACTOR, referencePrice, type EngineTrade, type ReferenceResult, type Side } from "./reference";
+import { MAX_AGE_SECONDS, type EngineTrade, type ReferenceResult, type Side } from "./reference";
+import { storedTradeCostsWithSide, type TradeCostCache } from "./tradecost";
 
 /** A swap outside the peers' hinges is called cheaper or costlier only when its gap is at least this many percentage points (owner, 10 Dec 2026). */
 export const PEER_GAP_FLOOR_PCT = new D("0.05");
@@ -75,25 +76,22 @@ export function referenceSide(ref: ReferenceResult, trades: Pick<EngineTrade, "i
  * takes the reference trade's raw fill; with all trades of one reference side that spread test is exact,
  * and a mixed block has no side anyway.
  */
-export function storedTradeRatios(a: { trades: EngineTrade[]; feePct: DecimalInput; medianSizeUsd: DecimalInput | null; select: (t: EngineTrade) => boolean }): Map<string, { ratio: D; refSide: Side }> {
-  const sorted = [...a.trades].sort((x, y) => x.timestamp - y.timestamp || x.block - y.block);
-  const limit = a.medianSizeUsd === null ? null : dec(a.medianSizeUsd).mul(OVERSIZE_FACTOR);
-  const normal = sorted.map((t) => limit === null || dec(t.sizeUsd).lte(limit));
+export function storedTradeRatios(a: {
+  trades: EngineTrade[];
+  feePct: DecimalInput;
+  feeOf?: (t: EngineTrade) => DecimalInput;
+  medianSizeUsd: DecimalInput | null;
+  select: (t: EngineTrade) => boolean;
+  /** Optional: the pool's shared cost cache (exact, see `TradeCostCache`). */
+  cache?: TradeCostCache;
+}): Map<string, { ratio: D; refSide: Side }> {
+  const sides = new Map(a.trades.map((t) => [t.id, t.side]));
   const out = new Map<string, { ratio: D; refSide: Side }>();
-  let lo = 0;
-  for (const t of sorted) {
-    if (!a.select(t)) continue;
-    while (sorted[lo].timestamp < t.timestamp - MAX_AGE_SECONDS) lo++;
-    let block = -1;
-    for (let j = lo; j < sorted.length && sorted[j].timestamp <= t.timestamp; j++) if (normal[j] && sorted[j].block < t.block && sorted[j].block > block) block = sorted[j].block;
-    if (block < 0) continue;
-    const candidates: EngineTrade[] = [];
-    for (let j = lo; j < sorted.length && sorted[j].timestamp <= t.timestamp; j++) if (sorted[j].block === block) candidates.push(sorted[j]);
-    const r = referencePrice({ swap: { block: t.block, timestamp: t.timestamp }, feePct: a.feePct, priorTrades: candidates, medianSizeUsd: a.medianSizeUsd });
-    if (r.kind !== "prior_trade" && r.kind !== "prior_block_median") continue;
-    const refSide = referenceSide(r, candidates);
-    if (refSide === null) continue;
-    out.set(t.id, { ratio: fillPrice(t).div(r.price), refSide });
+  // R from the trade's total cost: a buy's cost is R − 1, a sell's 1 − R (SPEC 4.3).
+  for (const [id, v] of storedTradeCostsWithSide(a)) {
+    if (v.refSide === null) continue;
+    const c = v.cost.div(100);
+    out.set(id, { ratio: sides.get(id) === "buy" ? c.plus(1) : new D(1).minus(c), refSide: v.refSide });
   }
   return out;
 }
@@ -111,6 +109,10 @@ export function peerVerdict(a: {
   reference: ReferenceResult;
   trades: EngineTrade[];
   feePct: DecimalInput | null;
+  /** Optional: each trade's own fee (PumpSwap tiers, SPEC 4.4): every R is then exact, with no cancellation needed. */
+  feeOf?: (t: EngineTrade) => DecimalInput;
+  /** Optional: the pool's shared cost cache; changes no figure. */
+  cache?: TradeCostCache;
   medianSizeUsd: DecimalInput | null;
   /** As `AuditLegInput.tradesFrom`: the trades are complete from here. */
   tradesFrom: number;
@@ -122,8 +124,11 @@ export function peerVerdict(a: {
   if (side === null || !("price" in a.reference)) return { kind: "done", verdict: null };
   const ratio = a.swap.fill.div(a.reference.price);
   const candidate = peerCandidate(a.swap);
-  const ratios = storedTradeRatios({ trades: a.trades, feePct: a.feePct ?? "0", medianSizeUsd: a.medianSizeUsd, select: (t) => candidate(t, WIDE_PEER_WINDOW_SECONDS) });
-  const group = (window: number) => a.trades.filter((t) => candidate(t, window) && ratios.get(t.id)?.refSide === side).map((t) => ratios.get(t.id)!.ratio);
+  // Peers' ratios for the 30-minute window, and for the 2-hour one only when it is needed.
+  const group = (window: number) => {
+    const ratios = storedTradeRatios({ trades: a.trades, feePct: a.feePct ?? "0", feeOf: a.feeOf, medianSizeUsd: a.medianSizeUsd, select: (t) => candidate(t, window), cache: a.cache });
+    return a.trades.filter((t) => candidate(t, window) && ratios.get(t.id)?.refSide === side).map((t) => ratios.get(t.id)!.ratio);
+  };
   let peers = group(PEER_WINDOW_SECONDS);
   let windowMinutes: 30 | 120 = 30;
   if (peers.length < MIN_PEERS) {

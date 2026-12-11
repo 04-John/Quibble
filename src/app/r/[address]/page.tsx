@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -9,7 +8,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { ReportSkeleton } from "@/components/ReportSkeleton";
 import { SharedReport } from "@/components/SharedReport";
 import { shortAddress } from "@/components/format";
-import { AuditResponse } from "@/types/api";
+import { latestSavedAudit } from "./saved-audit";
 
 type Params = { params: Promise<{ address: string }> };
 const walletOf = async (params: Params["params"]) => decodeURIComponent((await params).address).trim();
@@ -22,24 +21,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title, openGraph: { title, images: [image] }, twitter: { card: "summary_large_image", title, images: [image] } };
 }
 
-/** The wallet's latest saved audit from `GET /api/audit/latest`; null when none is saved. */
-async function latest(wallet: string): Promise<AuditResponse | null | "error"> {
-  const h = await headers();
-  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
-  try {
-    const res = await fetch(`${origin}/api/audit/latest?address=${encodeURIComponent(wallet)}`, { cache: "no-store" });
-    if (res.status === 404) return null;
-    const parsed = AuditResponse.safeParse(res.ok ? await res.json() : null);
-    return parsed.success ? parsed.data : "error";
-  } catch {
-    return "error";
-  }
-}
-
 async function Shared({ params }: Params) {
   const wallet = await walletOf(params);
   if (!isSolanaAddress(wallet)) notFound();
-  const audit = await latest(wallet);
+  const audit = await latestSavedAudit(wallet);
   if (audit && audit !== "error") return <SharedReport audit={audit} />;
   return (
     <PublicShell>

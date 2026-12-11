@@ -15,6 +15,7 @@ import { Findings } from "./Findings";
 import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
 import { LegGrade } from "./LegGrade";
+import { PhoneLegRow } from "./PhoneLegRow";
 import { QuickAction } from "./QuickAction";
 import { avatarFor, dexBars, feeIsLowerBound, filterLegs, type LegFilter, swapColumns } from "./report-data";
 import { Segmented } from "./Segmented";
@@ -317,23 +318,7 @@ function PhoneLegs({ audit, onBack }: { audit: AuditResponse; onBack: () => void
       <div className="rows">
         {legs.length === 0 && <p className="sm ink2">No swap was audited at high confidence.</p>}
         {legs.map((leg) => (
-          <Link key={`${leg.txHash}:${leg.order}`} href={swapHref(audit.wallet, leg)} className={`mrow ${leg.confidence === "low" ? "opacity-70" : ""}`}>
-            <span className="stack grow min-w-0">
-              <span className="h3 truncate">{pairOf(leg)}</span>
-              <span className="cap ink2 truncate">
-                {fmtShortTime(leg.timestamp)} · {dexName(leg.dex)} · {fmtUsd(leg.sizeUsd)}
-              </span>
-            </span>
-            {leg.unexplainedPct === null || leg.unexplainedUsd === null ? (
-              <span className="cap ink2 r max-w-[40%]">{notJudgedReason(leg.confidenceReasons)}</span>
-            ) : (
-              <span className="stack r">
-                <span className={`sm font-bold ${isBetter(leg.unexplainedPct) ? "sig" : ""}`}>{fmtSignedPct(leg.unexplainedPct)}</span>
-                <span className={`cap ${isBetter(leg.unexplainedPct) ? "sig" : "ink2"}`}>{signedUsd(leg.unexplainedUsd)}</span>
-              </span>
-            )}
-            <LegGrade grade={leg.grade} />
-          </Link>
+          <PhoneLegRow key={`${leg.txHash}:${leg.order}`} leg={leg} href={swapHref(audit.wallet, leg)} />
         ))}
       </div>
     </div>
