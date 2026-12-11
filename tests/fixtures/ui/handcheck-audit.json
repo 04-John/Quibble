@@ -14,6 +14,8 @@
   "peerRank": 27.77777777777778,
   "peerRankLegs": 5,
   "peerRankTrades": 563,
+  "peerJudgedLegs": 0,
+  "medianPeerGapPct": -0.0011651225019263707,
   "judgedLegs": 5,
   "totalLegs": 6,
   "coverage": {
@@ -146,7 +148,15 @@
    "sandwich": {
     "probable": false
    },
-   "tradeSources": []
+   "tradeSources": [],
+   "peerVerdict": {
+    "gapPct": 0.0005952270879163769,
+    "band": "in_line",
+    "peers": 271,
+    "windowMinutes": 30,
+    "basis": "total_cost",
+    "feeMayVary": false
+   }
   },
   {
    "txHash": "1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj",
@@ -188,7 +198,15 @@
    "sandwich": {
     "probable": false
    },
-   "tradeSources": []
+   "tradeSources": [],
+   "peerVerdict": {
+    "gapPct": -0.002474734417297107,
+    "band": "in_line",
+    "peers": 94,
+    "windowMinutes": 30,
+    "basis": "total_cost",
+    "feeMayVary": false
+   }
   },
   {
    "txHash": "8TcNxaJkL2aFaKZvPbr7YcgwbymE1rgmez64is4s68rwfnL4GgEXJjib6Su42GjuYcuPwxyQnDeAVoNL3qDEC44",
@@ -230,7 +248,15 @@
    "sandwich": {
     "probable": false
    },
-   "tradeSources": []
+   "tradeSources": [],
+   "peerVerdict": {
+    "gapPct": -0.0016526666382843068,
+    "band": "in_line",
+    "peers": 74,
+    "windowMinutes": 30,
+    "basis": "total_cost",
+    "feeMayVary": false
+   }
   },
   {
    "txHash": "2HmRQqTL41rCSxE6HRRQpRQFpJNvRU5m8ERcXoVz9mUrBTNk8grekgAzkxY5nKSBTatbXPgAmvcXCe9kccmxMWH3",
@@ -271,7 +297,8 @@
    "sandwich": {
     "probable": false
    },
-   "tradeSources": []
+   "tradeSources": [],
+   "peerVerdict": null
   },
   {
    "txHash": "3kybxpteaxCg8XKN94dWy98YdELA9HPMhQGE9ZKnjamYgVCHYmJAJyzSWfGs3K2XibjXi9Fgw67MPi2wMT19ePEv",
@@ -315,7 +342,15 @@
    "sandwich": {
     "probable": false
    },
-   "tradeSources": []
+   "tradeSources": [],
+   "peerVerdict": {
+    "gapPct": -0.0006775783655684345,
+    "band": "in_line",
+    "peers": 16,
+    "windowMinutes": 120,
+    "basis": "total_cost",
+    "feeMayVary": true
+   }
   },
   {
    "txHash": "44oJ3oPmtxznQEpqMabKfwcJAmkXZpj2u4VG4UCRaPu4iR3xpohEsE6UYC4DZy4ejvWhR5uGrX4426QK3wYK1Ca9",
@@ -359,7 +394,8 @@
    "sandwich": {
     "probable": false
    },
-   "tradeSources": []
+   "tradeSources": [],
+   "peerVerdict": null
   }
  ],
  "notices": {

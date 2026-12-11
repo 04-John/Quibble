@@ -62,8 +62,9 @@ export function poolPrice(a: { fill: DecimalInput; side: Side; feePct: DecimalIn
  * blocks before the swap's block with a timestamp at or after T − 21600.
  * Null when the window is empty.
  */
-export function medianSizeUsd(a: { swap: { block: number; timestamp: number }; trades: Pick<EngineTrade, "block" | "timestamp" | "sizeUsd">[] }): D | null {
-  const from = a.swap.timestamp - WINDOW_SECONDS;
+export function medianSizeUsd(a: { swap: { block: number; timestamp: number }; trades: Pick<EngineTrade, "block" | "timestamp" | "sizeUsd">[]; windowSeconds?: number }): D | null {
+  // `windowSeconds`: 3600 for a fee-unknown swap's peer verdict (owner, 11 Dec 2026, SPEC 4.5); 6 hours otherwise.
+  const from = a.swap.timestamp - (a.windowSeconds ?? WINDOW_SECONDS);
   return median(a.trades.filter((t) => t.block < a.swap.block && t.timestamp >= from).map((t) => t.sizeUsd));
 }
 
@@ -145,7 +146,7 @@ export function referencePrice(a: {
  * `maxAge` seconds holding a normal-sized trade; a block of only oversized trades is stepped over.
  * Null when no block qualifies.
  */
-function fromPriorTrades(a: Parameters<typeof referencePrice>[0], maxAge: number): ReferenceResult | null {
+export function fromPriorTrades(a: Parameters<typeof referencePrice>[0], maxAge: number): ReferenceResult | null {
   const fillOf = a.fillOf ?? fillPrice;
   const T = a.swap.timestamp;
   const limit = a.medianSizeUsd === null ? null : dec(a.medianSizeUsd).mul(OVERSIZE_FACTOR);

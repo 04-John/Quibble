@@ -28,13 +28,22 @@ function describe(audit: AuditResponse) {
   for (const l of audit.legs) if (l.confidence === "low") for (const r of l.confidenceReasons) reasons[r] = (reasons[r] ?? 0) + 1;
   const measured = audit.legs.length;
   const judged = audit.legs.filter((l) => l.confidence !== "low").length;
-  return { measured, judged, failed: audit.notices.legsFailed, found: measured + audit.notices.legsFailed, moreSwaps: audit.notices.moreSwaps, lowReasons: reasons };
+  // SPEC 4.5 peer verdict: judged against peers only (low, with a verdict).
+  const peerJudged = audit.legs.filter((l) => l.confidence === "low" && l.peerVerdict).length;
+  return { measured, judged, peerJudged, failed: audit.notices.legsFailed, found: measured + audit.notices.legsFailed, moreSwaps: audit.notices.moreSwaps, lowReasons: reasons };
 }
 
 async function one(base: string, address: string) {
-  const t0 = Date.now();
-  const start = await get(`${base}/api/audit?address=${address}`);
+  let t0 = Date.now();
+  let start = await get(`${base}/api/audit?address=${address}`);
+  // The site's per-IP limit (3 new audits a minute, SPEC 11) applies to the benchmark too: wait as told.
+  for (let i = 0; start.status === 429 && i < 10; i++) {
+    const wait = Number((start.body as { retryAfter?: number }).retryAfter ?? 60);
+    await new Promise((r) => setTimeout(r, (wait + 1) * 1000));
+    start = await get(`${base}/api/audit?address=${address}`);
+  }
   if (start.status >= 400) return { address, error: start.body };
+  t0 = Date.now(); // timed from the request that started the audit, not from the limit's wait
   const s = AuditStartResponse.parse(start.body);
   if (s.kind === "saved") return { address, savedWithin10Min: true, ...describe(s.audit) };
   const steps: Record<string, number> = {};
@@ -61,7 +70,9 @@ async function main() {
   const done = results.filter((r): r is typeof r & { measured: number; judged: number; found: number } => "judged" in r && !("savedWithin10Min" in r));
   const found = done.reduce((n, r) => n + r.found, 0);
   const judged = done.reduce((n, r) => n + r.judged, 0);
-  console.log(`TOTAL wallets ${done.length} found ${found} judged ${judged} (${((100 * judged) / Math.max(1, found)).toFixed(1)}% of found)`);
+  const peer = done.reduce((n, r) => n + ((r as { peerJudged?: number }).peerJudged ?? 0), 0);
+  const pct = (x: number) => `${((100 * x) / Math.max(1, found)).toFixed(1)}%`;
+  console.log(`TOTAL wallets ${done.length} found ${found} judged ${judged} (${pct(judged)}) judged against peers ${peer} (${pct(peer)}) together ${pct(judged + peer)}`);
 }
 
 main().then(() => process.exit(0));
