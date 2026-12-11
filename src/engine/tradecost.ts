@@ -40,6 +40,8 @@ export function tradeCostCache(): TradeCostCache {
 export interface CostWithSide {
   cost: D;
   refSide: Side | null;
+  /** The reference's age in seconds (SPEC 4.2), for confidence (4.6) in the index (4.9). */
+  ageSeconds: number;
 }
 
 /** As `storedTradeCostsWithSide`, the costs alone (the same objects, so a cost's cached fit slope still matches). */
@@ -118,7 +120,7 @@ export function storedTradeCostsWithSide(a: {
       a.cache.misses++;
     }
     const r = referencePrice({ swap: { block: t.block, timestamp: t.timestamp }, feePct: a.feePct, feeOf: a.feeOf, priorTrades: candidates, medianSizeUsd: a.medianSizeUsd, fillOf });
-    const cost = r.kind === "prior_trade" || r.kind === "prior_block_median" ? { cost: totalCostPct({ side: t.side, fill: fillOf(t), reference: r.price }), refSide: refSideOf(r, candidates) } : null;
+    const cost = r.kind === "prior_trade" || r.kind === "prior_block_median" ? { cost: totalCostPct({ side: t.side, fill: fillOf(t), reference: r.price }), refSide: refSideOf(r, candidates), ageSeconds: r.ageSeconds } : null;
     a.cache?.costs.set(key, cost);
     if (cost) out.set(t.id, cost);
   }
