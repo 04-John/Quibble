@@ -57,6 +57,8 @@ export const API_CONCURRENCY = 12;
 const DB_CONCURRENCY = 4;
 /** Legs measured at once: their candle and block lookups overlap. */
 const LEG_CONCURRENCY = 8;
+/** Pools loaded, measured and released at a time (owner, 11 Dec 2026): bounds memory to a few pools' trades. */
+const POOL_PIPELINE = 4;
 /**
  * At most this many fetch rounds per leg: block orders (the swap's reference, and the peer verdict's for
  * a fee-unknown pool), candles of each kind, the 24-hour trades, and the trades before and after for the
@@ -697,8 +699,8 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
   deadline = Math.max(runStart + (a.deadlineMs ?? AUDIT_DEADLINE_MS), loadFloor);
   hardDeadline = Math.max(runStart + Math.max(a.deadlineMs ?? AUDIT_DEADLINE_MS, a.hardDeadlineMs ?? AUDIT_HARD_DEADLINE_MS), deadline);
 
-  // 4. Each pool's trades around the legs still to measure, all pools at once. Fee-known pools: the
-  // 6-hour fit window as today; fee-unknown pools: the hour before to 30 minutes after (SPEC 4.4 fetching rule).
+  // 4. Each pool's trades around the legs still to measure. Fee-known pools: the 6-hour fit window as
+  // today; fee-unknown pools: the hour before to 30 minutes after (SPEC 4.4 fetching rule).
   s = nowMs();
   let pending = recordPending;
   const waiting = new Set<PoolState>();
@@ -707,8 +709,13 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
   // Loads still running when a run stops waiting for them: they start no request past the budget and
   // settle soon after; a partial run waits for them before storing, so nothing fetched is ever lost.
   const inflight: Promise<unknown>[] = [];
-  await Promise.all(
-    [...todoPools].map(async (pool) => {
+  const poolInflight = new Map<PoolState, Promise<unknown>[]>();
+  const track = (pool: PoolState, work: Promise<unknown>) => {
+    const settled = work.catch(() => undefined);
+    inflight.push(settled);
+    poolInflight.set(pool, [...(poolInflight.get(pool) ?? []), settled]);
+  };
+  const loadPool = async (pool: PoolState): Promise<void> => {
       const ps = nowMs();
       const key = `pool:${pool.row.address}`;
       const feeKnown = pool.fee.feePct !== null;
@@ -717,7 +724,7 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
         // The run stops waiting at the budget (stored trades too, and a request that never settles);
         // the load itself carries on and what it fetches is stored before the run ends.
         const work = Promise.all(ranges.map((r) => load(client, api, dbRead, pool, r, t, deadline, a.now)));
-        inflight.push(work.catch(() => undefined));
+        track(pool, work);
         const complete = await withDeadline(work, deadline + LEG_GRACE_MS, () => new AuditDeadlineError());
         delete attempts[key];
         if (complete.every(Boolean)) step("pool trades", nowMs() - ps, { pool: pool.row.name, tracked: pool.row.tracked, feeKnown, sources: tradeSources({ from: -Infinity, to: Infinity }, pool.segments), trades: pool.trades.reduce((n, x) => n + x.length, 0), apiPagesSoFar: t.apiTradePages });
@@ -737,12 +744,7 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
         step("pool trades failed", nowMs() - ps, { pool: pool.row.name, attempt: attempts[key], error: errorText(e) });
         (t.failures ??= []).push({ pool: pool.row.address, attempt: attempts[key], error: errorText(e) });
       }
-    }),
-  );
-  t.tradesMs = nowMs() - s;
-  step("trades", t.tradesMs, { dbSumMs: Math.round(t.tradesDbSumMs), apiSumMs: Math.round(t.tradesApiSumMs), apiPages: t.apiTradePages, waiting: waiting.size, failed: failedLoads.size });
-  progress.step = "measure";
-  report();
+  };
 
   // 5. The engine, several legs at a time, fetching what each asks for (SPEC 4.2 block order and candles, 4.4 the 24-hour window).
   s = nowMs();
@@ -759,10 +761,10 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
   const peerTables: { txHash: string; order: number; data: AuditPeersResponse }[] = [];
   const more = async (pool: PoolState, need: Range) => {
     const work = load(client, api, dbRead, pool, need, t, hardDeadline, a.now);
-    inflight.push(work.catch(() => undefined));
+    track(pool, work);
     if (!(await work)) throw new AuditDeadlineError();
   };
-  await eachLimited(todo, LEG_CONCURRENCY, async ({ leg, pool }) => {
+  const measureLeg = async ({ leg, pool }: (typeof todo)[number]): Promise<void> => {
     if (failedLoads.has(pool)) {
       legsFailed++;
       progress.legsDone++;
@@ -883,8 +885,31 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
     }
     progress.legsDone++;
     report();
+  };
+
+  // 4 and 5 as one pipeline, a few pools at a time (owner, 11 Dec 2026): each pool's trades are loaded,
+  // its legs measured, what it fetched stored, and its trades released before another pool starts, so
+  // memory holds a few pools, not all of them (a busy wallet's 40 pools ran a function out of memory).
+  const poolLegs = new Map<PoolState, (typeof todo)[number][]>();
+  for (const x of todo) poolLegs.set(x.pool, [...(poolLegs.get(x.pool) ?? []), x]);
+  const legSlots = concurrency(LEG_CONCURRENCY);
+  await eachLimited([...todoPools], POOL_PIPELINE, async (pool) => {
+    await loadPool(pool);
+    if (progress.step !== "measure") {
+      progress.step = "measure";
+      report();
+    }
+    await Promise.all(poolLegs.get(pool)!.map((x) => legSlots(() => measureLeg(x))));
+    // This pool's loads still in flight settle first (they start nothing past the budget), so its write holds them.
+    await withDeadline(Promise.all(poolInflight.get(pool) ?? []), Date.now() + INFLIGHT_WAIT_MS, () => new AuditDeadlineError()).catch(() => undefined);
+    await writePool(pool, t);
+    t.poolTrades += pool.trades.reduce((n, x) => n + x.length, 0);
+    pool.trades = [];
+    pool.joined = null;
+    pool.costCache = tradeCostCache();
   });
-  t.poolTrades = [...pools.values()].reduce((n, x) => n + x.trades.reduce((m, y) => m + y.length, 0), 0);
+  t.tradesMs = nowMs() - s;
+  step("trades", t.tradesMs, { dbSumMs: Math.round(t.tradesDbSumMs), apiSumMs: Math.round(t.tradesApiSumMs), apiPages: t.apiTradePages, waiting: waiting.size, failed: failedLoads.size });
   t.legsMs = nowMs() - s;
   step("legs", t.legsMs, { done: done.length, pending, failed: legsFailed, engineSumMs: Math.round(t.engineSumMs), rpcSumMs: Math.round(t.rpcSumMs), candlesSumMs: Math.round(t.candlesSumMs), costCacheHits: [...pools.values()].reduce((n, p) => n + p.costCache.hits, 0), costCacheMisses: [...pools.values()].reduce((n, p) => n + p.costCache.misses, 0) });
 

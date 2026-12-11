@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { D } from "@/engine/decimal";
 import type { PoolFee } from "@/engine/fee";
-import { indexGroups, indexTrades, sizeBand } from "@/engine/indexday";
+import { indexGroups, indexTokens, indexTrades, sizeBand } from "@/engine/indexday";
 import type { EngineTrade } from "@/engine/reference";
 
 const fee: PoolFee = { feePct: new D("0.25"), feeSource: "pool", feeIsLowerBound: false, confidenceCap: null, label: null };
@@ -30,6 +30,8 @@ describe("indexTrades", () => {
   it("costs a trade against its stored reference and takes impact from its hour's fit: u = total − fee − k × size", () => {
     // b buys at 100.5 after a sells at 99.75: pool price 99.75 ÷ 0.9975 = 100, total cost 0.5%; impact 0.001 × 50 = 0.05.
     expect(byId.get("b")!.unexplainedPct.toFixed()).toBe("0.2");
+    expect(byId.get("b")!.totalPct.toFixed()).toBe("0.5");
+    expect(byId.get("b")!.grade).toBe("B"); // 0.10 < 0.2 <= 0.50
   });
 
   it("leaves out a trade with no stored reference within 60 s (c: 65 s after its prior trade)", () => {
@@ -58,19 +60,50 @@ describe("indexTrades", () => {
   });
 });
 
-describe("indexGroups", () => {
-  it("median unexplained cost and trade count per group, overall and by DEX, tier and size band", () => {
-    const g = indexGroups([
-      { dex: "orca", tier: 1, sizeUsd: new D(50), unexplainedPct: new D("0.1") },
-      { dex: "orca", tier: 2, sizeUsd: new D(500), unexplainedPct: new D("0.3") },
-      { dex: "raydium", tier: 1, sizeUsd: new D(50), unexplainedPct: new D("-0.2") },
-    ]);
-    const find = (type: string, value: string) => g.find((x) => x.groupType === type && x.groupValue === value);
-    expect(find("all", "all")).toMatchObject({ tradeCount: 3 });
-    expect(find("all", "all")!.medianUnexplainedPct!.toFixed()).toBe("0.1");
-    expect(find("dex", "orca")!.medianUnexplainedPct!.toFixed()).toBe("0.2");
-    expect(find("tier", "1")!.tradeCount).toBe(2);
-    expect(find("size", "lt100")!.tradeCount).toBe(2);
-    expect(find("size", "100to1k")!.medianUnexplainedPct!.toFixed()).toBe("0.3");
+describe("indexGroups and indexTokens (owner, 11 Dec 2026)", () => {
+  // Five collected trades; four in the index (judged), one not (low or unpriced).
+  const J = (total: string, u: string, level: "high" | "medium", grade: "A" | "B" | "C" | "D" | "F") => ({ totalPct: new D(total), unexplainedPct: new D(u), level, grade });
+  const rows = [
+    { pool: "p1", dex: "orca", tier: 1, token: { mint: "SOL", symbol: "SOL" }, sizeUsd: new D(50), judged: J("0.3", "0.1", "high", "B") },
+    { pool: "p1", dex: "orca", tier: 1, token: { mint: "SOL", symbol: "SOL" }, sizeUsd: new D(50), judged: J("0.5", "0.6", "high", "C") },
+    { pool: "p2", dex: "orca", tier: 2, token: { mint: "BONK", symbol: "Bonk" }, sizeUsd: new D(500), judged: J("1.0", "0.3", "medium", "B") },
+    { pool: "p3", dex: "raydium", tier: 1, token: { mint: "SOL", symbol: "SOL" }, sizeUsd: new D(50), judged: J("0.2", "-0.2", "high", "A") },
+    { pool: "p3", dex: "raydium", tier: 1, token: { mint: "SOL", symbol: "SOL" }, sizeUsd: new D(50), judged: null },
+  ];
+  const g = indexGroups(rows);
+  const find = (type: string, value: string) => g.find((x) => x.groupType === type && x.groupValue === value)!;
+
+  it("leads with the median total cost; the unexplained median, its 90th percentile and the share graded C or worse beside it", () => {
+    const all = find("all", "all");
+    expect(all.tradeCount).toBe(4);
+    expect(all.medianTotalPct!.toFixed()).toBe("0.4");
+    expect(all.medianUnexplainedPct!.toFixed()).toBe("0.2");
+    // Nearest rank: the ceil(0.9 × 4) = 4th smallest of -0.2, 0.1, 0.3, 0.6.
+    expect(all.p90UnexplainedPct!.toFixed()).toBe("0.6");
+    expect(all.shareCOrWorse!.toFixed()).toBe("0.25");
+  });
+
+  it("the high-confidence share is of every collected trade, judged or not; pools are counted per group", () => {
+    const all = find("all", "all");
+    expect(all.highShare!.toFixed()).toBe("0.6"); // 3 high of 5 collected
+    expect(all.pools).toBe(3);
+    expect(find("dex", "orca")).toMatchObject({ tradeCount: 3, pools: 2 });
+    expect(find("tier", "1").highShare!.toFixed()).toBe("0.75");
+    expect(find("size", "100to1k").medianTotalPct!.toFixed()).toBe("1");
+  });
+
+  it("a group with collected trades but none judged has no medians, not zeros", () => {
+    const only = indexGroups([rows[4]]);
+    expect(only.find((x) => x.groupType === "all")).toMatchObject({ tradeCount: 0, medianTotalPct: null, medianUnexplainedPct: null, p90UnexplainedPct: null, shareCOrWorse: null, pools: 1 });
+  });
+
+  it("per token: its main DEX (most judged trades), pools, trades and the same figures", () => {
+    const t = indexTokens(rows);
+    const sol = t.find((x) => x.mint === "SOL")!;
+    expect(sol).toMatchObject({ symbol: "SOL", pools: 2, tradeCount: 3 });
+    expect(["orca", "raydium"]).toContain(sol.mainDex);
+    expect(sol.mainDex).toBe("orca"); // 2 judged on orca against 1 on raydium
+    expect(sol.medianTotalPct!.toFixed()).toBe("0.3");
+    expect(t.find((x) => x.mint === "BONK")).toMatchObject({ mainDex: "orca", tradeCount: 1, pools: 1 });
   });
 });

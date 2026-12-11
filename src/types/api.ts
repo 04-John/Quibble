@@ -239,16 +239,46 @@ export const AuditJob = z.object({
 
 /** GET /api/index (SPEC 4.9, decided 7 Dec 2026): per UTC day and group. */
 export const IndexGroupType = z.enum(["all", "dex", "tier", "size"]);
+/**
+ * Owner, 11 Dec 2026: the index leads with the median total cost; the unexplained part (about zero at the
+ * median by construction, SPEC 10.2) as its 90th percentile and the share graded C or worse. Shares are
+ * 0 to 1. All the new figures are null in rows written before 11 Dec.
+ */
+const IndexFigures = {
+  /** Trades in the index (medium or high). */
+  tradeCount: z.number().int(),
+  medianTotalPct: pct.nullable().default(null),
+  medianUnexplainedPct: pct.nullable(),
+  /** Nearest-rank 90th percentile of the unexplained cost. */
+  p90UnexplainedPct: pct.nullable().default(null),
+  /** Share (0 to 1) of index trades graded C, D or F (SPEC 4.7). */
+  shareCOrWorse: z.number().nullable().default(null),
+  /** Share (0 to 1) of every collected trade in the group that is high confidence. */
+  highShare: z.number().nullable().default(null),
+  /** Tracked pools with a collected trade in the group. */
+  pools: z.number().int().nullable().default(null),
+};
 export const IndexRow = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   groupType: IndexGroupType,
   groupValue: z.string(),
-  medianUnexplainedPct: pct.nullable(),
-  tradeCount: z.number().int(),
+  ...IndexFigures,
+});
+/** The tracked-tokens table (owner, 11 Dec 2026): per base token of the tracked pools, its latest day in the range. */
+export const IndexToken = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  mint: z.string(),
+  symbol: z.string().nullable(),
+  /** The DEX with the most index trades for the token that day. */
+  mainDex: z.string().nullable(),
+  ...IndexFigures,
+  pools: z.number().int(),
 });
 export const IndexResponse = z.object({
   range: z.object({ from: z.string(), to: z.string() }),
   rows: z.array(IndexRow),
+  /** One row per tracked token, at its latest day in the range. */
+  tokens: z.array(IndexToken).default([]),
 });
 
 /** GET /api/pretrade (SPEC 4.9). */
@@ -325,6 +355,7 @@ export type AuditStep = z.infer<typeof AuditStep>;
 export type AuditJob = z.infer<typeof AuditJob>;
 export type IndexRow = z.infer<typeof IndexRow>;
 export type IndexResponse = z.infer<typeof IndexResponse>;
+export type IndexToken = z.infer<typeof IndexToken>;
 export type PretradePool = z.infer<typeof PretradePool>;
 export type PretradeResponse = z.infer<typeof PretradeResponse>;
 export type SwapFeesResponse = z.infer<typeof SwapFeesResponse>;
