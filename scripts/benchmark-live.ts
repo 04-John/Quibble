@@ -32,9 +32,16 @@ function describe(audit: AuditResponse) {
 }
 
 async function one(base: string, address: string) {
-  const t0 = Date.now();
-  const start = await get(`${base}/api/audit?address=${address}`);
+  let t0 = Date.now();
+  let start = await get(`${base}/api/audit?address=${address}`);
+  // The site's per-IP limit (3 new audits a minute, SPEC 11) applies to the benchmark too: wait as told.
+  for (let i = 0; start.status === 429 && i < 10; i++) {
+    const wait = Number((start.body as { retryAfter?: number }).retryAfter ?? 60);
+    await new Promise((r) => setTimeout(r, (wait + 1) * 1000));
+    start = await get(`${base}/api/audit?address=${address}`);
+  }
   if (start.status >= 400) return { address, error: start.body };
+  t0 = Date.now(); // timed from the request that started the audit, not from the limit's wait
   const s = AuditStartResponse.parse(start.body);
   if (s.kind === "saved") return { address, savedWithin10Min: true, ...describe(s.audit) };
   const steps: Record<string, number> = {};
