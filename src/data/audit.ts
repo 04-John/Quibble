@@ -70,20 +70,22 @@ const MAX_ROUNDS = 16;
  */
 export const API_CLOCK_MARGIN_SECONDS = 60;
 /**
- * One run of an audit stops starting trade fetches this long after loading starts (the wallet and
- * pool steps before it do not count). What it fetched is stored with
- * its range, and legs still waiting are measured by the next run of the same job (continuation
- * jobs, owner, 10 Dec 2026): a time limit never fails a leg.
+ * One run of an audit stops starting trade fetches this long after the run starts (but loading always
+ * gets MIN_LOAD_MS). What it fetched is stored with its range, and legs still waiting are measured by
+ * the next run of the same job (continuation jobs, owner, 10 Dec 2026): a time limit never fails a leg.
+ * Measuring ends by about 185 s, leaving the run over 100 s to save its legs and store its trades.
  */
-export const AUDIT_DEADLINE_MS = 140_000;
+export const AUDIT_DEADLINE_MS = 120_000;
 /** No leg starts, or makes a new request (candles, block order, more trades), after this long in a run: it waits for the next run. */
-export const AUDIT_HARD_DEADLINE_MS = 190_000;
+export const AUDIT_HARD_DEADLINE_MS = 170_000;
 /** A leg still unfinished this long after the hard deadline waits for the next run; the run's writes then fit inside 300 s. */
-export const LEG_GRACE_MS = 20_000;
+export const LEG_GRACE_MS = 15_000;
+/** However long the steps before loading took, loading gets at least this long in a run, so every run makes progress. */
+const MIN_LOAD_MS = 30_000;
 /** A pool's load or a leg that fails this many runs in a row for a reason other than time counts as failed (SPEC 8 "Some legs failed"). */
 export const MAX_ATTEMPTS = 3;
 /** A partial run waits at most this long for loads still in flight before storing what they fetched. */
-const INFLIGHT_WAIT_MS = 25_000;
+const INFLIGHT_WAIT_MS = 15_000;
 /** CoinGecko requests one pool may have in flight, so a busy pool's slices never starve the quiet pools behind it. */
 const POOL_API_CONCURRENCY = 3;
 /** Thrown when a run passes its time budget: the work left goes to the next run, never counted as failed. */
@@ -540,8 +542,9 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
   const api = concurrency(API_CONCURRENCY);
   const dbRead = concurrency(DB_CONCURRENCY);
   const t0 = nowMs();
-  // The budgets count from when loading starts (set below), so the fixed steps before it (the
-  // wallet's swaps, the pool records) can never use up a run and leave it no progress to make.
+  const runStart = Date.now();
+  // The budgets count from the run's start and are set when loading starts (below): loading always
+  // gets at least MIN_LOAD_MS, so the steps before it can never leave a run no progress to make.
   let deadline = Infinity;
   let hardDeadline = Infinity;
   const t: AuditTimings = {
@@ -688,8 +691,11 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
   progress.legsDone = legsFailed + kept.length;
   report();
 
-  deadline = Date.now() + (a.deadlineMs ?? AUDIT_DEADLINE_MS);
-  hardDeadline = Date.now() + Math.max(a.deadlineMs ?? AUDIT_DEADLINE_MS, a.hardDeadlineMs ?? AUDIT_HARD_DEADLINE_MS);
+  // Budgets from the run's start, so a run ends well inside the function's 300 s whatever the steps before
+  // loading took; loading still gets at least MIN_LOAD_MS, so every run makes progress.
+  const loadFloor = Date.now() + MIN_LOAD_MS;
+  deadline = Math.max(runStart + (a.deadlineMs ?? AUDIT_DEADLINE_MS), loadFloor);
+  hardDeadline = Math.max(runStart + Math.max(a.deadlineMs ?? AUDIT_DEADLINE_MS, a.hardDeadlineMs ?? AUDIT_HARD_DEADLINE_MS), deadline);
 
   // 4. Each pool's trades around the legs still to measure, all pools at once. Fee-known pools: the
   // 6-hour fit window as today; fee-unknown pools: the hour before to 30 minutes after (SPEC 4.4 fetching rule).
