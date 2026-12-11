@@ -1,0 +1,211 @@
+{
+  "_meta": {
+    "request": "/api/index?group=size",
+    "status": 200,
+    "savedAt": "2026-12-11T14:46:15.509766Z"
+  },
+  "body": {
+    "range": {
+      "from": "2026-12-04",
+      "to": "2026-12-10"
+    },
+    "rows": [
+      {
+        "date": "2026-12-04",
+        "groupType": "size",
+        "groupValue": "100to1k",
+        "medianUnexplainedPct": -0.00021278117514566695,
+        "tradeCount": 49517
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "size",
+        "groupValue": "1kto10k",
+        "medianUnexplainedPct": -0.0069165528663204315,
+        "tradeCount": 11631
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "size",
+        "groupValue": "gte10k",
+        "medianUnexplainedPct": -0.04029346311349648,
+        "tradeCount": 948
+      },
+      {
+        "date": "2026-12-04",
+        "groupType": "size",
+        "groupValue": "lt100",
+        "medianUnexplainedPct": 5.290482865986208e-05,
+        "tradeCount": 101431
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "size",
+        "groupValue": "100to1k",
+        "medianUnexplainedPct": -0.000580260693726595,
+        "tradeCount": 51287
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "size",
+        "groupValue": "1kto10k",
+        "medianUnexplainedPct": -0.014019220033385568,
+        "tradeCount": 12255
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "size",
+        "groupValue": "gte10k",
+        "medianUnexplainedPct": -0.013366015922373246,
+        "tradeCount": 529
+      },
+      {
+        "date": "2026-12-05",
+        "groupType": "size",
+        "groupValue": "lt100",
+        "medianUnexplainedPct": 4.4838618881935784e-05,
+        "tradeCount": 94252
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "size",
+        "groupValue": "100to1k",
+        "medianUnexplainedPct": -0.0010995451326465246,
+        "tradeCount": 25244
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "size",
+        "groupValue": "1kto10k",
+        "medianUnexplainedPct": -0.007154831387698181,
+        "tradeCount": 3519
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "size",
+        "groupValue": "gte10k",
+        "medianUnexplainedPct": -0.04350878009132169,
+        "tradeCount": 92
+      },
+      {
+        "date": "2026-12-06",
+        "groupType": "size",
+        "groupValue": "lt100",
+        "medianUnexplainedPct": 1.839109843265187e-05,
+        "tradeCount": 77443
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "size",
+        "groupValue": "100to1k",
+        "medianUnexplainedPct": -0.0006369785567765603,
+        "tradeCount": 24590
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "size",
+        "groupValue": "1kto10k",
+        "medianUnexplainedPct": -0.006861647336144656,
+        "tradeCount": 4147
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "size",
+        "groupValue": "gte10k",
+        "medianUnexplainedPct": -0.0559493063105327,
+        "tradeCount": 111
+      },
+      {
+        "date": "2026-12-07",
+        "groupType": "size",
+        "groupValue": "lt100",
+        "medianUnexplainedPct": 2.197066440803535e-05,
+        "tradeCount": 86561
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "size",
+        "groupValue": "100to1k",
+        "medianUnexplainedPct": -0.0008498419525554381,
+        "tradeCount": 19807
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "size",
+        "groupValue": "1kto10k",
+        "medianUnexplainedPct": -0.006673051670329788,
+        "tradeCount": 3094
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "size",
+        "groupValue": "gte10k",
+        "medianUnexplainedPct": -0.027646830580212382,
+        "tradeCount": 129
+      },
+      {
+        "date": "2026-12-08",
+        "groupType": "size",
+        "groupValue": "lt100",
+        "medianUnexplainedPct": 8.550251438096812e-06,
+        "tradeCount": 73767
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "size",
+        "groupValue": "100to1k",
+        "medianUnexplainedPct": -0.0006353223993045315,
+        "tradeCount": 21065
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "size",
+        "groupValue": "1kto10k",
+        "medianUnexplainedPct": -0.0037754872891923494,
+        "tradeCount": 3309
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "size",
+        "groupValue": "gte10k",
+        "medianUnexplainedPct": -0.004748131452385441,
+        "tradeCount": 285
+      },
+      {
+        "date": "2026-12-09",
+        "groupType": "size",
+        "groupValue": "lt100",
+        "medianUnexplainedPct": 7.635067346433755e-06,
+        "tradeCount": 80601
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "size",
+        "groupValue": "100to1k",
+        "medianUnexplainedPct": -0.001760946218590307,
+        "tradeCount": 18844
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "size",
+        "groupValue": "1kto10k",
+        "medianUnexplainedPct": -0.005464175937046595,
+        "tradeCount": 1948
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "size",
+        "groupValue": "gte10k",
+        "medianUnexplainedPct": -0.002270923490142288,
+        "tradeCount": 124
+      },
+      {
+        "date": "2026-12-10",
+        "groupType": "size",
+        "groupValue": "lt100",
+        "medianUnexplainedPct": 1.0212891219069438e-05,
+        "tradeCount": 83720
+      }
+    ]
+  }
+}

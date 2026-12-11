@@ -69,12 +69,13 @@ describe("api fixtures", () => {
   });
 
   it.each(apiFiles)("%s parses against src/types/api.ts and has no key in it", async (f) => {
-    const { AuditJob, AuditStartResponse } = await import("@/types/api");
+    const { AuditJob, AuditStartResponse, IndexResponse } = await import("@/types/api");
     const text = readFileSync(join(apiDir, f), "utf8");
     const doc = JSON.parse(text) as { _meta: { status: number; request: string }; body: unknown };
     expect([200, 202]).toContain(doc._meta.status);
     expectNoKey(text);
     if (f.startsWith("job-")) AuditJob.parse(doc.body);
+    else if (f.startsWith("index-")) IndexResponse.parse(doc.body);
     else AuditStartResponse.parse(doc.body);
   });
 });
