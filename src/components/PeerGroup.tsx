@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { AuditPeersResponse, type AuditedLeg } from "@/types/api";
 import { fmtCount, fmtPct, fmtRank, fmtSignedPct, fmtUsd, shortAddress } from "./format";
 import { Skel } from "./Skel";
-import { PEER_BAND_TEXT, peerTable, rowsAround } from "./swap-evidence";
+import { PEER_BAND_TEXT, PEERS_AROUND, PEERS_STEP, peerTable, rowsAround } from "./swap-evidence";
 
 type State = { kind: "loading" } | { kind: "table"; data: AuditPeersResponse } | { kind: "none" };
 /** "14:32:07", UTC. */
@@ -34,12 +34,13 @@ function GroupSummary({ leg }: { leg: AuditedLeg }) {
 /**
  * Screen 06's peer group: the table of the peers the leg's verdict used, from
  * `GET /api/audit/peers` (read when the evidence opens, never while an audit runs), with the swap's
- * own row highlighted; two rows either side until "Show all". Legs with no table (no verdict, or
+ * own row highlighted; two rows either side, widened 25 a side per click. Legs with no table (no verdict, or
  * audits saved before 11 Dec) keep the group's size, window and rank.
  */
 export function PeerGroup({ leg, wallet, createdAt }: { leg: AuditedLeg; wallet: string; createdAt: number }) {
   const [state, setState] = useState<State>(leg.peerVerdict ? { kind: "loading" } : { kind: "none" });
-  const [all, setAll] = useState(false);
+  // Rows shown on each side of the swap: 2 at first, then 25 more on each side per click (a busy pool has hundreds).
+  const [around, setAround] = useState(PEERS_AROUND);
 
   useEffect(() => {
     if (!leg.peerVerdict) return;
@@ -79,7 +80,8 @@ export function PeerGroup({ leg, wallet, createdAt }: { leg: AuditedLeg; wallet:
 
   const { data } = state;
   const rows = peerTable(data, leg, `You · ${shortAddress(wallet)}`);
-  const shown = all ? rows : rowsAround(rows);
+  const shown = rowsAround(rows, around);
+  const hidden = rows.length - shown.length;
   const sizes = data.peers.map((p) => p.sizeUsd);
   const total = data.basis === "total_cost";
   return (
@@ -122,10 +124,15 @@ export function PeerGroup({ leg, wallet, createdAt }: { leg: AuditedLeg; wallet:
         </div>
       </div>
       <div className="head stack g1 border-t border-line !border-b-0">
-        {rows.length > shown.length && (
-          <button type="button" className="link self-start" onClick={() => setAll(true)}>
-            Show all {fmtCount(data.peers.length)} peers
-          </button>
+        {hidden > 0 && (
+          <span className="row between g3">
+            <button type="button" className="link" onClick={() => setAround((a) => a + PEERS_STEP)}>
+              {hidden <= 2 * PEERS_STEP ? `Show all ${fmtCount(data.peers.length)} peers` : `Show ${2 * PEERS_STEP} more peers`}
+            </button>
+            <span className="cap ink2">
+              {fmtCount(shown.length - 1)} of {fmtCount(data.peers.length)} peers shown
+            </span>
+          </span>
         )}
         {!total && <p className="cap ink2">The pool fee is not known, so each trade is compared on its price against the peers&apos; median, where the fee cancels.</p>}
       </div>

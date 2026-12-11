@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ageText, fmtPrice, legsOf, partUsd, peerTable, rowsAround, swapNav } from "@/components/swap-evidence";
+import { ageText, fmtPrice, legsOf, partUsd, PEERS_STEP, peerTable, rowsAround, swapNav } from "@/components/swap-evidence";
+import { AuditPeersResponse } from "@/types/api";
 import { AuditResponse } from "@/types/api";
 
 const audit = AuditResponse.parse((JSON.parse(readFileSync("tests/fixtures/api/audit-saved-routed.json", "utf8")) as { body: { audit: unknown } }).body.audit);
@@ -73,5 +74,43 @@ describe("swap evidence (06)", () => {
       const last = peerTable({ basis: "total_cost", swapGapPct: 0, swapPosition: peers.length + 1, peers }, mine, "You");
       expect(rowsAround(last).at(-1)?.you).toBe(true);
     });
+  });
+
+  describe("peer table on lane A's saved responses", () => {
+    const load = (name: string) => {
+      const f = JSON.parse(readFileSync(`tests/fixtures/api/peers-${name}.json`, "utf8")) as { body: unknown; _meta: { request: string } };
+      const q = new URL(f._meta.request, "http://x").searchParams;
+      return { data: AuditPeersResponse.parse(f.body), tx: q.get("tx")!, order: Number(q.get("order")) };
+    };
+    const own = { timestamp: 0, sizeUsd: 0, totalCostPct: null, txHash: "", order: 0 };
+
+    for (const name of ["total-cost", "fill-ratio"]) {
+      it(`${name}: the swap stands at swapPosition among its peers, ordered by the cost column`, () => {
+        const { data } = load(name);
+        const rows = peerTable(data, { ...own, totalCostPct: data.swapGapPct }, "You");
+        expect(rows).toHaveLength(data.peers.length + 1);
+        expect(rows.find((r) => r.you)?.position).toBe(data.swapPosition);
+        if (data.basis === "fill_ratio") {
+          expect(data.peers.every((p) => p.totalCostPct === null)).toBe(true);
+          const costs = rows.map((r) => r.costPct as number);
+          expect(costs.every((c, i) => i === 0 || c >= costs[i - 1])).toBe(true);
+        }
+      });
+
+      it(`${name}: each "Show more" widens around the swap until every peer shows`, () => {
+        const { data } = load(name);
+        const rows = peerTable(data, own, "You");
+        let around = 2;
+        let shown = rowsAround(rows, around);
+        expect(shown).toHaveLength(5);
+        while (shown.length < rows.length) {
+          const next = rowsAround(rows, (around += PEERS_STEP));
+          expect(next.some((r) => r.you)).toBe(true);
+          expect(next.length - shown.length).toBeLessThanOrEqual(2 * PEERS_STEP);
+          shown = next;
+        }
+        expect(shown).toHaveLength(rows.length);
+      });
+    }
   });
 });

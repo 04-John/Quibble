@@ -97,8 +97,12 @@ export function peerTable(
   return rows.map((r, i) => ({ ...r, position: i + 1 }));
 }
 
-/** The rows shown before "Show all": up to `around` on each side of the swap. */
-export function rowsAround(rows: PeerTableRow[], around = 2): PeerTableRow[] {
+/** Rows on each side of the swap at first, and how many more each "Show more" adds on each side. */
+export const PEERS_AROUND = 2;
+export const PEERS_STEP = 25;
+
+/** The rows shown: up to `around` on each side of the swap, filled from the other side at an end. */
+export function rowsAround(rows: PeerTableRow[], around = PEERS_AROUND): PeerTableRow[] {
   const i = rows.findIndex((r) => r.you);
   const from = Math.max(0, Math.min(i - around, rows.length - (2 * around + 1)));
   return rows.slice(from, from + 2 * around + 1);
