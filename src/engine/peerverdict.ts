@@ -30,6 +30,8 @@ export interface PeerVerdict {
   basis: "total_cost" | "fill_ratio";
   /** The pool's fee may change within the peer window (a dynamic fee): the comparison assumes it does not. */
   feeMayVary: boolean;
+  /** The peers used, with their ratios (for screen 06's peer table; stored apart from the audit, never in progress). */
+  members: { id: string; ratio: D }[];
 }
 
 /**
@@ -127,24 +129,25 @@ export function peerVerdict(a: {
   // Peers' ratios for the 30-minute window, and for the 2-hour one only when it is needed.
   const group = (window: number) => {
     const ratios = storedTradeRatios({ trades: a.trades, feePct: a.feePct ?? "0", feeOf: a.feeOf, medianSizeUsd: a.medianSizeUsd, select: (t) => candidate(t, window), cache: a.cache });
-    return a.trades.filter((t) => candidate(t, window) && ratios.get(t.id)?.refSide === side).map((t) => ratios.get(t.id)!.ratio);
+    return a.trades.filter((t) => candidate(t, window) && ratios.get(t.id)?.refSide === side).map((t) => ({ id: t.id, ratio: ratios.get(t.id)!.ratio }));
   };
-  let peers = group(PEER_WINDOW_SECONDS);
+  let members = group(PEER_WINDOW_SECONDS);
   let windowMinutes: 30 | 120 = 30;
-  if (peers.length < MIN_PEERS) {
+  if (members.length < MIN_PEERS) {
     // The widened window needs the trades to T + 2 h, and back to T − 2 h with each early peer's 60 s look-back.
     const wideTo = a.swap.timestamp + WIDE_PEER_WINDOW_SECONDS;
     const wideFrom = a.swap.timestamp - WIDE_PEER_WINDOW_SECONDS - MAX_AGE_SECONDS;
     if (a.tradesTo !== undefined && a.tradesTo < wideTo) return { kind: "need_after", to: wideTo };
     if (a.tradesFrom > wideFrom) return { kind: "need_before", from: wideFrom };
-    peers = group(WIDE_PEER_WINDOW_SECONDS);
+    members = group(WIDE_PEER_WINDOW_SECONDS);
     windowMinutes = 120;
-    if (peers.length < MIN_PEERS) return { kind: "done", verdict: null };
+    if (members.length < MIN_PEERS) return { kind: "done", verdict: null };
   }
+  const peers = members.map((m) => m.ratio);
   const gapPct = peerGapPct({ side: a.swap.side, ratio, peerRatios: peers })!;
   const h = tukeyHinges(peers)!;
   return {
     kind: "done",
-    verdict: { gapPct, band: peerBand({ side: a.swap.side, ratio, q1: h.q1, q3: h.q3, gapPct }), peers: peers.length, windowMinutes, basis: a.feePct === null ? "fill_ratio" : "total_cost", feeMayVary: a.feeMayVary },
+    verdict: { gapPct, band: peerBand({ side: a.swap.side, ratio, q1: h.q1, q3: h.q3, gapPct }), peers: peers.length, windowMinutes, basis: a.feePct === null ? "fill_ratio" : "total_cost", feeMayVary: a.feeMayVary, members },
   };
 }

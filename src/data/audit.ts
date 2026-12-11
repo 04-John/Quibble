@@ -18,7 +18,7 @@ import { tradeCostCache, type TradeCostCache } from "../engine/tradecost";
 import { concurrency, eachLimited, serial } from "../lib/concurrency";
 import { withDeadline } from "../lib/deadline";
 import { errorText } from "../lib/error-text";
-import { AuditResponse, type AuditedLeg, type AuditStep } from "../types/api";
+import { AuditResponse, type AuditedLeg, type AuditPeersResponse, type AuditStep } from "../types/api";
 import {
   AUDIT_WINDOW_SECONDS,
   capLegs,
@@ -38,6 +38,7 @@ import {
   tradeSources,
   walletLeg,
   legWindowTrades,
+  peerTable,
   type Range,
   type TradeSource,
 } from "./audit-plan";
@@ -327,6 +328,7 @@ const toEngine = (r: TradeRow): EngineTrade => ({
   baseAmount: r.baseAmount,
   quoteAmount: r.quoteAmount,
   sizeUsd: r.volumeUsd,
+  sender: r.sender,
 });
 
 /**
@@ -474,6 +476,22 @@ async function writePool(pool: PoolState, t: AuditTimings): Promise<void> {
     );
   } catch {
     t.storeFailures++;
+  }
+}
+
+/** Screen 06's peer tables for one audit (owner, 11 Dec 2026), in a few inserts. A failure only costs the table. */
+async function writePeerTables(wallet: string, createdAt: number, tables: { txHash: string; order: number; data: AuditPeersResponse }[], t: AuditTimings): Promise<void> {
+  const ap = schema.auditPeers;
+  for (let i = 0; i < tables.length; i += 25) {
+    const chunk = tables.slice(i, i + 25);
+    await withDbTimeout("peer tables", () =>
+      db()
+        .insert(ap)
+        .values(chunk.map((x) => ({ wallet, createdAt, txHash: x.txHash, legOrder: x.order, data: x.data })))
+        .onConflictDoUpdate({ target: [ap.wallet, ap.createdAt, ap.txHash, ap.legOrder], set: { data: sql`excluded.data` } }),
+    ).catch(() => {
+      t.storeFailures++;
+    });
   }
 }
 
@@ -732,6 +750,7 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
   const fromFor = (pool: PoolState, T: number) => loadedAround(pool, T).from;
   // Held up to now means complete: nothing later exists yet (the engine then asks for nothing after).
   const toFor = (pool: PoolState, T: number) => (loadedAround(pool, T).to >= apiNow ? undefined : loadedAround(pool, T).to);
+  const peerTables: { txHash: string; order: number; data: AuditPeersResponse }[] = [];
   const more = async (pool: PoolState, need: Range) => {
     const work = load(client, api, dbRead, pool, need, t, hardDeadline, a.now);
     inflight.push(work.catch(() => undefined));
@@ -828,9 +847,16 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
         if (!result || result.kind !== "done") throw new Error(`leg still needs data after ${MAX_ROUNDS} rounds: ${[...asked].join(", ").slice(0, 300)}`);
         return result.leg;
       };
-      const legDone = await withDeadline(measure(), hardDeadline + LEG_GRACE_MS, () => new AuditDeadlineError());
+      const measured = await withDeadline(measure(), hardDeadline + LEG_GRACE_MS, () => new AuditDeadlineError());
       delete attempts[key];
       const sources = tradeSources({ from: T - LEG_TRADES_BEFORE_SECONDS, to: T + LEG_TRADES_AFTER_SECONDS }, pool.segments);
+      // Screen 06's peer table goes to its own table; the leg carried on keeps its verdict without the members.
+      const pv = measured.peerVerdict;
+      if (pv && pv.members.length) {
+        const window = new Map(legTrades(pool, T).map((x) => [x.id, x]));
+        peerTables.push({ txHash: measured.txHash, order: measured.order, data: peerTable({ verdict: pv, side: measured.side, trades: window }) });
+      }
+      const legDone: LegAudit = pv ? { ...measured, peerVerdict: { ...pv, members: [] } } : measured;
       done.push({ leg: legDone, sources, pool });
       progress.legs.push(toAuditedLeg(legDone, pool.row, symbols, sources));
       progress.legs.sort((x, y) => y.timestamp - x.timestamp || x.order - y.order);
@@ -863,6 +889,9 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
       t.writesMs = nowMs() - w0;
       step("writes", t.writesMs, { failures: t.storeFailures });
     });
+
+  // The peer tables of the legs measured in this run, before the page can ask for them (small: one row per leg).
+  await writePeerTables(a.address, a.now, peerTables, t);
 
   if (pending > 0) {
     // Let loads still in flight settle (they start nothing new past the budget), so the writes hold them.

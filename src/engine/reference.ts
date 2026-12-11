@@ -18,6 +18,8 @@ export interface EngineTrade {
   baseAmount: DecimalInput;
   quoteAmount: DecimalInput;
   sizeUsd: DecimalInput;
+  /** The trader's address (`tx_from_address`), when known: only for screen 06's peer table, never in a calculation. */
+  sender?: string;
 }
 
 /** A candle: its start (UNIX seconds) and closing price, quote per base. */

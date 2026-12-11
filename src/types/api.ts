@@ -281,6 +281,32 @@ export const SwapFeesResponse = z.object({
   tipUsd: usd.nullable(),
 });
 
+/**
+ * GET /api/audit/peers (owner, 11 Dec 2026): screen 06's peer table for one leg of a saved audit, the
+ * peers its peer verdict used (SPEC 4.5), read on demand when the swap's evidence opens. `gapPct` is each
+ * peer's gap to the peers' median on the verdict's formula (positive: costlier); `position` 1 is the
+ * cheapest. `totalCostPct` only when the pool fee is known (`basis` "total_cost").
+ */
+export const AuditPeer = z.object({
+  timestamp: unix,
+  /** The trader's address shortened (first and last four characters), null when not known. */
+  trader: z.string().nullable(),
+  sizeUsd: usd,
+  totalCostPct: pct.nullable(),
+  gapPct: pct,
+  position: z.number().int(),
+});
+export const AuditPeersResponse = z.object({
+  windowMinutes: z.union([z.literal(30), z.literal(120)]),
+  basis: z.enum(["total_cost", "fill_ratio"]),
+  /** The swap's own gap and where it would stand among its peers (1 = cheapest). */
+  swapGapPct: pct,
+  swapPosition: z.number().int(),
+  peers: z.array(AuditPeer),
+});
+export type AuditPeer = z.infer<typeof AuditPeer>;
+export type AuditPeersResponse = z.infer<typeof AuditPeersResponse>;
+
 /** Every route's error body (SPEC 7.4): a plain message, never a stack trace. */
 export const ApiError = z.object({
   error: z.enum(["invalid_input", "not_found", "rate_limited", "upstream_unavailable", "internal"]),
