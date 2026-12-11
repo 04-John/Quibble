@@ -132,7 +132,7 @@ Order matters: finish each phase before starting the next.
 - [x] M12 Method (with the judged share by tier, as on 14) (10 Dec: the same route at phone width, M12's four steps above the full sections)
 - [x] M13 No swaps found (built with 16; ticked with it)
 - [x] M14 Report skeleton (10 Dec: `ReportSkeleton` at phone width, on the 20 route)
-- [ ] M15 Swaps skeleton (10 Dec: `SwapsSkeleton` built and matches the drawing; not wired, because the screen map gives M5 no route yet. Add its `loading.tsx` with M5). 10 Dec: M5 is a view inside the loaded report, not a route, so nothing loads before it; owner to decide whether M15 is still wanted)
+- [x] M15 Swaps skeleton (10 Dec: `SwapsSkeleton` built and matches the drawing; not wired, because the screen map gives M5 no route yet. Add its `loading.tsx` with M5). 10 Dec: M5 is a view inside the loaded report, not a route, so nothing loads before it; owner to decide whether M15 is still wanted; 11 Dec, owner: M15 is the swaps view's loading state while its list fills. Wired in the phone audit in progress (M3): measured swaps appear as M5 rows (`PhoneLegRow`, shared with M5) and M15's skeleton rows stand for those still being measured, through a continued audit too)
 - [ ] Mobile swap transition between screens and tabs
 - [ ] Mobile versions of the states not yet drawn: validation, data unavailable, rate limit, not found (9 Dec: not found and the invalid address state are responsive; data unavailable and rate limit built with 17 and 18; validation comes with 15)
 - [ ] Tab bar, fixed footer actions, sheets; content scrolls but no scroll bar is ever visible

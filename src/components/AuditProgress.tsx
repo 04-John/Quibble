@@ -3,7 +3,9 @@ import type { AuditJob, AuditStep } from "@/types/api";
 import { fmtCount, shortAddress } from "./format";
 import { Icon } from "./Icon";
 import { LEG_ROW_COLUMNS, LegRow } from "./LegRow";
+import { PhoneLegRow } from "./PhoneLegRow";
 import { Skel } from "./Skel";
+import { SkelPhoneRows } from "./SkelPhoneRows";
 import { TableRow } from "./TableRow";
 
 const ORDER: AuditStep[] = ["find_swaps", "load_trades", "measure", "rank"];
@@ -124,11 +126,19 @@ export function AuditProgress({ wallet, job }: { wallet: string; job: AuditJob |
           <div className="card stack px-4 py-1">
             <Steps job={job} short />
           </div>
-          <div className="stack g3" aria-hidden="true">
-            <Skel w="100%" />
-            <Skel w="82%" />
-            <Skel w="64%" />
-          </div>
+          {/* The swaps list filling in: measured swaps as M5 rows, M15's skeleton rows for the rest (owner, 11 Dec 2026). */}
+          <section className="stack g2" aria-label="Swaps" aria-busy="true">
+            <span className="row between">
+              <h2 className="h2">Swaps</h2>
+              <span className="label">Filling in</span>
+            </span>
+            <div>
+              {(job?.legs ?? []).map((leg) => (
+                <PhoneLegRow key={`${leg.txHash}:${leg.order}`} leg={leg} />
+              ))}
+              <SkelPhoneRows rows={waiting} />
+            </div>
+          </section>
         </div>
 
         <p className="sm ink3 desk-only">A first audit of a busy wallet can take a few minutes. A repeat visit loads at once.</p>
