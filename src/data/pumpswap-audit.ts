@@ -5,7 +5,7 @@
 // A trade's market cap is its fill price × the coin's supply (the program uses the pool's reserves
 // just before the trade, which a stored trade does not carry); a trade within 2% of a tier boundary
 // may be in the neighbouring tier, so a leg whose reference trade is that close is medium at most.
-import { D, dec } from "../engine/decimal";
+import { D } from "../engine/decimal";
 import { fillPrice, type EngineTrade, type Side } from "../engine/reference";
 import { base58Decode, base58Encode } from "../lib/base58";
 import {
