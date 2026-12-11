@@ -10,5 +10,6 @@ describe("hand-checked layout audit", () => {
     const saved = JSON.parse(readFileSync(HANDCHECK_AUDIT_FILE, "utf8"));
     expect(AuditResponse.safeParse(saved).success).toBe(true);
     expect(saved).toEqual(JSON.parse(JSON.stringify(buildHandcheckAudit())));
-  }, 120_000);
+  }); // the suite's 3-minute limit (vitest.config.ts): this engine run takes over 2 minutes on a loaded machine
+
 });

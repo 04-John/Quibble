@@ -117,16 +117,20 @@ export function feesFinding(audit: Audit): Finding | null {
 }
 
 /**
- * Peers: "In {k} of {n} swaps, you paid more than most traders in the same pool." Built from lane A's
- * peer verdicts (SPEC 4.5), which the audit does not carry yet, so it never shows for now.
+ * Peers: "In {k} of {n} swaps, you paid more than most traders in the same pool." From the peer
+ * verdicts (SPEC 4.5): n is the legs with a verdict, judged against peers included, and k those in the
+ * "costlier" band. Shown when k is at least 1.
  */
-export function peersFinding(): Finding | null {
-  return null;
+export function peersFinding(audit: Pick<AuditResponse, "legs">): Finding | null {
+  const withVerdict = audit.legs.filter((l) => l.peerVerdict !== null);
+  const k = withVerdict.filter((l) => l.peerVerdict?.band === "costlier").length;
+  if (k === 0) return null;
+  return { kind: "peers", mark: "vs", text: `In ${fmtCount(k)} of ${swaps(withVerdict.length)}, you paid more than most traders in the same pool.` };
 }
 
 /** The findings in the owner's order, the first three whose condition holds. */
 export function findings(audit: Audit): Finding[] {
-  return [driverFinding(audit), peersFinding(), sizeFinding(audit), routingFinding(audit), cleanFinding(audit), feesFinding(audit)]
+  return [driverFinding(audit), peersFinding(audit), sizeFinding(audit), routingFinding(audit), cleanFinding(audit), feesFinding(audit)]
     .filter((f): f is Finding => f !== null)
     .slice(0, MAX_FINDINGS);
 }
@@ -138,11 +142,13 @@ const mode = (xs: string[]): string => {
 };
 
 /**
- * Coverage, always shown under the findings when any swap is unjudged: the most common reason among
+ * Coverage, always shown under the findings when any swap is unjudged (neither fully judged nor judged
+ * against peers, SPEC 4.5): the most common reason among
  * the unjudged legs and the DEX where that reason is most common.
  */
 export function coverageLine(audit: Pick<AuditResponse, "legs">): { count: number; text: string } | null {
-  const unjudged = audit.legs.filter((l) => l.unexplainedPct === null);
+  // A leg judged against peers (SPEC 4.5) counts as judged here.
+  const unjudged = audit.legs.filter((l) => l.unexplainedPct === null && l.peerVerdict === null);
   if (unjudged.length === 0) return null;
   const reason = mode(unjudged.map((l) => notJudgedReason(l.confidenceReasons)));
   const dex = mode(unjudged.filter((l) => notJudgedReason(l.confidenceReasons) === reason).map((l) => dexName(l.dex)));

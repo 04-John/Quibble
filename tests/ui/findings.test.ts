@@ -5,6 +5,7 @@ import {
   cleanFinding,
   coverageLine,
   driverFinding,
+  peersFinding,
   feesFinding,
   findings,
   medianSize,
@@ -58,6 +59,18 @@ describe("findings (owner, 11 Dec 2026)", () => {
     expect(driverFinding(better)).toBeNull();
   });
 
+  it("peers: k of n legs with a peer verdict were costlier than most peers; shown when k is at least 1", () => {
+    const hand = AuditResponse.parse(JSON.parse(readFileSync("tests/fixtures/ui/handcheck-audit.json", "utf8")));
+    const verdicts = hand.legs.filter((l) => l.peerVerdict !== null);
+    expect(verdicts.length).toBeGreaterThan(0);
+    // The hand-check audit's verdicts are all in line: nothing to say.
+    expect(peersFinding(hand)).toBeNull();
+    const first = verdicts[0];
+    const costlier = { legs: hand.legs.map((l) => (l === first ? { ...l, peerVerdict: { ...first.peerVerdict!, band: "costlier" as const } } : l)) };
+    expect(peersFinding(costlier)?.text).toBe(`In 1 of ${verdicts.length} swaps, you paid more than most traders in the same pool.`);
+    expect(peersFinding({ legs: hand.legs.map((l) => ({ ...l, peerVerdict: null })) })).toBeNull();
+  });
+
   it("size: splits at the median judged size, dollar-weighted, with at least 5 swaps on each side", () => {
     const cut = medianSize(judged);
     const over = judged.filter((l) => l.sizeUsd > cut);
@@ -95,11 +108,16 @@ describe("findings (owner, 11 Dec 2026)", () => {
   });
 
   it("coverage: a line of its own whenever any swap is unjudged, naming the commonest reason and its DEX", () => {
-    const unjudged = audit.legs.filter((l) => l.unexplainedPct === null);
+    const unjudged = audit.legs.filter((l) => l.unexplainedPct === null && l.peerVerdict === null);
     const line = coverageLine(audit);
     expect(line?.count ?? 0).toBe(unjudged.length);
     if (line) expect(line.text).toMatch(/^\d+ swaps? couldn't be judged, mostly because [a-z].* on .+\.$/);
     expect(coverageLine({ legs: judged })).toBeNull();
+    // A leg judged against peers is not counted as unjudged.
+    const low = audit.legs.find((l) => l.unexplainedPct === null)!;
+    const hand = AuditResponse.parse(JSON.parse(readFileSync("tests/fixtures/ui/handcheck-audit.json", "utf8")));
+    const verdict = hand.legs.find((l) => l.peerVerdict !== null)!.peerVerdict;
+    expect(coverageLine({ legs: [...judged, { ...low, peerVerdict: verdict }] })).toBeNull();
   });
 
   it("weights a group's extra cost by dollars, not by swap", () => {
