@@ -7,7 +7,7 @@ export const MIN_COSTLY_USD = 0.01;
 export type CostlySwap = { swap: AuditedSwap & { unexplainedUsd: number }; pair: string };
 
 /** A leg's pair as "ZEAL / SOL", with a short mint where a symbol is missing. */
-function pairOf(leg: AuditedLeg): string {
+export function pairOf(leg: AuditedLeg): string {
   return `${leg.baseSymbol ?? shortAddress(leg.baseMint)} / ${leg.quoteSymbol ?? shortAddress(leg.quoteMint)}`;
 }
 

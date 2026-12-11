@@ -6,6 +6,12 @@ const NAMES: Record<string, string> = {
   "raydium-clmm": "Raydium CLMM",
   meteora: "Meteora DLMM",
   "meteora-damm-v2": "Meteora DAMM v2",
+  byreal: "Byreal",
+  humidifi: "HumidiFi",
+  "meteora-dbc": "Meteora DBC",
+  "pancakeswap-v3-solana": "PancakeSwap v3",
+  "pump-fun": "Pump.fun",
+  zerofi: "ZeroFi",
 };
 
 export function dexName(id: string): string {

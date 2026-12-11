@@ -7,9 +7,12 @@ export function windowDays(audit: Pick<AuditResponse, "window">): number {
   return Math.round((audit.window.end - audit.window.start) / 86400);
 }
 
-/** "40 swaps", or "100 most recent swaps" when the wallet had more than the audit covered. */
+/**
+ * "40 swaps", or "100 most recent swaps" when the wallet had more than the audit covered (owner, 9 Dec
+ * 2026). Counts legs, the unit of the cap and of the swap list.
+ */
 export function swapCountText(audit: Pick<AuditResponse, "summary" | "notices">): string {
-  const n = audit.summary.coverage.transactions;
+  const n = audit.summary.totalLegs;
   return `${n} ${audit.notices.moreSwaps ? "most recent " : ""}${n === 1 ? "swap" : "swaps"}`;
 }
 

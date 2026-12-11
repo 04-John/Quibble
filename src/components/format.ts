@@ -12,6 +12,13 @@ export function fmtPct(pct: number): string {
   return `${fixed2(pct.toFixed(2))}%`;
 }
 
+/** Signed, as in a swap row: 1.28 -> "+1.28%", -0.02 -> "−0.02%" (true minus sign), zero "0.00%". */
+export function fmtSignedPct(pct: number): string {
+  const text = fmtPct(Math.abs(pct));
+  if (text === "0.00%") return text;
+  return `${pct > 0 ? "+" : "\u2212"}${text}`;
+}
+
 /** 0.5304 -> "$0.53"; 1234.5 -> "$1,235". Negative values keep their sign before the dollar sign. */
 export function fmtUsd(usd: number): string {
   const abs = Math.abs(usd);
@@ -72,4 +79,9 @@ export function fmtUsdShort(usd: number): string {
   if (usd >= 1_000_000) return `$${usd / 1_000_000}M`;
   if (usd >= 1_000) return `$${usd / 1_000}k`;
   return `$${usd}`;
+}
+
+/** A USD amount with a true minus sign, never "-$0.00": -0.12 -> "−$0.12", 0.004 -> "$0.00". */
+export function fmtUsdSigned(usd: number): string {
+  return usd < 0 && fmtUsd(-usd) !== "$0.00" ? `−${fmtUsd(-usd)}` : fmtUsd(Math.abs(usd) < 0.005 ? 0 : usd);
 }

@@ -13,7 +13,8 @@ import type { PoolFee } from "./fee";
 import { legGrade, type Grade } from "./grade";
 import { expectedImpact, fitImpact, fitPoints, fitWindow, MIN_FIT_TRADES, unexplained, WIDE_WINDOW_SECONDS, type ImpactResult } from "./impact";
 import { peerCandidate, peerRank, WIDE_PEER_WINDOW_SECONDS, walletPeerRank, type PeerResult } from "./peers";
-import { fillPrice, MAX_AGE_SECONDS, medianSizeUsd, referencePrice, type Candle, type EngineTrade, type ReferenceResult } from "./reference";
+import { FEE_UNKNOWN_MEDIAN_WINDOW_SECONDS, peerVerdict, type PeerVerdict } from "./peerverdict";
+import { EXTENDED_MAX_AGE_SECONDS, fillPrice, fromPriorTrades, MAX_AGE_SECONDS, medianSizeUsd, referencePrice, type Candle, type EngineTrade, type ReferenceResult } from "./reference";
 import { groupSwaps, type SwapSummary } from "./swaps";
 import { storedTradeCosts, type TradeCostCache } from "./tradecost";
 
@@ -64,7 +65,7 @@ export interface AuditLegInput {
 type ReferenceNeed = Extract<ReferenceResult, { kind: "need_block_order" | "need_second_candles" | "need_minute_candles" }>;
 
 /** What the caller must fetch before the leg can be audited: data for the reference, or the pool's trades from `from` (the 24-hour fit). */
-export type LegNeed = ReferenceNeed | { kind: "need_trades_24h"; from: number } | { kind: "need_trades_after"; to: number };
+export type LegNeed = ReferenceNeed | { kind: "need_trades_24h"; from: number } | { kind: "need_trades_after"; to: number } | { kind: "need_trades_before"; from: number };
 
 /** The judged references, and "no recent price" (SPEC 4.2). */
 export type LegReference = Exclude<ReferenceResult, ReferenceNeed>;
@@ -96,6 +97,12 @@ export interface LegAudit {
   unexplainedUsd: D | null;
   /** SPEC 4.5. No rank without a total cost. */
   peers: PeerResult;
+  /**
+   * SPEC 4.5 peer verdict (owner, 10 Dec 2026): the gap to the peers' median and its band, for any leg
+   * with a reference trade and 10 same-side peers. On a low leg it is the only judgement ("Judged against
+   * peers", medium at most): no grade, no unexplained cost, nothing in the totals.
+   */
+  peerVerdict: PeerVerdict | null;
   /** Stored trades in the hour before the swap (SPEC 4.6). */
   recentTrades: number;
   confidence: ConfidenceResult;
@@ -103,6 +110,13 @@ export interface LegAudit {
 }
 
 const NO_PEERS: PeerResult = { count: 0, rank: null, windowMinutes: 30 };
+
+/**
+ * DEXes whose fee is known to change over time for one pool, besides fees read as "at least" (4.4):
+ * PumpSwap's fee tier follows the coin's market cap (SPEC 4.4, verified 9 Dec 2026). A peer verdict in
+ * such a pool says "fee may vary" (owner, 10 Dec 2026). A DEX whose fee model is not verified is not listed.
+ */
+export const DYNAMIC_FEE_DEXES = new Set(["pumpswap"]);
 
 /**
  * SPEC 4.2 to 4.7 for one leg. Returns `need` when the reference needs a block order or
@@ -169,6 +183,28 @@ export function auditLeg(a: AuditLegInput): { kind: "need"; need: LegNeed } | { 
   const wideTo = t.timestamp + WIDE_PEER_WINDOW_SECONDS;
   if (peers.windowMinutes === 120 && a.tradesTo !== undefined && a.tradesTo < wideTo) return { kind: "need", need: { kind: "need_trades_after", to: wideTo } };
 
+  // SPEC 4.5 peer verdict (owner, 10 and 11 Dec 2026), for every swap with a reference trade and a peer group.
+  const feeMayVary = a.fee.feeIsLowerBound || DYNAMIC_FEE_DEXES.has(a.pool.dex);
+  let ownRef: ReferenceResult | null = null;
+  let verdictMedian = med;
+  if (feePct !== null) {
+    ownRef = reference.kind === "prior_trade" || reference.kind === "prior_block_median" ? reference : null;
+  } else {
+    // Fee unknown: a prior trade within 60 s, else 5 minutes (no candle: it has no side), its raw fill
+    // (fee 0), oversize judged against the median of the fetched hour, capped at medium as a verdict only.
+    verdictMedian = medianSizeUsd({ swap, trades: a.poolTrades, windowSeconds: FEE_UNKNOWN_MEDIAN_WINDOW_SECONDS });
+    const args = { swap, feePct: "0", priorTrades: a.poolTrades, medianSizeUsd: verdictMedian, blockOrders: a.blockOrders };
+    ownRef = fromPriorTrades(args, MAX_AGE_SECONDS) ?? fromPriorTrades(args, EXTENDED_MAX_AGE_SECONDS);
+    if (ownRef?.kind === "need_block_order") return { kind: "need", need: ownRef };
+  }
+  let verdict: PeerVerdict | null = null;
+  if (ownRef) {
+    const v = peerVerdict({ swap: { ...peerSwap, block: t.block, fill }, reference: ownRef, trades: a.poolTrades, feePct, medianSizeUsd: verdictMedian, tradesFrom: a.tradesFrom, tradesTo: a.tradesTo, feeMayVary });
+    if (v.kind === "need_after") return { kind: "need", need: { kind: "need_trades_after", to: v.to } };
+    if (v.kind === "need_before") return { kind: "need", need: { kind: "need_trades_before", from: v.from } };
+    verdict = v.verdict;
+  }
+
   return {
     kind: "done",
     leg: {
@@ -193,6 +229,7 @@ export function auditLeg(a: AuditLegInput): { kind: "need"; need: LegNeed } | { 
       unexplainedPct: u.pct,
       unexplainedUsd: u.usd,
       peers,
+      peerVerdict: verdict,
       recentTrades,
       confidence: conf,
       grade: legGrade({ unexplainedPct: u.pct, confidence: conf.level }),
@@ -220,6 +257,10 @@ export interface WalletAudit {
     peerRankLegs: number;
     /** Comparable trades behind the wallet peer rank: each covered leg's peers, added up (a trade compared with two legs counts twice). */
     peerRankTrades: number;
+    /** Legs judged against peers only (low confidence, with a peer verdict, SPEC 4.5); `judgedLegs` are the fully judged ones. */
+    peerJudgedLegs: number;
+    /** Median peer gap (SPEC 4.5) over every leg with a peer verdict, fully judged or not. Null when none has one. */
+    medianPeerGapPct: D | null;
     judgedLegs: number;
     totalLegs: number;
     /** Transactions whose every leg is high, out of all transactions found. */
@@ -259,6 +300,8 @@ export function auditWallet(a: { legs: LegAudit[] }): WalletAudit {
       peerRank: walletPeerRank({ legs: a.legs.map((l) => ({ judged: countsInTotals(l.confidence.level), rank: l.peers.rank })) }).rank,
       peerRankLegs: judged.filter((l) => l.peers.rank !== null).length,
       peerRankTrades: judged.filter((l) => l.peers.rank !== null).reduce((n, l) => n + l.peers.count, 0),
+      peerJudgedLegs: a.legs.filter((l) => !countsInTotals(l.confidence.level) && (l.peerVerdict ?? null) !== null).length,
+      medianPeerGapPct: median(a.legs.filter((l) => (l.peerVerdict ?? null) !== null).map((l) => l.peerVerdict!.gapPct)),
       judgedLegs: judged.length,
       totalLegs: a.legs.length,
       coverage: { highTransactions, transactions: byTx.size },

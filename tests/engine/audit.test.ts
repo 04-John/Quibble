@@ -193,7 +193,7 @@ describe("auditLeg on the hand-checked impact legs", () => {
 });
 
 // Part 2: the summary strip on fixed inputs. Only the fields the summary reads are set.
-const L = (x: { tx: string; order?: number; dex: string; level: "high" | "medium" | "low"; u: string | null; usd: string | null; rank?: string | null }): LegAudit =>
+const L = (x: { tx: string; order?: number; dex: string; level: "high" | "medium" | "low"; u: string | null; usd: string | null; rank?: string | null; gap?: string }): LegAudit =>
   ({
     tradeId: `${x.tx}_${x.order ?? 0}`,
     txHash: x.tx,
@@ -208,6 +208,7 @@ const L = (x: { tx: string; order?: number; dex: string; level: "high" | "medium
     unexplainedPct: x.u === null ? null : new D(x.u),
     unexplainedUsd: x.usd === null ? null : new D(x.usd),
     peers: { count: 10, rank: x.rank === undefined || x.rank === null ? null : new D(x.rank), windowMinutes: 30 },
+    peerVerdict: x.gap === undefined ? null : { gapPct: new D(x.gap), band: "in_line", peers: 12, windowMinutes: 30, basis: "total_cost", feeMayVary: false },
     confidence: { level: x.level, reasons: [] },
     grade: null,
   }) as unknown as LegAudit;
@@ -254,6 +255,22 @@ describe("auditWallet summary (SPEC 3, decided 7 Dec 2026)", () => {
       ["orca", "0.3", 3],
       ["meteora", "-0.2", 1],
     ]);
+  });
+
+  // SPEC 4.5 peer verdict (owner, 10 Dec 2026): judged share as fully judged + judged against peers, and the median gap.
+  it("counts legs judged against peers only (low, with a verdict) apart, and takes the median gap over every leg with one", () => {
+    const v = auditWallet({
+      legs: [
+        L({ tx: "a", dex: "orca", level: "high", u: "0.1", usd: "0.1", gap: "0.2" }),
+        L({ tx: "b", dex: "orca", level: "low", u: null, usd: null, gap: "-0.4" }),
+        L({ tx: "c", dex: "orca", level: "low", u: null, usd: null, gap: "1.0" }),
+        L({ tx: "d", dex: "orca", level: "low", u: null, usd: null }),
+      ],
+    });
+    expect([v.summary.judgedLegs, v.summary.peerJudgedLegs, v.summary.totalLegs]).toEqual([1, 2, 4]);
+    expect(v.summary.medianPeerGapPct!.toFixed()).toBe("0.2");
+    // Peer-judged legs stay out of every total.
+    expect(v.summary.totalUnexplainedUsd!.toFixed()).toBe("0.1");
   });
 
   it("a wallet with no judged leg has no totals, not zeros", () => {

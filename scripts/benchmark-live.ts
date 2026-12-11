@@ -28,7 +28,9 @@ function describe(audit: AuditResponse) {
   for (const l of audit.legs) if (l.confidence === "low") for (const r of l.confidenceReasons) reasons[r] = (reasons[r] ?? 0) + 1;
   const measured = audit.legs.length;
   const judged = audit.legs.filter((l) => l.confidence !== "low").length;
-  return { measured, judged, failed: audit.notices.legsFailed, found: measured + audit.notices.legsFailed, moreSwaps: audit.notices.moreSwaps, lowReasons: reasons };
+  // SPEC 4.5 peer verdict: judged against peers only (low, with a verdict).
+  const peerJudged = audit.legs.filter((l) => l.confidence === "low" && l.peerVerdict).length;
+  return { measured, judged, peerJudged, failed: audit.notices.legsFailed, found: measured + audit.notices.legsFailed, moreSwaps: audit.notices.moreSwaps, lowReasons: reasons };
 }
 
 async function one(base: string, address: string) {
@@ -68,7 +70,9 @@ async function main() {
   const done = results.filter((r): r is typeof r & { measured: number; judged: number; found: number } => "judged" in r && !("savedWithin10Min" in r));
   const found = done.reduce((n, r) => n + r.found, 0);
   const judged = done.reduce((n, r) => n + r.judged, 0);
-  console.log(`TOTAL wallets ${done.length} found ${found} judged ${judged} (${((100 * judged) / Math.max(1, found)).toFixed(1)}% of found)`);
+  const peer = done.reduce((n, r) => n + ((r as { peerJudged?: number }).peerJudged ?? 0), 0);
+  const pct = (x: number) => `${((100 * x) / Math.max(1, found)).toFixed(1)}%`;
+  console.log(`TOTAL wallets ${done.length} found ${found} judged ${judged} (${pct(judged)}) judged against peers ${peer} (${pct(peer)}) together ${pct(judged + peer)}`);
 }
 
 main().then(() => process.exit(0));

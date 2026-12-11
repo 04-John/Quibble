@@ -96,6 +96,23 @@ The user is an active Solana trader who swaps long-tail tokens and wants to know
 
 Coverage is shown on purpose. A report that says "31 of 40 swaps audited at high confidence" is more believable than one that silently grades everything.
 
+### Plain-language findings (owner, 11 Dec 2026)
+
+Screen 05 and M4 show "What stands out": fixed templates filled with the audit's own fields, never AI text and never advice ("you should"). Each shows only when its condition holds. At most three, taken in this fixed order, the first three whose condition holds:
+
+| Finding | Template | Condition |
+| --- | --- | --- |
+| Main driver | "Most of your extra cost came from {pool}: {n} swaps, {$x} unexplained." | One pool carries at least 40% of the judged legs' unexplained USD (the total positive), and its {$x} is at least $0.01, the same floor as the costliest swaps |
+| Peers | "In {k} of {n} swaps, you paid more than most traders in the same pool." | From the peer verdicts (4.5) once the audit carries them; never shown before |
+| Size | "Swaps over {$size} cost {p}% extra on average; smaller ones {q}%." | {$size} is the median size of the judged legs; at least 5 judged legs above it and 5 at or below it |
+| Routing | "Routed swaps cost {p}% extra on average; direct swaps {q}%." | At least 3 graded routed transactions (two legs or more) and 3 graded direct ones |
+| Clean result | "{n} of {m} judged swaps were graded A or B." | At least 70% of judged legs graded A or B |
+| Fees and unexplained | "Pool fees were {$f}; the unexplained part was {$u}." | Any transaction fully judged; {$f} and {$u} are the summary's `totalFeeUsd` and `totalUnexplainedUsd`; "at least" before {$f} when any judged leg's fee is a lower bound |
+
+Coverage is not one of the three. Whenever any leg is unjudged it is always shown as its own line under them, so the judged share stays visible: "{x} swaps couldn't be judged, mostly because {reason} on {dex}." {reason} is the commonest not-judged reason among the unjudged legs, and {dex} the DEX where that reason is commonest.
+
+"Swap" here means a leg, a priced trade in one pool, as the report counts swaps; only the routing finding compares whole transactions. "Judged" means a leg with an unexplained cost (medium or high confidence). "On average" is dollar-weighted: the group's unexplained USD divided by its swapped USD (a transaction's input USD for routing). The templates and a test for each condition are in `src/components/findings.ts` and `tests/ui/findings.test.ts`.
+
 ### Scope decisions: what was left out, and what happens to each
 
 Every item that was left out or pushed late is listed here with the reason and a decision. Two are now added, four are built last, and three stay out because adding them would weaken the entry.
@@ -260,6 +277,16 @@ Compute the total cost of each peer the same way. The trader's **peer rank** is 
 Require at least 10 peers. If there are fewer, widen the window to **2 hours before or after (±2 hours)**. If there are still fewer, show "no peer group" for that swap and leave it out of the wallet's overall rank.
 
 **Wallet peer rank.** The median of the per-leg ranks, over judged legs that have a peer group. It is always shown with the number of legs it covers.
+
+**Peer verdict (owner, 10 and 11 Dec 2026).** Every swap with a reference trade and a peer group gets a peer verdict, whether or not its pool fee is known. It compares the swap with its peers on the ratio `R = fill ÷ reference`:
+
+- buy gap = `R_swap ÷ median(R_peers) − 1`; sell gap = `median(R_peers) ÷ R_swap − 1`, in percent; positive means costlier than the peers' median.
+- **Same reference side.** A peer counts only when its own reference trade is on the same side (buy or sell) as the swap's reference trade. A block median's side is its trades' common side; a block of both sides has none. Under 4.2's convention `fill ÷ reference = (fill ÷ reference trade's fill) × (1 − f)^(∓1)`, the sign set by the reference trade's side, so with one side the pool fee `f` divides out of the gap and the bands exactly (`tests/engine/peergap.test.ts`). With the fee known, `R` is `1 + total cost` for a buy and `1 − total cost` for a sell; with it unknown, `R` is taken against the reference trade's raw fill.
+- **Peers** as for the peer rank: same pool and side, half to double the size, ±30 minutes, ±2 hours when fewer than 10, at least 10, each with a reference from stored trades only.
+- **The swap's reference.** With the fee known, its 4.2 reference. With the fee unknown (a rule for fee-unknown swaps only): a prior trade within 60 seconds, else within 5 minutes (rule 2b); never a candle, which has no side; the oversize rule's median taken over the hour before the swap, the hour the audit fetches (4.4 fetching rule), for the swap's reference and its peers'; a reference block of both sides whose raw fills differ by more than 0.05% takes the block order from the RPC. To be validated in Phase 5: on fee-known swaps, how often the reference chosen with the 1-hour median matches the one chosen with the 6-hour median, and the cost difference when it does not.
+- **Bands.** The peers' ratios give Tukey's hinges: the lower hinge is the median of the lower half of the sorted values, the upper hinge the median of the upper half, the median value belonging to both halves when the count is odd. "Costlier than most peers" when the swap is strictly outside the hinges on the costly side (a buy above the upper hinge, a sell below the lower) and its gap is at least +0.05 percentage points; "Cheaper than most peers" mirrored, at most −0.05; otherwise "In line with peers". A ratio exactly on a hinge is inside.
+- **Fee assumed constant.** The fee must be the same across the peer window. For a fee read as "at least" (4.4, dynamic base fees) and for PumpSwap (fee tier by market cap, 4.4) the verdict says "fee may vary".
+- **How it counts.** A swap that cannot be fully judged (low confidence) but has a verdict is "Judged against peers": medium at most, no grade, no unexplained cost, left out of every total. The judged share is shown as fully judged + judged against peers + their total, with the wallet's median peer gap over every swap that has a verdict. Phase 5 publishes, for fee-known swaps, the gap computed from exact total costs against the gap from fee-cancelled ratios (they must match).
 
 ### 4.6 Confidence
 

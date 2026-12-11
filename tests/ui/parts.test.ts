@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { costBarLabel, costShares } from "@/components/cost-shares";
-import { fmtClock, fmtCount, fmtDay, fmtDayTime, fmtPct, fmtRank, fmtUsd, fmtUsdShort, shortAddress } from "@/components/format";
+import { fmtClock, fmtCount, fmtDay, fmtDayTime, fmtPct, fmtSignedPct, fmtRank, fmtUsd, fmtUsdShort, shortAddress } from "@/components/format";
 import { activeNav } from "@/components/nav-items";
 import { REASON_TEXT, notJudgedReason } from "@/components/confidence-reasons";
 import { ConfidenceReason } from "@/types/api";
@@ -35,6 +35,10 @@ describe("format", () => {
     expect(fmtPct(0)).toBe("0.00%");
     expect(fmtPct(-0)).toBe("0.00%");
     expect(fmtPct(-0.005)).toBe("-0.01%");
+    expect(fmtSignedPct(1.2801)).toBe("+1.28%");
+    expect(fmtSignedPct(-0.02)).toBe("\u22120.02%");
+    expect(fmtSignedPct(-0.001)).toBe("0.00%");
+    expect(fmtSignedPct(0)).toBe("0.00%");
   });
 
   it("shows USD to the cent below $100 and to the dollar above", () => {

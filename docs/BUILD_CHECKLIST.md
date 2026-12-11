@@ -90,9 +90,9 @@ Order matters: finish each phase before starting the next.
 - [x] 01 Home (9 Dec: address form, how it works; the sample report card, index headline and sample reports wait for real saved audits and index figures, hard rule 2)
 - [x] 02 Home, invalid address (9 Dec: `/?wallet=…`; checked in the browser and without JavaScript; "Open a sample report" waits for real sample audits)
 - [x] 03 Connect wallet dialog (public key only, nothing signed) (9 Dec: Wallet Standard detection; checked with a registered test wallet: connect opens `/wallet/[address]`, no sign call)
-- [ ] 04 Audit in progress, with a live count of swaps processed
-- [ ] 05 Wallet report: hero, findings, by DEX, per-swap chart, swap list, filters, export toast (owner, 9 Dec 2026: the hero's key figure is unexplained cost, percent and dollars, with total cost underneath, as in `Main.dc.html`; a "Not judged" row has no blank cells: the grade column shows a "Not judged" chip and the cost split shows the reason, via `LegGrade` and `CostSplit`)
-- [ ] 06 Swap evidence: cost split, reference and fill, peer table, verdict, next step (owner, 9 Dec 2026: the hero's key figure is unexplained cost, percent and dollars, with total cost underneath; same "Not judged" rule as 05)
+- [x] 04 Audit in progress, with a live count of swaps processed (10 Dec: `/wallet/[address]` starts the audit, polls the job each second and shows `legsDone` / `legsFound` with the four steps and the measured legs filling in; checked against lane A's saved start and job responses, which `tests/ui/audit-flow.test.ts` runs through the page's flow. The drawn "Skip to the finished report" is left out: an audit cannot be skipped)
+- [ ] 05 Wallet report: hero, findings, by DEX, per-swap chart, swap list, filters, export toast (owner, 9 Dec 2026: the hero's key figure is unexplained cost, percent and dollars, with total cost underneath, as in `Main.dc.html`; a "Not judged" row has no blank cells: the grade column shows a "Not judged" chip and the cost split shows the reason, via `LegGrade` and `CostSplit`; 10 Dec: built at `/wallet/[address]` against lane A's saved audits: header, notices (some legs failed, saved-only), hero with total unexplained, peer rank with its comparable trades, the wallet cost bar from the summed fee, impact and unexplained USD when the audit records them, median, judged and high-confidence chips, quick actions; the per-swap chart and by DEX side by side (SPEC 3); the swap list newest first with All, Worst first and High confidence; Share opens 08. 11 Dec: findings built to the owner's templates ("What stands out" beside By DEX, the per-swap chart below them, as drawn; SPEC 3 "Plain-language findings"). Left unticked: the export toast waits for the CSV export flag)
+- [ ] 06 Swap evidence: cost split, reference and fill, peer table, verdict, next step (owner, 9 Dec 2026: the hero's key figure is unexplained cost, percent and dollars, with total cost underneath; same "Not judged" rule as 05). Not ticked (11 Dec): built at /wallet/[address]/swap/[signature] from the latest saved audit, with cost split, reference and fill, verdict, next step and Previous and Next; the peer table shows only the group's size, window and rank, because the audit carries no per-peer rows (time, trader, size, cost). Needs lane A to add them to the contract
 - [ ] 08 Share report dialog (10 Dec: `ShareDialog` and `ShareCard` built and checked against the hand-check audit at `/dev/share`; copy link, open the shared view. Left unticked: Download as an image stays hidden until lane A's saved-audit read lands; then the 1200 by 630 image is built here with Next's ImageResponse (owner, 10 Dec); the dialog goes on the report with 05)
 - [ ] 09 Shared report card (10 Dec: `SharedReport` built and checked against the hand-check audit at `/dev/shared`; costliest swaps are the top 3 judged swaps by unexplained USD, ties to the most recent, and the copied link is `/r/[address]` (owner, 10 Dec). Left unticked: the wallet-wide cost bar needs fee, impact and unexplained USD summed over judged legs in the audit summary (owner, 10 Dec; a contract change for lane A), and `/r/[address]` needs a way to read a saved audit)
 - [ ] 10 Execution index
@@ -100,9 +100,9 @@ Order matters: finish each phase before starting the next.
 - [ ] 12 Pre-trade check, result
 - [x] 14 Method, including the four known limits from SPEC 4.10 stated openly; also how many pools are tracked, how they were chosen, and which were excluded and why (owner, 5 Dec); and the judged share by liquidity tier, with its date, read from `src/data/published/fit-coverage.json` (owner, 9 Dec; never typed by hand) (10 Dec: `/method`; rule figures from the engine's constants, pools and exclusions from `src/data/tracked-pools.json` and the selection snapshot's volume bands, the worked example from hand-checked swap M2, whose two-decimal parts are checked to add up; "See the validation" joins with screen 15)
 - [ ] 15 Validation results, filled from the real Phase 5 output (when it lands, add "See the validation" to the Method page's contents column)
-- [ ] 16 No swaps found (9 Dec: `AuditEmpty` built with M13, previewed at `/dev/states/empty` from the engine's hand-check audit; ticked once screen 04 shows it for a finished audit with no legs. "Open a sample report" waits for real sample audits)
-- [ ] 17 Data unavailable, with the last saved audit (9 Dec: `AuditUnavailable` built with its phone version, with and without a saved audit, at `/dev/states/unavailable` and `/dev/states/unavailable-none`; ticked once screen 04 shows it for an `upstream_unavailable` job error and the saved audit reaches the page)
-- [ ] 18 Too many requests (9 Dec: `AuditLimited` built with its phone version, countdown from `retryAfter` checked with a fake clock (disabled until 00:00, then a link, announced politely), at `/dev/states/limit`; ticked once the audit route answers `rate_limited` and the wallet page shows it. "Reports you have already opened still load at once" restored (owner, 10 Dec: lane A confirmed saved audits load while new audits are rate-limited); "Open a sample report" waits for real sample audits)
+- [x] 16 No swaps found (9 Dec: `AuditEmpty` built with M13, previewed at `/dev/states/empty` from the engine's hand-check audit; ticked once screen 04 shows it for a finished audit with no legs. "Open a sample report" waits for real sample audits; 10 Dec: the wallet page shows it for lane A's saved empty-wallet audit, saved and finished)
+- [ ] 17 Data unavailable, with the last saved audit (9 Dec: `AuditUnavailable` built with its phone version, with and without a saved audit, at `/dev/states/unavailable` and `/dev/states/unavailable-none`; ticked once screen 04 shows it for an `upstream_unavailable` job error and the saved audit reaches the page; 10 Dec: the wallet page shows it, without a saved audit, for an `upstream_unavailable` or `internal` failure, a broken body or five failed polls, with Try again restarting in place. Still unticked: no response carries the wallet's last saved audit with an error, so that half cannot reach the page; it needs lane A to include it, or a saved-audit read)
+- [x] 18 Too many requests (9 Dec: `AuditLimited` built with its phone version, countdown from `retryAfter` checked with a fake clock (disabled until 00:00, then a link, announced politely), at `/dev/states/limit`; ticked once the audit route answers `rate_limited` and the wallet page shows it. "Reports you have already opened still load at once" restored (owner, 10 Dec: lane A confirmed saved audits load while new audits are rate-limited); "Open a sample report" waits for real sample audits; 10 Dec: the wallet page shows it on a 429 `rate_limited`, counts down from `retryAfter`, then restarts the audit in place)
 - [x] 19 Page not found
 - [ ] Plain-language findings built from fixed templates and the wallet's own figures
 - [ ] Motion: row stagger, bar growth, dialog, toast, reduced-motion off switch
@@ -121,18 +121,18 @@ Order matters: finish each phase before starting the next.
 
 - [x] M1 Home (same limits as 01)
 - [x] M2 Connect wallet sheet
-- [ ] M3 Audit in progress
-- [ ] M4 Report
-- [ ] M5 Swaps
-- [ ] M6 Swap evidence
+- [x] M3 Audit in progress (10 Dec: the same route at phone width)
+- [x] M4 Report (10 Dec: built with 05 at phone width, with the costliest swaps and See all; 11 Dec: the findings card below the two stat cards)
+- [x] M5 Swaps (10 Dec: the report's full swap list at phone width, opened by See all or the Swaps action, with the three filters and Back; a view of the report rather than its own route, so it needs no loading state of its own)
+- [x] M6 Swap evidence
 - [ ] M7 Share sheet (10 Dec: the same dialog as a sheet at phone width; Save as an image waits with 08's download)
 - [ ] M8 Index
 - [ ] M9 Pick a token
 - [ ] M10 Pre-trade result
 - [x] M12 Method (with the judged share by tier, as on 14) (10 Dec: the same route at phone width, M12's four steps above the full sections)
-- [ ] M13 No swaps found (built with 16; ticked with it)
+- [x] M13 No swaps found (built with 16; ticked with it)
 - [x] M14 Report skeleton (10 Dec: `ReportSkeleton` at phone width, on the 20 route)
-- [ ] M15 Swaps skeleton (10 Dec: `SwapsSkeleton` built and matches the drawing; not wired, because the screen map gives M5 no route yet. Add its `loading.tsx` with M5)
+- [ ] M15 Swaps skeleton (10 Dec: `SwapsSkeleton` built and matches the drawing; not wired, because the screen map gives M5 no route yet. Add its `loading.tsx` with M5). 10 Dec: M5 is a view inside the loaded report, not a route, so nothing loads before it; owner to decide whether M15 is still wanted)
 - [ ] Mobile swap transition between screens and tabs
 - [ ] Mobile versions of the states not yet drawn: validation, data unavailable, rate limit, not found (9 Dec: not found and the invalid address state are responsive; data unavailable and rate limit built with 17 and 18; validation comes with 15)
 - [ ] Tab bar, fixed footer actions, sheets; content scrolls but no scroll bar is ever visible

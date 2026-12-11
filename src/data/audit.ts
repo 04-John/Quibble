@@ -117,6 +117,8 @@ export interface AuditTimings {
   tradesAfter: number;
   /** Pools whose fetched trades could not be stored (the audit still used them). */
   storeFailures: number;
+  /** Why each leg or pool failed in this run (kept in the job's timings, so a failure's cause is readable without the server log). */
+  failures?: { pool: string | null; tradeId?: string; attempt: number; error: string }[];
 }
 
 /** What screen 04 shows while the audit runs (AuditJob in the contract). */
@@ -668,6 +670,7 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
         if (attempts[key] >= MAX_ATTEMPTS) failedLoads.add(pool);
         else waiting.add(pool);
         step("pool trades failed", nowMs() - ps, { pool: pool.row.name, attempt: attempts[key], error: errorText(e) });
+        (t.failures ??= []).push({ pool: pool.row.address, attempt: attempts[key], error: errorText(e) });
       }
     }),
   );
@@ -752,6 +755,7 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
             input.poolTrades = legTrades(pool, T);
             input.tradesTo = toFor(pool, T) ?? (loadedAround(pool, T).to >= need.to ? undefined : loadedAround(pool, T).to);
           } else {
+            // The 24-hour fit window (SPEC 4.4), or the start of the ±2-hour peer window (SPEC 4.5 peer verdict).
             await pool.lock(async () => {
               if (fromFor(pool, T) > need.from) {
                 await more(pool, { from: need.from, to: fromFor(pool, T) - 1 });
@@ -779,6 +783,7 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
       }
       attempts[key] = (attempts[key] ?? 0) + 1;
       step("leg failed", 0, { pool: pool.row.name, attempt: attempts[key], error: errorText(e) });
+      (t.failures ??= []).push({ pool: pool.row.address, tradeId: leg.trade.id, attempt: attempts[key], error: errorText(e) });
       if (attempts[key] < MAX_ATTEMPTS) {
         pending++;
         return;
