@@ -20,6 +20,7 @@ export const RECENT_WINDOW_SECONDS = 3600;
 export type ConfidenceReason =
   | "reference_over_15s"
   | "reference_over_60s"
+  | "fee_tier_boundary"
   | "block_order_failed"
   | "second_candle"
   | "minute_candle"
@@ -48,6 +49,8 @@ export interface ConfidenceInput {
   impact: { source: "fit" | "fit_24h" | "constant_product" | "none"; confidenceCap: ConfidenceCap };
   /** From `recentTradeCount`. */
   recentTrades: number;
+  /** The reference trade paid a market-cap fee tier and was within 2% of a tier boundary (PumpSwap, owner, 11 Dec 2026): medium at most. */
+  feeTierBoundary?: boolean;
 }
 
 export interface ConfidenceResult {
@@ -92,6 +95,7 @@ export function confidence(a: ConfidenceInput): ConfidenceResult {
   }
 
   if (a.fee.confidenceCap === "low" || a.fee.feePct === null) add("low", "fee_unknown");
+  if (a.feeTierBoundary) add("medium", "fee_tier_boundary");
   else if (a.fee.confidenceCap === "medium") add("medium", a.fee.feeIsLowerBound ? "fee_lower_bound" : "fee_estimated");
 
   if (a.impact.source === "none") add("low", "no_impact");

@@ -25,6 +25,8 @@ export interface FitPoint {
   sizeUsd: D;
   /** The trade's own total cost against its own reference (SPEC 4.3). */
   costPct: D;
+  /** The trade's own fee when fees differ per trade (PumpSwap tiers, SPEC 4.4); else the pool's. */
+  feePct?: D;
 }
 
 /**
@@ -55,13 +57,15 @@ export function fitPoints(a: {
   costs?: Map<string, D>;
   /** The window's length: 6 hours, or `WIDE_WINDOW_SECONDS` for the widened fit. Each trade's oversize rule keeps the swap's 6-hour median. */
   spanSeconds?: number;
+  /** Optional: each trade's own fee (PumpSwap tiers, SPEC 4.4), for its reference and its point. */
+  feeOf?: (t: EngineTrade) => DecimalInput;
 }): FitPoint[] {
   const inWindow = fitWindow(a.swap, a.spanSeconds);
-  const costs = a.costs ?? storedTradeCosts({ trades: a.trades, feePct: a.feePct, medianSizeUsd: a.medianSizeUsd, select: inWindow });
+  const costs = a.costs ?? storedTradeCosts({ trades: a.trades, feePct: a.feePct, feeOf: a.feeOf, medianSizeUsd: a.medianSizeUsd, select: inWindow });
   return [...a.trades]
     .sort((x, y) => x.timestamp - y.timestamp || x.block - y.block)
     .filter((t) => inWindow(t) && costs.has(t.id))
-    .map((t) => ({ id: t.id, sizeUsd: dec(t.sizeUsd), costPct: costs.get(t.id)! }));
+    .map((t) => ({ id: t.id, sizeUsd: dec(t.sizeUsd), costPct: costs.get(t.id)!, ...(a.feeOf ? { feePct: dec(a.feeOf(t)) } : {}) }));
 }
 
 export interface ImpactFit {
@@ -79,12 +83,14 @@ export interface ImpactFit {
  */
 export function fitImpact(a: { points: FitPoint[]; feePct: DecimalInput; cache?: TradeCostCache }): ImpactFit | null {
   const f = dec(a.feePct);
-  const fee = a.cache ? f.toString() : "";
   const slopeOf = (p: FitPoint) => {
+    // Each point against its own fee when fees differ per trade (PumpSwap tiers), else the pool's.
+    const own = p.feePct ?? f;
+    const fee = own.toString();
     // A cost from the shared cache keeps its slope: same trade, same fee, same size.
     const hit = a.cache?.slopes.get(p.costPct);
     if (hit && hit.fee === fee) return hit.slope;
-    const slope = p.costPct.minus(f).div(p.sizeUsd);
+    const slope = p.costPct.minus(own).div(p.sizeUsd);
     a.cache?.slopes.set(p.costPct, { fee, slope });
     return slope;
   };

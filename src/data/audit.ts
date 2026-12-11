@@ -75,6 +75,8 @@ export const AUDIT_HARD_DEADLINE_MS = 190_000;
 export const LEG_GRACE_MS = 20_000;
 /** A pool's load or a leg that fails this many runs in a row for a reason other than time counts as failed (SPEC 8 "Some legs failed"). */
 export const MAX_ATTEMPTS = 3;
+/** A partial run waits at most this long for loads still in flight before storing what they fetched. */
+const INFLIGHT_WAIT_MS = 25_000;
 /** CoinGecko requests one pool may have in flight, so a busy pool's slices never starve the quiet pools behind it. */
 const POOL_API_CONCURRENCY = 3;
 /** Thrown when a run passes its time budget: the work left goes to the next run, never counted as failed. */
@@ -163,8 +165,6 @@ interface PoolState {
   /** Fetched rows not yet written, and the ranges they hold completely. */
   unsaved: TradeRow[];
   unsavedRanges: Range[];
-  /** Set when the run's time budget stopped a load: its legs wait for the next run. Not a failure. */
-  abandoned: boolean;
   /** This pool's share of the CoinGecko requests in flight. */
   api: ReturnType<typeof concurrency>;
   /** The wallet's own legs in this pool, which replace their stored copies. */
@@ -344,9 +344,11 @@ async function fetchRange(client: CoinGeckoClient, api: ReturnType<typeof concur
     if (!(e instanceof AuditDeadlineError)) throw e;
     return { rows, covered: covered.filter((r): r is Range => r !== null) };
   };
+  // CoinGecko refuses a range whose ends are the same second: ask for one second more, keep only the range.
+  const apiFrom = range.from < range.to ? range.from : range.to - 1;
   let first: Awaited<ReturnType<CoinGeckoClient["poolTradesRange"]>>;
   try {
-    first = await call(() => client.poolTradesRange({ pool: row.address, from: range.from, to: range.to }));
+    first = await call(() => client.poolTradesRange({ pool: row.address, from: apiFrom, to: range.to }));
   } catch (e) {
     return stopped(e, []);
   }
@@ -363,7 +365,7 @@ async function fetchRange(client: CoinGeckoClient, api: ReturnType<typeof concur
       const c: string = cursor;
       let page: Awaited<ReturnType<CoinGeckoClient["poolTradesRange"]>>;
       try {
-        page = await call(() => client.poolTradesRange({ pool: row.address, from: range.from, to: range.to, cursor: c }));
+        page = await call(() => client.poolTradesRange({ pool: row.address, from: apiFrom, to: range.to, cursor: c }));
       } catch (e) {
         return stopped(e, [coveredAfterPartial(range, reached)]);
       }
@@ -400,7 +402,6 @@ async function load(client: CoinGeckoClient, api: ReturnType<typeof concurrency>
         throw e instanceof DbTimeoutError ? new AuditDeadlineError() : e;
       });
       t.tradesDbSumMs += nowMs() - s;
-      if (pool.abandoned) return;
       pool.trades.push(trades);
       pool.segments.push({ range: r, source });
       got.push(r);
@@ -423,7 +424,6 @@ async function load(client: CoinGeckoClient, api: ReturnType<typeof concurrency>
             const s = nowMs();
             const { rows, covered } = await fetchRange(client, pool.api, pool.row, part, t, deadline);
             t.tradesApiSumMs += nowMs() - s;
-            if (pool.abandoned) return;
             pool.unsaved.push(...rows);
             pool.unsavedRanges.push(...covered);
             pool.trades.push(rows.map(toEngine));
@@ -591,7 +591,6 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
       segments: [],
       unsaved: [],
       unsavedRanges: [],
-      abandoned: false,
       api: <T>(fn: () => Promise<T>) => own(() => api(fn)),
       walletLegs: [],
       joined: null,
@@ -609,14 +608,32 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
 
   // 3. Each leg in its pool's terms; legs earlier runs measured are kept as they are.
   let legsFailed = 0;
+  // Legs waiting for a pool record that this run could not fetch (one attempt per pool per run).
+  let recordPending = 0;
+  const recordTried = new Set<string>();
   const todo: { leg: NonNullable<ReturnType<typeof walletLeg>>; pool: PoolState }[] = [];
   const kept: { leg: LegAudit; sources: TradeSource[]; pool: PoolState }[] = [];
   for (const w of picked) {
     const pool = pools.get(w.poolAddress);
     const leg = pool && !failedPools.has(w.poolAddress) ? walletLeg(w, pool.row) : null;
-    if (!pool || !leg) {
+    if (!pool || failedPools.has(w.poolAddress)) {
+      // The pool's record could not be fetched this run: tried again next run, failed after MAX_ATTEMPTS runs.
+      const key = `record:${w.poolAddress}`;
+      if (!recordTried.has(key)) attempts[key] = (attempts[key] ?? 0) + 1;
+      recordTried.add(key);
+      if (attempts[key] < MAX_ATTEMPTS) {
+        recordPending++;
+        continue;
+      }
       legsFailed++;
-      step("leg failed", 0, { pool: pool?.row.name ?? w.poolAddress, error: !pool || failedPools.has(w.poolAddress) ? "pool record not loaded" : "swap not in the pool's tokens" });
+      step("leg failed", 0, { pool: w.poolAddress, attempt: attempts[key], error: "pool record not loaded" });
+      (t.failures ??= []).push({ pool: w.poolAddress, tradeId: w.id, attempt: attempts[key], error: "pool record not loaded" });
+      continue;
+    }
+    if (!leg) {
+      legsFailed++;
+      step("leg failed", 0, { pool: pool.row.name, error: "swap not in the pool's tokens" });
+      (t.failures ??= []).push({ pool: pool.row.address, tradeId: w.id, attempt: 1, error: "swap not in the pool's tokens" });
       continue;
     }
     // Every wallet leg replaces its stored copy in its pool's trades, measured already or not (SPEC 4.2: never its own reference or peer).
@@ -636,10 +653,13 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
   // 4. Each pool's trades around the legs still to measure, all pools at once. Fee-known pools: the
   // 6-hour fit window as today; fee-unknown pools: the hour before to 30 minutes after (SPEC 4.4 fetching rule).
   s = nowMs();
-  let pending = 0;
+  let pending = recordPending;
   const waiting = new Set<PoolState>();
   const failedLoads = new Set<PoolState>();
   const todoPools = new Set(todo.map((x) => x.pool));
+  // Loads still running when a run stops waiting for them: they start no request past the budget and
+  // settle soon after; a partial run waits for them before storing, so nothing fetched is ever lost.
+  const inflight: Promise<unknown>[] = [];
   await Promise.all(
     [...todoPools].map(async (pool) => {
       const ps = nowMs();
@@ -647,12 +667,11 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
       const feeKnown = pool.fee.feePct !== null;
       const ranges = mergeRanges(todo.filter((x) => x.pool === pool).map((x) => rangeFor(x.leg.trade.timestamp, apiNow, feeKnown)));
       try {
-        // The budget holds for stored trades too, and for a request that never settles.
-        const complete = await withDeadline(
-          Promise.all(ranges.map((r) => load(client, api, dbRead, pool, r, t, deadline, a.now))),
-          deadline + LEG_GRACE_MS,
-          () => new AuditDeadlineError(),
-        );
+        // The run stops waiting at the budget (stored trades too, and a request that never settles);
+        // the load itself carries on and what it fetches is stored before the run ends.
+        const work = Promise.all(ranges.map((r) => load(client, api, dbRead, pool, r, t, deadline, a.now)));
+        inflight.push(work.catch(() => undefined));
+        const complete = await withDeadline(work, deadline + LEG_GRACE_MS, () => new AuditDeadlineError());
         delete attempts[key];
         if (complete.every(Boolean)) step("pool trades", nowMs() - ps, { pool: pool.row.name, tracked: pool.row.tracked, feeKnown, sources: tradeSources({ from: -Infinity, to: Infinity }, pool.segments), trades: pool.trades.reduce((n, x) => n + x.length, 0), apiPagesSoFar: t.apiTradePages });
         else {
@@ -661,7 +680,6 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
         }
       } catch (e) {
         if (e instanceof AuditDeadlineError) {
-          pool.abandoned = true;
           waiting.add(pool);
           step("pool trades continue next run", nowMs() - ps, { pool: pool.row.name });
           return;
@@ -692,7 +710,9 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
   // Held up to now means complete: nothing later exists yet (the engine then asks for nothing after).
   const toFor = (pool: PoolState, T: number) => (loadedAround(pool, T).to >= apiNow ? undefined : loadedAround(pool, T).to);
   const more = async (pool: PoolState, need: Range) => {
-    if (!(await load(client, api, dbRead, pool, need, t, hardDeadline, a.now))) throw new AuditDeadlineError();
+    const work = load(client, api, dbRead, pool, need, t, hardDeadline, a.now);
+    inflight.push(work.catch(() => undefined));
+    if (!(await work)) throw new AuditDeadlineError();
   };
   await eachLimited(todo, LEG_CONCURRENCY, async ({ leg, pool }) => {
     if (failedLoads.has(pool)) {
@@ -806,6 +826,8 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
     });
 
   if (pending > 0) {
+    // Let loads still in flight settle (they start nothing new past the budget), so the writes hold them.
+    await withDeadline(Promise.all(inflight), Date.now() + INFLIGHT_WAIT_MS, () => new AuditDeadlineError()).catch(() => undefined);
     t.totalMs = nowMs() - t0;
     step("run ends, legs left for the next run", 0, { pending, measured: done.length, failed: legsFailed, totalMs: Math.round(t.totalMs) });
     return { kind: "partial", resume: { measured: done.map((d) => ({ leg: d.leg, sources: d.sources })), attempts }, progress: { ...progress, legs: [...progress.legs] }, pending, timings: t, inputs, writes: writes() };

@@ -41,8 +41,10 @@ export function storedTradeCosts(a: {
   feePct: DecimalInput;
   medianSizeUsd: DecimalInput | null;
   select: (t: EngineTrade) => boolean;
-  /** Optional: shared across the legs of one pool; changes no figure. */
+  /** Optional: shared across the legs of one pool; changes no figure. One `feeOf` per cache. */
   cache?: TradeCostCache;
+  /** Optional: each trade's own fee (PumpSwap tiers, SPEC 4.4); a reference removes its own trade's fee. */
+  feeOf?: (t: EngineTrade) => DecimalInput;
 }): Map<string, D> {
   const sorted = [...a.trades].sort((x, y) => x.timestamp - y.timestamp || x.block - y.block);
   // Each trade's size is compared with the oversize limit once, not once per later trade it could price.
@@ -61,7 +63,8 @@ export function storedTradeCosts(a: {
     if (f === undefined) fills.set(t, (f = fillPrice(t)));
     return f;
   };
-  const fee = a.cache ? dec(a.feePct).toString() : "";
+  // With fees per trade the reference trades' fees are fixed by their own ids, which the key holds.
+  const fee = a.cache ? (a.feeOf ? "per-trade" : dec(a.feePct).toString()) : "";
   const out = new Map<string, D>();
   let lo = 0;
   for (const t of sorted) {
@@ -90,7 +93,7 @@ export function storedTradeCosts(a: {
       }
       a.cache.misses++;
     }
-    const r = referencePrice({ swap: { block: t.block, timestamp: t.timestamp }, feePct: a.feePct, priorTrades: candidates, medianSizeUsd: a.medianSizeUsd, fillOf });
+    const r = referencePrice({ swap: { block: t.block, timestamp: t.timestamp }, feePct: a.feePct, feeOf: a.feeOf, priorTrades: candidates, medianSizeUsd: a.medianSizeUsd, fillOf });
     const cost = r.kind === "prior_trade" || r.kind === "prior_block_median" ? totalCostPct({ side: t.side, fill: fillOf(t), reference: r.price }) : null;
     a.cache?.costs.set(key, cost);
     if (cost) out.set(t.id, cost);

@@ -30,6 +30,8 @@ export const ConfidenceReason = z.enum([
   "reference_over_15s",
   /** Medium: the reference is a prior trade 61 s to 5 minutes old (rule 2b, owner, 10 Dec 2026); its age is in `reference.ageSeconds`. */
   "reference_over_60s",
+  /** Medium: the reference trade paid a PumpSwap market-cap fee tier within 2% of a tier boundary (owner, 11 Dec 2026). */
+  "fee_tier_boundary",
   "block_order_failed",
   "second_candle",
   "minute_candle",

@@ -111,6 +111,11 @@ export type ReferenceResult =
 export function referencePrice(a: {
   swap: { block: number; timestamp: number };
   feePct: DecimalInput;
+  /**
+   * Optional: each prior trade's own fee (PumpSwap market-cap tiers, owner, 11 Dec 2026; SPEC 4.4):
+   * a reference removes the fee its own trade paid. Without it every trade pays `feePct`.
+   */
+  feeOf?: (t: EngineTrade) => DecimalInput;
   priorTrades: EngineTrade[];
   medianSizeUsd: DecimalInput | null;
   blockOrders?: Record<number, string[] | null>;
@@ -162,7 +167,7 @@ export function fromPriorTrades(a: Parameters<typeof referencePrice>[0], maxAge:
     if (normal.length === 0) continue;
     const priced = normal.map((t) => {
       const fill = fillOf(t);
-      return { t, fill, price: poolPrice({ fill, side: t.side, feePct: a.feePct }) };
+      return { t, fill, price: poolPrice({ fill, side: t.side, feePct: a.feeOf ? a.feeOf(t) : a.feePct }) };
     });
     const pick = (p: (typeof priced)[number], extra: { blockOrderUsed?: true; spreadPct?: D } = {}): ReferenceResult => ({
       kind: "prior_trade",

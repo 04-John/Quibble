@@ -15,6 +15,7 @@ export const REASON_TEXT: Record<Reason, string> = {
   thin_recent_trading: "Fewer than 5 trades in the hour before",
   reference_over_15s: "Price more than 15 seconds old",
   reference_over_60s: "Price from a trade 1 to 5 minutes old",
+  fee_tier_boundary: "Fee tier uncertain near a boundary",
   block_order_failed: "Order in the block not known",
   second_candle: "Price from a one-second candle",
   fee_lower_bound: "Fee is a lower bound",
