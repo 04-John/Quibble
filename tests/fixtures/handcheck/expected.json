@@ -1063,6 +1063,96 @@
      "fee_is_lower_bound": false
     }
    ]
+  },
+  {
+   "id": "P1",
+   "label": "PumpSwap PIXIE / SOL, buy",
+   "tx_hash": "3WMcQkS6mAfaEAaYWmyRRk69aSi6mHR2tCsPkxjcqetjxdob4J4rLNwyaw3h6wa3QxYh6q3W81dTZRyZEm3b6w4M",
+   "legs": [
+    {
+     "trade_id": "solana_479968824_3WMcQkS6mAfaEAaYWmyRRk69aSi6mHR2tCsPkxjcqetjxdob4J4rLNwyaw3h6wa3QxYh6q3W81dTZRyZEm3b6w4M_15_1796942027",
+     "tx_hash": "3WMcQkS6mAfaEAaYWmyRRk69aSi6mHR2tCsPkxjcqetjxdob4J4rLNwyaw3h6wa3QxYh6q3W81dTZRyZEm3b6w4M",
+     "pool": "2bMYpWYUZuWSi9NB5RhNrxyvZdsZxjA6u1JsaP7paByS",
+     "pool_name": "PIXIE / SOL",
+     "side": "buy",
+     "block": 479968824,
+     "timestamp": 1796942012,
+     "size_usd": "1.884607619194659238957296870402428600033956759463652813",
+     "fill_price": "6.5060948694123186316908811722424631101469947532536E-7",
+     "fee_pct": "1.200",
+     "fee_source": "onchain",
+     "median_size_usd": "17.287272292764918410086060572278982062618411423343",
+     "reference": {
+      "price": "6.5620686210761475799234724960020667000138717274783E-7",
+      "source": "prior_trade",
+      "age_seconds": 2,
+      "trade_id": "solana_479968816_h1jTvGLUVdAL1QDgWZs2LVyp2tiQLJsGyGNWk2fvhsnTimLUJsMKsHcC4NKBxyd7vFMoHxziEVDcjeJNJh12sAK_10_1796942033",
+      "tx_hash": "h1jTvGLUVdAL1QDgWZs2LVyp2tiQLJsGyGNWk2fvhsnTimLUJsMKsHcC4NKBxyd7vFMoHxziEVDcjeJNJh12sAK",
+      "prior_fill": "6.4833237976232338089643908260500418996137052667486E-7",
+      "prior_side": "sell"
+     },
+     "total_cost_pct": "-0.85298942903540565436854209528732996269819549545564",
+     "status": "computed",
+     "fee_is_lower_bound": false,
+     "impact": {
+      "fit_trades": 1611,
+      "impact_source": "fit",
+      "median_slope": "0.017842055597824420811839960068625781648931375913309",
+      "k": "0.017842055597824420811839960068625781648931375913309",
+      "expected_impact_pct": "0.033625273921754624250362034352355469269013332435323",
+      "unexplained_pct": "-2.0866147029571602786189041296396854319672088278909",
+      "unexplained_usd": "-0.039324499675166649217640964115059211726509476865497",
+      "recent_trades": 2811,
+      "confidence": "high",
+      "grade": "A"
+     }
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "label": "PumpSwap QEPE / SOL, sell",
+   "tx_hash": "2p5sxRJntNv2vCwSJzVvJZyWQu7e7ySmkLJ69KPfBRbyyqfV44eJR6S9kQetmWneAe7SHUSQ583GRYNgc3Qyzqx5",
+   "legs": [
+    {
+     "trade_id": "solana_479877694_2p5sxRJntNv2vCwSJzVvJZyWQu7e7ySmkLJ69KPfBRbyyqfV44eJR6S9kQetmWneAe7SHUSQ583GRYNgc3Qyzqx5_20_1796922445",
+     "tx_hash": "2p5sxRJntNv2vCwSJzVvJZyWQu7e7ySmkLJ69KPfBRbyyqfV44eJR6S9kQetmWneAe7SHUSQ583GRYNgc3Qyzqx5",
+     "pool": "23eFW2kbGWs7txa83QaZbFdJv7cpkf5KHMqdHd4AF5Tr",
+     "pool_name": "QEPE / SOL",
+     "side": "sell",
+     "block": 479877694,
+     "timestamp": 1796922436,
+     "size_usd": "0.1729260810934791495541679041831464071923724619634314530445780201184998312",
+     "fill_price": "6.1305138559339829820383106157198460097339320046379E-7",
+     "fee_pct": "1.200",
+     "fee_source": "onchain",
+     "median_size_usd": "0.25360527757118258093832170263582129284326865081460",
+     "reference": {
+      "price": "6.0967533036488221978383411041973357771736231841101E-7",
+      "source": "prior_trade",
+      "age_seconds": 0,
+      "trade_id": "solana_479877693_3uuEKVBrGN6kSWae46JaWX19y8jDXPeuf7x9BezZ8bvVaqcExKq9ueq7THq7GCAwBUxG3Ea8xX2EKzXWQmDfTee6_40_1796922445",
+      "tx_hash": "3uuEKVBrGN6kSWae46JaWX19y8jDXPeuf7x9BezZ8bvVaqcExKq9ueq7THq7GCAwBUxG3Ea8xX2EKzXWQmDfTee6",
+      "prior_fill": "6.1708029389158119411319241945317163736575133442410E-7",
+      "prior_side": "buy"
+     },
+     "total_cost_pct": "-0.55374640572967849015594971219711701082215697975291",
+     "status": "computed",
+     "fee_is_lower_bound": false,
+     "impact": {
+      "fit_trades": 3265,
+      "impact_source": "fit",
+      "median_slope": "-0.061191715581177196032020816484202626661106894439645",
+      "k": "0",
+      "expected_impact_pct": "0E-73",
+      "unexplained_pct": "-1.7537464057296784901559497121971170108221569797529",
+      "unexplained_usd": "-0.0030326849317460796923395450199865027338242624050521",
+      "recent_trades": 6572,
+      "confidence": "high",
+      "grade": "A"
+     }
+    }
+   ]
   }
  ]
 }

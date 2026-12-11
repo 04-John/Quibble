@@ -1,26 +1,26 @@
 {
  "wallet": "handcheck",
  "window": {
-  "start": 1794072738,
-  "end": 1796664738
+  "start": 1794350012,
+  "end": 1796942012
  },
- "createdAt": 1796664738,
+ "createdAt": 1796942012,
  "fromSaved": false,
  "summary": {
-  "totalUnexplainedUsd": 0.47895239327520195,
-  "medianUnexplainedPct": -0.00039096257373755065,
-  "totalFeeUsd": 1.8935029567612056,
-  "totalImpactUsd": 0.07100453871509363,
-  "peerRank": 27.77777777777778,
-  "peerRankLegs": 5,
-  "peerRankTrades": 563,
+  "totalUnexplainedUsd": 0.4365952086682892,
+  "medianUnexplainedPct": -0.002760789966407087,
+  "totalFeeUsd": 1.9181933611646633,
+  "totalImpactUsd": 0.0716382431893981,
+  "peerRank": 17.307692307692307,
+  "peerRankLegs": 7,
+  "peerRankTrades": 2076,
   "peerJudgedLegs": 0,
-  "medianPeerGapPct": -0.0011651225019263707,
-  "judgedLegs": 5,
-  "totalLegs": 6,
+  "medianPeerGapPct": -0.002063700527790707,
+  "judgedLegs": 7,
+  "totalLegs": 8,
   "coverage": {
-   "highTransactions": 2,
-   "transactions": 5
+   "highTransactions": 4,
+   "transactions": 7
   }
  },
  "dex": [
@@ -42,6 +42,11 @@
   {
    "dex": "meteora",
    "medianUnexplainedPct": 0.21447197474807875,
+   "judgedLegs": 2
+  },
+  {
+   "dex": "pumpswap",
+   "medianUnexplainedPct": -1.9201805543434194,
    "judgedLegs": 2
   }
  ],
@@ -105,6 +110,30 @@
    "unexplainedUsd": 0.5303916748760499,
    "unexplainedPct": 0.4386498531404305,
    "grade": "B"
+  },
+  {
+   "txHash": "3WMcQkS6mAfaEAaYWmyRRk69aSi6mHR2tCsPkxjcqetjxdob4J4rLNwyaw3h6wa3QxYh6q3W81dTZRyZEm3b6w4M",
+   "timestamp": 1796942012,
+   "legCount": 1,
+   "inputUsd": 1.8846076191946592,
+   "status": "graded",
+   "totalCostUsd": -0.016075503770526276,
+   "totalCostPct": -0.8529894290354056,
+   "unexplainedUsd": -0.03932449967516665,
+   "unexplainedPct": -2.0866147029571604,
+   "grade": "A"
+  },
+  {
+   "txHash": "2p5sxRJntNv2vCwSJzVvJZyWQu7e7ySmkLJ69KPfBRbyyqfV44eJR6S9kQetmWneAe7SHUSQ583GRYNgc3Qyzqx5",
+   "timestamp": 1796922436,
+   "legCount": 1,
+   "inputUsd": 0.17292608109347915,
+   "status": "graded",
+   "totalCostUsd": -0.0009575719586243299,
+   "totalCostPct": -0.5537464057296785,
+   "unexplainedUsd": -0.0030326849317460795,
+   "unexplainedPct": -1.7537464057296785,
+   "grade": "A"
   }
  ],
  "legs": [
@@ -396,6 +425,106 @@
    },
    "tradeSources": [],
    "peerVerdict": null
+  },
+  {
+   "txHash": "3WMcQkS6mAfaEAaYWmyRRk69aSi6mHR2tCsPkxjcqetjxdob4J4rLNwyaw3h6wa3QxYh6q3W81dTZRyZEm3b6w4M",
+   "order": 15,
+   "blockNumber": 479968824,
+   "timestamp": 1796942012,
+   "poolAddress": "2bMYpWYUZuWSi9NB5RhNrxyvZdsZxjA6u1JsaP7paByS",
+   "poolName": "PIXIE / SOL",
+   "dex": "pumpswap",
+   "side": "buy",
+   "baseMint": "GW7rmNW8sKYTAcdDGLjKKo3g5dx94VZCLmcK9wfQ3pix",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "PIXIE",
+   "quoteSymbol": "SOL",
+   "sizeUsd": 1.8846076191946592,
+   "fillPrice": 6.506094869412319e-7,
+   "reference": {
+    "price": 6.562068621076148e-7,
+    "source": "prior_trade",
+    "ageSeconds": 2,
+    "txHash": "h1jTvGLUVdAL1QDgWZs2LVyp2tiQLJsGyGNWk2fvhsnTimLUJsMKsHcC4NKBxyd7vFMoHxziEVDcjeJNJh12sAK"
+   },
+   "totalCostPct": -0.8529894290354056,
+   "feePct": 1.2,
+   "feeSource": "onchain",
+   "feeIsLowerBound": false,
+   "expectedImpactPct": 0.03362527392175462,
+   "impactSource": "fit",
+   "unexplainedPct": -2.0866147029571604,
+   "unexplainedUsd": -0.03932449967516665,
+   "peers": {
+    "count": 91,
+    "rank": 8.791208791208792,
+    "windowMinutes": 30
+   },
+   "confidence": "high",
+   "confidenceReasons": [],
+   "grade": "A",
+   "sandwich": {
+    "probable": false
+   },
+   "tradeSources": [],
+   "peerVerdict": {
+    "gapPct": -0.8204445755815675,
+    "band": "cheaper",
+    "peers": 37,
+    "windowMinutes": 30,
+    "basis": "total_cost",
+    "feeMayVary": true
+   }
+  },
+  {
+   "txHash": "2p5sxRJntNv2vCwSJzVvJZyWQu7e7ySmkLJ69KPfBRbyyqfV44eJR6S9kQetmWneAe7SHUSQ583GRYNgc3Qyzqx5",
+   "order": 20,
+   "blockNumber": 479877694,
+   "timestamp": 1796922436,
+   "poolAddress": "23eFW2kbGWs7txa83QaZbFdJv7cpkf5KHMqdHd4AF5Tr",
+   "poolName": "QEPE / SOL",
+   "dex": "pumpswap",
+   "side": "sell",
+   "baseMint": "8g2vMEqArV1FCjurJkcG6jMSKHAQm8QsuonxEN9kpump",
+   "quoteMint": "So11111111111111111111111111111111111111112",
+   "baseSymbol": "QEPE",
+   "quoteSymbol": "SOL",
+   "sizeUsd": 0.17292608109347915,
+   "fillPrice": 6.130513855933983e-7,
+   "reference": {
+    "price": 6.096753303648822e-7,
+    "source": "prior_trade",
+    "ageSeconds": 0,
+    "txHash": "3uuEKVBrGN6kSWae46JaWX19y8jDXPeuf7x9BezZ8bvVaqcExKq9ueq7THq7GCAwBUxG3Ea8xX2EKzXWQmDfTee6"
+   },
+   "totalCostPct": -0.5537464057296785,
+   "feePct": 1.2,
+   "feeSource": "onchain",
+   "feeIsLowerBound": false,
+   "expectedImpactPct": 0,
+   "impactSource": "fit",
+   "unexplainedPct": -1.7537464057296785,
+   "unexplainedUsd": -0.0030326849317460795,
+   "peers": {
+    "count": 1422,
+    "rank": 1.5471167369901546,
+    "windowMinutes": 30
+   },
+   "confidence": "high",
+   "confidenceReasons": [],
+   "grade": "A",
+   "sandwich": {
+    "probable": false
+   },
+   "tradeSources": [],
+   "peerVerdict": {
+    "gapPct": -0.7489583225628345,
+    "band": "cheaper",
+    "peers": 785,
+    "windowMinutes": 30,
+    "basis": "total_cost",
+    "feeMayVary": true
+   }
   }
  ],
  "notices": {

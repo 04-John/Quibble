@@ -7,8 +7,8 @@ import { ppDiff, refPrice, relDiff, runHandcheck, sourceName, TOLERANCE_PP, conf
 const legs = runHandcheck();
 
 describe("hand-checked swaps (SPEC 10.1)", () => {
-  it("covers 25 swaps and 30 legs", () => {
-    expect(legs).toHaveLength(30);
+  it("covers 27 swaps and 32 legs (P1 and P2, PumpSwap, added 11 Dec 2026)", () => {
+    expect(legs).toHaveLength(32);
   });
 
   describe.each(legs.map((l) => [l.id, l] as const))("%s", (_id, l) => {

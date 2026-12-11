@@ -83,7 +83,8 @@
   },
   "7yMhxapzceFUo24KNgP77mGj1crdAv8ayYfqGvB5skZf": {
    "trades": "scan-7yMhxa.json",
-   "window": "window-7yMhxa.json.gz", "window24": "window24-7yMhxa.json.gz",
+   "window": "window-7yMhxa.json.gz",
+   "window24": "window24-7yMhxa.json.gz",
    "record": "pool-7yMhxa.json"
   },
   "BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y": {
@@ -100,6 +101,18 @@
    "trades": "scan-CzY4J5.json",
    "window": "window-CzY4J5.json.gz",
    "record": "pool-CzY4J5.json"
+  },
+  "2bMYpWYUZuWSi9NB5RhNrxyvZdsZxjA6u1JsaP7paByS": {
+   "trades": "scan-2bMYpW.json",
+   "record": "pool-2bMYpW.json",
+   "window": "window-2bMYpW.json.gz",
+   "pumpswap": "pumpswap-2bMYpW.json"
+  },
+  "23eFW2kbGWs7txa83QaZbFdJv7cpkf5KHMqdHd4AF5Tr": {
+   "trades": "scan-23eFW2.json",
+   "record": "pool-23eFW2.json",
+   "window": "window-23eFW2.json.gz",
+   "pumpswap": "pumpswap-23eFW2.json"
   }
  },
  "swaps": [
@@ -448,6 +461,32 @@
     {
      "pool": "CzY4J5AJAHVmHtA1TGg44SfSzk1UEhnHCQWj3VKUjHT9",
      "trade_id": "solana_478666943_3B15jFnR6672DgpGbuP6XQ2eoa9QhxUaDbhKS73KFxR12LWbD2sLmC75LCtLdvBNsXApDeBWCjnWPJVWHLaxAmMT_9_1796663563"
+    }
+   ]
+  },
+  {
+   "id": "P1",
+   "label": "PumpSwap PIXIE / SOL, buy",
+   "tx_hash": "3WMcQkS6mAfaEAaYWmyRRk69aSi6mHR2tCsPkxjcqetjxdob4J4rLNwyaw3h6wa3QxYh6q3W81dTZRyZEm3b6w4M",
+   "why": "PumpSwap fee path (owner, 11 Dec 2026): the swap's fee from its own event, window trades at their own market-cap tier from the on-chain FeeConfig",
+   "legs": [
+    {
+     "pool": "2bMYpWYUZuWSi9NB5RhNrxyvZdsZxjA6u1JsaP7paByS",
+     "trade_id": "solana_479968824_3WMcQkS6mAfaEAaYWmyRRk69aSi6mHR2tCsPkxjcqetjxdob4J4rLNwyaw3h6wa3QxYh6q3W81dTZRyZEm3b6w4M_15_1796942027",
+     "impact": true
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "label": "PumpSwap QEPE / SOL, sell",
+   "tx_hash": "2p5sxRJntNv2vCwSJzVvJZyWQu7e7ySmkLJ69KPfBRbyyqfV44eJR6S9kQetmWneAe7SHUSQ583GRYNgc3Qyzqx5",
+   "why": "PumpSwap fee path (owner, 11 Dec 2026): the swap's fee from its own event, window trades at their own market-cap tier from the on-chain FeeConfig",
+   "legs": [
+    {
+     "pool": "23eFW2kbGWs7txa83QaZbFdJv7cpkf5KHMqdHd4AF5Tr",
+     "trade_id": "solana_479877694_2p5sxRJntNv2vCwSJzVvJZyWQu7e7ySmkLJ69KPfBRbyyqfV44eJR6S9kQetmWneAe7SHUSQ583GRYNgc3Qyzqx5_20_1796922445",
+     "impact": true
     }
    ]
   }

@@ -215,6 +215,140 @@ def pool_fee(pool):
     return None, "unknown", lines
 
 
+# --- PumpSwap (owner, 11 Dec 2026; SPEC 4.4 "PumpSwap fee rule"), worked independently of the app's code ---
+# The swap pays the fee its own BuyEvent/SellEvent names; every other trade pays the market-cap tier it
+# traded in, read from PumpSwap's FeeConfig account; market cap = fill price x the coin's supply (mint).
+import hashlib
+
+B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+
+def b58decode(text):
+    n = 0
+    for ch in text:
+        n = n * 58 + B58.index(ch)
+    raw = n.to_bytes((n.bit_length() + 7) // 8, "big") if n else b""
+    return b"\0" * (len(text) - len(text.lstrip("1"))) + raw
+
+
+def b58encode(raw):
+    n = int.from_bytes(raw, "big")
+    out = ""
+    while n:
+        n, r = divmod(n, 58)
+        out = B58[r] + out
+    return "1" * (len(raw) - len(raw.lstrip(b"\0"))) + out
+
+
+# ed25519: a program-derived address must NOT be a point on the curve (RFC 8032 point decoding).
+_P = 2**255 - 19
+_D = (-121665 * pow(121666, _P - 2, _P)) % _P
+
+
+def on_curve(raw):
+    y = int.from_bytes(raw, "little") & ((1 << 255) - 1)
+    if y >= _P:
+        return False
+    u, v = (y * y - 1) % _P, (_D * y * y + 1) % _P
+    x2 = u * pow(v, _P - 2, _P) % _P
+    x = pow(x2, (_P + 3) // 8, _P)
+    if (x * x - x2) % _P != 0:
+        x = x * pow(2, (_P - 1) // 4, _P) % _P
+    if (x * x - x2) % _P != 0:
+        return False
+    return not (x == 0 and (raw[31] >> 7) == 1)
+
+
+def pda(seeds, program):
+    prog = b58decode(program)
+    for bump in range(255, -1, -1):
+        h = hashlib.sha256(b"".join(seeds) + bytes([bump]) + prog + b"ProgramDerivedAddress").digest()
+        if not on_curve(h):
+            return b58encode(h)
+    raise ValueError("no PDA")
+
+
+PUMP_PROGRAM = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+WSOL, USDC = "So11111111111111111111111111111111111111112", "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+
+
+def pump_fee_config(raw):
+    # pump_fees IDL FeeConfig: discriminator 8, bump u8, admin 32, flat_fees (3 x u64),
+    # fee_tiers vec<{u128 threshold, 3 x u64}>, stable_fee_tiers (same), exotic_flat_fees (3 x u64).
+    o = 8 + 1 + 32
+    fees = lambda o: (struct.unpack_from("<QQQ", raw, o), o + 24)
+    flat, o = fees(o)
+    def tiers(o):
+        n = struct.unpack_from("<I", raw, o)[0]; o += 4; out = []
+        for _ in range(n):
+            lo, hi = struct.unpack_from("<QQ", raw, o)
+            f, o = fees(o + 16)
+            out.append((lo + (hi << 64), f))
+        return out, o
+    sol, o = tiers(o)
+    stable, o = tiers(o)
+    exotic, o = fees(o)
+    return {"flat": flat, "sol": sol, "stable": stable, "exotic": exotic}
+
+
+def pump_pool(raw):
+    # pump_amm IDL Pool: discriminator 8, bump u8, index u16, creator, base_mint, quote_mint, lp_mint,
+    # pool base/quote token accounts, lp_supply u64, coin_creator, is_mayhem_mode, is_cashback_coin,
+    # virtual_quote_reserves i128, creator_fee_bps u64, can_edit_creator_fee, is_holder_reward.
+    key = lambda o: b58encode(raw[o:o + 32])
+    o = 8 + 1 + 2
+    creator, base, quote = key(o), key(o + 32), key(o + 64)
+    o += 32 * 6 + 8 + 32
+    mayhem, cashback = raw[o] if len(raw) > o else 0, raw[o + 1] if len(raw) > o + 1 else 0
+    creator_fee_bps = struct.unpack_from("<Q", raw, o + 2 + 16)[0] if len(raw) >= o + 2 + 16 + 8 else 0
+    holder = raw[o + 2 + 16 + 8 + 1] if len(raw) > o + 2 + 16 + 8 + 1 else 0
+    return {"creator": creator, "base": base, "quote": quote, "mayhem": mayhem, "cashback": cashback, "creator_fee_bps": creator_fee_bps, "holder": holder}
+
+
+PUMP = {}
+for _addr, _p in SPEC["pools"].items():
+    if not _p.get("pumpswap"):
+        continue
+    doc = json.loads((RAW / _p["pumpswap"]).read_text())
+    pool_raw = base64.b64decode(doc["pool"]["data_base64"])
+    cfg = pump_fee_config(base64.b64decode(doc["fee_config"]["data_base64"]))
+    pl = pump_pool(pool_raw)
+    mint_raw = base64.b64decode(doc["mint"]["data_base64"])
+    supply_raw, decimals = struct.unpack_from("<Q", mint_raw, 36)[0], mint_raw[44]
+    canonical = pda([b"pool-authority", b58decode(pl["base"])], PUMP_PROGRAM) == pl["creator"]
+    assert canonical and pl["quote"] == WSOL and not pl["mayhem"] and pl["creator_fee_bps"] == 0 and not pl["cashback"] and not pl["holder"]
+    PUMP[_addr] = {"tiers": cfg["sol"], "supply": D(supply_raw) / D(10) ** decimals, "units": D(10) ** 9, "tx": doc["transaction"]["result"], "pool": pl}
+
+
+def pump_tier(pool, fill):
+    """(fee as a fraction, market cap in lamports, threshold within 2% or None) for a trade at `fill` SOL per token."""
+    m = PUMP[pool]
+    cap = int(fill * m["supply"] * m["units"])          # rounded down, the table's own units
+    tiers = m["tiers"]
+    chosen = tiers[0][1]                                 # below the first threshold: the first tier
+    for thr, f in tiers:
+        if cap >= thr:
+            chosen = f
+    near = next((thr for thr, _ in tiers if thr > 0 and abs(D(cap) - D(thr)) <= D("0.02") * D(thr)), None)
+    return D(sum(chosen)) / D(10000), cap, near
+
+
+def pump_event_fee(pool, side):
+    """The swap's own fee from its BuyEvent/SellEvent (pump_amm IDL offsets): (fee fraction, bps parts)."""
+    want = [103, 244, 82, 31, 44, 245, 119, 119] if side == "buy" else [62, 47, 55, 10, 165, 3, 220, 42]
+    found = []
+    for group in PUMP[pool]["tx"]["meta"]["innerInstructions"]:
+        for ix in group["instructions"]:
+            raw = b58decode(ix["data"])
+            ev = raw[8:]
+            if len(ev) >= 360 and list(ev[:8]) == want and b58encode(ev[120:152]) == pool:
+                lp, pr, cr = struct.unpack_from("<Q", ev, 72)[0], struct.unpack_from("<Q", ev, 88)[0], struct.unpack_from("<Q", ev, 344)[0]
+                found.append((lp, pr, cr))
+    assert len(set(found)) == 1, found
+    lp, pr, cr = found[0]
+    return D(lp + pr + cr) / D(10000), (lp, pr, cr)
+
+
 def median(values):
     v = sorted(values)
     n = len(v)
@@ -257,6 +391,13 @@ def audit_leg(leg_ref, candles=None):
     print(f"                   = {s(fill)} quote per base")
 
     f, source, lines = pool_fee(pool)
+    if pool in PUMP:
+        # PumpSwap (owner, 11 Dec 2026): the swap's own fee from its event; other trades pay their tiers.
+        f, parts = pump_event_fee(pool, a["kind"])
+        source = "onchain"
+        own_fee, own_cap, _ = pump_tier(pool, fill)
+        lines = [f"PumpSwap: the swap's {a['kind'].capitalize()}Event in its transaction: LP {parts[0]} + protocol {parts[1]} + creator {parts[2]} bps = {pct(f, 2)}",
+                 f"cross-check: its market cap {own_cap} lamports (fill x supply {s(PUMP[pool]['supply'], 12)}) is in the {pct(own_fee, 2)} tier of FeeConfig"]
     print("Step 3  pool fee, in the order of SPEC 4.4:")
     for line in lines:
         print("          " + line)
@@ -276,7 +417,8 @@ def audit_leg(leg_ref, candles=None):
 
     def pool_price(t):
         p, _ = fill_price(t, base, quote)
-        return (p * (1 - f), p, "x (1 - f)") if t["kind"] == "buy" else (p / (1 - f), p, "/ (1 - f)")
+        ff = pump_tier(pool, p)[0] if pool in PUMP else f   # PumpSwap: the reference trade's own tier
+        return (p * (1 - ff), p, "x (1 - f)") if t["kind"] == "buy" else (p / (1 - ff), p, "/ (1 - f)")
 
     def walk(max_age, step):
         by_block = defaultdict(list)
@@ -446,7 +588,7 @@ def window_fill(r):
     return fa / ta if r[2] == "buy" else ta / fa
 
 
-def own_reference(rows, j, f, med):
+def own_reference(rows, j, f, med, fee_of=None):
     # SPEC 4.2 rule 1 for window trade j, from stored trades only (decided 7 Dec 2026):
     # the nearest earlier block within 60 s; oversized trades (> 10 x the swap's median) skipped;
     # several normal trades in that block: their median if within 0.05%, else the leg would need the RPC: left out.
@@ -458,7 +600,8 @@ def own_reference(rows, j, f, med):
             by_block[r[0]].append(r)
     for blk in sorted(by_block, reverse=True):
         small = [r for r in by_block[blk] if D(r[5]) <= OVERSIZE * med]
-        prices = [window_fill(r) * (1 - f) if r[2] == "buy" else window_fill(r) / (1 - f) for r in small]
+        ff = [fee_of(window_fill(r)) if fee_of else f for r in small]
+        prices = [window_fill(r) * (1 - x) if r[2] == "buy" else window_fill(r) / (1 - x) for r, x in zip(small, ff)]
         if len(small) == 1:
             return prices[0], "prior trade"
         if len(small) > 1:
@@ -498,7 +641,8 @@ def impact_leg(out, leg_ref):
         hi = bisect.bisect_right(times, t[1])
         sub = rows[lo:hi]
         k = sub.index(t)
-        ref, how = own_reference(sub, k, f, med)
+        fee_of = (lambda p: pump_tier(pool, p)[0]) if pool in PUMP else None
+        ref, how = own_reference(sub, k, f, med, fee_of)
         if ref is None:
             left[how] += 1
             continue
@@ -507,7 +651,8 @@ def impact_leg(out, leg_ref):
         sz = D(t[5])
         used += 1
         if sz > 0:
-            slopes.append((c - fee_pct) / sz)
+            own_pct = fee_of(fill) * 100 if fee_of else fee_pct   # PumpSwap: each trade against its own tier's fee
+            slopes.append((c - own_pct) / sz)
             if shown < 3:
                 print(f"          e.g. block {t[0]} {t[2]} ${s(sz, 8)}: fill {s(fill, 12)}, {how} ref {s(ref, 12)} -> cost {s(c, 10)}%, slope (cost - fee) / size = {s(slopes[-1], 10)}")
                 shown += 1
@@ -559,6 +704,13 @@ def impact_leg(out, leg_ref):
         reasons.append(("medium", "reference over 15 s old"))
     if out.get("fee_is_lower_bound"):
         reasons.append(("medium", "fee 'at least'"))
+    if pool in PUMP and ref is not None and ref.get("trade_id"):
+        rt = next(t for t in TRADES[pool] if t["id"] == ref["trade_id"])
+        rfill, _ = fill_price(rt, mint(pool_record(pool)["relationships"]["base_token"]), mint(pool_record(pool)["relationships"]["quote_token"]))
+        near = pump_tier(pool, rfill)[2]
+        print(f"        PumpSwap: reference trade's market cap {pump_tier(pool, rfill)[1]} lamports; " + (f"within 2% of the {near} threshold" if near else "not within 2% of a tier threshold"))
+        if near:
+            reasons.append(("medium", "fee tier near a boundary"))
     if res["impact_source"] == "none":
         reasons.append(("low", "no impact estimate"))
     elif res["impact_source"] == "constant_product":

@@ -26,8 +26,8 @@ const cases = impactLegInputs();
 const results = new Map(cases.map((c) => [c.id, auditLeg(c.input)] as const));
 
 describe("auditLeg on the hand-checked impact legs", () => {
-  it("covers the six legs the notebook works through Steps 8 to 11", () => {
-    expect(cases.map((c) => c.id).sort()).toEqual(["A1", "A2", "M1", "M2", "R2.1", "R2.2"]);
+  it("covers the eight legs the notebook works through Steps 8 to 11 (P1 and P2, PumpSwap, added 11 Dec 2026)", () => {
+    expect(cases.map((c) => c.id).sort()).toEqual(["A1", "A2", "M1", "M2", "P1", "P2", "R2.1", "R2.2"]);
   });
 
   describe.each(cases.map((c) => [c.id, c] as const))("%s", (_id, c) => {

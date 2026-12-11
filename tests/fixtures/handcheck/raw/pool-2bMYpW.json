@@ -1,0 +1,145 @@
+{
+ "_meta": {
+  "requests": [
+   "/onchain/networks/solana/pools/2bMYpWYUZuWSi9NB5RhNrxyvZdsZxjA6u1JsaP7paByS?include=base_token%2Cquote_token%2Cdex"
+  ],
+  "fetched_at": "2026-12-11T13:33:28.888Z",
+  "note": "Raw pool record. Real data, unedited."
+ },
+ "response": {
+  "data": {
+   "id": "solana_2bMYpWYUZuWSi9NB5RhNrxyvZdsZxjA6u1JsaP7paByS",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "0.00000137758937330559623835731619893480599415427551983066337261021926",
+    "base_token_price_native_currency": "0.0000000245462200046797",
+    "quote_token_price_usd": "57.370371627542267646806212404509752195591518227",
+    "quote_token_price_native_currency": "1.0",
+    "base_token_price_quote_token": "0.00000002454622",
+    "quote_token_price_base_token": "40739470.265049",
+    "address": "2bMYpWYUZuWSi9NB5RhNrxyvZdsZxjA6u1JsaP7paByS",
+    "name": "PIXIE / SOL",
+    "pool_name": "PIXIE / SOL",
+    "pool_fee_percentage": null,
+    "pool_created_at": "2026-12-10T22:09:12Z",
+    "fdv_usd": "1348.693194907",
+    "market_cap_usd": null,
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0",
+     "h1": "0",
+     "h6": "-18.851",
+     "h24": "-93.96"
+    },
+    "transactions": {
+     "m5": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "m15": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "m30": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "h1": {
+      "buys": 1,
+      "sells": 1,
+      "buyers": 1,
+      "sellers": 1,
+      "unique_traders": 2
+     },
+     "h6": {
+      "buys": 3,
+      "sells": 17,
+      "buyers": 3,
+      "sellers": 16,
+      "unique_traders": 19
+     },
+     "h24": {
+      "buys": 3757,
+      "sells": 3505,
+      "buyers": 1156,
+      "sellers": 1124,
+      "unique_traders": 1296
+     }
+    },
+    "volume_usd": {
+     "m5": "0.0",
+     "m15": "0.0",
+     "m30": "0.0",
+     "h1": "42.4916089389",
+     "h6": "170.8105095795",
+     "h24": "254046.429567863"
+    },
+    "reserve_in_usd": "1454.3276",
+    "locked_liquidity_percentage": "100.0"
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_GW7rmNW8sKYTAcdDGLjKKo3g5dx94VZCLmcK9wfQ3pix",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "pumpswap",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  "included": [
+   {
+    "id": "solana_GW7rmNW8sKYTAcdDGLjKKo3g5dx94VZCLmcK9wfQ3pix",
+    "type": "token",
+    "attributes": {
+     "address": "GW7rmNW8sKYTAcdDGLjKKo3g5dx94VZCLmcK9wfQ3pix",
+     "name": "Pixie Club",
+     "symbol": "PIXIE",
+     "decimals": 6,
+     "image_url": "https://assets.geckoterminal.com/qr04rhdlbb9io9av8fxbx5j9jlq1",
+     "coingecko_coin_id": null
+    }
+   },
+   {
+    "id": "solana_So11111111111111111111111111111111111111112",
+    "type": "token",
+    "attributes": {
+     "address": "So11111111111111111111111111111111111111112",
+     "name": "Wrapped SOL",
+     "symbol": "SOL",
+     "decimals": 9,
+     "image_url": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989",
+     "coingecko_coin_id": "wrapped-solana"
+    }
+   },
+   {
+    "id": "pumpswap",
+    "type": "dex",
+    "attributes": {
+     "name": "PumpSwap"
+    }
+   }
+  ]
+ }
+}
