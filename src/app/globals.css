@@ -232,7 +232,7 @@ a.tr:hover,.tr.hov:hover{background:var(--color-soft)}
 .c-swaps{grid-template-columns:24px 100px minmax(110px,1.2fr) 60px 44px 78px 68px 56px 68px 124px 68px 90px 34px;min-width:1000px}
 .c-pools{grid-template-columns:minmax(160px,1.2fr) 80px 54px 68px minmax(180px,1.6fr) 104px 60px 150px;min-width:940px}
 .c-tokens{grid-template-columns:minmax(130px,1.4fr) 84px 92px 100px 100px 140px 24px;min-width:780px}
-.c-peers{grid-template-columns:96px minmax(110px,1fr) 80px 84px 100px;min-width:560px}
+.c-peers{grid-template-columns:96px minmax(110px,1fr) 80px 110px 100px;min-width:586px}
 .c-checks{grid-template-columns:minmax(200px,2fr) minmax(150px,1.4fr) 100px;min-width:580px}
 
 /* data marks: pill segments */

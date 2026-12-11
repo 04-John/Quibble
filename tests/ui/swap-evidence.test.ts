@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ageText, fmtPrice, legsOf, partUsd, swapNav } from "@/components/swap-evidence";
+import { ageText, fmtPrice, legsOf, partUsd, peerTable, rowsAround, swapNav } from "@/components/swap-evidence";
 import { AuditResponse } from "@/types/api";
 
 const audit = AuditResponse.parse((JSON.parse(readFileSync("tests/fixtures/api/audit-saved-routed.json", "utf8")) as { body: { audit: unknown } }).body.audit);
@@ -38,5 +38,40 @@ describe("swap evidence (06)", () => {
     const legs = legsOf(audit, routed);
     expect(legs).toHaveLength(routed.legCount);
     for (let i = 1; i < legs.length; i++) expect(legs[i].order).toBeGreaterThan(legs[i - 1].order);
+  });
+
+  describe("peer table", () => {
+    // Peers built from the audit's own legs (real times, sizes and costs), never typed figures.
+    const legs = audit.legs.filter((l) => l.totalCostPct !== null);
+    const [mine, ...others] = legs;
+    const peers = others.map((l, i) => ({ timestamp: l.timestamp, trader: null, sizeUsd: l.sizeUsd, totalCostPct: l.totalCostPct, gapPct: l.totalCostPct!, position: i + 1 }));
+
+    it("places the swap at its position, with positions counting the swap and its peers", () => {
+      const rows = peerTable({ basis: "total_cost", swapGapPct: mine.totalCostPct!, swapPosition: 2, peers }, mine, "You");
+      expect(rows).toHaveLength(peers.length + 1);
+      expect(rows.findIndex((r) => r.you)).toBe(1);
+      expect(rows.map((r) => r.position)).toEqual(rows.map((_, i) => i + 1));
+      expect(rows[1].costPct).toBe(mine.totalCostPct);
+    });
+
+    it("compares on the gap to the median when the fee is unknown", () => {
+      const rows = peerTable({ basis: "fill_ratio", swapGapPct: others[0].totalCostPct!, swapPosition: 1, peers }, mine, "You");
+      expect(rows[0]).toMatchObject({ you: true, costPct: others[0].totalCostPct });
+      expect(rows[1].costPct).toBe(peers[0].gapPct);
+    });
+
+    it("keeps a swap past the end of the list at the end", () => {
+      const rows = peerTable({ basis: "total_cost", swapGapPct: 0, swapPosition: peers.length + 5, peers }, mine, "You");
+      expect(rows[rows.length - 1].you).toBe(true);
+    });
+
+    it("shows up to two rows on each side of the swap before Show all", () => {
+      if (peers.length < 4) return;
+      const rows = peerTable({ basis: "total_cost", swapGapPct: 0, swapPosition: 1, peers }, mine, "You");
+      expect(rowsAround(rows).length).toBe(Math.min(5, rows.length));
+      expect(rowsAround(rows)[0].you).toBe(true);
+      const last = peerTable({ basis: "total_cost", swapGapPct: 0, swapPosition: peers.length + 1, peers }, mine, "You");
+      expect(rowsAround(last).at(-1)?.you).toBe(true);
+    });
   });
 });

@@ -1,5 +1,5 @@
 import Decimal from "decimal.js";
-import type { AuditedLeg, AuditedSwap, AuditResponse } from "@/types/api";
+import type { AuditedLeg, AuditedSwap, AuditPeersResponse, AuditResponse } from "@/types/api";
 
 /** A part of a leg's cost in USD: its percent of the leg's size (decimal maths, hard rule 6). Display only. */
 export function partUsd(sizeUsd: number, pct: number | null): number | null {
@@ -60,3 +60,52 @@ export function swapNav(audit: Pick<AuditResponse, "swaps">, txHash: string) {
 export function legsOf(audit: Pick<AuditResponse, "legs">, swap: AuditedSwap): AuditedLeg[] {
   return audit.legs.filter((l) => l.txHash === swap.txHash).sort((a, b) => a.order - b.order);
 }
+
+export type PeerTableRow = { key: string; you: boolean; timestamp: number; trader: string; sizeUsd: number; costPct: number | null; position: number };
+
+/**
+ * Screen 06's peer table from `GET /api/audit/peers`: the peers the leg's verdict used and the swap
+ * itself, cheapest first, the swap placed at `swapPosition`. The cost column is the total cost when
+ * the fee is known and the gap to the peers' median when it is not (basis "fill_ratio"). Positions
+ * count the swap and its peers together.
+ */
+export function peerTable(
+  resp: Pick<AuditPeersResponse, "basis" | "swapGapPct" | "swapPosition" | "peers">,
+  leg: Pick<AuditedLeg, "timestamp" | "sizeUsd" | "totalCostPct" | "txHash" | "order">,
+  you: string,
+): PeerTableRow[] {
+  const total = resp.basis === "total_cost";
+  const peers = [...resp.peers].sort((a, b) => a.position - b.position);
+  const own: Omit<PeerTableRow, "position"> = {
+    key: `you:${leg.txHash}:${leg.order}`,
+    you: true,
+    timestamp: leg.timestamp,
+    trader: you,
+    sizeUsd: leg.sizeUsd,
+    costPct: total ? leg.totalCostPct : resp.swapGapPct,
+  };
+  const rows: Omit<PeerTableRow, "position">[] = peers.map((p, i) => ({
+    key: `peer:${i}:${p.timestamp}`,
+    you: false,
+    timestamp: p.timestamp,
+    trader: p.trader ?? "Unknown",
+    sizeUsd: p.sizeUsd,
+    costPct: total ? p.totalCostPct : p.gapPct,
+  }));
+  const at = Math.min(Math.max(resp.swapPosition - 1, 0), rows.length);
+  rows.splice(at, 0, own);
+  return rows.map((r, i) => ({ ...r, position: i + 1 }));
+}
+
+/** The rows shown before "Show all": up to `around` on each side of the swap. */
+export function rowsAround(rows: PeerTableRow[], around = 2): PeerTableRow[] {
+  const i = rows.findIndex((r) => r.you);
+  const from = Math.max(0, Math.min(i - around, rows.length - (2 * around + 1)));
+  return rows.slice(from, from + 2 * around + 1);
+}
+
+export const PEER_BAND_TEXT: Record<NonNullable<AuditedLeg["peerVerdict"]>["band"], string> = {
+  cheaper: "Cheaper than most peers",
+  in_line: "In line with peers",
+  costlier: "Costlier than most peers",
+};

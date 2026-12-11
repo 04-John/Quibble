@@ -12,6 +12,7 @@ import { fmtCount, fmtDayTime, fmtPct, fmtRank, fmtShortTime, fmtSignedPct, fmtU
 import { Grade } from "./Grade";
 import { Icon } from "./Icon";
 import { LegGrade } from "./LegGrade";
+import { PeerGroup } from "./PeerGroup";
 import { SwapSkeleton } from "./SwapSkeleton";
 import {
   ageText,
@@ -123,23 +124,6 @@ function ReferenceCard({ leg, compact }: { leg: AuditedLeg; compact: boolean }) 
   );
 }
 
-/** The peer group as the audit records it: its size, window and this leg's rank (SPEC 4.5). */
-function PeerCard({ leg }: { leg: AuditedLeg }) {
-  const side = leg.side === "buy" ? "buys" : "sells";
-  return (
-    <section className="card stack g3" aria-label="Peer group">
-      <div className="row between g3">
-        <h2 className="h2">Peer group</h2>
-        <span className="sm ink2">
-          {fmtCount(leg.peers.count)} {side} in this pool within {leg.peers.windowMinutes} minutes
-        </span>
-      </div>
-      <Kv k="Peer rank" v={leg.peers.rank === null ? "Too few comparable trades" : `${fmtRank(leg.peers.rank)} / 100`} />
-      <p className="cap ink2">The share of those trades that executed better than this one, on total cost.</p>
-    </section>
-  );
-}
-
 function verdict(leg: AuditedLeg, noun = "swap"): string {
   if (leg.unexplainedPct === null) return `This ${noun} could not be judged: ${notJudgedReason(leg.confidenceReasons).toLowerCase()}.`;
   const pct = fmtPct(Math.abs(leg.unexplainedPct));
@@ -153,7 +137,7 @@ function verdict(leg: AuditedLeg, noun = "swap"): string {
   return first + peers;
 }
 
-function LegEvidence({ leg, heading }: { leg: AuditedLeg; heading: string | null }) {
+function LegEvidence({ leg, heading, wallet, createdAt }: { leg: AuditedLeg; heading: string | null; wallet: string; createdAt: number }) {
   return (
     <div className="stack g6 max-sm:gap-3">
       {heading && (
@@ -165,7 +149,7 @@ function LegEvidence({ leg, heading }: { leg: AuditedLeg; heading: string | null
       <div className="desk-only stack g6">
         <CostCard leg={leg} compact={false} />
         <ReferenceCard leg={leg} compact={false} />
-        <PeerCard leg={leg} />
+        <PeerGroup leg={leg} wallet={wallet} createdAt={createdAt} />
       </div>
       <div className="phone-only stack g3">
         <CostCard leg={leg} compact />
@@ -311,7 +295,7 @@ export function SwapEvidence({ wallet, signature }: { wallet: string; signature:
       <div className="split g6 max-sm:gap-3">
         <div className="main stack g8 max-sm:gap-5">
           {legs.map((leg, i) => (
-            <LegEvidence key={leg.order} leg={leg} heading={single ? null : `Leg ${i + 1} of ${legs.length}: ${pairOf(leg)}, ${dexName(leg.dex)}`} />
+            <LegEvidence key={leg.order} leg={leg} wallet={wallet} createdAt={audit.createdAt} heading={single ? null : `Leg ${i + 1} of ${legs.length}: ${pairOf(leg)}, ${dexName(leg.dex)}`} />
           ))}
         </div>
         <aside className="side stack g6">
