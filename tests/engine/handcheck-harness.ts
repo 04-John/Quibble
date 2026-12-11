@@ -16,7 +16,10 @@ import { expectedImpact, fitImpact, fitPoints, unexplained, type ImpactFit, type
 import { decodePoolFee, programOf } from "@/data/onchain-fee";
 import { swapInputUsd, swapTotalCost } from "@/engine/swaps";
 import { poolFee, type OnchainFeeReading, type PoolFee } from "@/engine/fee";
-import { dec, type D } from "@/engine/decimal";
+import { D, dec } from "@/engine/decimal";
+import { decodePumpFeeConfig, decodePumpSwapPool, pumpFeeSchedule } from "@/data/pumpswap-fee";
+import { decodePumpSwapEvent, pumpSwapTradeFees } from "@/data/pumpswap-audit";
+import { base58Decode } from "@/lib/base58";
 import { fillPrice, medianSizeUsd, referencePrice, type Candle, type EngineTrade, type ReferenceResult } from "@/engine/reference";
 import type { AuditLegInput } from "@/engine/audit";
 
@@ -75,7 +78,7 @@ interface RawTrade {
   };
 }
 
-const spec = json(join(HC, "swaps.json")) as { pools: Record<string, { trades: string; sizes?: string; window?: string; window24?: string; record: string }>; swaps: { id: string; candles?: string; legs: { pool: string; trade_id: string; impact?: boolean }[] }[] };
+const spec = json(join(HC, "swaps.json")) as { pools: Record<string, { trades: string; sizes?: string; window?: string; window24?: string; record: string; pumpswap?: string }>; swaps: { id: string; candles?: string; legs: { pool: string; trade_id: string; impact?: boolean }[] }[] };
 const expected = (json(join(HC, "expected.json")) as { swaps: ExpectedSwap[] }).swaps;
 const blockOrders: Record<number, string[]> = Object.fromEntries(
   (json("tests/fixtures/onchain/block-order-handcheck.json") as { blocks: { slot: number; signatures: string[] }[] }).blocks.map((b) => [b.slot, b.signatures]),
@@ -260,10 +263,13 @@ export function runHandcheck(): LegResult[] {
       const swap = { block: t.block, timestamp: t.timestamp };
       const med = medianSizeUsd({ swap, trades: sizes(leg.pool) });
       const rec = poolRecord(leg.pool);
-      const fee = poolFee({ dex: rec.dex, recordFeePct: rec.feePct, name: rec.name, onchain: onchainReading(leg.pool) });
+      let fee = poolFee({ dex: rec.dex, recordFeePct: rec.feePct, name: rec.name, onchain: onchainReading(leg.pool) });
+      // PumpSwap (owner, 11 Dec 2026; SPEC 4.4): the swap's fee from its own event, other trades at their own tier.
+      const pump = spec.pools[leg.pool].pumpswap ? pumpFixture(leg.pool, t.side) : null;
+      if (pump) fee = { feePct: pump.eventFeePct, feeSource: "onchain", feeIsLowerBound: false, confidenceCap: null, label: null };
       let reference: ReferenceResult = { kind: "no_recent_price" };
       if (fee.feePct !== null) {
-        const args = { swap, feePct: fee.feePct, priorTrades: all, medianSizeUsd: med, blockOrders };
+        const args = { swap, feePct: fee.feePct, feeOf: pump?.feeOf, priorTrades: all, medianSizeUsd: med, blockOrders };
         reference = referencePrice(args);
         if (reference.kind === "need_second_candles") reference = referencePrice({ ...args, secondCandles: candles(swapSpec.candles, "second") ?? [] });
         if (reference.kind === "need_minute_candles") reference = referencePrice({ ...args, secondCandles: [], minuteCandles: candles(swapSpec.candles, "minute") ?? [] });
@@ -274,14 +280,15 @@ export function runHandcheck(): LegResult[] {
       const recentTrades = recentTradeCount({ swap, trades: sizes(leg.pool) });
       let impact: LegResult["impact"] = null;
       if (swapSpec.legs[i].impact && fee.feePct !== null) {
-        const pts = fitPoints({ swap, feePct: fee.feePct, trades: windowTrades(leg.pool), medianSizeUsd: med });
+        const pts = fitPoints({ swap, feePct: fee.feePct, feeOf: pump?.feeOf, trades: windowTrades(leg.pool), medianSizeUsd: med });
         const fit = fitImpact({ points: pts, feePct: fee.feePct });
         const rec = json(join(RAW, spec.pools[leg.pool].record));
         const reserveAt = Math.floor(Date.parse(rec._meta.fetched_at) / 1000);
         const result = expectedImpact({ swap: { timestamp: t.timestamp, sizeUsd: t.sizeUsd }, fit, pool: { program: poolProgram(leg.pool), reserveUsd: rec.response.data.attributes.reserve_in_usd, reserveAt } });
         const total = reference.kind === "prior_trade" || reference.kind === "prior_block_median" || reference.kind === "second_candle" ? totalCostPct({ side: t.side, fill: fillPrice(t), reference: reference.price }) : null;
         const u = total ? unexplained({ totalCostPct: total, feePct: fee.feePct, impactPct: result.impactPct, sizeUsd: t.sizeUsd }) : { pct: null, usd: null };
-        const conf = confidence({ reference, fee, impact: result, recentTrades });
+        const refTrade = reference.kind === "prior_trade" ? all.find((x) => x.id === reference.tradeId) : undefined;
+        const conf = confidence({ reference, fee, impact: result, recentTrades, feeTierBoundary: pump && refTrade ? pump.nearBoundary(refTrade) : false });
         impact = { fitTrades: pts.filter((p) => p.sizeUsd.gt(0)).length, fit, result, unexplained: u, confidence: conf, grade: legGrade({ unexplainedPct: u.pct, confidence: conf.level }) };
       }
       const confidenceBound = confidence({ reference, fee, impact: { source: "fit", confidenceCap: null }, recentTrades });
@@ -289,6 +296,29 @@ export function runHandcheck(): LegResult[] {
     });
   }
   return out;
+}
+
+/** A PumpSwap pool's fee model from its saved accounts, and the swap's own fee from its saved transaction (app decoders). */
+function pumpFixture(pool: string, side: "buy" | "sell") {
+  const doc = json(join(RAW, spec.pools[pool].pumpswap!)) as {
+    pool: { data_base64: string };
+    fee_config: { data_base64: string };
+    mint: { data_base64: string };
+    transaction: { result: { meta: { innerInstructions: { instructions: { data: string }[] }[] } } };
+  };
+  const p = decodePumpSwapPool(b64(doc.pool.data_base64));
+  const schedule = pumpFeeSchedule(p, decodePumpFeeConfig(b64(doc.fee_config.data_base64)));
+  if (schedule.kind !== "tiers") throw new Error("hand-checked PumpSwap pools are tier pools");
+  const mint = Buffer.from(doc.mint.data_base64, "base64");
+  const model = { kind: "tiers" as const, tiers: schedule.tiers, quoteUnits: new D(schedule.quote === "SOL" ? 1e9 : 1e6), supply: new D(mint.readBigUInt64LE(36).toString()).div(new D(10).pow(mint[44])), estimated: false };
+  const events = doc.transaction.result.meta.innerInstructions
+    .flatMap((g) => g.instructions)
+    .map((ix) => Buffer.from(base58Decode(ix.data)))
+    .filter((raw) => raw.length > 16)
+    .map((raw) => decodePumpSwapEvent(raw.subarray(8)))
+    .filter((e) => e !== null && e.pool === pool && e.side === side);
+  if (events.length < 1) throw new Error(`no ${side} event for ${pool}`);
+  return { ...pumpSwapTradeFees(model), eventFeePct: events[0]!.feePct };
 }
 
 export interface RoutedResult {
@@ -395,7 +425,13 @@ export function impactLegInputs(): { id: string; expected: ExpectedLeg; input: A
             reserveUsd: raw.response.data.attributes.reserve_in_usd,
             reserveAt: Math.floor(Date.parse(raw._meta.fetched_at) / 1000),
           },
-          fee: poolFee({ dex: rec.dex, recordFeePct: rec.feePct, name: rec.name, onchain: onchainReading(leg.pool) }),
+          // PumpSwap (11 Dec 2026): the swap's fee from its event; window trades at their own tier.
+          ...(spec.pools[leg.pool].pumpswap
+            ? (() => {
+                const pump = pumpFixture(leg.pool, t.side);
+                return { fee: { feePct: pump.eventFeePct, feeSource: "onchain" as const, feeIsLowerBound: false, confidenceCap: null, label: null }, feeOf: pump.feeOf, feeNearBoundary: pump.nearBoundary };
+              })()
+            : { fee: poolFee({ dex: rec.dex, recordFeePct: rec.feePct, name: rec.name, onchain: onchainReading(leg.pool) }) }),
           poolTrades: [...window24Trades(leg.pool), ...fromWindow, ...scan],
           tradesFrom: tradesFrom(leg.pool),
           blockOrders,

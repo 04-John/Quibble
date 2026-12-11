@@ -1,0 +1,145 @@
+{
+ "_meta": {
+  "requests": [
+   "/onchain/networks/solana/pools/23eFW2kbGWs7txa83QaZbFdJv7cpkf5KHMqdHd4AF5Tr?include=base_token%2Cquote_token%2Cdex"
+  ],
+  "fetched_at": "2026-12-11T13:34:05.258Z",
+  "note": "Raw pool record. Real data, unedited."
+ },
+ "response": {
+  "data": {
+   "id": "solana_23eFW2kbGWs7txa83QaZbFdJv7cpkf5KHMqdHd4AF5Tr",
+   "type": "pool",
+   "attributes": {
+    "base_token_price_usd": "0.00000115471385869970172307610866977082558110871483276312108078645575",
+    "base_token_price_native_currency": "0.0000000193327361728886",
+    "quote_token_price_usd": "57.767251787880430370014557748099362314441037395",
+    "quote_token_price_native_currency": "1.0",
+    "base_token_price_quote_token": "0.00000001933273617",
+    "quote_token_price_base_token": "51725735.6153423",
+    "address": "23eFW2kbGWs7txa83QaZbFdJv7cpkf5KHMqdHd4AF5Tr",
+    "name": "QEPE / SOL",
+    "pool_name": "QEPE / SOL",
+    "pool_fee_percentage": null,
+    "pool_created_at": "2026-12-10T16:55:36Z",
+    "fdv_usd": "1113.6621709997",
+    "market_cap_usd": null,
+    "price_change_percentage": {
+     "m5": "0",
+     "m15": "0",
+     "m30": "0",
+     "h1": "0",
+     "h6": "0",
+     "h24": "-95.676"
+    },
+    "transactions": {
+     "m5": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "m15": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "m30": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "h1": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "h6": {
+      "buys": 0,
+      "sells": 0,
+      "buyers": 0,
+      "sellers": 0,
+      "unique_traders": 0
+     },
+     "h24": {
+      "buys": 7096,
+      "sells": 6566,
+      "buyers": 323,
+      "sellers": 348,
+      "unique_traders": 411
+     }
+    },
+    "volume_usd": {
+     "m5": "0.0",
+     "m15": "0.0",
+     "m30": "0.0",
+     "h1": "0.0",
+     "h6": "0.0",
+     "h24": "24577.2623678147"
+    },
+    "reserve_in_usd": "1114.7642",
+    "locked_liquidity_percentage": "100.0"
+   },
+   "relationships": {
+    "base_token": {
+     "data": {
+      "id": "solana_8g2vMEqArV1FCjurJkcG6jMSKHAQm8QsuonxEN9kpump",
+      "type": "token"
+     }
+    },
+    "quote_token": {
+     "data": {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token"
+     }
+    },
+    "dex": {
+     "data": {
+      "id": "pumpswap",
+      "type": "dex"
+     }
+    }
+   }
+  },
+  "included": [
+   {
+    "id": "solana_8g2vMEqArV1FCjurJkcG6jMSKHAQm8QsuonxEN9kpump",
+    "type": "token",
+    "attributes": {
+     "address": "8g2vMEqArV1FCjurJkcG6jMSKHAQm8QsuonxEN9kpump",
+     "name": "Quantum Pepe",
+     "symbol": "QEPE",
+     "decimals": 6,
+     "image_url": "https://assets.geckoterminal.com/p2kcygat4ki0o70ixyrrmsb61a9p",
+     "coingecko_coin_id": null
+    }
+   },
+   {
+    "id": "solana_So11111111111111111111111111111111111111112",
+    "type": "token",
+    "attributes": {
+     "address": "So11111111111111111111111111111111111111112",
+     "name": "Wrapped SOL",
+     "symbol": "SOL",
+     "decimals": 9,
+     "image_url": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989",
+     "coingecko_coin_id": "wrapped-solana"
+    }
+   },
+   {
+    "id": "pumpswap",
+    "type": "dex",
+    "attributes": {
+     "name": "PumpSwap"
+    }
+   }
+  ]
+ }
+}
