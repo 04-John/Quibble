@@ -170,13 +170,15 @@ export async function runJob(jobId: string, origin?: string): Promise<void> {
       await r.writes;
       await withDbTimeout("job timings", () => db().update(j).set({ timings: r.timings }).where(eq(j.id, jobId))).catch(() => undefined);
     } else {
-      // Store this run's trades first, so the next run reads them instead of fetching them again.
-      await r.writes;
+      // Save what this run measured first, keeping the lease: if the function is stopped while the
+      // fetched trades are being stored, the measured legs survive and the next run (resumed when the
+      // lease runs out) only fetches the unstored trades again.
       await write(() =>
-        withDbTimeout("job hand-over", () =>
-          db().update(j).set({ progress: r.progress, state: encodeDecimals(r.resume), timings: r.timings, leaseUntil: null, updatedAt: unixNow() }).where(eq(j.id, jobId)),
-        ),
+        withDbTimeout("job state", () => db().update(j).set({ progress: r.progress, state: encodeDecimals(r.resume), timings: r.timings, updatedAt: unixNow() }).where(eq(j.id, jobId))),
       );
+      // Store this run's trades, so the next run reads them instead of fetching them again; then hand over.
+      await r.writes;
+      await write(() => withDbTimeout("job hand-over", () => db().update(j).set({ timings: r.timings, leaseUntil: null, updatedAt: unixNow() }).where(eq(j.id, jobId))));
       handOverNext = true;
     }
   } catch (e) {
