@@ -42,6 +42,31 @@ Kept current so nothing is lost between sessions. Owner's decisions are dated in
 
 **Known issues:** the collector still depends on the owner's PC cron (cron-job.org not yet running, Phase 2 item unticked); this PC often cannot reach the site or the database, so fixtures may be saved through a route's own read function (each file's `_meta.note` says so).
 
+## Lane B status (12 Dec 2026, afternoon)
+
+**Done and on main** (2c7cbc6, CI green, deployed):
+
+- Screens 01 to 09 with M1 to M7, the states 16 to 19, skeletons 20 to 23 and M14, M15, as ticked in `docs/BUILD_CHECKLIST.md`.
+- 05 and M4: plain-language findings from the owner's fixed templates (SPEC 3), with the 12 Dec rule: size and routing in bp, hidden when the two groups differ by less than 1.0 bp as displayed. "Judged against peers" on 05, M4, M5: the judged share as two lines plus a total, the verdict pill with its gap instead of a grade, a filter chip; never in grade counts or unexplained totals.
+- 06: the peer table from `GET /api/audit/peers`, paged 25 rows a side around the swap.
+- Share image (`/r/[address]/card`, 1200 × 630) and "Download as an image".
+- 10 and M8 at **`/costs`** (moved from `/index`, which Next.js serves as the home route): figures in bp led by median total cost, the unexplained median, p90 and share graded C or worse, pools, high-confidence share, the tracked-tokens table; the owner's title and subtitle, and the Method page's index sentence. Tab title "What swaps really cost · quibble" (on lane-b, next push).
+- CI fix on main (12 Dec): the index test counts groups with trades from the fixture; a zero-trade group is covered by lane A's real 10 Dec rows (`tests/fixtures/ui/index-zero-trade-group.json`).
+
+**Done since (on lane-b):** 11, 12, M9 and M10 at `/check` and `/check/[mint]`, to the owner's 12 Dec answers, now recorded in SPEC 4.9 ("Screen 12 display"); the index's token rows open their check.
+
+**Open questions and waiting:**
+
+- 15 Validation waits for Phase 5 to publish; then "See the validation" on 10 and 14.
+- 10 and M8 stay unticked until the validation link to 15 exists (token rows now open 12).
+- No sitemap exists; the owner asked to update one when moving the index. Ask whether to add one.
+- Screen 11's drawing says untracked tokens can still be checked; the route answers 404 for them, so the screen will say only tracked tokens can be checked.
+- The Jupiter hand-off flag is off, so 12 shows no "Trade on Jupiter" buttons until 13 is built and the flag is on.
+
+**Next steps:** 15 when Phase 5 publishes, then tick 10 and M8; then the phone-width check of every screen.
+
+**Working notes:** this machine cannot reach the database or the deployed site (connection time-outs), so screens are checked through development-only pages fed by saved fixtures (`/dev/index`), and report pages only with `/api/audit*` answered from a saved audit. Never open `/wallet/<address>` unmocked on the dev server: it starts a live audit.
+
 ## The contract between the lanes
 
 - **Shapes.** `src/types/api.ts` holds a Zod schema for every API response (SPEC 7.4, 7.5). Lane A's routes parse their output with them; lane B's pages import the inferred types. A low-confidence leg cannot carry an unexplained cost or a grade: the schema rejects it (hard rule 3).

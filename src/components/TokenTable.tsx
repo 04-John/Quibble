@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { fmtCount, fmtDay } from "./format";
 import type { TokenItem } from "./index-data";
+import { checkHref } from "./pretrade-data";
 import { TableRow } from "./TableRow";
 
 /** Rows shown before "Show all". */
@@ -15,7 +17,8 @@ const day = (date: string) => fmtDay(Date.parse(`${date}T00:00:00Z`) / 1000).rep
 /**
  * The tracked-tokens table on the execution index (10, M8; owner, 11 Dec 2026): each base token of the
  * tracked pools at its latest day, busiest first, led by the median total cost in bp, then the unexplained
- * median, 90th percentile and share graded C or worse. A table on desktop, a list on the phone.
+ * median, 90th percentile and share graded C or worse. A table on desktop, a list on the phone. Each row
+ * opens the token's pre-trade check (12, M10).
  */
 export function TokenTable({ tokens, date }: { tokens: TokenItem[]; date: string }) {
   const [all, setAll] = useState(false);
@@ -51,7 +54,7 @@ export function TokenTable({ tokens, date }: { tokens: TokenItem[]; date: string
             </TableRow>
             <div className="rows">
               {shown.map((t) => (
-                <TableRow key={t.mint} columns={COLUMNS} minWidth={MIN_WIDTH}>
+                <TableRow key={t.mint} columns={COLUMNS} minWidth={MIN_WIDTH} href={checkHref(t.mint)}>
                   <span className="stack min-w-0">
                     <span className="h3 truncate" title={t.mint}>
                       {t.name}
@@ -82,7 +85,7 @@ export function TokenTable({ tokens, date }: { tokens: TokenItem[]; date: string
         <div className="stack phone-only">
           <div className="rows">
             {shown.map((t) => (
-              <div key={t.mint} className="mrow">
+              <Link key={t.mint} href={checkHref(t.mint)} className="mrow">
                 <span className="stack grow min-w-0">
                   <span className="h3 truncate">{t.name}</span>
                   <span className="cap ink2">
@@ -93,7 +96,7 @@ export function TokenTable({ tokens, date }: { tokens: TokenItem[]; date: string
                   <span className="sm font-bold">{t.total}</span>
                   <span className="cap ink2 whitespace-nowrap">p90 {t.tail.p90}</span>
                 </span>
-              </div>
+              </Link>
             ))}
           </div>
           <span className="cap ink2">Median total cost, then the 90th percentile of the unexplained part.</span>
