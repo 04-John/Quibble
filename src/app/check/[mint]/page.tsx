@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { isSolanaAddress } from "@/components/address";
 import { AppShell } from "@/components/AppShell";
 import { CheckSkeleton } from "@/components/CheckSkeleton";
-import { PageTransition } from "@/components/PageTransition";
 import { parseSide, parseSize } from "@/components/pretrade-data";
 import { PretradeMissing } from "@/components/PretradeMissing";
 import { PretradeResult } from "@/components/PretradeResult";
@@ -29,11 +28,9 @@ async function Check({ params, searchParams }: Props) {
 export default function CheckResultPage(props: Props) {
   return (
     <AppShell>
-      <PageTransition>
-        <Suspense fallback={<CheckSkeleton bare />}>
-          <Check {...props} />
-        </Suspense>
-      </PageTransition>
+      <Suspense fallback={<CheckSkeleton bare />}>
+        <Check {...props} />
+      </Suspense>
     </AppShell>
   );
 }

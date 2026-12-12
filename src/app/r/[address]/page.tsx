@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { isSolanaAddress } from "@/components/address";
-import { PageTransition } from "@/components/PageTransition";
 import { PublicShell } from "@/components/PublicShell";
 import { ReportSkeleton } from "@/components/ReportSkeleton";
 import { SharedReport } from "@/components/SharedReport";
@@ -44,10 +43,8 @@ async function Shared({ params }: Params) {
 /** `/r/[address]`: screen 09, the shared report card, from the wallet's latest saved audit. */
 export default function SharedPage(props: Params) {
   return (
-    <PageTransition>
-      <Suspense fallback={<ReportSkeleton />}>
-        <Shared params={props.params} />
-      </Suspense>
-    </PageTransition>
+    <Suspense fallback={<ReportSkeleton />}>
+      <Shared params={props.params} />
+    </Suspense>
   );
 }

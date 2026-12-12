@@ -4,7 +4,6 @@ import { AppShell } from "@/components/AppShell";
 import { AuditEmpty } from "@/components/AuditEmpty";
 import { AuditLimited } from "@/components/AuditLimited";
 import { AuditUnavailable } from "@/components/AuditUnavailable";
-import { PageTransition } from "@/components/PageTransition";
 import { handcheckAudit } from "../fixture";
 
 // Development only: the wallet page's end states, full page, until screen 04 wires them to the audit
@@ -32,11 +31,9 @@ export default function StatePage(props: { params: Promise<{ state: string }> })
   if (process.env.NODE_ENV === "production") notFound();
   return (
     <AppShell>
-      <PageTransition>
-        <Suspense fallback={null}>
-          <State params={props.params} />
-        </Suspense>
-      </PageTransition>
+      <Suspense fallback={null}>
+        <State params={props.params} />
+      </Suspense>
     </AppShell>
   );
 }

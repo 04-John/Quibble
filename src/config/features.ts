@@ -10,7 +10,7 @@ export const FEATURES = {
   /** 2. Probable sandwich flag with block-order confirmation (SPEC 4.8; screen 07). */
   sandwichFlag: false,
   /** 3. CSV export of the wallet report. */
-  csvExport: false,
+  csvExport: true,
   /** 4. Best-pool comparison. */
   bestPool: false,
   /** 5. Report-card Blink (SPEC 9), or a share image. */

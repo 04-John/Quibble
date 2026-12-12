@@ -8,7 +8,7 @@ import { NAV_ITEMS, activeNav } from "./nav-items";
 
 function Tabs({ active }: { active: string | null }) {
   return (
-    <nav className="tabbar phone-only" aria-label="Sections">
+    <nav className="tabbar phone-only [view-transition-name:tab-bar]" aria-label="Sections">
       {NAV_ITEMS.map((item) => {
         const on = item.href === active;
         return (

@@ -2,6 +2,7 @@ import { Footer } from "./Footer";
 import { MobileHeader } from "./MobileHeader";
 import { TabBar } from "./TabBar";
 import { TopBar } from "./TopBar";
+import { PageTransition } from "./PageTransition";
 
 /**
  * Layout for public pages (DESIGN.md, Layout): top bar, content centred at 1120px, footer. At phone
@@ -18,12 +19,14 @@ export function PublicShell({
   topBar?: React.ComponentProps<typeof TopBar>;
 }) {
   return (
-    <div className={`page has-tabs ${white ? "bg-card" : ""}`}>
-      <TopBar {...topBar} />
-      <MobileHeader />
-      {children}
-      <Footer />
-      <TabBar />
-    </div>
+    <PageTransition>
+      <div className={`page has-tabs ${white ? "bg-card" : ""}`}>
+        <TopBar {...topBar} />
+        <MobileHeader />
+        {children}
+        <Footer />
+        <TabBar />
+      </div>
+    </PageTransition>
   );
 }

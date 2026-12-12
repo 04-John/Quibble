@@ -11,7 +11,6 @@ import { HeroCard } from "@/components/HeroCard";
 import { IconButton } from "@/components/IconButton";
 import { Logo } from "@/components/Logo";
 import { PageHeader } from "@/components/PageHeader";
-import { PageTransition } from "@/components/PageTransition";
 import { QuickAction } from "@/components/QuickAction";
 import { SkelRow } from "@/components/SkelRow";
 import { Skel } from "@/components/Skel";
@@ -65,119 +64,117 @@ export default function PartsPage() {
 
   return (
     <AppShell>
-      <PageTransition>
-        <main className="wrap stack enter gap-[18px] pb16">
-          <PageHeader label="Development only" title="Shared parts">
-            <Chip className="desk-only">Hand-checked data</Chip>
-            <IconButton icon="audit" label="Audit a wallet" href="/" />
-            <IconButton icon="share" label="Share" href="#hero" />
-            <Avatar code="M2" />
-          </PageHeader>
+      <main className="wrap stack enter gap-[18px] pb16">
+        <PageHeader label="Development only" title="Shared parts">
+          <Chip className="desk-only">Hand-checked data</Chip>
+          <IconButton icon="audit" label="Audit a wallet" href="/" />
+          <IconButton icon="share" label="Share" href="#hero" />
+          <Avatar code="M2" />
+        </PageHeader>
 
-          <HeroCard big label="Hero card" className="gap-[18px]">
-            <div id="hero" className="row end gap-5">
-              <div className="stack flex-[1_1_300px] gap-1">
-                <span className="sm ink2">Total cost, hand-checked swap {m2.id}</span>
-                <span className="num-xl hi">{m2.totalCostPct === null ? "Not judged" : fmtPct(m2.totalCostPct)}</span>
-                <span className="sm ink2">{m2.label}</span>
-              </div>
-              <div className="stack gap-1.5">
-                <span className="sm ink2">Grade and confidence</span>
-                <span className="row g3">
-                  {m2.grade && <Grade grade={m2.grade} />}
-                  <Confidence level={m2.confidence} />
-                </span>
-              </div>
+        <HeroCard big label="Hero card" className="gap-[18px]">
+          <div id="hero" className="row end gap-5">
+            <div className="stack flex-[1_1_300px] gap-1">
+              <span className="sm ink2">Total cost, hand-checked swap {m2.id}</span>
+              <span className="num-xl hi">{m2.totalCostPct === null ? "Not judged" : fmtPct(m2.totalCostPct)}</span>
+              <span className="sm ink2">{m2.label}</span>
             </div>
-            <CostBar size="headline" onHero feePct={m2.feePct} impactPct={m2.expectedImpactPct} unexplainedPct={m2.unexplainedPct} />
-            <div className="row g2">
-              <Chip>
-                <span className="sw k-fee" />
-                Pool fee {m2.feeIsLowerBound ? "at least " : ""}
-                {fmtPct(m2.feePct)}
-              </Chip>
-              <Chip>
-                <span className="sw k-imp" />
-                Expected impact {m2.expectedImpactPct === null ? "not judged" : fmtPct(m2.expectedImpactPct)}
-              </Chip>
-              <Chip tone="yellow">Unexplained {m2.unexplainedPct === null ? "not judged" : fmtPct(m2.unexplainedPct)}</Chip>
-              <span className="grow" />
-              <Chip tone="green">{m2.feeIsLowerBound ? "Fee is a lower bound" : "Exact fee"}</Chip>
-            </div>
-            <div className="row gap-3.5">
-              <QuickAction icon="share" label="Share" href="#hero" />
-              <QuickAction icon="download" label="Export" href="#table" />
-              <QuickAction icon="check" label="Pre-trade" href="/check" />
-              <QuickAction icon="method" label="Method" href="/method" />
-            </div>
-          </HeroCard>
-
-          <div className="grid3 g5">
-            <PartsControls />
-            <div className="card stack g4">
-              <span className="label">Status</span>
-              <div className="row g2">
-                {(["A", "B", "C", "D", "F"] as const).map((g) => (
-                  <Grade key={g} grade={g} />
-                ))}
-              </div>
-              <div className="row g4">
-                <Confidence level="high" label="High" />
-                <Confidence level="medium" label="Medium" />
-                <Confidence level="low" label="Low" />
-              </div>
-              <div className="row g2">
-                <Chip>Soft</Chip>
-                <Chip tone="green">Green wash</Chip>
-                <Chip tone="yellow">Yellow</Chip>
-                <Chip tone="ink">Ink</Chip>
-              </div>
-            </div>
-            <div className="card stack g4">
-              <span className="label">Logo, avatars, loader</span>
-              <Logo size="lg" href={null} />
-              <div className="row g2">
-                {["GLD", "SOL", "ZEC", "TSK", "USD"].map((code, i) => (
-                  <Avatar key={code} code={code} tone={AVATAR_ROTATION[i]} />
-                ))}
-              </div>
-              <SwapLoader label="Loading the report" />
+            <div className="stack gap-1.5">
+              <span className="sm ink2">Grade and confidence</span>
+              <span className="row g3">
+                {m2.grade && <Grade grade={m2.grade} />}
+                <Confidence level={m2.confidence} />
+              </span>
             </div>
           </div>
+          <CostBar size="headline" onHero feePct={m2.feePct} impactPct={m2.expectedImpactPct} unexplainedPct={m2.unexplainedPct} />
+          <div className="row g2">
+            <Chip>
+              <span className="sw k-fee" />
+              Pool fee {m2.feeIsLowerBound ? "at least " : ""}
+              {fmtPct(m2.feePct)}
+            </Chip>
+            <Chip>
+              <span className="sw k-imp" />
+              Expected impact {m2.expectedImpactPct === null ? "not judged" : fmtPct(m2.expectedImpactPct)}
+            </Chip>
+            <Chip tone="yellow">Unexplained {m2.unexplainedPct === null ? "not judged" : fmtPct(m2.unexplainedPct)}</Chip>
+            <span className="grow" />
+            <Chip tone="green">{m2.feeIsLowerBound ? "Fee is a lower bound" : "Exact fee"}</Chip>
+          </div>
+          <div className="row gap-3.5">
+            <QuickAction icon="share" label="Share" href="#hero" />
+            <QuickAction icon="download" label="Export" href="#table" />
+            <QuickAction icon="check" label="Pre-trade" href="/check" />
+            <QuickAction icon="method" label="Method" href="/method" />
+          </div>
+        </HeroCard>
 
-          <section id="table" className="stack g4" aria-label="Table rows">
-            <h2 className="h1">Table rows</h2>
-            <div className="card flush">
-              <div className="scroll">
-                <div className="rows">
-                  <TableRow columns={COLUMNS} minWidth={900} head>
-                    <span />
-                    <span>Pool</span>
-                    <span className="r">Size</span>
-                    <span className="r">Total</span>
-                    <span className="r">Unexplained</span>
-                    <span>Cost split</span>
-                    <span>Confidence</span>
-                    <span>Grade</span>
-                  </TableRow>
-                  <LegRow leg={m2} code="GLD" />
-                  <LegRow leg={a2} code="TSK" />
-                </div>
+        <div className="grid3 g5">
+          <PartsControls />
+          <div className="card stack g4">
+            <span className="label">Status</span>
+            <div className="row g2">
+              {(["A", "B", "C", "D", "F"] as const).map((g) => (
+                <Grade key={g} grade={g} />
+              ))}
+            </div>
+            <div className="row g4">
+              <Confidence level="high" label="High" />
+              <Confidence level="medium" label="Medium" />
+              <Confidence level="low" label="Low" />
+            </div>
+            <div className="row g2">
+              <Chip>Soft</Chip>
+              <Chip tone="green">Green wash</Chip>
+              <Chip tone="yellow">Yellow</Chip>
+              <Chip tone="ink">Ink</Chip>
+            </div>
+          </div>
+          <div className="card stack g4">
+            <span className="label">Logo, avatars, loader</span>
+            <Logo size="lg" href={null} />
+            <div className="row g2">
+              {["GLD", "SOL", "ZEC", "TSK", "USD"].map((code, i) => (
+                <Avatar key={code} code={code} tone={AVATAR_ROTATION[i]} />
+              ))}
+            </div>
+            <SwapLoader label="Loading the report" />
+          </div>
+        </div>
+
+        <section id="table" className="stack g4" aria-label="Table rows">
+          <h2 className="h1">Table rows</h2>
+          <div className="card flush">
+            <div className="scroll">
+              <div className="rows">
+                <TableRow columns={COLUMNS} minWidth={900} head>
+                  <span />
+                  <span>Pool</span>
+                  <span className="r">Size</span>
+                  <span className="r">Total</span>
+                  <span className="r">Unexplained</span>
+                  <span>Cost split</span>
+                  <span>Confidence</span>
+                  <span>Grade</span>
+                </TableRow>
+                <LegRow leg={m2} code="GLD" />
+                <LegRow leg={a2} code="TSK" />
               </div>
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section className="card flush" aria-label="Skeleton">
-            <div className="head row between">
-              <Skel w={160} h={14} />
-              <SwapLoader label="Loading the report" />
-            </div>
-            <SkelRow titleWidth="34%" />
-            <SkelRow titleWidth="31%" />
-            <SkelRow titleWidth="28%" />
-          </section>
-        </main>
-      </PageTransition>
+        <section className="card flush" aria-label="Skeleton">
+          <div className="head row between">
+            <Skel w={160} h={14} />
+            <SwapLoader label="Loading the report" />
+          </div>
+          <SkelRow titleWidth="34%" />
+          <SkelRow titleWidth="31%" />
+          <SkelRow titleWidth="28%" />
+        </section>
+      </main>
     </AppShell>
   );
 }
