@@ -8,7 +8,11 @@
 //   2. the share of trades and of audited legs at each confidence level (10.5);
 //   3. the unexplained-cost distribution against the grade bands (4.7, "reset from the real distribution");
 //   4. the fee convention check of 4.2 (notebooks/fee_convention_check.py's method) on every pool with an
-//      exact fee and at least 50 blocks holding a small buy and a small sell;
+//      exact fee and at least 50 blocks holding a small buy and a small sell; and again on isolated blocks only
+//      (owner, 12 Dec 2026), where the pool's only trades are one small buy and one small sell. Rule, fixed
+//      before the isolated run (12 Dec 2026, the same one the all-blocks run was read with): a pool passes when
+//      the median gap after removing the fee is within 10% of the gap the fee alone explains, over at least 20
+//      isolated blocks; under 20 it is inconclusive;
 //   5. on a seeded sample of fee-known trades, the reference chosen with the 1-hour oversize median against
 //      the 6-hour one (4.5), and the peer gap from exact total costs against fee-cancelled ratios (4.5);
 // and over the latest saved audit of every wallet:
@@ -127,6 +131,9 @@ interface PoolAcc {
   unexplained: D[];
   convRaw: D[];
   convAdj: D[];
+  /** Isolated blocks (owner, 12 Dec 2026): the pool's only trades in the block are one small buy and one small sell. */
+  isoRaw: D[];
+  isoAdj: D[];
 }
 
 /** A reference's identity, to compare two choices. */
@@ -159,7 +166,7 @@ async function main() {
       const fee = storedFee({ dex: pool.dex, name: pool.name, feePct: pool.feePct, feeSource: pool.feeSource, feeIsLowerBound: pool.feeIsLowerBound });
       const a: PoolAcc =
         acc.get(pool.address) ??
-        ({ address: pool.address, name: pool.name, dex: pool.dex, tier: pool.tier, feePct: fee.feePct, feeExact: fee.feePct !== null && !fee.feeIsLowerBound && fee.confidenceCap === null, collected: 0, buys: [], sells: [], small: [], bands: new Map(), pairs: [], unexplained: [], convRaw: [], convAdj: [] });
+        ({ address: pool.address, name: pool.name, dex: pool.dex, tier: pool.tier, feePct: fee.feePct, feeExact: fee.feePct !== null && !fee.feeIsLowerBound && fee.confidenceCap === null, collected: 0, buys: [], sells: [], small: [], bands: new Map(), pairs: [], unexplained: [], convRaw: [], convAdj: [], isoRaw: [], isoAdj: [] });
       acc.set(pool.address, a);
       const f = schema.poolFits;
       const fitRows = await withDbTimeout("day fits", () => db().select().from(f).where(and(eq(f.poolAddress, pool.address), gte(f.hour, start), lt(f.hour, end))));
@@ -192,18 +199,27 @@ async function main() {
         const f1 = a.feePct!.div(100);
         const med = median(day.map((t) => t.sizeUsd))!;
         const blocks = new Map<number, { buy: D[]; sell: D[] }>();
+        const inBlock = new Map<number, number>();
+        for (const t of day) inBlock.set(t.block, (inBlock.get(t.block) ?? 0) + 1);
         for (const t of day) {
           if (dec(t.sizeUsd).gt(med)) continue;
           const b = blocks.get(t.block) ?? { buy: [], sell: [] };
           b[t.side].push(fillPrice(t));
           blocks.set(t.block, b);
         }
-        for (const b of blocks.values()) {
+        for (const [block, b] of blocks) {
           if (!b.buy.length || !b.sell.length) continue;
           const buy = median(b.buy)!;
           const sell = median(b.sell)!;
-          a.convRaw.push(buy.div(sell).minus(1).mul(100));
-          a.convAdj.push(buy.mul(new D(1).minus(f1)).div(sell.div(new D(1).minus(f1))).minus(1).mul(100));
+          const raw = buy.div(sell).minus(1).mul(100);
+          const adj = buy.mul(new D(1).minus(f1)).div(sell.div(new D(1).minus(f1))).minus(1).mul(100);
+          a.convRaw.push(raw);
+          a.convAdj.push(adj);
+          // No other trade in the pool's block can move the price between the two.
+          if (inBlock.get(block) === 2 && b.buy.length === 1 && b.sell.length === 1) {
+            a.isoRaw.push(raw);
+            a.isoAdj.push(adj);
+          }
         }
       }
 
@@ -334,7 +350,17 @@ async function main() {
         buys: a.buys.length,
         sells: a.sells.length,
         buySellGap: mBuy && mSell ? s(mBuy.minus(mSell)) : null,
-        convention: a.convRaw.length ? { blocks: a.convRaw.length, medianRawGap: s(median(a.convRaw)), expectedFromFee: a.feePct ? s(new D(1).div(new D(1).minus(a.feePct.div(100)).pow(2)).minus(1).mul(100)) : null, medianAfterFee: s(median(a.convAdj)) } : null,
+        convention: a.convRaw.length
+          ? {
+              blocks: a.convRaw.length,
+              medianRawGap: s(median(a.convRaw)),
+              expectedFromFee: a.feePct ? s(new D(1).div(new D(1).minus(a.feePct.div(100)).pow(2)).minus(1).mul(100)) : null,
+              medianAfterFee: s(median(a.convAdj)),
+              isolatedBlocks: a.isoRaw.length,
+              isolatedRawGap: s(median(a.isoRaw)),
+              isolatedAfterFee: s(median(a.isoAdj)),
+            }
+          : null,
       };
     });
 
