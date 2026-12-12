@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { fmtCount, fmtRank, fmtUsdSigned } from "@/components/format";
+import { fmtCount, fmtUsdSigned } from "@/components/format";
 import { heroFigures, HERO_LABEL, indexBand, sampleCardFigures, sampleHref, savedText } from "@/components/home-data";
 import { HomeIndexBand } from "@/components/HomeIndexBand";
 import { allRow, fmtBp, latestDate, totalTrades } from "@/components/index-data";
@@ -25,11 +25,12 @@ describe("01 hero card (owner, 12 Dec 2026)", () => {
   const f = heroFigures(audit);
   const s = audit.summary;
 
-  it("shows the report's own figures: total unexplained, swap count, period, peer rank", () => {
+  it("shows the report's own figures: extra cost, swap count and period; no peer rank (owner, 12 Dec 2026, late night)", () => {
     expect(f.total).toBe(fmtUsdSigned(s.totalUnexplainedUsd!));
     expect(f.wallet).toContain(swapCountText(audit));
     expect(f.period).toBe("extra cost, 30 days to 11 Dec 2026");
-    expect(f.rank).toBe(`Peer rank ${fmtRank(s.peerRank!)} / 100`);
+    expect(f).not.toHaveProperty("rank");
+    expect(render(createElement(SampleHeroCard, { audit, label: HERO_LABEL }))).not.toMatch(/rank/i);
   });
 
   it("draws the cost bar from the fee, impact and unexplained USD summed over judged legs", () => {

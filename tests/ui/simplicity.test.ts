@@ -237,6 +237,10 @@ describe("wallet grade (SPEC 4.7; owner, 12 Dec 2026, night)", () => {
     // Grade and extra cost only: no peer rank on the cards (owner, 12 Dec 2026, late night).
     expect(cards).not.toMatch(/rank/i);
     const hero = loaded.find((l) => l.sample.label === "Costlier swaps")!;
-    expect(html(createElement(SampleHeroCard, { audit: hero.audit, label: hero.sample.label }))).toContain(`aria-label="Wallet grade ${hero.audit.summary.walletGrade}"`);
+    const heroOut = html(createElement(SampleHeroCard, { audit: hero.audit, label: hero.sample.label }));
+    expect(heroOut).toContain(`aria-label="Wallet grade ${hero.audit.summary.walletGrade}"`);
+    // The hero shows the grade, the extra cost, the swap count and period, and the way to the report; no peer rank.
+    expect(heroOut).not.toMatch(/rank/i);
+    expect(heroOut).toContain(">Open the report<");
   });
 });

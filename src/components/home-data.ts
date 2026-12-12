@@ -1,6 +1,6 @@
 import type { SampleLabel } from "@/config/samples";
 import type { AuditResponse, IndexResponse } from "@/types/api";
-import { fmtCount, fmtDay, fmtRank, fmtUsdSigned, shortAddress } from "./format";
+import { fmtCount, fmtDay, fmtUsdSigned, shortAddress } from "./format";
 import { allRow, fmtBp, latestDate, totalTrades } from "./index-data";
 import { swapCountText, windowDays } from "./ShareCard";
 
@@ -19,9 +19,11 @@ export const HERO_LABEL: SampleLabel = "Costlier swaps";
 /** A sample's report: lane A serves its latest saved audit at any age (re-run only after a method version change). */
 export const sampleHref = (address: string) => `/wallet/${address}`;
 
-const rankText = (rank: number | null) => (rank === null ? "No peer rank" : `${fmtRank(rank)} / 100`);
-
-/** 01's hero card: the report's headline figures for one saved audit. */
+/**
+ * 01's hero card: the report's headline figures for one saved audit. No peer rank (owner, 12 Dec 2026,
+ * late night): the card shows the wallet grade, the extra cost, the swap count and period; the rank stays
+ * in the report.
+ */
 export function heroFigures(audit: AuditResponse) {
   const s = audit.summary;
   const bar =
@@ -35,7 +37,6 @@ export function heroFigures(audit: AuditResponse) {
     better: s.totalUnexplainedUsd !== null && s.totalUnexplainedUsd <= -0.005,
     period: `extra cost, ${windowDays(audit)} days to ${fmtDay(audit.window.end)}`,
     bar,
-    rank: `Peer rank ${rankText(s.peerRank)}`,
   };
 }
 
