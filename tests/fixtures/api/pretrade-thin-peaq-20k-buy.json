@@ -1,0 +1,105 @@
+{
+  "_meta": {
+    "request": "/api/pretrade?mint=PEAQjk7SRS6rXHVFFmpRr7zrC4g5ZuEebpwTxvaLr3b&sizeUsd=20000&side=buy",
+    "status": 200,
+    "savedAt": "2026-12-12T12:09:58Z",
+    "note": "Saved from the deployed site by .github/workflows/fixtures.yml."
+  },
+  "body": {
+    "mint": "PEAQjk7SRS6rXHVFFmpRr7zrC4g5ZuEebpwTxvaLr3b",
+    "symbol": "PEAQ",
+    "sizeUsd": 20000,
+    "side": "buy",
+    "asOf": 1797077398,
+    "liquidity": {
+      "reserveUsd": 164214.4326,
+      "snapshotAt": 1797076414,
+      "pools": 1
+    },
+    "pools": [
+      {
+        "poolAddress": "hwACqK4NXf5iN47KHS2575JeY2LvqGnbHeQvjSeyfj2",
+        "poolName": "PEAQ / USDC",
+        "dex": "raydium-clmm",
+        "feePct": 1,
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 9.790937108686744,
+        "impactSource": "fit_24h",
+        "fitTrades": 588,
+        "typicalUnexplained": null,
+        "tradeCount": 793,
+        "reserveUsd": 164214.4326,
+        "reserveAt": 1797076414,
+        "reserveAgeSeconds": 984
+      }
+    ],
+    "bands": [
+      {
+        "date": "2026-12-11",
+        "band": "100to1k",
+        "tradeCount": 349,
+        "medianTotalPct": 1.1106874453614914
+      },
+      {
+        "date": "2026-12-11",
+        "band": "lt100",
+        "tradeCount": 271,
+        "medianTotalPct": 1.0169423192212603
+      },
+      {
+        "date": "2026-12-10",
+        "band": "lt100",
+        "tradeCount": 51,
+        "medianTotalPct": 1.0099964729382953
+      },
+      {
+        "date": "2026-12-09",
+        "band": "lt100",
+        "tradeCount": 43,
+        "medianTotalPct": 1.0029853896863563
+      },
+      {
+        "date": "2026-12-08",
+        "band": "lt100",
+        "tradeCount": 408,
+        "medianTotalPct": 1.0022105453366132
+      },
+      {
+        "date": "2026-12-07",
+        "band": "100to1k",
+        "tradeCount": 79,
+        "medianTotalPct": 1.0566065097701782
+      },
+      {
+        "date": "2026-12-07",
+        "band": "lt100",
+        "tradeCount": 414,
+        "medianTotalPct": 1.0123957337448453
+      },
+      {
+        "date": "2026-12-06",
+        "band": "100to1k",
+        "tradeCount": 88,
+        "medianTotalPct": 1.1081842426065054
+      },
+      {
+        "date": "2026-12-06",
+        "band": "lt100",
+        "tradeCount": 89,
+        "medianTotalPct": 1.0209066026932716
+      },
+      {
+        "date": "2026-12-05",
+        "band": "100to1k",
+        "tradeCount": 83,
+        "medianTotalPct": 1.0842302417500729
+      },
+      {
+        "date": "2026-12-05",
+        "band": "lt100",
+        "tradeCount": 123,
+        "medianTotalPct": 1.0349792176366295
+      }
+    ]
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "_meta": {
+    "request": "/api/pretrade?mint=So11111111111111111111111111111111111111112&sizeUsd=10000&side=sell",
+    "status": 200,
+    "savedAt": "2026-12-12T12:10:03Z",
+    "note": "Saved from the deployed site by .github/workflows/fixtures.yml."
+  },
+  "body": {
+    "mint": "So11111111111111111111111111111111111111112",
+    "symbol": "SOL",
+    "sizeUsd": 10000,
+    "side": "sell",
+    "asOf": 1797077398,
+    "liquidity": {
+      "reserveUsd": 12810545.7016,
+      "snapshotAt": 1797076414,
+      "pools": 3
+    },
+    "pools": [
+      {
+        "poolAddress": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+        "poolName": "SOL / USDC",
+        "dex": "raydium",
+        "feePct": 0.25,
+        "feeIsLowerBound": false,
+        "expectedImpactPct": 0.492864203828554,
+        "impactSource": "fit_24h",
+        "fitTrades": 38876,
+        "typicalUnexplained": null,
+        "tradeCount": 38912,
+        "reserveUsd": 9401298.4421,
+        "reserveAt": 1797076414,
+        "reserveAgeSeconds": 984
+      },
+      {
+        "poolAddress": "BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y",
+        "poolName": "SOL / USDC",
+        "dex": "meteora",
+        "feePct": 0.1,
+        "feeIsLowerBound": true,
+        "expectedImpactPct": 0.12263714258850923,
+        "impactSource": "fit_24h",
+        "fitTrades": 2546,
+        "typicalUnexplained": null,
+        "tradeCount": 3395,
+        "reserveUsd": 2183868.4799,
+        "reserveAt": 1797076414,
+        "reserveAgeSeconds": 984
+      },
+      {
+        "poolAddress": "BVRbyLjjfSBcoyiYFuxbgKYnWuiFaF9CSXEa5vdSZ9Hh",
+        "poolName": "SOL / USDC",
+        "dex": "meteora",
+        "feePct": 0.2,
+        "feeIsLowerBound": true,
+        "expectedImpactPct": 1.208590406642765,
+        "impactSource": "fit_24h",
+        "fitTrades": 171,
+        "typicalUnexplained": null,
+        "tradeCount": 423,
+        "reserveUsd": 1225378.7796,
+        "reserveAt": 1797076414,
+        "reserveAgeSeconds": 984
+      }
+    ],
+    "bands": [
+      {
+        "date": "2026-12-11",
+        "band": "100to1k",
+        "tradeCount": 5887,
+        "medianTotalPct": 0.25510494132933426
+      },
+      {
+        "date": "2026-12-11",
+        "band": "1kto10k",
+        "tradeCount": 650,
+        "medianTotalPct": 0.20029869814476
+      },
+      {
+        "date": "2026-12-11",
+        "band": "lt100",
+        "tradeCount": 38401,
+        "medianTotalPct": 0.25079967376934287
+      },
+      {
+        "date": "2026-12-10",
+        "band": "100to1k",
+        "tradeCount": 5453,
+        "medianTotalPct": 0.25498521539468805
+      },
+      {
+        "date": "2026-12-10",
+        "band": "1kto10k",
+        "tradeCount": 721,
+        "medianTotalPct": 0.20019881558308014
+      },
+      {
+        "date": "2026-12-10",
+        "band": "gte10k",
+        "tradeCount": 31,
+        "medianTotalPct": 0.1998754512056943
+      },
+      {
+        "date": "2026-12-10",
+        "band": "lt100",
+        "tradeCount": 38459,
+        "medianTotalPct": 0.25076276133286207
+      },
+      {
+        "date": "2026-12-09",
+        "band": "100to1k",
+        "tradeCount": 6316,
+        "medianTotalPct": 0.2555138973756947
+      },
+      {
+        "date": "2026-12-09",
+        "band": "1kto10k",
+        "tradeCount": 981,
+        "medianTotalPct": 0.20037955771311608
+      },
+      {
+        "date": "2026-12-09",
+        "band": "gte10k",
+        "tradeCount": 191,
+        "medianTotalPct": 0.19979474863720234
+      },
+      {
+        "date": "2026-12-09",
+        "band": "lt100",
+        "tradeCount": 35183,
+        "medianTotalPct": 0.2507431300525817
+      },
+      {
+        "date": "2026-12-08",
+        "band": "100to1k",
+        "tradeCount": 5514,
+        "medianTotalPct": 0.2556814665646608
+      },
+      {
+        "date": "2026-12-08",
+        "band": "1kto10k",
+        "tradeCount": 731,
+        "medianTotalPct": 0.20037722807150196
+      },
+      {
+        "date": "2026-12-08",
+        "band": "lt100",
+        "tradeCount": 31650,
+        "medianTotalPct": 0.2507578770504679
+      },
+      {
+        "date": "2026-12-07",
+        "band": "100to1k",
+        "tradeCount": 6426,
+        "medianTotalPct": 0.25658403647884154
+      },
+      {
+        "date": "2026-12-07",
+        "band": "1kto10k",
+        "tradeCount": 1136,
+        "medianTotalPct": 0.20028633263046186
+      },
+      {
+        "date": "2026-12-07",
+        "band": "lt100",
+        "tradeCount": 34061,
+        "medianTotalPct": 0.2507720028515351
+      },
+      {
+        "date": "2026-12-06",
+        "band": "100to1k",
+        "tradeCount": 5963,
+        "medianTotalPct": 0.25675091113181336
+      },
+      {
+        "date": "2026-12-06",
+        "band": "1kto10k",
+        "tradeCount": 1381,
+        "medianTotalPct": 0.2003223647949402
+      },
+      {
+        "date": "2026-12-06",
+        "band": "lt100",
+        "tradeCount": 32411,
+        "medianTotalPct": 0.25078227674555936
+      },
+      {
+        "date": "2026-12-05",
+        "band": "100to1k",
+        "tradeCount": 13921,
+        "medianTotalPct": 0.25795897685381364
+      },
+      {
+        "date": "2026-12-05",
+        "band": "1kto10k",
+        "tradeCount": 3457,
+        "medianTotalPct": 0.20292656241360463
+      },
+      {
+        "date": "2026-12-05",
+        "band": "gte10k",
+        "tradeCount": 64,
+        "medianTotalPct": 0.20228261350163887
+      },
+      {
+        "date": "2026-12-05",
+        "band": "lt100",
+        "tradeCount": 38003,
+        "medianTotalPct": 0.25073594631349794
+      }
+    ]
+  }
+}
