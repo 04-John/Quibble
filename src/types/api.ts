@@ -339,6 +339,29 @@ export type PretradeBand = z.infer<typeof PretradeBand>;
  * Phase 5 validation (SPEC 10.5; screen 15): `src/data/published/validation.json`, written by
  * `scripts/validation-publish.ts` from the phase5 workflow's results. Shares are 0 to 1.
  */
+/** One pool in the fee convention check (SPEC 4.2), gaps in percentage points. */
+export const FeeConventionRow = z.object({
+  pool: z.string(),
+  name: z.string().nullable(),
+  dex: z.string(),
+  feePct: z.number().nullable(),
+  blocks: z.number().int(),
+  rawGapPp: z.number().nullable(),
+  expectedFromFeePp: z.number().nullable(),
+  afterFeePp: z.number().nullable(),
+  pass: z.boolean(),
+  /** Blocks where the pool's only trades are one small buy and one small sell; null before 12 Dec 2026. */
+  isolatedBlocks: z.number().int().nullable(),
+  isolatedRawGapPp: z.number().nullable(),
+  isolatedAfterFeePp: z.number().nullable(),
+  isolatedResult: z.enum(["pass", "fail", "inconclusive", "not run"]),
+  /** The larger Token-2022 transfer fee of the two tokens, in basis points; 0 none. */
+  transferFeeBps: z.number().int(),
+  afterPoolAndTransferPp: z.number().nullable(),
+  isolatedAfterPoolAndTransferPp: z.number().nullable(),
+});
+export type FeeConventionRow = z.infer<typeof FeeConventionRow>;
+
 export const ValidationResults = z.object({
   computedAt: z.string(),
   days: z.object({ from: z.string(), to: z.string() }),
@@ -359,6 +382,21 @@ export const ValidationResults = z.object({
     /** Agreement split by the pool's fee (a candle's close includes the fee; the prior-trade reference does not). */
     byFee: z.array(z.object({ label: z.string(), legs: z.number().int(), agree: z.number().int(), rate: z.number().nullable() })),
   }),
+  /**
+   * The fee convention check (SPEC 4.2; section 5 of docs/VALIDATION.md), from runs since 12 Dec 2026:
+   * all blocks and isolated blocks, the transfer fee where a token has one, and each failing pool's note
+   * as the write-up gives it (without its bold).
+   */
+  feeConvention: z
+    .object({
+      minBlocks: z.number().int(),
+      isolatedMinBlocks: z.number().int(),
+      rows: z.array(FeeConventionRow),
+      notes: z.array(z.object({ pool: z.string(), text: z.string() })),
+      /** Tracked pools with a transfer-fee token: their fee is unverified (owner, 12 Dec 2026). */
+      transferFeePools: z.array(z.object({ pool: z.string(), name: z.string().nullable(), transferFeeBps: z.number().int(), trades: z.number().int() })),
+    })
+    .optional(),
   confidence: z.object({ trades: z.number().int(), high: z.number(), medium: z.number(), low: z.number(), auditedLegs: z.number().int(), auditedHigh: z.number(), auditedMedium: z.number(), auditedLow: z.number() }),
 });
 export type ValidationResults = z.infer<typeof ValidationResults>;

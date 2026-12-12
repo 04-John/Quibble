@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { dec } from "../src/engine/decimal";
-import { ValidationResults } from "../src/types/api";
+import { ValidationResults, type FeeConventionRow } from "../src/types/api";
 import { ppDiff, runHandcheck, runRoutedHandcheck, TOLERANCE_PP } from "../tests/engine/handcheck-harness";
 
 export const CRITERIA = {
@@ -140,15 +140,6 @@ const byFee = [
 const lv = r.trades.levels;
 const total = lv.high + lv.medium + lv.low;
 
-const out = ValidationResults.parse({
-  computedAt: r.computedAt,
-  days: r.days,
-  handChecked: { swaps: hand.length, matched: hand.filter((h) => h.match).length, tolerancePp: Number(TOLERANCE_PP), rows: hand },
-  properties,
-  crossCheck: { legs: r.crossCheck.legs, withCandle: r.crossCheck.withCandle, agree: r.crossCheck.agreeWithin01, agreeRate, tolerancePct: C.crossAgreePct, byFee },
-  confidence: { trades: total, high: lv.high / total, medium: lv.medium / total, low: lv.low / total, auditedLegs: r.auditedLegs.legs, auditedHigh: r.auditedLegs.levels.high / r.auditedLegs.legs, auditedMedium: r.auditedLegs.levels.medium / r.auditedLegs.legs, auditedLow: r.auditedLegs.levels.low / r.auditedLegs.legs },
-});
-writeFileSync("src/data/published/validation.json", JSON.stringify(out, null, 2) + "\n");
 
 // docs/VALIDATION.md
 const md: string[] = [];
@@ -181,25 +172,56 @@ md.push(
   `| Pool | DEX | Fee % | Blocks | Raw gap | Expected from fee | After removing the fee | Result |${anyIsolated ? " Isolated blocks | Raw gap | After removing the fee | Result |" : ""}${anyTransfer ? " Transfer fee | After pool and transfer fee (all / isolated) |" : ""}`,
   `| --- | --- | --- | --- | --- | --- | --- | --- |${anyIsolated ? " --- | --- | --- | --- |" : ""}${anyTransfer ? " --- | --- |" : ""}`,
 );
+const feeRows: FeeConventionRow[] = [];
 for (const p of conv.sort((x, y) => y.convention!.blocks - x.convention!.blocks)) {
   const c = p.convention!;
   const bps = p.transferFeeBps ?? 0;
+  feeRows.push({
+    pool: p.pool,
+    name: p.name,
+    dex: p.dex,
+    feePct: p.feePct,
+    blocks: c.blocks,
+    rawGapPp: c.medianRawGap,
+    expectedFromFeePp: c.expectedFromFee,
+    afterFeePp: c.medianAfterFee,
+    pass: closes(c.medianAfterFee, c.expectedFromFee),
+    isolatedBlocks: c.isolatedBlocks ?? null,
+    isolatedRawGapPp: c.isolatedRawGap ?? null,
+    isolatedAfterFeePp: c.isolatedAfterFee ?? null,
+    isolatedResult: isolatedVerdict(c),
+    transferFeeBps: bps,
+    afterPoolAndTransferPp: bps ? afterBoth(c.medianRawGap, p.feePct, bps) : null,
+    isolatedAfterPoolAndTransferPp: bps ? afterBoth(c.isolatedRawGap, p.feePct, bps) : null,
+  });
   const row = [p.name ?? p.pool, p.dex, p.feePct, c.blocks, pp(c.medianRawGap), pp(c.expectedFromFee), pp(c.medianAfterFee), closes(c.medianAfterFee, c.expectedFromFee) ? "pass" : "fail"];
   if (anyIsolated) row.push(c.isolatedBlocks ?? "–", pp(c.isolatedRawGap ?? null), pp(c.isolatedAfterFee ?? null), isolatedVerdict(c));
   if (anyTransfer) row.push(bps ? `${pct(bps / 10000, 2)}` : "none", bps ? `${pp(afterBoth(c.medianRawGap, p.feePct, bps))} / ${pp(afterBoth(c.isolatedRawGap, p.feePct, bps))}` : "–");
   md.push(`| ${row.join(" | ")} |`);
 }
 const convOpen = conv.filter((p) => !closes(p.convention!.medianAfterFee, p.convention!.expectedFromFee));
+const feeNotes: { pool: string; text: string }[] = [];
 for (const p of convOpen) {
   const c = p.convention!;
   const bps = p.transferFeeBps ?? 0;
+  // Each note's first part is bold in the write-up; screen 15 shows the same text (validation.json).
+  const [lead, rest] = bps
+    ? [`${p.name ?? p.pool} fails the check, all blocks and isolated (${isolatedVerdict(c)}), and the cause is found:`, `one of its tokens is a Token-2022 token with a ${pct(bps / 10000, 2)} transfer fee, which the pool fee read on chain (${p.feePct}%) leaves out. Removing the pool fee and one transfer fee a round trip leaves ${pp(afterBoth(c.medianRawGap, p.feePct, bps))} over all blocks and ${pp(afterBoth(c.isolatedRawGap, p.feePct, bps))} over isolated ones. The method does not model transfer fees, so since 12 Dec 2026 (owner) a pool with a transfer-fee token on either side has its fee unverified: its swaps are "Not judged: pool fee unverified" and get a peer verdict only, and it is left out of the index and of the properties above (its trades are counted as low).`]
+    : [`Open, reported to the owner:`, `${p.name ?? p.pool} (${p.dex}, fee ${p.feePct}%, ${p.collected.toLocaleString("en-US")} trades in the period): removing the fee leaves ${pp(c.medianAfterFee)} of gap over all blocks${c.isolatedBlocks !== undefined ? ` and ${pp(c.isolatedAfterFee ?? null)} over ${c.isolatedBlocks} isolated blocks (${isolatedVerdict(c)})` : ""}, so the check does not pass there. No cause is shown yet.`];
+  feeNotes.push({ pool: p.pool, text: `${lead} ${rest}` });
+  md.push(``, `**${lead}** ${rest}`);
+}
+// Every tracked pool the transfer-fee rule covers, whether or not it had enough blocks for the check.
+const transferPools = r.pools
+  .filter((p) => (p.transferFeeBps ?? 0) > 0)
+  .sort((x, y) => y.collected - x.collected)
+  .map((p) => ({ pool: p.pool, name: p.name, transferFeeBps: p.transferFeeBps!, trades: p.collected }));
+if (transferPools.length)
   md.push(
     ``,
-    bps
-      ? `**${p.name ?? p.pool} fails the check, all blocks and isolated (${isolatedVerdict(c)}), and the cause is found:** one of its tokens is a Token-2022 token with a ${pct(bps / 10000, 2)} transfer fee, which the pool fee read on chain (${p.feePct}%) leaves out. Removing the pool fee and one transfer fee a round trip leaves ${pp(afterBoth(c.medianRawGap, p.feePct, bps))} over all blocks and ${pp(afterBoth(c.isolatedRawGap, p.feePct, bps))} over isolated ones. The method does not model transfer fees, so since 12 Dec 2026 (owner) a pool with a transfer-fee token on either side has its fee unverified: its swaps are "Not judged: pool fee unverified" and get a peer verdict only, and it is left out of the index and of the properties above (its trades are counted as low).`
-      : `**Open, reported to the owner:** ${p.name ?? p.pool} (${p.dex}, fee ${p.feePct}%, ${p.collected.toLocaleString("en-US")} trades in the period): removing the fee leaves ${pp(c.medianAfterFee)} of gap over all blocks${c.isolatedBlocks !== undefined ? ` and ${pp(c.isolatedAfterFee ?? null)} over ${c.isolatedBlocks} isolated blocks (${isolatedVerdict(c)})` : ""}, so the check does not pass there. No cause is shown yet.`,
+    `Tracked pools with a transfer-fee token, all "Not judged: pool fee unverified" in this run: ${transferPools.map((p) => `${p.name ?? p.pool} (${pct(p.transferFeeBps / 10000, 2)}, ${p.trades.toLocaleString("en-US")} trades)`).join("; ")}.`,
   );
-}
+const feeConvention = { minBlocks: 50, isolatedMinBlocks: ISOLATED_MIN_BLOCKS, rows: feeRows, notes: feeNotes, transferFeePools: transferPools };
 const mw = r.medianWindow;
 md.push(``, `## 6. Oversize median over 1 hour against 6 hours (SPEC 4.5, fee-unknown rule)`, ``, `On ${mw.sampled.toLocaleString("en-US")} fee-known trades (seeded, up to 8 per pool and day), the reference chosen with the hour's median size matched the one chosen with the 6-hour median ${mw.sameReference.toLocaleString("en-US")} times (${pct(mw.sameReference / mw.sampled)}). Where they differed and both gave a price (${mw.differentBothPriced}), the total cost moved by a median of ${pp(mw.costDiffPct.p50)} (90th percentile ${pp(mw.costDiffPct.p90)}, largest 1% above ${pp(mw.costDiffPct.p99)}).`, ``);
 const fc = r.feeCancel;
@@ -208,6 +230,16 @@ const g = r.gradeStudy;
 md.push(`## 8. Grade cut-offs against the real distribution (SPEC 4.7, for the owner)`, ``, `Unexplained cost, percent, nearest rank:`, ``, `| | n | 1% | 5% | 25% | 50% | 75% | 90% | 95% | 99% |`, `| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |`);
 for (const [name, x] of [["Index trades", g.indexTrades], ["Audited legs (medium, high)", g.auditedLegs]] as const) md.push(`| ${name} | ${x.quantiles.n} | ${x.quantiles.p01} | ${x.quantiles.p05} | ${x.quantiles.p25} | ${x.quantiles.p50} | ${x.quantiles.p75} | ${x.quantiles.p90} | ${x.quantiles.p95} | ${x.quantiles.p99} |`);
 md.push(``, `Share in each current grade band: index trades ${Object.entries(g.indexTrades.shares).map(([k, v]) => `${k} ${pct(v)}`).join(", ")}; audited legs ${Object.entries(g.auditedLegs.shares).map(([k, v]) => `${k} ${pct(v)}`).join(", ")}. SPEC 4.7 says to reset the cut-offs to the quartiles of the real distribution; the owner decides the new bands.`, ``);
+const out = ValidationResults.parse({
+  computedAt: r.computedAt,
+  days: r.days,
+  handChecked: { swaps: hand.length, matched: hand.filter((h) => h.match).length, tolerancePp: Number(TOLERANCE_PP), rows: hand },
+  properties,
+  crossCheck: { legs: r.crossCheck.legs, withCandle: r.crossCheck.withCandle, agree: r.crossCheck.agreeWithin01, agreeRate, tolerancePct: C.crossAgreePct, byFee },
+  feeConvention,
+  confidence: { trades: total, high: lv.high / total, medium: lv.medium / total, low: lv.low / total, auditedLegs: r.auditedLegs.legs, auditedHigh: r.auditedLegs.levels.high / r.auditedLegs.legs, auditedMedium: r.auditedLegs.levels.medium / r.auditedLegs.legs, auditedLow: r.auditedLegs.levels.low / r.auditedLegs.legs },
+});
+writeFileSync("src/data/published/validation.json", JSON.stringify(out, null, 2) + "\n");
 writeFileSync("docs/VALIDATION.md", md.join("\n") + "\n");
 console.log(`hand ${out.handChecked.matched}/${out.handChecked.swaps}; properties ${properties.filter((p) => p.pass).length}/5; cross ${r.crossCheck.agreeWithin01}/${r.crossCheck.withCandle}`);
 for (const p of properties) console.log(`${p.pass ? "PASS" : "FAIL"} ${p.name}: ${p.detail}`);
