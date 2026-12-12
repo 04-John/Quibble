@@ -102,12 +102,14 @@ Screen 05 and M4 show "What stands out": fixed templates filled with the audit's
 
 | Finding | Template | Condition |
 | --- | --- | --- |
-| Main driver | "Most of your extra cost came from {pool}: {n} swaps, {$x} unexplained." | One pool carries at least 40% of the judged legs' unexplained USD (the total positive), and its {$x} is at least $0.01, the same floor as the costliest swaps |
+| Main driver | "Most of your extra cost came from {pool}: {n} swaps, {$x} of the extra cost." | Measured on the **extra cost**: the unexplained USD of the judged legs where it is above zero (owner, 12 Dec 2026, night; legs below zero are left out, so the share can never pass 100%). {pool} is the pool with the most extra cost, {n} its legs that cost extra and {$x} their sum. Shown when {$x} is at least 40% of the wallet's extra cost and at least $0.01, the same floor as the costliest swaps |
 | Peers | "In {k} of {n} swaps, you paid more than most traders in the same pool." | From the peer verdicts (4.5): {n} is the legs with a verdict, judged against peers included, {k} those in the "costlier" band; shown when {k} is at least 1 |
 | Size | "Swaps over {$size} cost {p} extra on average; smaller ones {q}." | {$size} is the median size of the judged legs; at least 5 judged legs above it and 5 at or below it; {p} and {q} at least 1.0 bp apart |
 | Routing | "Routed swaps cost {p} extra on average; direct swaps {q}." | At least 3 graded routed transactions (two legs or more) and 3 graded direct ones; {p} and {q} at least 1.0 bp apart |
 | Clean result | "{n} of {m} judged swaps were graded A or B." | At least 70% of judged legs graded A or B |
 | Fees and unexplained | "Pool fees were {$f}; the unexplained part was {$u}." | Any transaction fully judged; {$f} and {$u} are the summary's `totalFeeUsd` and `totalUnexplainedUsd`; "at least" before {$f} when any judged leg's fee is a lower bound |
+
+**M4's second card (owner, 12 Dec 2026, night).** Beside the judged share, M4 shows the main driver as drawn: "{s}%" over "Of the extra cost is {n} {pair} swaps", from the same extra-cost measure as the Main driver row, so the card and the finding always agree; {s} is {$x} over the wallet's extra cost, in whole percent. It shows whenever any judged leg cost extra, even below the finding's 40%; a wallet with no extra cost shows "{k} of {m} audited at high confidence" instead.
 
 Coverage is not one of the three. Whenever any leg is unjudged (neither fully judged nor judged against peers, 4.5) it is always shown as its own line under them, so the judged share stays visible: "{x} swaps couldn't be judged, mostly because {reason} on {dex}." {reason} is the commonest not-judged reason among the unjudged legs, and {dex} the DEX where that reason is commonest.
 

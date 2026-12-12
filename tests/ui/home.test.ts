@@ -51,27 +51,28 @@ describe("01 hero card (owner, 12 Dec 2026)", () => {
   });
 });
 
-// Samples re-picked 12 Dec 2026, night (lane A, SPEC "Sample wallets"): the negative total is now the
-// "Mostly low-cost swaps" sample's, and the "Costlier swaps" sample totals a cost.
-describe("01 hero card on the real samples (saved 12 Dec 2026)", () => {
-  const good = AuditResponse.parse(body("tests/fixtures/ui/sample-good.json"));
-  const poor = AuditResponse.parse(body("tests/fixtures/ui/sample-poor.json"));
+describe("01 hero card on lane A's real samples (re-picked 12 Dec 2026)", () => {
+  const samples = ["good", "average", "poor"].map((n) => AuditResponse.parse(body(`tests/fixtures/ui/sample-${n}.json`)));
+  const negative = samples.find((a) => a.summary.totalUnexplainedUsd !== null && a.summary.totalUnexplainedUsd <= -0.005)!;
+  const positive = samples.find((a) => a.summary.totalUnexplainedUsd !== null && a.summary.totalUnexplainedUsd >= 0.005)!;
+
   it("shows a negative total in green with a true minus, as the report does, and the whole swap count", () => {
-    const f = heroFigures(good);
-    expect(good.summary.totalUnexplainedUsd!).toBeLessThan(-0.005);
-    expect(f.total).toBe(fmtUsdSigned(good.summary.totalUnexplainedUsd!));
+    const f = heroFigures(negative);
+    expect(f.total).toBe(fmtUsdSigned(negative.summary.totalUnexplainedUsd!));
     expect(f.total.startsWith("\u2212")).toBe(true);
     expect(f.better).toBe(true);
-    const html = render(createElement(SampleHeroCard, { audit: good, label: HERO_LABEL }));
+    const html = render(createElement(SampleHeroCard, { audit: negative, label: HERO_LABEL }));
     expect(html).toContain('class="num-xl sig"');
-    expect(html).toContain(swapCountText(good));
-    expect(heroFigures(audit).better).toBe(false);
+    expect(html).toContain(swapCountText(negative));
   });
 
-  it("shows the Costlier swaps sample's positive total as a cost, not a gain", () => {
-    expect(poor.summary.totalUnexplainedUsd!).toBeGreaterThan(0.005);
-    expect(heroFigures(poor).better).toBe(false);
-    expect(render(createElement(SampleHeroCard, { audit: poor, label: HERO_LABEL }))).not.toContain('class="num-xl sig"');
+  it("shows a positive total in yellow, as the drawn card", () => {
+    expect(heroFigures(positive).better).toBe(false);
+    expect(render(createElement(SampleHeroCard, { audit: positive, label: HERO_LABEL }))).toContain('class="num-xl hi"');
+  });
+
+  it("the Costlier swaps sample (sample-poor) has a positive total, as lane A re-picked it", () => {
+    expect(AuditResponse.parse(body("tests/fixtures/ui/sample-poor.json")).summary.totalUnexplainedUsd!).toBeGreaterThan(0);
   });
 });
 
@@ -117,11 +118,13 @@ describe("01 sample reports", () => {
     expect(html).toContain(`href="/wallet/${SAMPLE_WALLETS[0].address}"`);
   });
 
-  it("colours a negative cost green, as the report does", () => {
-    const poor = AuditResponse.parse(body("tests/fixtures/ui/sample-poor.json"));
-    const f = sampleCardFigures(poor);
-    expect(f.better).toBe(poor.summary.totalUnexplainedUsd! <= -0.005);
-    expect(f.total).toBe(fmtUsdSigned(poor.summary.totalUnexplainedUsd!));
+  it("colours a negative cost green and a positive one plain, as the report does", () => {
+    for (const n of ["good", "average", "poor"]) {
+      const a = AuditResponse.parse(body(`tests/fixtures/ui/sample-${n}.json`));
+      const f = sampleCardFigures(a);
+      expect(f.better).toBe(a.summary.totalUnexplainedUsd! <= -0.005);
+      expect(f.total).toBe(fmtUsdSigned(a.summary.totalUnexplainedUsd!));
+    }
   });
 
   it("is hidden when no sample can be read", () => {

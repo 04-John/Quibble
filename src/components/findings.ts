@@ -52,50 +52,51 @@ export function medianSize(legs: { sizeUsd: number }[]): number {
 }
 
 /**
- * Main driver: one pool carries at least 40% of the judged legs' unexplained USD, and that pool's
- * amount is at least $0.01, the same floor as the costliest swaps (owner, 11 Dec 2026). Null otherwise.
+ * The main driver (owner, 12 Dec 2026, night): measured on the extra cost only, the unexplained USD of
+ * the judged legs where it is above zero. The pool with the most extra cost, its legs that cost extra,
+ * their sum, and its share of the wallet's extra cost, which can never pass 100%. Null when no judged
+ * leg cost extra. The finding and M4's card both read this, so they always agree.
  */
 export function driverOf(audit: Audit): { legs: AuditedLeg[]; usd: Decimal; share: Decimal } | null {
-  const legs = judged(audit.legs);
-  const total = sum(legs.map((l) => l.unexplainedUsd));
+  const extra = judged(audit.legs).filter((l) => l.unexplainedUsd > 0);
+  const total = sum(extra.map((l) => l.unexplainedUsd));
   if (total.lte(0)) return null;
   const pools = new Map<string, JudgedLeg[]>();
-  for (const l of legs) pools.set(l.poolAddress, [...(pools.get(l.poolAddress) ?? []), l]);
+  for (const l of extra) pools.set(l.poolAddress, [...(pools.get(l.poolAddress) ?? []), l]);
   let best: { legs: JudgedLeg[]; usd: Decimal } | null = null;
   for (const group of pools.values()) {
     const usd = sum(group.map((l) => l.unexplainedUsd));
     if (!best || usd.gt(best.usd)) best = { legs: group, usd };
   }
-  if (!best || best.usd.lt(MIN_COSTLY_USD) || best.usd.div(total).lt(DRIVER_SHARE)) return null;
-  return { legs: best.legs, usd: best.usd, share: best.usd.div(total) };
+  return best && { legs: best.legs, usd: best.usd, share: best.usd.div(total) };
 }
 
 const driverMark = (leg: AuditedLeg) => (leg.baseSymbol ?? "?").replace(/[^A-Za-z0-9$]/g, "").slice(0, 3).toUpperCase() || "?";
 
+/** Main driver finding: the driver carries at least 40% of the extra cost, and at least $0.01 (the costliest swaps' floor). */
 export function driverFinding(audit: Audit): Finding | null {
   const d = driverOf(audit);
-  if (!d) return null;
+  if (!d || d.share.lt(DRIVER_SHARE) || d.usd.lt(MIN_COSTLY_USD)) return null;
   const first = d.legs[0];
   const pool = `${pairOf(first)} on ${dexName(first.dex)}`;
   return {
     kind: "driver",
     mark: driverMark(first),
-    text: `Most of your extra cost came from ${pool}: ${swaps(d.legs.length)}, ${fmtUsd(d.usd.toNumber())} unexplained.`,
+    text: `Most of your extra cost came from ${pool}: ${swaps(d.legs.length)}, ${fmtUsd(d.usd.toNumber())} of the extra cost.`,
   };
 }
 
 /**
- * M4's second card when the main-driver finding holds (owner, 12 Dec 2026, as drawn): the driver pool's
- * share of the unexplained cost, whole percent, and its swaps. Null when there is no main driver, or
- * when other pools' negative unexplained cost puts the share above 100%, which no share can say.
+ * M4's second card, as drawn: the driver pool's share of the extra cost, whole percent, and its swaps
+ * that cost extra. Null (the high-confidence card instead) only when no judged leg cost extra.
  */
 export function driverCard(audit: Audit): { share: string; text: string } | null {
   const d = driverOf(audit);
-  if (!d || d.share.gt(1)) return null;
+  if (!d) return null;
   const n = d.legs.length;
   return {
     share: `${d.share.times(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toString()}%`,
-    text: `Of the unexplained cost is ${n === 1 ? "one" : fmtCount(n)} ${pairOf(d.legs[0])} swap${n === 1 ? "" : "s"}`,
+    text: `Of the extra cost is ${n === 1 ? "one" : fmtCount(n)} ${pairOf(d.legs[0])} swap${n === 1 ? "" : "s"}`,
   };
 }
 

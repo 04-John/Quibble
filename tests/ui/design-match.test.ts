@@ -2,7 +2,11 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { driverCard, driverOf } from "@/components/findings";
+import Decimal from "decimal.js";
+import { driverCard, driverFinding, driverOf } from "@/components/findings";
+import { fmtUsd } from "@/components/format";
+import { pairOf } from "@/components/costliest";
+import { SAMPLE_WALLETS } from "@/config/samples";
 import { judgedShare } from "@/components/report-data";
 import { SharedReport } from "@/components/SharedReport";
 import { SummaryStats } from "@/components/SummaryStats";
@@ -17,6 +21,7 @@ const load = (f: string) => {
   return AuditResponse.parse(j.body ?? j);
 };
 const poor = load("tests/fixtures/ui/sample-poor.json");
+const average = load("tests/fixtures/ui/sample-average.json");
 const hand = load("tests/fixtures/ui/handcheck-audit.json");
 const html = (el: React.ReactElement) => renderToStaticMarkup(el).replace(/&#x27;/g, "'");
 
@@ -30,24 +35,61 @@ describe("17 and 09 coverage: the report's could-be-judged count (owner, 12 Dec 
   });
 });
 
-describe("M4's second card: the main driver's share, when the findings give one", () => {
-  it("is not shown when other pools' negative cost puts the share above 100% (real samples)", () => {
-    // Samples re-picked 12 Dec 2026, night: the "Costlier swaps" sample now has the share above 100%.
-    expect(driverOf(poor)!.share.gt(1)).toBe(true);
-    expect(driverCard(poor)).toBeNull();
-    expect(driverOf(hand)!.share.gt(1)).toBe(true);
-    expect(driverCard(hand)).toBeNull();
+describe("main driver on the extra cost only (owner, 12 Dec 2026, night): M4's card and the finding agree", () => {
+  const samples = ["good", "average", "poor"].map((n) => load(`tests/fixtures/ui/sample-${n}.json`));
+  const mixed = samples.find((a) => a.wallet === SAMPLE_WALLETS.find((w) => w.label === "Mixed costs")!.address)!;
+
+  // Worked out here from the legs, independently of findings.ts.
+  const expected = (a: AuditResponse) => {
+    const extra = a.legs.filter((l) => l.unexplainedPct !== null && l.unexplainedUsd !== null && l.unexplainedUsd > 0);
+    const total = extra.reduce((t, l) => t.plus(l.unexplainedUsd!), new Decimal(0));
+    const byPool = new Map<string, { usd: Decimal; n: number }>();
+    for (const l of extra) {
+      const p = byPool.get(l.poolAddress) ?? { usd: new Decimal(0), n: 0 };
+      byPool.set(l.poolAddress, { usd: p.usd.plus(l.unexplainedUsd!), n: p.n + 1 });
+    }
+    const top = [...byPool.values()].reduce<{ usd: Decimal; n: number } | null>((b, p) => (b === null || p.usd.gt(b.usd) ? p : b), null);
+    return top && { share: top.usd.div(total), n: top.n, usd: top.usd };
+  };
+
+  it("measures the Mixed costs sample's driver against its extra cost, never above 100%", () => {
+    expect(mixed.summary.totalUnexplainedUsd!).toBeLessThan(0); // net negative, so the old net share broke
+    const e = expected(mixed)!;
+    expect(e.share.lte(1)).toBe(true);
+    const card = driverCard(mixed)!;
+    expect(card.share).toBe(`${e.share.times(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toString()}%`);
+    expect(card.text).toMatch(new RegExp(`^Of the extra cost is (one|${e.n}) .+ swaps?$`));
   });
 
-  it("gives the whole-percent share and the swap count when the share is a real share", () => {
-    // The hand-check audit's legs with no negative unexplained cost: every share is then at most 100%.
-    const legs = hand.legs.filter((l) => l.unexplainedUsd === null || l.unexplainedUsd >= 0);
-    const d = driverOf({ ...hand, legs });
-    expect(d).not.toBeNull();
-    expect(d!.share.lte(1)).toBe(true);
-    const card = driverCard({ ...hand, legs })!;
-    expect(card.share).toBe(`${d!.share.times(100).toDecimalPlaces(0).toString()}%`);
-    expect(card.text).toMatch(/^Of the unexplained cost is (one|\d+) .+ swaps?$/);
+  it("on every real audit: the share is at most 100%, and the card and the finding name the same pool, count and amount", () => {
+    for (const a of [...samples, hand]) {
+      const e = expected(a);
+      const d = driverOf(a);
+      if (e === null) {
+        expect(d).toBeNull();
+        expect(driverCard(a)).toBeNull();
+        continue;
+      }
+      expect(d!.share.toString()).toBe(e.share.toString());
+      expect(d!.share.lte(1)).toBe(true);
+      expect(d!.legs.length).toBe(e.n);
+      const f = driverFinding(a);
+      expect(f !== null).toBe(e.share.gte(0.4) && e.usd.gte(0.01));
+      if (f) {
+        expect(f.text).toContain(`${fmtUsd(e.usd.toNumber())} of the extra cost.`);
+        expect(f.text).toContain(`${pairOf(d!.legs[0])} on `);
+        expect(driverCard(a)!.text).toContain(pairOf(d!.legs[0]));
+      }
+    }
+  });
+
+  it("falls back to the high-confidence card only when no swap cost extra", () => {
+    const none = { ...mixed, legs: mixed.legs.map((l) => (l.unexplainedUsd !== null && l.unexplainedUsd > 0 ? { ...l, unexplainedUsd: -l.unexplainedUsd } : l)) };
+    expect(driverCard(none)).toBeNull();
+    expect(driverFinding(none)).toBeNull();
+    const out = html(createElement(WalletReport, { audit: none, csvExport: false }));
+    expect(out).toContain("Audited at high confidence");
+    expect(html(createElement(WalletReport, { audit: mixed, csvExport: false }))).toContain(driverCard(mixed)!.text);
   });
 });
 
@@ -55,7 +97,7 @@ describe("05/M4 header and quick actions, as drawn", () => {
   const out = html(createElement(WalletReport, { audit: poor, csvExport: true }));
 
   it("has the wallet avatar after the share button", () => {
-    expect(out).toMatch(new RegExp(String.raw`aria-label="Share report"[\s\S]*?<span class="avatar[^"]*" aria-hidden="true">${poor.wallet.slice(0, 2)}<\/span>`));
+    expect(out).toMatch(new RegExp(`aria-label="Share report"[\\s\\S]*?<span class="avatar[^"]*" aria-hidden="true">${poor.wallet.slice(0, 2)}<\/span>`));
   });
 
   it("shows Share, Export, Pre-trade, Method on desktop and Swaps, Share, Check, Method on the phone", () => {
