@@ -42,6 +42,14 @@ async function main() {
       count(*) filter (where not p.tracked and t.timestamp < extract(epoch from now())::int - 7 * 86400)::text u
     from trades t join pools p on p.id = t.pool_id`);
   console.log(`trades older than 21 days: ${old.n21}; older than 14 days: ${old.n14}; untracked-pool trades older than 7 days: ${old.u}`);
+  // Jobs not done, and lane B's accidental GW9u audit (12 Dec): status, runs, last update and what it fetched.
+  const open = await db().execute<{ id: string; status: string; runs: number; updated: number; t: Record<string, unknown> | null }>(sql`
+    select id, status, runs, updated_at updated, timings t from audit_jobs where status not in ('done', 'failed') or id like 'a885fbc9%' order by started_at`);
+  for (const j of open) {
+    const t = j.t ?? {};
+    const pick = Object.fromEntries(["walletPages", "poolRecordCalls", "apiTradePages", "candleCalls", "blockCalls", "rpcCalls"].filter((k) => k in t).map((k) => [k, t[k]]));
+    console.log(`job ${j.id.slice(0, 8)}: ${j.status}, runs ${j.runs}, updated ${new Date(j.updated * 1000).toISOString()}, ${JSON.stringify(pick)}`);
+  }
   await closeDb();
 }
 main().catch((e) => {
