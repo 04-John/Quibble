@@ -1,5 +1,5 @@
 {
-  "computedAt": "2026-12-12T14:27:34.795Z",
+  "computedAt": "2026-12-12T17:28:22.865Z",
   "days": {
     "from": "2026-12-05",
     "to": "2026-12-11"
@@ -314,30 +314,90 @@
       "key": "split_is_identity",
       "name": "Fee + impact + unexplained equals total, for every swap",
       "pass": true,
-      "detail": "largest difference 5.7e-16 pp over 614 judged audited legs",
+      "detail": "largest difference 8.5e-16 pp over 707 judged audited legs",
       "note": null
     }
   ],
   "crossCheck": {
     "legs": 200,
-    "withCandle": 180,
-    "agree": 87,
-    "agreeRate": 0.48333333333333334,
+    "withCandle": 182,
+    "agree": 73,
+    "agreeRate": 0.4010989010989011,
     "tolerancePct": 0.1,
     "byFee": [
       {
         "label": "fee under 0.1%",
-        "legs": 80,
-        "agree": 80,
+        "legs": 67,
+        "agree": 67,
         "rate": 1
       },
       {
         "label": "fee 0.1% and over",
-        "legs": 100,
-        "agree": 7,
-        "rate": 0.07
+        "legs": 115,
+        "agree": 6,
+        "rate": 0.05217391304347826
       }
-    ]
+    ],
+    "highFeePct": 0.1
+  },
+  "grades": {
+    "bands": [
+      {
+        "grade": "A",
+        "upToPct": 0.1
+      },
+      {
+        "grade": "B",
+        "upToPct": 0.5
+      },
+      {
+        "grade": "C",
+        "upToPct": 1
+      },
+      {
+        "grade": "D",
+        "upToPct": 2.5
+      },
+      {
+        "grade": "F",
+        "upToPct": null
+      }
+    ],
+    "decision": "The owner kept the fixed bands (12 Dec 2026): A up to 0.10%, B up to 0.50%, C up to 1.00%, D up to 2.50%, F above.",
+    "indexTrades": {
+      "n": 783478,
+      "shares": {
+        "A": 0.980754,
+        "B": 0.016103,
+        "C": 0.002281,
+        "D": 0.000724,
+        "F": 0.000139
+      }
+    },
+    "auditedLegs": {
+      "n": 707,
+      "shares": {
+        "A": 0.909477,
+        "B": 0.049505,
+        "C": 0.016973,
+        "D": 0.014144,
+        "F": 0.009901
+      }
+    }
+  },
+  "peerGapCheck": {
+    "verdicts": 1862,
+    "sameBand": 1862,
+    "noPeerGroup": 1797,
+    "maxAbsGapDiffPct": "2.2e-47"
+  },
+  "referenceWindowCheck": {
+    "sampled": 3682,
+    "sameReference": 3511,
+    "sameShare": 0.9535578489951113,
+    "differentBothPriced": 135,
+    "costDiffMedianPp": 0.000997,
+    "costDiffP90Pp": 0.400432
   },
   "feeConvention": {
     "minBlocks": 50,
@@ -485,9 +545,23 @@
     "high": 0.5686766208294407,
     "medium": 0.28740104567878977,
     "low": 0.14392233349176953,
-    "auditedLegs": 1146,
-    "auditedHigh": 0.3333333333333333,
-    "auditedMedium": 0.2024432809773124,
-    "auditedLow": 0.4642233856893543
+    "auditedLegs": 1180,
+    "auditedHigh": 0.3525423728813559,
+    "auditedMedium": 0.24661016949152542,
+    "auditedLow": 0.40084745762711865,
+    "auditedLowWithPeerVerdict": {
+      "legs": 328,
+      "cheaper": 51,
+      "inLine": 239,
+      "costlier": 38
+    },
+    "auditedLowReasons": {
+      "fee_unknown": 398,
+      "no_impact": 436,
+      "thin_recent_trading": 34,
+      "no_recent_price": 31,
+      "candle_high_fee": 7,
+      "fee_unverified": 13
+    }
   }
 }

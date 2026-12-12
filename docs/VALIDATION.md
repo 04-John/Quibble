@@ -1,6 +1,6 @@
 # Validation results
 
-Computed 2026-12-12 14:27 UTC by `.github/workflows/phase5.yml` (`scripts/phase5.ts`, read-only), over every trade collected in the 97 tracked pools from 2026-12-05 to 2026-12-11 (UTC), costed by the index rules of SPEC 4.9, and the latest saved audit of 18 wallets. Published by `scripts/validation-publish.ts`. Pass criteria were fixed before the results were read; SPEC 10.2 states the properties without tolerances, so these are lane A's and open to the owner.
+Computed 2026-12-12 17:28 UTC by `.github/workflows/phase5.yml` (`scripts/phase5.ts`, read-only), over every trade collected in the 97 tracked pools from 2026-12-05 to 2026-12-11 (UTC), costed by the index rules of SPEC 4.9, and the latest saved audit of 18 wallets. Published by `scripts/validation-publish.ts`. Pass criteria were fixed before the results were read; SPEC 10.2 states the properties without tolerances, so these are lane A's and open to the owner.
 
 ## 1. Hand-checked swaps (SPEC 10.1)
 
@@ -44,128 +44,119 @@ Computed 2026-12-12 14:27 UTC by `.github/workflows/phase5.yml` (`scripts/phase5
 | Median unexplained cost across all trades is near zero | Pass | median -0.000000 pp over 783,478 trades (criterion: within 0.01 pp) |
 | Cost rises with size within a pool | **Fail** | 44 of 75 pools show a positive rank correlation between size and cost (criterion: 90%). Investigated: in the 31 pools without a positive correlation, cost hardly moves with size (median spread between size-band medians 0.0006 pp): most are stablecoin or deep pools where every size pays the fee and nothing measurable on top, so the sign of the correlation is noise. Where cost moves by more than 0.01 pp across bands (34 pools), it rises with size in 32. |
 | Buys and sells in a pool have similar median cost | Pass | 56 of 57 pools have buy and sell medians within 0.05 pp (criterion: 90%) |
-| Fee + impact + unexplained equals total, for every swap | Pass | largest difference 5.7e-16 pp over 614 judged audited legs |
+| Fee + impact + unexplained equals total, for every swap | Pass | largest difference 8.5e-16 pp over 707 judged audited legs |
 
 ## 3. Second method: prior trade against the 1-second candle (SPEC 10.3)
 
-200 audited legs with a prior-trade reference, at most 10 a pool, seeded sample. 180 had a 1-second candle ending within 60 seconds before the swap; 87 of them (48.3%) agree within 0.1%. 20 had no such candle; 0 lookups failed. Difference, percent: median 0.1001, 90th percentile 1.10143. A candle closes on a trade's fill, fee included, while a prior-trade reference has the fee removed, so pools with a fee near or above 0.1% differ by about their fee even when both are right. By fee: fee under 0.1%, 80 of 80 agree (100.0%); fee 0.1% and over, 7 of 100 agree (7.0%).
+200 audited legs with a prior-trade reference, at most 10 a pool, seeded sample. 182 had a 1-second candle ending within 60 seconds before the swap; 73 of them (40.1%) agree within 0.1%. 18 had no such candle; 0 lookups failed. Difference, percent: median 0.200401, 90th percentile 1.863738. A candle closes on a trade's fill, fee included, while a prior-trade reference has the fee removed, so pools with a fee near or above 0.1% differ by about their fee even when both are right. By fee: fee under 0.1%, 67 of 67 agree (100.0%); fee 0.1% and over, 6 of 115 agree (5.2%).
 
 | Pool | DEX | Fee % | Legs with a candle | Agree |
 | --- | --- | --- | --- | --- |
-| SOL / USDC | raydium | 0.25 | 10 | 0 |
-| GOOGLx / USDC | orca | 0.05 | 10 | 10 |
 | JupUSD / USDC | orca | 0.01 | 10 | 10 |
-| JupUSD / USDC | meteora | 0.01 | 6 | 6 |
-| ANT / USDC | raydium-clmm | 0.25 | 6 | 0 |
-| SOL / USDC | orca | 0.02 | 5 | 5 |
-| FRONTIER / SOL | raydium-clmm | 0.6 | 5 | 0 |
+| SOL / USDC | raydium | 0.25 | 10 | 0 |
+| SOL / USDC | orca | 0.04 | 7 | 7 |
+| FAUCAT / SOL | pumpswap | 1.2 | 7 | 0 |
+| JupUSD / USDC | meteora | 0.01 | 7 | 7 |
+| PUMP / SOL | orca | 0.16 | 5 | 0 |
+| wXMR / SOL | meteora | 0.05 | 5 | 5 |
+| RBLX / SOL | raydium-clmm | 0.15 | 4 | 1 |
 | SOL / USDC | meteora | 0.01 | 4 | 4 |
-| wXMR / SOL | meteora | 0.05 | 4 | 4 |
-| Punch / SOL | pumpswap | 0.6 | 4 | 1 |
-| GOOGL / GOOGLx | orca | 0.01 | 3 | 3 |
-| SOL / USDC 0.01% | raydium-clmm | 0.01 | 3 | 3 |
-| GOOGL / USDC | raydium-clmm | 0.25 | 3 | 0 |
-| SOL / USDT 0.01% | raydium-clmm | 0.01 | 3 | 3 |
-| パンチ / SOL | pumpswap | 1.25 | 2 | 0 |
-| QTC / SOL | pumpswap | 1.2 | 2 | 0 |
-| wXMR / SOL | raydium-clmm | 0.18 | 2 | 0 |
-| cbBTC / SOL | meteora | 0.01 | 2 | 2 |
-| TNSR / USDC | meteora | 0.1 | 2 | 0 |
-| gat / SOL | pumpswap | 1.2 | 2 | 0 |
-| SPCX / USDC | raydium-clmm | 0.25 | 2 | 0 |
-| SOL / USDC | orca | 0.04 | 2 | 2 |
+| cbBTC / SOL | meteora | 0.01 | 4 | 4 |
+| GMEx / USDC | raydium-clmm | 0.25 | 4 | 0 |
+| BEAT / SOL | orca | 0.25 | 3 | 0 |
+| FRONTIER / SOL | raydium-clmm | 0.6 | 3 | 0 |
+| BLOXIOM / SOL | pumpswap | 1.2 | 3 | 1 |
+| TA / SOL | pumpswap | 1.2 | 3 | 1 |
+| BEAT / SOL | pumpswap | 0.85 | 3 | 0 |
+| GOOGLx / USDC | orca | 0.05 | 3 | 3 |
+| SPCXx / USDC | raydium-clmm | 0.8 | 3 | 0 |
+| BEAT / SOL | meteora | 0.2 | 2 | 0 |
+| HAL / SOL | pumpswap | 1.25 | 2 | 0 |
+| ANT / USDC | raydium-clmm | 0.25 | 2 | 0 |
+| CATE / SOL | meteora | 0.2 | 2 | 0 |
+| SOL / USDC | raydium-clmm | 0.02 | 2 | 2 |
+| GMEx / SOL | raydium-clmm | 0.2 | 2 | 0 |
+| SOL / USDC | meteora | 0.02 | 2 | 2 |
+| wXMR / USDC | meteora | 0.1 | 2 | 0 |
 | SOL / USDC | raydium-clmm | 0.01 | 2 | 2 |
-| AU79 / SOL | pumpswap | 1.2 | 2 | 0 |
-| Starknet / SOL | pumpswap | 1.2 | 2 | 0 |
-| wXMR / USDC | orca | 0.16 | 2 | 0 |
-| CATE / SOL | pumpswap | 0.3 | 2 | 0 |
-| DOOD / SOL | raydium-clmm | 0.25 | 1 | 0 |
-| Slingoor / SOL | orca | 0.25 | 1 | 0 |
-| LUCKY99 / ANTFUN | meteora-damm-v2 | 0.3 | 1 | 1 |
-| MET / SOL | meteora | 0.04 | 1 | 1 |
-| TWO / SOL | pumpswap | 0.85 | 1 | 0 |
-| BEAT / SOL | pumpswap | 1.2 | 1 | 0 |
-| Up / SOL | pumpswap | 1.15 | 1 | 1 |
-| ETCHY / SOL | meteora | 1 | 1 | 0 |
-| SOL / USDC | raydium-clmm | 0.01 | 1 | 1 |
-| TA / SOL | pumpswap | 1.2 | 1 | 0 |
-| TWO / SOL | orca | 0.08 | 1 | 1 |
-| SOL / USDC | orca | 0.01 | 1 | 1 |
-| lilpump / SOL | raydium | 0.25 | 1 | 0 |
-| GMEx / USDC | orca | 0.05 | 1 | 1 |
-| GP / USDC | orca | 0.16 | 1 | 0 |
-| xZEC / USDC | meteora | 0.5 | 1 | 0 |
-| PayAI / SOL | pumpswap | 1.2 | 1 | 0 |
-| TWO / SOL | pumpswap | 1.25 | 1 | 0 |
-| briefed / SOL | pumpswap | 0.95 | 1 | 0 |
-| JUP / SOL | orca | 0.05 | 1 | 1 |
-| wXMR / ZEC | orca | 0.16 | 1 | 0 |
-| BEAT / SOL | pumpswap | 1.2 | 1 | 0 |
-| SOL / USDC | meteora | 0.1 | 1 | 0 |
-| DOOD / USDC | raydium | 0.25 | 1 | 0 |
-| RAY / SOL 0.05% | raydium-clmm | 0.05 | 1 | 1 |
-| BULLISH / SOL | pumpswap | 1.2 | 1 | 0 |
-| Punch / SOL | meteora | 1 | 1 | 0 |
-| STONK / USDC | orca | 0.08 | 1 | 1 |
-| PYUSD / USDC | orca | 0.01 | 1 | 1 |
-| TOGI / SOL | pumpswap | 1.25 | 1 | 0 |
-| MOONCAT / SOL | pumpswap | 1.2 | 1 | 0 |
-| SOL / USDC | meteora | 0.02 | 1 | 1 |
-| RAY / USDT | raydium | 0.25 | 1 | 0 |
-| WETH / SOL | orca | 0.05 | 1 | 1 |
-| ZEC / cbBTC | orca | 0.04 | 1 | 1 |
-| ANSEM / SOL | meteora | 2 | 1 | 0 |
-| KMNO / USDC | orca | 0.01 | 1 | 1 |
-| ADAM / SOL | pumpswap | 1.2 | 1 | 0 |
-| CATE / SOL | meteora | 0.5 | 1 | 0 |
-| BEAT / SOL | orca | 0.25 | 1 | 0 |
-| SOL / USDC | meteora | 0.03 | 1 | 1 |
-| ANT / USDC | orca | 0.04 | 1 | 1 |
-| RAY / USDC | raydium-clmm | 0.1 | 1 | 0 |
-| SOL / USDC | meteora | 0.04 | 1 | 1 |
-| cbBTC / WBTC | raydium-clmm | 0.01 | 1 | 1 |
-| JLP / USDC | orca | 0.05 | 1 | 1 |
-| wXMR / USDC | meteora | 1 | 1 | 0 |
-| SOL / USDC | raydium-clmm | 0.02 | 1 | 1 |
-| GOOGLx / USDC | raydium-clmm | 0.16 | 1 | 1 |
-| SPCX / SOL | meteora | 0.1 | 1 | 0 |
-| USDS / USDC | orca | 0.01 | 1 | 1 |
-| QPANIC / SOL | pumpswap | 1.2 | 1 | 0 |
-| DOBBY / USDC | raydium-clmm | 0.01 | 1 | 1 |
-| bob / SOL | pumpswap | 1.2 | 1 | 0 |
-| BITPE / SOL | pumpswap | 1.2 | 1 | 0 |
-| GOOGLx / USDC | raydium-clmm | 0.25 | 1 | 0 |
-| TWO / SOL | orca | 0.25 | 1 | 0 |
-| BP / USDC | meteora | 0.25 | 1 | 0 |
-| HAL / SOL | pumpswap | 1.25 | 1 | 0 |
-| cbLTC / cbBTC | meteora | 0.2 | 1 | 0 |
-| GOOGL / USDC | meteora | 0.25 | 1 | 0 |
-| mSOL / USDC | orca | 0.05 | 1 | 1 |
-| USDG / SOL | orca | 0.04 | 1 | 1 |
-| SOL / USDC | meteora | 0.04 | 1 | 1 |
-| wXMR / USDC | meteora | 0.1 | 1 | 0 |
-| DOOD / USDC | orca | 0.3 | 1 | 0 |
+| ASTRA / SOL | pumpswap | 1.2 | 2 | 0 |
+| GOOGLx / USDC | raydium-clmm | 0.25 | 2 | 0 |
+| SPCX / USDC | raydium-clmm | 0.25 | 2 | 0 |
+| Up / SOL | pumpswap | 1.15 | 2 | 0 |
+| BEAT / USDC | raydium-clmm | 1 | 2 | 0 |
+| SOL / USDT 0.01% | raydium-clmm | 0.01 | 2 | 2 |
+| SOL / USDC 0.01% | raydium-clmm | 0.01 | 2 | 2 |
+| FAUCAT / SOL | meteora | 2 | 2 | 0 |
+| RBLX / USDC | orca | 0.3 | 2 | 0 |
 | JUP / USDC | orca | 0.04 | 1 | 1 |
-| CATE / SOL | meteora | 0.2 | 1 | 0 |
-| SPCXx / SOL | orca | 0.16 | 1 | 0 |
-| FIGHT / SOL | pumpswap | 1.25 | 1 | 1 |
-| GOOGLx / SOL | meteora | 0.2 | 1 | 0 |
+| パンチ / SOL | pumpswap | 1.25 | 1 | 0 |
+| wNEAR / USDC | orca | 0.16 | 1 | 0 |
+| SPYx / SOL | meteora | 0.2 | 1 | 0 |
+| USDT / SOL | raydium-clmm | 0.02 | 1 | 1 |
+| PENGUIN / SOL | orca | 0.25 | 1 | 0 |
+| ORANMAMA / SOL | pumpswap | 1.25 | 1 | 0 |
+| WETH / SOL | meteora | 0.01 | 1 | 1 |
+| hyUSD / JitoSOL | orca | 0.05 | 1 | 1 |
+| xZEC / USDC | meteora | 0.5 | 1 | 0 |
+| Aftershock / SOL | pumpswap | 1.2 | 1 | 0 |
+| FFM / SOL | pumpswap | 1.2 | 1 | 0 |
+| PEPE / BEAT | meteora-damm-v2 | 0.25 | 1 | 1 |
+| WEN / SOL | raydium | 0.25 | 1 | 0 |
+| AppleFork / SOL | pumpswap | 1.25 | 1 | 0 |
+| JOLLYFICATION / SOL | pumpswap | 1.25 | 1 | 0 |
+| SPCXx / USDC | orca | 2 | 1 | 0 |
+| CALYPSO / SOL | pumpswap | 1.2 | 1 | 0 |
+| USVT / SOL | raydium | 0.25 | 1 | 0 |
 | syrupUSDC / USDC | orca | 0.01 | 1 | 1 |
-| META / ORE | meteora-damm-v2 | 1 | 1 | 1 |
-| MM / SOL | pumpswap | 1.2 | 1 | 0 |
-| META / USDC | meteora-damm-v2 | 2 | 1 | 1 |
+| THUS / SOL | meteora-damm-v2 | 3 | 1 | 0 |
+| SPYx / SOL | raydium-clmm | 0.25 | 1 | 0 |
+| SOL / USDC | raydium-clmm | 0.04 | 1 | 1 |
+| Leap / SOL | pumpswap | 1.2 | 1 | 0 |
+| SOL / USDC | raydium-clmm | 0.01 | 1 | 1 |
+| AMZNx / USDC | raydium-clmm | 0.25 | 1 | 0 |
+| USDC / JitoSOL | orca | 0.05 | 1 | 1 |
+| wXMR / SOL | raydium-clmm | 0.18 | 1 | 0 |
+| WEN / SOL | orca | 0.16 | 1 | 1 |
+| UCA / SOL | pumpswap | 1.2 | 1 | 0 |
+| coc / SOL | pumpswap | 1.25 | 1 | 0 |
+| WBTC / SOL | meteora | 0.03 | 1 | 1 |
+| SPCXx / USDC | orca | 0.05 | 1 | 1 |
+| RAY / USDC | raydium-clmm | 0.1 | 1 | 0 |
+| BEAT / SOL | meteora | 1 | 1 | 0 |
+| SOL / USDC | meteora | 0.04 | 1 | 1 |
+| BEAT / SOL | meteora-damm-v2 | 0.1 | 1 | 1 |
+| TEST / SOL | pumpswap | 1.25 | 1 | 0 |
+| 1WIN / SOL | meteora | 1 | 1 | 0 |
+| cbBTC / SOL | meteora | 0.01 | 1 | 1 |
+| WiSP / SOL | pumpswap | 1.2 | 1 | 0 |
+| cbBTC / WBTC | raydium-clmm | 0.01 | 1 | 1 |
+| GMEx / USDC | orca | 0.65 | 1 | 0 |
+| GMEx / USDC | orca | 0.05 | 1 | 1 |
+| SPCXx / NVDAx | raydium-clmm | 0.25 | 1 | 0 |
+| TOT / SOL | pumpswap | 1.2 | 1 | 0 |
+| LIANG / SOL | pumpswap | 1.15 | 1 | 0 |
+| SONIC / USDC | raydium-clmm | 1 | 1 | 0 |
+| PENGU / SOL | raydium-clmm | 0.05 | 1 | 1 |
+| FRONTIER / CRYPTO | raydium | 1.31 | 1 | 0 |
+| STONK / USDC | orca | 0.08 | 1 | 1 |
+| SOL / USDC | orca | 0.01 | 1 | 1 |
 | DJT / USDC | orca | 0.3 | 1 | 0 |
-| PUMP / SOL | orca | 0.16 | 1 | 0 |
-| mSOL / USDT | raydium | 0.25 | 1 | 0 |
+| USPR / SOL | meteora-damm-v2 | 4 | 1 | 0 |
+| PEAQ / SOL | orca | 1 | 1 | 0 |
+| MAXX / SOL | pumpswap | 1.25 | 1 | 0 |
+| Robloxrot / SOL | pumpswap | 1.2 | 1 | 0 |
+| CATE / SOL | meteora | 0.5 | 1 | 0 |
 
 ## 4. Confidence (SPEC 10.5)
 
 | | Trades collected | Audited legs |
 | --- | --- | --- |
-| High | 56.9% | 33.3% |
-| Medium | 28.7% | 20.2% |
-| Low, not judged | 14.4% | 46.4% |
-| Count | 915,195 | 1,146 |
+| High | 56.9% | 35.3% |
+| Medium | 28.7% | 24.7% |
+| Low, not judged | 14.4% | 40.1% |
+| Count | 915,195 | 1,180 |
+
+Of the 473 low-confidence audited legs ("Not judged"), 328 got a peer verdict and are "Judged against peers" (SPEC 4.6): 51 cheaper than most peers, 239 in line, 38 costlier. Reasons a leg is low (a leg may have several): no_impact 436, fee_unknown 398, thin_recent_trading 34, no_recent_price 31, fee_unverified 13, candle_high_fee 7. Method versions of these audits: version 2, 18 wallets.
 
 ## 5. Fee convention (SPEC 4.2, `notebooks/fee_convention_check.py`'s method)
 
@@ -185,11 +176,11 @@ Tracked pools with a transfer-fee token, all "Not judged: pool fee unverified" i
 
 ## 6. Oversize median over 1 hour against 6 hours (SPEC 4.5, fee-unknown rule)
 
-On 3,682 fee-known trades (seeded, up to 8 per pool and day), the reference chosen with the hour's median size matched the one chosen with the 6-hour median 3,534 times (96.0%). Where they differed and both gave a price (120), the total cost moved by a median of 0.0007 pp (90th percentile 0.4004 pp, largest 1% above 1.4124 pp).
+On 3,682 fee-known trades (seeded, up to 8 per pool and day), the reference chosen with the hour's median size matched the one chosen with the 6-hour median 3,511 times (95.4%). Where they differed and both gave a price (135), the total cost moved by a median of 0.0010 pp (90th percentile 0.4004 pp, largest 1% above 2.4094 pp).
 
 ## 7. Peer gap: exact total costs against fee-cancelled ratios (SPEC 4.5)
 
-On the same sample, each fee-known trade with a peer group got its peer gap twice: from exact total costs (fee known) and from raw-fill ratios (fee treated as unknown), with the same reference trade and peers. 1,810 trades had a verdict both ways; the largest gap difference was 2.1e-47 pp, and 1,810 (100.0%) got the same band. 1847 had no peer group of 10.
+On the same sample, each fee-known trade with a peer group got its peer gap twice: from exact total costs (fee known) and from raw-fill ratios (fee treated as unknown), with the same reference trade and peers. 1,862 trades had a verdict both ways; the largest gap difference was 2.2e-47 pp, and 1,862 (100.0%) got the same band. 1797 had no peer group of 10.
 
 ## 8. Grade cut-offs against the real distribution (SPEC 4.7, for the owner)
 
@@ -198,7 +189,7 @@ Unexplained cost, percent, nearest rank:
 | | n | 1% | 5% | 25% | 50% | 75% | 90% | 95% | 99% |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Index trades | 783478 | -0.120391 | -0.017601 | -0.001351 | 0 | 0.001313 | 0.011107 | 0.024406 | 0.197471 |
-| Audited legs (medium, high) | 614 | -3.628405 | -0.371847 | -0.00246 | 0.000003 | 0.004182 | 0.075268 | 0.494897 | 2.104621 |
+| Audited legs (medium, high) | 707 | -4.297229 | -1.707804 | -0.011772 | -0.000001 | 0.005698 | 0.079775 | 0.338565 | 2.495796 |
 
-Share in each current grade band: index trades A 98.1%, B 1.6%, C 0.2%, D 0.1%, F 0.0%; audited legs A 91.2%, B 4.1%, C 1.1%, D 3.1%, F 0.5%. SPEC 4.7 says to reset the cut-offs to the quartiles of the real distribution; the owner decides the new bands.
+Share in each current grade band: index trades A 98.1%, B 1.6%, C 0.2%, D 0.1%, F 0.0%; audited legs A 90.9%, B 5.0%, C 1.7%, D 1.4%, F 1.0%. SPEC 4.7 says to reset the cut-offs to the quartiles of the real distribution. The owner kept the fixed bands (12 Dec 2026): A up to 0.10%, B up to 0.50%, C up to 1.00%, D up to 2.50%, F above.
 

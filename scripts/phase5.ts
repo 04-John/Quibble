@@ -33,6 +33,8 @@ import * as schema from "../src/data/schema";
 import { totalCostPct } from "../src/engine/cost";
 import { D, dec, median } from "../src/engine/decimal";
 import { indexTrades, nearestRank, sizeBand, type IndexHourFit, type SizeBand } from "../src/engine/indexday";
+import { GRADE_BANDS, legGrade } from "../src/engine/grade";
+import { UNSTAMPED_METHOD_VERSION } from "../src/engine/method-version";
 import { peerVerdict } from "../src/engine/peerverdict";
 import { EXTENDED_MAX_AGE_SECONDS, fillPrice, fromPriorTrades, MAX_AGE_SECONDS, medianSizeUsd, WINDOW_SECONDS, type ReferenceResult } from "../src/engine/reference";
 import { tradeCostCache } from "../src/engine/tradecost";
@@ -107,11 +109,12 @@ function spearman(pairs: [number, number][]): number | null {
 
 const s = (x: D | null | undefined, dp = 6) => (x === null || x === undefined ? null : Number(x.toFixed(dp)));
 const quantiles = (v: D[]) => ({ n: v.length, p01: s(nearestRank(v, 0.01)), p05: s(nearestRank(v, 0.05)), p25: s(nearestRank(v, 0.25)), p50: s(nearestRank(v, 0.5)), p75: s(nearestRank(v, 0.75)), p90: s(nearestRank(v, 0.9)), p95: s(nearestRank(v, 0.95)), p99: s(nearestRank(v, 0.99)) });
-const GRADE_EDGES: [string, number][] = [["A", 0.1], ["B", 0.5], ["C", 1], ["D", 2.5], ["F", Infinity]];
+// The engine's own grade bands (SPEC 4.7; owner, 12 Dec 2026: the fixed bands are kept).
+const countBy = (v: string[]) => v.reduce<Record<string, number>>((o, k) => ((o[k] = (o[k] ?? 0) + 1), o), {});
 const gradeShares = (v: D[]) => {
   const out: Record<string, number> = {};
-  for (const [g] of GRADE_EDGES) out[g] = 0;
-  for (const x of v) out[GRADE_EDGES.find(([, hi]) => x.lte(hi))![0]]++;
+  for (const b of GRADE_BANDS) out[b.grade] = 0;
+  for (const x of v) out[legGrade({ unexplainedPct: x, confidence: "high" })!]++;
   for (const g of Object.keys(out)) out[g] = v.length ? Number((out[g] / v.length).toFixed(6)) : 0;
   return out;
 };
@@ -279,17 +282,30 @@ async function main() {
 
   // Saved audits: the latest per wallet.
   const audits = await withDbTimeout("latest audits", () =>
-    db().execute<{ wallet: string; created_at: number; legs: unknown }>(sql`select distinct on (wallet) wallet, created_at, legs from audits order by wallet, created_at desc`),
+    db().execute<{ wallet: string; created_at: number; legs: unknown; method_version: number | null }>(
+      sql`select distinct on (wallet) wallet, created_at, legs, (summary->>'methodVersion')::int as method_version from audits order by wallet, created_at desc`,
+    ),
   );
-  type Leg = { txHash: string; order: number; timestamp: number; poolAddress: string; poolName: string | null; dex: string; side: "buy" | "sell"; reference: { price: number; source: string; ageSeconds: number } | null; totalCostPct: number | null; feePct: number | null; expectedImpactPct: number | null; unexplainedPct: number | null; confidence: "high" | "medium" | "low"; peerVerdict?: unknown };
+  type Leg = { txHash: string; order: number; timestamp: number; poolAddress: string; poolName: string | null; dex: string; side: "buy" | "sell"; reference: { price: number; source: string; ageSeconds: number } | null; totalCostPct: number | null; feePct: number | null; expectedImpactPct: number | null; unexplainedPct: number | null; confidence: "high" | "medium" | "low"; confidenceReasons: string[]; peerVerdict?: { band: "cheaper" | "in_line" | "costlier" } | null };
   const legs: (Leg & { wallet: string })[] = [];
   for (const a of audits) for (const l of a.legs as Leg[]) legs.push({ ...l, wallet: a.wallet });
   const legLevels = { high: 0, medium: 0, low: 0 };
+  // Owner, 12 Dec 2026: low ("Not judged") legs that still got a peer verdict (SPEC 4.5, "Judged against
+  // peers"), by band, and how often each reason makes a leg low.
+  const lowPeer = { legs: 0, cheaper: 0, in_line: 0, costlier: 0 };
+  const lowReasons: Record<string, number> = {};
   let identityLegs = 0;
   let maxResidual = new D(0);
   const legUnexplained: D[] = [];
   for (const l of legs) {
     legLevels[l.confidence]++;
+    if (l.confidence === "low") {
+      for (const reason of new Set(l.confidenceReasons)) lowReasons[reason] = (lowReasons[reason] ?? 0) + 1;
+      if (l.peerVerdict) {
+        lowPeer.legs++;
+        lowPeer[l.peerVerdict.band]++;
+      }
+    }
     if (l.unexplainedPct === null || l.totalCostPct === null || l.feePct === null || l.expectedImpactPct === null) continue;
     identityLegs++;
     const r = dec(String(l.totalCostPct)).minus(String(l.feePct)).minus(String(l.expectedImpactPct)).minus(String(l.unexplainedPct)).abs();
@@ -381,7 +397,7 @@ async function main() {
     computedAt: new Date().toISOString(),
     days: { from: isoOf(FROM), to: isoOf(TO) },
     trades: { collected: levels.high + levels.medium + levels.low, levels },
-    auditedLegs: { wallets: audits.length, legs: legs.length, levels: legLevels },
+    auditedLegs: { wallets: audits.length, legs: legs.length, levels: legLevels, lowWithPeerVerdict: lowPeer, lowReasons, methodVersions: countBy(audits.map((x) => String(x.method_version ?? UNSTAMPED_METHOD_VERSION))) },
     identity: { legs: identityLegs, maxResidualPct: maxResidual.toString() },
     overallMedianUnexplainedPct: s(median(allUnexplained), 8),
     gradeStudy: { indexTrades: { quantiles: quantiles(allUnexplained), shares: gradeShares(allUnexplained) }, auditedLegs: { quantiles: quantiles(legUnexplained), shares: gradeShares(legUnexplained) } },

@@ -2,8 +2,8 @@
  "_meta": {
   "request": "GET /api/audit/latest?address=82ureU556176nygQECrGexr1xd8HmChjRjKR4JxPXTYS",
   "status": 200,
-  "savedAt": "2026-12-12",
-  "note": "Read from the local dev server's saved-audit route (no audit started, no CoinGecko or RPC calls): this sample wallet's latest saved audit (src/config/samples.ts)."
+  "savedAt": "2026-12-12T17:05:04Z",
+  "note": "Saved from the deployed site by .github/workflows/fixtures.yml (lane A, 12 Dec 2026): the sample wallet's latest saved audit, method version 2."
  },
  "body": {
   "wallet": "82ureU556176nygQECrGexr1xd8HmChjRjKR4JxPXTYS",
