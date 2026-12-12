@@ -9,6 +9,7 @@ import type { PeerVerdict } from "../engine/peerverdict";
 import type { LegAudit, WalletAudit } from "../engine/audit";
 import { WINDOW_SECONDS, MAX_AGE_SECONDS, type EngineTrade, type Side } from "../engine/reference";
 import { WIDE_WINDOW_SECONDS } from "../engine/impact";
+import { walletGrade } from "../engine/swaps";
 import { PEER_WINDOW_SECONDS, WIDE_PEER_WINDOW_SECONDS } from "../engine/peers";
 import type { AuditedLeg, AuditedSwap, AuditPeersResponse, AuditResponse } from "../types/api";
 import type { WalletTrade } from "./coingecko";
@@ -256,7 +257,7 @@ export function toAuditResponse(a: {
     grade: s.grade,
   }));
   const sm = a.audit.summary;
-  return {
+  return withWalletGrade({
     wallet: a.wallet,
     window: { start: a.window.from, end: a.window.to },
     createdAt: a.createdAt,
@@ -273,6 +274,10 @@ export function toAuditResponse(a: {
       peerRankTrades: sm.peerRankTrades,
       peerJudgedLegs: sm.peerJudgedLegs,
       medianPeerGapPct: num(sm.medianPeerGapPct),
+      // Filled by withWalletGrade from the swaps below.
+      walletGrade: null,
+      walletGradePct: null,
+      walletGradeSwaps: 0,
       judgedLegs: sm.judgedLegs,
       totalLegs: sm.totalLegs,
       coverage: sm.coverage,
@@ -281,7 +286,16 @@ export function toAuditResponse(a: {
     swaps,
     legs: a.legs,
     notices: { legsFailed: a.legsFailed, legCap: LEG_CAP, moreSwaps: a.moreSwaps, savedOnly: false },
-  };
+  });
+}
+
+/**
+ * The wallet grade (SPEC 4.7, owner, 12 Dec 2026), from the response's own swaps, so a fresh audit and a saved one
+ * read it the same way (saved audits made before it existed included; no method change).
+ */
+export function withWalletGrade(r: AuditResponse): AuditResponse {
+  const g = walletGrade({ swaps: r.swaps });
+  return { ...r, summary: { ...r.summary, walletGrade: g.grade, walletGradePct: num(g.pct), walletGradeSwaps: g.swaps } };
 }
 
 /** The parts of `need` that none of `have` covers, in order (closed ranges). */

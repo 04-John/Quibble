@@ -11,7 +11,7 @@ import { swapCountText, windowDays } from "./ShareCard";
  */
 
 /** The avatar tone of each sample on 01, as drawn (green, blue, ink); the labels are lane A's (`SAMPLE_WALLETS`). */
-export const SAMPLE_TONE: Record<SampleLabel, "g" | "b" | ""> = { "Mostly low-cost swaps": "g", "Mixed costs": "b", "Costlier swaps": "" };
+export const SAMPLE_TONE: Record<SampleLabel, "g" | "b" | ""> = { "Mostly low-cost swaps": "g", "Typical swaps": "b", "Costlier swaps": "" };
 
 /** The sample in 01's hero card and behind "Sample report" (owner, 12 Dec 2026). */
 export const HERO_LABEL: SampleLabel = "Costlier swaps";

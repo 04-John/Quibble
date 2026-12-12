@@ -107,7 +107,7 @@ describe("GET /api/audit starts a background job", () => {
     startOrJoin.mockResolvedValue({ jobId: JOB, created: false });
     await get(WALLET);
     expect(savedAudit.mock.calls[0][2]).toBeUndefined();
-    expect(SAMPLE_WALLETS.map((s) => s.label)).toEqual(["Mostly low-cost swaps", "Mixed costs", "Costlier swaps"]);
+    expect(SAMPLE_WALLETS.map((s) => s.label)).toEqual(["Mostly low-cost swaps", "Typical swaps", "Costlier swaps"]);
   });
 
   it("rejects an address that is not a Solana wallet, starting nothing", async () => {

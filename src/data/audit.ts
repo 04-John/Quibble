@@ -34,6 +34,7 @@ import {
   subtractRanges,
   toAuditedLeg,
   toAuditResponse,
+  withWalletGrade,
   tradeKey,
   tradeSources,
   walletLeg,
@@ -217,7 +218,7 @@ export async function savedAudit(wallet: string, now: number, maxAgeSeconds: num
   const [row] = await withDbTimeout("saved audit", () => db().select().from(a).where(fresh).orderBy(desc(a.createdAt)).limit(1));
   if (!row) return null;
   const parsed = AuditResponse.safeParse({ ...(row.summary as object), legs: row.legs, fromSaved: true });
-  return parsed.success ? parsed.data : null;
+  return parsed.success ? withWalletGrade(parsed.data) : null;
 }
 
 /** The wallet's swaps, newest first, until the 100 most recent legs are settled (owner, 9 Dec 2026) or the 30 days end. */

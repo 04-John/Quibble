@@ -36,7 +36,7 @@ describe("17 and 09 coverage: the report's could-be-judged count (owner, 12 Dec 
 
 describe("main driver on the extra cost only (owner, 12 Dec 2026, night): M4's card and the finding agree", () => {
   const samples = ["good", "average", "poor"].map((n) => load(`tests/fixtures/ui/sample-${n}.json`));
-  const mixed = samples.find((a) => a.wallet === SAMPLE_WALLETS.find((w) => w.label === "Mixed costs")!.address)!;
+  const mixed = samples.find((a) => a.wallet === SAMPLE_WALLETS.find((w) => w.label === "Typical swaps")!.address)!;
 
   // Worked out here from the legs, independently of findings.ts.
   const expected = (a: AuditResponse) => {
@@ -51,7 +51,7 @@ describe("main driver on the extra cost only (owner, 12 Dec 2026, night): M4's c
     return top && { share: top.usd.div(total), n: top.n, usd: top.usd };
   };
 
-  it("measures the Mixed costs sample's driver against its extra cost, never above 100%", () => {
+  it("measures the Typical swaps sample's driver against its extra cost, never above 100%", () => {
     expect(mixed.summary.totalUnexplainedUsd!).toBeLessThan(0); // net negative, so the old net share broke
     const e = expected(mixed)!;
     expect(e.share.lte(1)).toBe(true);
