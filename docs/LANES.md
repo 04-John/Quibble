@@ -83,6 +83,26 @@ Kept current so nothing is lost between sessions. Owner's decisions are dated in
   - `AuditResponse.notices`: `cappedAt` and `legsFound` are gone. `legCap` (100) and `moreSwaps` replace them: when `moreSwaps` is true, say the report covers the 100 most recent swaps. The cap counts legs and never splits a transaction.
   - Fixtures of both shapes land under `tests/fixtures/api/` from the deployed host.
 
+- **12 Dec 2026, night: samples re-picked by what the report measures (owner).** The previous "Costlier swaps" sample totalled −$0.03. Rule (SPEC "Sample wallets"): "Mostly low-cost swaps" = lowest unexplained USD over judged volume; "Costlier swaps" = clearly positive unexplained total, at least 2 swaps graded C or worse, highest share of graded swaps at C or worse; "Mixed costs" = the middle of the wallets with judged swaps by unexplained USD over judged volume (tie: more judged legs). Over all 19 latest saved audits (method version 2; `scripts/sample-stats.ts` in `db-report.yml`, run 49011628460):
+
+  | Wallet | Judged / legs | Judged volume | Unexplained | bp of volume | Graded swaps C or worse |
+  | --- | --- | --- | --- | --- | --- |
+  | Hv6fAz… | 22 / 98 | $2,558.43 | −$95.09 | −371.7 | 2 of 9 |
+  | CQwT1b… | 76 / 99 | $917.44 | −$4.18 | −45.6 | 4 of 29 |
+  | G8E2gd… | 63 / 100 | $2,318.82 | −$5.67 | −24.4 | 5 of 45 |
+  | B32Urr… | 84 / 99 | $21,779.55 | −$36.02 | −16.5 | 0 of 32 |
+  | GHigB1… | 36 / 98 | $151.18 | −$0.22 | −14.7 | 0 of 12 |
+  | A2tyVC… | 34 / 100 | $151.66 | −$0.15 | −9.6 | 2 of 15 |
+  | CoJqTC… | 20 / 22 | $364.15 | −$0.06 | −1.6 | 0 of 20 |
+  | CGMeSH… | 43 / 100 | $872.59 | −$0.03 | −0.3 | 0 of 28 |
+  | GW9uMT… | 16 / 33 | $1,032.06 | $0.0001 | 0.001 | 0 of 0 |
+  | 4Ki4ZL… | 71 / 99 | $2,887.36 | $0.04 | 0.14 | 0 of 56 |
+  | 82ureU… | 100 / 100 | $1.29 | $0.00003 | 0.24 | 0 of 100 |
+  | 3v7PzD… | 85 / 100 | $1,761.26 | $0.15 | 0.83 | 1 of 49 |
+  | 9HkpNL… | 7 / 32 | $161,037.64 | $25.53 | 1.59 | 0 of 3 |
+  | 812AJc… | 50 / 100 | $581.10 | $1.05 | 18.1 | 7 of 19 |
+
+  Five more wallets have saved audits with no swaps in the window. Chosen: **Mostly low-cost swaps Hv6fAz…, Mixed costs CGMeSH…, Costlier swaps 812AJc…** (`SAMPLE_WALLETS`). 812AJc… was the only wallet with a positive total and 2 or more swaps at C or worse, so no new wallets were audited. `tests/fixtures/ui/sample-good.json`, `sample-average.json`, `sample-poor.json` now hold these three audits (`/api/audit/latest`, method version 2, no failed legs). The median unexplained cost stays near zero for every wallet (the impact line is fitted to each pool's typical trade), so the total and the count graded C or worse are what set the samples apart.
 - **12 Dec 2026, night: validation republished on method version 2.** All 18 latest saved audits were re-run under version 2 (benchmark, then `refresh-audits.yml` for the 6 others). `validation.json` and `docs/VALIDATION.md` come from Phase 5 run 49003551007 (raw: `docs/validation/phase5-2026-12-12-v2.json`). The new fields are filled: `grades` (bands, the owner's decision, shares: audited legs A 90.9%, B 5.0%, C 1.7%, D 1.4%, F 1.0% of 707), `peerGapCheck` (1,862 of 1,862 same band), `referenceWindowCheck` (3,511 of 3,682 same reference, 95.4%), `confidence.auditedLowWithPeerVerdict` (328 of 473 low legs: 51 cheaper, 239 in line, 38 costlier), `confidence.auditedLowReasons` (low reasons only). Cross-check now 73 of 182 (67 of 67 under 0.1%, 6 of 115 at 0.1% and over), from a new sample. `LOW_ORDER` in `src/components/confidence-reasons.ts` is now exported; the publisher uses it.
 - **12 Dec 2026, night: fixtures for the home page (lane B's request).** `tests/fixtures/ui/sample-good.json`, `sample-average.json`, `sample-poor.json`: each sample's `GET /api/audit/latest` body, saved from the deployed site after the version 2 re-audit (`methodVersion: 2`, no failed legs). `tests/fixtures/ui/index-latest.json`: `/api/index?days=7` after tonight's 5 to 11 Dec recompute without the transfer-fee pools. Labels as in `SAMPLE_WALLETS`. New in `validation.json` for 14 and 15: `grades` (bands, shares, the owner's decision), `peerGapCheck`, `referenceWindowCheck`, `crossCheck.highFeePct`, `confidence.auditedLowWithPeerVerdict` and `auditedLowReasons` (filled by tonight's Phase 5 run). SPEC 4.6 now has the full "Not judged" reason list and a "Judged against peers" section. The candle threshold is `CANDLE_HIGH_FEE_PCT` in `src/engine/confidence.ts`; the Method page and the publisher both read it.
 - **12 Dec 2026, night: candle rule, method version, sample labels.**
