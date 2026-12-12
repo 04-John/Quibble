@@ -13,6 +13,7 @@ export const REASON_TEXT: Record<Reason, string> = {
   no_impact: "No impact estimate",
   minute_candle: "Price from a minute candle",
   candle_fee_over_030: "Candle price in a pool with a fee above 0.30%",
+  candle_high_fee: "Reference from a candle in a high-fee pool",
   thin_recent_trading: "Fewer than 5 trades in the hour before",
   reference_over_15s: "Price more than 15 seconds old",
   reference_over_60s: "Price from a trade 1 to 5 minutes old",
@@ -26,7 +27,7 @@ export const REASON_TEXT: Record<Reason, string> = {
 };
 
 // The reasons that make a leg low ("Not judged"), most fundamental first (SPEC 4.6 table, Low row).
-const LOW_ORDER: Reason[] = ["no_recent_price", "fee_unverified", "fee_unknown", "no_impact", "minute_candle", "candle_fee_over_030", "thin_recent_trading"];
+const LOW_ORDER: Reason[] = ["no_recent_price", "fee_unverified", "fee_unknown", "no_impact", "minute_candle", "candle_high_fee", "candle_fee_over_030", "thin_recent_trading"];
 
 /**
  * Why a leg was not judged, as one short phrase for a table cell: the most fundamental low reason it

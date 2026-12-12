@@ -3,6 +3,7 @@
 // joined, and how an engine result becomes the API contract. No network or database here,
 // so each step is tested with fixed inputs; src/data/audit.ts does the fetching.
 
+import { METHOD_VERSION } from "../engine/method-version";
 import { D, median } from "../engine/decimal";
 import type { PeerVerdict } from "../engine/peerverdict";
 import type { LegAudit, WalletAudit } from "../engine/audit";
@@ -260,6 +261,8 @@ export function toAuditResponse(a: {
     window: { start: a.window.from, end: a.window.to },
     createdAt: a.createdAt,
     fromSaved: false,
+    // Owner, 12 Dec 2026: every audit is stamped with the method version it was made with.
+    methodVersion: METHOD_VERSION,
     summary: {
       totalUnexplainedUsd: num(sm.totalUnexplainedUsd),
       medianUnexplainedPct: num(sm.medianUnexplainedPct),
@@ -337,4 +340,15 @@ export function peerTable(a: { verdict: PeerVerdict; side: Side; trades: Map<str
     swapPosition: 1 + rows.filter((r) => r.g.lt(a.verdict.gapPct)).length,
     peers: rows.map((r, i) => ({ timestamp: r.timestamp, trader: r.trader, sizeUsd: r.sizeUsd, totalCostPct: r.totalCostPct, gapPct: r.g.toNumber(), position: i + 1 })),
   };
+}
+
+/**
+ * After the trades after a swap are loaded for the peer window (SPEC 4.5, T + 2 h), the `tradesTo` the
+ * engine gets: undefined (complete) once the trades reach the requested end, or the audit's own data time
+ * when the end lies beyond it. Trades after the audit's time cannot exist yet, so the window is as
+ * complete as it can be (owner, 12 Dec 2026: a swap within 2 hours before its audit failed after the
+ * engine asked three times for trades from the future). Otherwise the end of what is loaded.
+ */
+export function tradesToAfterLoad(a: { loadedTo: number; wantedTo: number; dataEnd: number }): number | undefined {
+  return a.loadedTo >= Math.min(a.wantedTo, a.dataEnd) ? undefined : a.loadedTo;
 }

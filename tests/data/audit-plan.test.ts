@@ -1,6 +1,6 @@
 import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
-import { capLegs, joinTrades, legWindowTrades, mergeRanges, missingRanges, rangeFor, slicesAfterFirstPage, toAuditedLeg, toAuditResponse, tradeKey, walletLeg, subtractRanges, intersectRanges, coveredAfterPartial, tradeSources, peerTable } from "@/data/audit-plan";
+import { capLegs, joinTrades, legWindowTrades, mergeRanges, missingRanges, rangeFor, slicesAfterFirstPage, toAuditedLeg, toAuditResponse, tradeKey, walletLeg, subtractRanges, intersectRanges, coveredAfterPartial, tradeSources, peerTable, tradesToAfterLoad } from "@/data/audit-plan";
 import { concurrency, eachLimited } from "@/lib/concurrency";
 import type { WalletTrade } from "@/data/coingecko";
 import { auditLeg, auditWallet, type LegAudit } from "@/engine/audit";
@@ -259,5 +259,26 @@ describe("peerTable", () => {
     // A sell's cheapest peer is the highest ratio.
     expect(t.peers[0].gapPct).toBeLessThan(0);
     expect(t.peers[0].timestamp).toBe(T + 1);
+  });
+});
+
+describe("tradesToAfterLoad (owner, 12 Dec 2026: the failed leg of 812AJc…)", () => {
+  // The real case: swap at 1797079138, peer window to 1797086333 (as the engine asked), audit created at
+  // 1797084788, so its data time (60 s margin) is 1797084728.
+  const T = 1797079138;
+  const wantedTo = T + 7195;
+  const dataEnd = 1797084788 - 60;
+
+  it("is complete once the trades reach the audit's data time, when the window ends after it", () => {
+    expect(tradesToAfterLoad({ loadedTo: dataEnd, wantedTo, dataEnd })).toBeUndefined();
+  });
+
+  it("is complete once the trades reach the window's end, when that comes first", () => {
+    expect(tradesToAfterLoad({ loadedTo: wantedTo, wantedTo, dataEnd: wantedTo + 3600 })).toBeUndefined();
+  });
+
+  it("is the end of what is loaded while trades that exist are still missing", () => {
+    expect(tradesToAfterLoad({ loadedTo: T + 600, wantedTo, dataEnd })).toBe(T + 600);
+    expect(tradesToAfterLoad({ loadedTo: T + 600, wantedTo: T + 1800, dataEnd })).toBe(T + 600);
   });
 });

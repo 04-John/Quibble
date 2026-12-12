@@ -174,7 +174,7 @@ Prefer a small prior trade. A large one has moved the price, so its average fill
 
 If exactly one trade in the block is normal-sized, it is the prior trade whatever the order.
 
-**Candle closes (decided 4 Dec 2026).** A candle close is a trade's fill price with the fee still in it, and the candle does not say whether that trade was a buy or a sell. It is used as it is, with no fee adjustment, and the pool fee is recorded as the uncertainty on that reference. A second-level candle reference is medium confidence at most, and low if the pool fee is above 0.30%.
+**Candle closes (decided 4 Dec 2026).** A candle close is a trade's fill price with the fee still in it, and the candle does not say whether that trade was a buy or a sell. It is used as it is, with no fee adjustment, and the pool fee is recorded as the uncertainty on that reference. A second-level candle reference is medium confidence at most, and low if the pool fee is 0.1% or more (owner, 12 Dec 2026; until then "above 0.30%"): "Not judged: reference from a candle in a high-fee pool", reason `candle_high_fee`. The Phase 5 cross-check (10.3) found 7 of 100 candle closes agreeing with the prior-trade reference within 0.1% in such pools, against 80 of 80 under 0.1%, because a close is a fill with the fee in it. Saved audits made before the change keep the old reason `candle_fee_over_030`, which still reads.
 
 **Stale price (decided 4 Dec 2026; rule 2b added 10 Dec 2026).** If no prior trade qualifies within 60 seconds, the last 1-second candle with a trade is more than 60 seconds old, and no prior trade qualifies within 5 minutes either (rule 2b), the price is stale: the leg is low confidence, shown as "Not judged: no recent price", with nulls for reference and cost.
 
@@ -287,7 +287,7 @@ Require at least 10 peers. If there are fewer, widen the window to **2 hours bef
 
 - buy gap = `R_swap ÷ median(R_peers) − 1`; sell gap = `median(R_peers) ÷ R_swap − 1`, in percent; positive means costlier than the peers' median.
 - **Same reference side.** A peer counts only when its own reference trade is on the same side (buy or sell) as the swap's reference trade. A block median's side is its trades' common side; a block of both sides has none. Under 4.2's convention `fill ÷ reference = (fill ÷ reference trade's fill) × (1 − f)^(∓1)`, the sign set by the reference trade's side, so with one side the pool fee `f` divides out of the gap and the bands exactly (`tests/engine/peergap.test.ts`). With the fee known, `R` is `1 + total cost` for a buy and `1 − total cost` for a sell; with it unknown, `R` is taken against the reference trade's raw fill.
-- **Peers** as for the peer rank: same pool and side, half to double the size, ±30 minutes, ±2 hours when fewer than 10, at least 10, each with a reference from stored trades only.
+- **Peers** as for the peer rank: same pool and side, half to double the size, ±30 minutes, ±2 hours when fewer than 10, at least 10, each with a reference from stored trades only. For a swap less than 2 hours before its audit, the window after it ends at the audit's data time: later trades do not exist yet (owner, 12 Dec 2026; such a leg had failed after asking three times for them).
 - **The swap's reference.** With the fee known, its 4.2 reference. With the fee unknown (a rule for fee-unknown swaps only): a prior trade within 60 seconds, else within 5 minutes (rule 2b); never a candle, which has no side; the oversize rule's median taken over the hour before the swap, the hour the audit fetches (4.4 fetching rule), for the swap's reference and its peers'; a reference block of both sides whose raw fills differ by more than 0.05% takes the block order from the RPC. To be validated in Phase 5: on fee-known swaps, how often the reference chosen with the 1-hour median matches the one chosen with the 6-hour median, and the cost difference when it does not.
 - **Bands.** The peers' ratios give Tukey's hinges: the lower hinge is the median of the lower half of the sorted values, the upper hinge the median of the upper half, the median value belonging to both halves when the count is odd. "Costlier than most peers" when the swap is strictly outside the hinges on the costly side (a buy above the upper hinge, a sell below the lower) and its gap is at least +0.05 percentage points; "Cheaper than most peers" mirrored, at most −0.05; otherwise "In line with peers". A ratio exactly on a hinge is inside.
 - **Fee assumed constant.** The fee must be the same across the peer window. For a fee read as "at least" (4.4, dynamic base fees) and for PumpSwap (fee tier by market cap, 4.4) the verdict says "fee may vary".
@@ -299,7 +299,7 @@ Require at least 10 peers. If there are fewer, widen the window to **2 hours bef
 | --- | --- | --- |
 | High | Reference from a prior trade no more than 15 seconds old, and impact fitted from 20 or more trades | Counted in all totals |
 | Medium | Reference up to 60 seconds old or from a second-level candle, or a prior trade 61 seconds to 5 minutes old (rule 2b, owner, 10 Dec 2026), or impact from the fallback or from the 24-hour fit (4.4, decided 9 Dec 2026), or the median of a block whose order could not be fetched (4.2) | Counted in totals, shown with a marker |
-| Low | Reference from a minute candle, or a second-level candle in a pool with a fee above 0.30%, or no recent price (4.2), or pool fee unknown, or no impact estimate (4.4), or fewer than 5 trades in the pool in the 60 minutes before the swap (not the clock hour) | Shown in the table, excluded from totals and grades |
+| Low | Reference from a minute candle, or a second-level candle in a pool with a fee of 0.1% or more (owner, 12 Dec 2026; was above 0.30%), or no recent price (4.2), or pool fee unknown, or no impact estimate (4.4), or fewer than 5 trades in the pool in the 60 minutes before the swap (not the clock hour) | Shown in the table, excluded from totals and grades |
 
 **Decided 7 Dec 2026.** A block median within 0.05% (4.2, no RPC call) counts as a prior-trade reference and is judged by its age: High at 15 seconds or less, Medium up to 60. Only the median used after a failed block-order lookup is capped at Medium. The "fewer than 5 trades" rule counts every stored trade in the pool, any side or size, in blocks before the swap's block with a timestamp at or after `T − 3600`: the same edges as the 6-hour window (4.2).
 
@@ -600,7 +600,7 @@ The audit response also carries `notices: { legsFailed, legCap, moreSwaps }`: th
 | --- | --- | --- |
 | Trades and closed candles | Postgres | Permanent |
 | Pool fee, reserve, token metadata | Postgres | Refreshed hourly |
-| A wallet's audit | Postgres | 10 minutes, then recomputed on request |
+| A wallet's audit | Postgres | 10 minutes, then recomputed on request. Stamped with the method version (`METHOD_VERSION`, owner, 12 Dec 2026): one made with an earlier version is recomputed whenever a new audit may start, and otherwise (rate limit, saved-only mode, a shared link, a sample) shown with "Made with an earlier version of the method". The three sample wallets are always served saved and re-audited by hand when the version changes. Version 1: unstamped audits before 12 Dec; version 2: transfer-fee pools unverified (4.4) and the 0.1% candle rule (4.2) |
 | A running audit job | Postgres (`audit_jobs`) | Until done or failed; a stalled job is resumed by the next progress poll, up to 20 runs (6, step 9) |
 | Trade ranges fetched by audits | Postgres (`pool_ranges`) | Permanent, with the trades; read by later audits instead of fetching again |
 | Index and pre-trade responses | Next.js route cache | 5 minutes |
@@ -661,6 +661,8 @@ Superseded by the Design direction below. The original green, amber and red set 
 ### Sample wallets
 
 Pick three real wallets from the collected data, one each with good, average and poor execution. Save their audits so they load instantly, and show the saved time. Do not invent wallets or label them with names you cannot support, such as "MEV victim", unless the audit shows it.
+
+**Chosen (owner, 12 Dec 2026)**, by wallet peer rank on their 12 Dec saved audits, in `src/config/samples.ts`. Labels describe the swaps, never the person: "Mostly low-cost swaps" (82ureU…, peer rank 43.9 over 100 legs), "Mixed costs" (3v7PzD…, 54.0 over 80), "Costlier swaps" (CGMeSH…, 68.3 over 43). `/api/audit` serves a sample's latest saved audit at any age.
 
 ### Design direction
 
@@ -768,7 +770,7 @@ A failed property is a bug in the method, not a finding. Investigate before trus
 
 ### 10.3 Cross-check against a second method
 
-For a sample of 200 legs, compute the reference price both from the prior trade and from the second-level candle. Report how often the two agree within 0.1%. Large disagreement on a pool means that pool's legs should be low confidence.
+For a sample of 200 legs, compute the reference price both from the prior trade and from the second-level candle. Report how often the two agree within 0.1%. Large disagreement on a pool means that pool's legs should be low confidence. **Applied (owner, 12 Dec 2026):** with 7 of 100 agreeing where the fee is 0.1% or more, a candle reference in such a pool is now low (4.2).
 
 ### 10.4 Software tests
 

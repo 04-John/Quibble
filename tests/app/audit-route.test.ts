@@ -17,6 +17,7 @@ vi.mock("@/data/jobs", () => ({ startOrJoin: (...a: unknown[]) => startOrJoin(..
 
 const { GET } = await import("@/app/api/audit/route");
 const { SAMPLE_WALLETS } = await import("@/config/samples");
+const { METHOD_VERSION } = await import("@/engine/method-version");
 
 // A real wallet (audited on 9 Dec 2026); the route only checks its form here.
 const WALLET = "9HkpNL3dN6qkApF6wpzmVwzAZQpHppgCukahuy1g8VD1";
@@ -67,11 +68,45 @@ describe("GET /api/audit starts a background job", () => {
     expect(startOrJoin).not.toHaveBeenCalled();
   });
 
+  it("re-runs a fresh saved audit made with an earlier method version (owner, 12 Dec 2026)", async () => {
+    savedAudit.mockResolvedValue({ ...SAVED, methodVersion: METHOD_VERSION - 1 });
+    startOrJoin.mockResolvedValue({ jobId: JOB, created: true });
+    runJob.mockReturnValue(new Promise(() => undefined));
+    const res = await get(WALLET);
+    expect(res.status).toBe(202);
+    expect(startOrJoin).toHaveBeenCalled();
+  });
+
+  it("serves it as it is when no new audit may start (rate limit), so the page can say it is from an earlier method", async () => {
+    savedAudit.mockResolvedValue({ ...SAVED, methodVersion: METHOD_VERSION - 1 });
+    startOrJoin.mockResolvedValue({ retryAfter: 30 });
+    const res = await get(WALLET);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.kind).toBe("saved");
+    expect(body.audit.methodVersion).toBe(METHOD_VERSION - 1);
+  });
+
+  it("serves a fresh saved audit of the current method at once", async () => {
+    savedAudit.mockResolvedValue({ ...SAVED, methodVersion: METHOD_VERSION });
+    const res = await get(WALLET);
+    expect((await res.json()).kind).toBe("saved");
+    expect(startOrJoin).not.toHaveBeenCalled();
+  });
+
+  it("serves a sample's saved audit even from an earlier method (re-run by hand)", async () => {
+    const sample = SAMPLE_WALLETS[0].address;
+    savedAudit.mockResolvedValue({ ...SAVED, wallet: sample, methodVersion: METHOD_VERSION - 1 });
+    const res = await get(sample);
+    expect((await res.json()).kind).toBe("saved");
+    expect(startOrJoin).not.toHaveBeenCalled();
+  });
+
   it("keeps the 10-minute rule for any other wallet", async () => {
     startOrJoin.mockResolvedValue({ jobId: JOB, created: false });
     await get(WALLET);
     expect(savedAudit.mock.calls[0][2]).toBeUndefined();
-    expect(SAMPLE_WALLETS.map((s) => s.execution)).toEqual(["good", "average", "poor"]);
+    expect(SAMPLE_WALLETS.map((s) => s.label)).toEqual(["Mostly low-cost swaps", "Mixed costs", "Costlier swaps"]);
   });
 
   it("rejects an address that is not a Solana wallet, starting nothing", async () => {
