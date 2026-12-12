@@ -9,6 +9,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { dec } from "../src/engine/decimal";
+import { LOW_ORDER } from "../src/components/confidence-reasons";
 import { CANDLE_HIGH_FEE_PCT } from "../src/engine/confidence";
 import { GRADE_BANDS } from "../src/engine/grade";
 import { ValidationResults, type FeeConventionRow } from "../src/types/api";
@@ -167,9 +168,11 @@ md.push(``, `## 3. Second method: prior trade against the 1-second candle (SPEC 
 for (const b of [...r.crossCheck.byPool].sort((x, y) => y.n - x.n)) md.push(`| ${b.name ?? b.pool} | ${b.dex} | ${b.fee ?? "–"} | ${b.n} | ${b.agree} |`);
 md.push(``, `## 4. Confidence (SPEC 10.5)`, ``, `| | Trades collected | Audited legs |`, `| --- | --- | --- |`, `| High | ${pct(lv.high / total)} | ${pct(r.auditedLegs.levels.high / r.auditedLegs.legs)} |`, `| Medium | ${pct(lv.medium / total)} | ${pct(r.auditedLegs.levels.medium / r.auditedLegs.legs)} |`, `| Low, not judged | ${pct(lv.low / total)} | ${pct(r.auditedLegs.levels.low / r.auditedLegs.legs)} |`, `| Count | ${total.toLocaleString("en-US")} | ${r.auditedLegs.legs.toLocaleString("en-US")} |`, ``);
 const lowPeer = r.auditedLegs.lowWithPeerVerdict;
+// Only the reasons that make a leg low; a low leg also carries the medium ones (SPEC 4.6).
+const lowReasons = Object.fromEntries(Object.entries(r.auditedLegs.lowReasons ?? {}).filter(([k]) => (LOW_ORDER as readonly string[]).includes(k)));
 if (lowPeer)
   md.push(
-    `Of the ${r.auditedLegs.levels.low.toLocaleString("en-US")} low-confidence audited legs ("Not judged"), ${lowPeer.legs.toLocaleString("en-US")} got a peer verdict and are "Judged against peers" (SPEC 4.6): ${lowPeer.cheaper} cheaper than most peers, ${lowPeer.in_line} in line, ${lowPeer.costlier} costlier. Reasons a leg is low (a leg may have several): ${Object.entries(r.auditedLegs.lowReasons ?? {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ")}.${r.auditedLegs.methodVersions ? ` Method versions of these audits: ${Object.entries(r.auditedLegs.methodVersions).map(([k, v]) => `version ${k}, ${v} wallets`).join("; ")}.` : ""}`,
+    `Of the ${r.auditedLegs.levels.low.toLocaleString("en-US")} low-confidence audited legs ("Not judged"), ${lowPeer.legs.toLocaleString("en-US")} got a peer verdict and are "Judged against peers" (SPEC 4.6): ${lowPeer.cheaper} cheaper than most peers, ${lowPeer.in_line} in line, ${lowPeer.costlier} costlier. Reasons a leg is low (a leg may have several): ${Object.entries(lowReasons).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ")}.${r.auditedLegs.methodVersions ? ` Method versions of these audits: ${Object.entries(r.auditedLegs.methodVersions).map(([k, v]) => `version ${k}, ${v} wallets`).join("; ")}.` : ""}`,
     ``,
   );
 const conv = r.pools.filter((p) => p.convention && p.convention.blocks >= 50);
@@ -273,7 +276,7 @@ const out = ValidationResults.parse({
   },
   feeConvention,
   confidence: { trades: total, high: lv.high / total, medium: lv.medium / total, low: lv.low / total, auditedLegs: r.auditedLegs.legs, auditedHigh: r.auditedLegs.levels.high / r.auditedLegs.legs, auditedMedium: r.auditedLegs.levels.medium / r.auditedLegs.legs, auditedLow: r.auditedLegs.levels.low / r.auditedLegs.legs,
-    ...(lowPeer ? { auditedLowWithPeerVerdict: { legs: lowPeer.legs, cheaper: lowPeer.cheaper, inLine: lowPeer.in_line, costlier: lowPeer.costlier }, auditedLowReasons: r.auditedLegs.lowReasons ?? {} } : {}),
+    ...(lowPeer ? { auditedLowWithPeerVerdict: { legs: lowPeer.legs, cheaper: lowPeer.cheaper, inLine: lowPeer.in_line, costlier: lowPeer.costlier }, auditedLowReasons: lowReasons } : {}),
   },
 });
 writeFileSync("src/data/published/validation.json", JSON.stringify(out, null, 2) + "\n");

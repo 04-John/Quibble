@@ -26,8 +26,8 @@ export const REASON_TEXT: Record<Reason, string> = {
   impact_fit_24h: "Impact fitted over 24 hours",
 };
 
-// The reasons that make a leg low ("Not judged"), most fundamental first (SPEC 4.6 table, Low row).
-const LOW_ORDER: Reason[] = ["no_recent_price", "fee_unverified", "fee_unknown", "no_impact", "minute_candle", "candle_high_fee", "candle_fee_over_030", "thin_recent_trading"];
+/** The reasons that make a leg low ("Not judged"), most fundamental first (SPEC 4.6). */
+export const LOW_ORDER: readonly Reason[] = ["no_recent_price", "fee_unverified", "fee_unknown", "no_impact", "minute_candle", "candle_high_fee", "candle_fee_over_030", "thin_recent_trading"];
 
 /**
  * Why a leg was not judged, as one short phrase for a table cell: the most fundamental low reason it
