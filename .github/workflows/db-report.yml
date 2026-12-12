@@ -1,0 +1,49 @@
+name: db-report
+
+# Read-only database reports (owner, 12 Dec 2026: database work runs here, not on the owner's machine).
+# Started by hand. The repo is public, so the step below masks the database host, user and password;
+# the report prints only sizes and counts.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Check secrets are set
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "Secret DATABASE_URL is not set"; exit 1; fi
+
+      - name: Mask database host, user and password
+        run: |
+          node -e '
+            const u = new URL(process.env.DATABASE_URL);
+            const parts = [u.hostname, u.hostname.replace("-pooler.", "."), u.hostname.split(".")[0].replace(/-pooler$/, ""), decodeURIComponent(u.username), decodeURIComponent(u.password)];
+            for (const p of parts) if (p && p.length >= 6) console.log("::add-mask::" + p);
+          '
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund --loglevel=error
+        env:
+          HUSKY: "0"
+
+      - name: Storage report (read-only)
+        run: node node_modules/tsx/dist/cli.mjs scripts/storage-report.ts
