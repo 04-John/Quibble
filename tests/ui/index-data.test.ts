@@ -97,6 +97,32 @@ describe("execution index (10, SPEC 4.9)", () => {
     for (const type of ["dex", "tier", "size"] as const) {
       expect(groupCount(index, type, day)).toBe(index.rows.filter((r) => r.groupType === type && r.date === day && r.tradeCount > 0).length);
     }
-    expect(groupCount(index, "dex", day)).toBeLessThan(index.rows.filter((r) => r.groupType === "dex" && r.date === day).length);
+  });
+});
+
+// Lane A's 10 Dec index rows (all and DEX) from the fixture as saved at 9789afd: that day one DEX group,
+// Meteora DAMM v2, had no trades, which the refreshed fixture no longer has.
+const zero = IndexResponse.parse((JSON.parse(readFileSync("tests/fixtures/ui/index-zero-trade-group.json", "utf8")) as { body: unknown }).body);
+
+describe("execution index, a group with no trades that day", () => {
+  const day = latestDate(zero)!;
+  const empty = zero.rows.filter((r) => r.groupType === "dex" && r.date === day && r.tradeCount === 0);
+
+  it("the saved day has exactly one DEX group with no trades and no figures", () => {
+    expect(empty).toHaveLength(1);
+    expect(empty[0].medianTotalPct).toBeNull();
+  });
+
+  it("shows it as No trades that day, with no bar and no unexplained line", () => {
+    const item = groupItems(zero, "dex", day).find((i) => i.value === empty[0].groupValue)!;
+    expect(item.total).toBe("No trades that day");
+    expect(item.width).toBe(0);
+    expect(item.tail).toBeNull();
+    expect(item.trades).toBe(0);
+  });
+
+  it("leaves it out of the DEX count in the pools line", () => {
+    const all = zero.rows.filter((r) => r.groupType === "dex" && r.date === day);
+    expect(groupCount(zero, "dex", day)).toBe(all.length - 1);
   });
 });
