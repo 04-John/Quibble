@@ -51,6 +51,21 @@ describe("01 hero card (owner, 12 Dec 2026)", () => {
   });
 });
 
+describe("01 hero card on the real Costlier swaps sample (saved 12 Dec 2026)", () => {
+  const poor = AuditResponse.parse(body("tests/fixtures/ui/sample-poor.json"));
+  it("shows a negative total in green with a true minus, as the report does, and the whole swap count", () => {
+    const f = heroFigures(poor);
+    expect(poor.summary.totalUnexplainedUsd!).toBeLessThan(-0.005);
+    expect(f.total).toBe(fmtUsdSigned(poor.summary.totalUnexplainedUsd!));
+    expect(f.total.startsWith("\u2212")).toBe(true);
+    expect(f.better).toBe(true);
+    const html = render(createElement(SampleHeroCard, { audit: poor, label: HERO_LABEL }));
+    expect(html).toContain('class="num-xl sig"');
+    expect(html).toContain(swapCountText(poor));
+    expect(heroFigures(audit).better).toBe(false);
+  });
+});
+
 describe("the sticker's claim: every swap's evidence links its transaction on Solscan", () => {
   it("holds for every leg of a real audit, judged or not", () => {
     for (const leg of audit.legs) {

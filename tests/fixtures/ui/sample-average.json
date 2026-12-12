@@ -1,0 +1,6024 @@
+{
+ "_meta": {
+  "request": "GET /api/audit/latest?address=3v7PzD9UaB6gf5KJ8JqSKk9uL5XoAYCWTFrUhASGtCz6",
+  "status": 200,
+  "savedAt": "2026-12-12",
+  "note": "Read from the local dev server's saved-audit route (no audit started, no CoinGecko or RPC calls): this sample wallet's latest saved audit (src/config/samples.ts)."
+ },
+ "body": {
+  "wallet": "3v7PzD9UaB6gf5KJ8JqSKk9uL5XoAYCWTFrUhASGtCz6",
+  "window": {
+   "start": 1794502256,
+   "end": 1797094256
+  },
+  "createdAt": 1797094316,
+  "fromSaved": true,
+  "methodVersion": 2,
+  "summary": {
+   "totalUnexplainedUsd": 0.1464791243461762,
+   "medianUnexplainedPct": 5.7978548730713745e-06,
+   "totalFeeUsd": 1.2075770036500277,
+   "totalImpactUsd": 0.196527770607559,
+   "peerRank": 52.17391304347826,
+   "peerRankLegs": 79,
+   "peerRankTrades": 7244,
+   "peerJudgedLegs": 8,
+   "medianPeerGapPct": 4.23010988509e-06,
+   "judgedLegs": 85,
+   "totalLegs": 100,
+   "coverage": {
+    "highTransactions": 20,
+    "transactions": 63
+   }
+  },
+  "dex": [
+   {
+    "dex": "jup-lend-amm",
+    "medianUnexplainedPct": null,
+    "judgedLegs": 0
+   },
+   {
+    "dex": "orca",
+    "medianUnexplainedPct": -5.7183205481138255e-06,
+    "judgedLegs": 41
+   },
+   {
+    "dex": "pancakeswap-v3-solana",
+    "medianUnexplainedPct": null,
+    "judgedLegs": 0
+   },
+   {
+    "dex": "raydium-clmm",
+    "medianUnexplainedPct": 0.0003399284534459234,
+    "judgedLegs": 14
+   },
+   {
+    "dex": "meteora",
+    "medianUnexplainedPct": 0.00015329358868073812,
+    "judgedLegs": 28
+   },
+   {
+    "dex": "byreal",
+    "medianUnexplainedPct": null,
+    "judgedLegs": 0
+   },
+   {
+    "dex": "meteora-damm-v2",
+    "medianUnexplainedPct": 0.008167522969087996,
+    "judgedLegs": 2
+   },
+   {
+    "dex": "zerofi",
+    "medianUnexplainedPct": null,
+    "judgedLegs": 0
+   }
+  ],
+  "swaps": [
+   {
+    "txHash": "3ZjQYth5GqyZWcyhKdp1PQftmNQ7qDHAxHtLbByiEQBe6YqCF3X9k1XiiUHrXaD8B76ARthjAZdfn2SEBNng7cs9",
+    "timestamp": 1796748998,
+    "legCount": 1,
+    "inputUsd": 5.0035912721367,
+    "status": "partly_judged",
+    "totalCostUsd": null,
+    "totalCostPct": null,
+    "unexplainedUsd": null,
+    "unexplainedPct": null,
+    "grade": null
+   },
+   {
+    "txHash": "2cW1Yu4xvcDAiBLDb3Y93NtKnYpLSEWP6ydnFew5HVCzeQuTcRMikPhaAE2JLakUSiY7DeBmTnKn6JnANup9Mfvg",
+    "timestamp": 1796748550,
+    "legCount": 3,
+    "inputUsd": 15.095629492466013,
+    "status": "partly_judged",
+    "totalCostUsd": null,
+    "totalCostPct": null,
+    "unexplainedUsd": null,
+    "unexplainedPct": null,
+    "grade": null
+   },
+   {
+    "txHash": "3VSBLDaQy2Nh58zyAEpgZQExm8pwTm4cEKRisFfcCZKC4zWWfNcpxQikwxcP6tMqp1LA7X4VWzbqbFbrUDR1GezD",
+    "timestamp": 1796748429,
+    "legCount": 3,
+    "inputUsd": 7.680157328610255,
+    "status": "graded",
+    "totalCostUsd": 0.0052969420061330435,
+    "totalCostPct": 0.0689691861701945,
+    "unexplainedUsd": 0.0006341217032389131,
+    "unexplainedPct": 0.008256623869887039,
+    "grade": "A"
+   },
+   {
+    "txHash": "TizGKg1uw1sWs9LEopZpuwZLQDRDhwrg4gXTs7VNDzTwock9TgV1PCLj5VA63fAdLauYXfNK1Ypcjee6BKGsawo",
+    "timestamp": 1796748403,
+    "legCount": 1,
+    "inputUsd": 7.693264162363256,
+    "status": "graded",
+    "totalCostUsd": 0.0007695508564168693,
+    "totalCostPct": 0.010002917359599345,
+    "unexplainedUsd": 2.1909276058517998e-07,
+    "unexplainedPct": 2.847851782563488e-06,
+    "grade": "A"
+   },
+   {
+    "txHash": "5b15TMDHm53zzd1rCd9xz6tL68Q8m9uYHYGB27iuc4DBgX6SGwuaMJNa32RBBjL1Ro412SKc387dKo13CRK85mEL",
+    "timestamp": 1796747299,
+    "legCount": 1,
+    "inputUsd": 6.961286560279606,
+    "status": "graded",
+    "totalCostUsd": 0.0006965831908306384,
+    "totalCostPct": 0.010006529465476558,
+    "unexplainedUsd": 3.6789782596964986e-07,
+    "unexplainedPct": 5.284911385042493e-06,
+    "grade": "A"
+   },
+   {
+    "txHash": "5hkDgSV8ACnYfdfTpSn2qmEn3oc5QLfc3xepEhyZpfYztNCfzXzTh3jVueYy7ByBMiMQSJPyKz1AEYVi74h33cXg",
+    "timestamp": 1796747251,
+    "legCount": 1,
+    "inputUsd": 6.965416982507146,
+    "status": "graded",
+    "totalCostUsd": 0.0006962096633574918,
+    "totalCostPct": 0.009995233093811087,
+    "unexplainedUsd": -4.2004421467820984e-07,
+    "unexplainedPct": -6.030424535000606e-06,
+    "grade": "A"
+   },
+   {
+    "txHash": "2g92ThERmH8ceg556CVDhLdHgoqwP8qX3XwfdptB2QrjwW3t5adm3ubAzs2jLidJpqn31BkTkggaxg7mtN6weuS4",
+    "timestamp": 1796747074,
+    "legCount": 1,
+    "inputUsd": 6.974348491532823,
+    "status": "graded",
+    "totalCostUsd": 0.0006979650198049599,
+    "totalCostPct": 0.010007601722975577,
+    "unexplainedUsd": 4.4579115421468296e-07,
+    "unexplainedPct": 6.391868068478278e-06,
+    "grade": "A"
+   },
+   {
+    "txHash": "4UHuUTFQ1zXyvVm7j4TMRcQ9vZDzmmxKgNKNXd8eef4eiE5s8tvyA98E4X27Ls2o2P62dAVJhfxpT6EJAHxZaL2V",
+    "timestamp": 1796747026,
+    "legCount": 1,
+    "inputUsd": 6.991296532684192,
+    "status": "graded",
+    "totalCostUsd": 0.0006989999761450983,
+    "totalCostPct": 0.009998145163451233,
+    "unexplainedUsd": -1.339329627098897e-07,
+    "unexplainedPct": -1.915709941407225e-06,
+    "grade": "A"
+   },
+   {
+    "txHash": "A1qkneAQzZg49ps8M3e2K8drvf4zBD2znCUybiPe9DdYbJTYW5KxSAe1ZzziCwMx3JEJVHgHiscBnrxvSfgqsxM",
+    "timestamp": 1796746922,
+    "legCount": 1,
+    "inputUsd": 5.991270961628229,
+    "status": "graded",
+    "totalCostUsd": 0.0006017891415602588,
+    "totalCostPct": 0.01004443206482373,
+    "unexplainedUsd": 2.5985431619718174e-06,
+    "unexplainedPct": 4.33721522297102e-05,
+    "grade": "A"
+   },
+   {
+    "txHash": "3s8QH3pVicJH62XYUXErk2vJNtz3pzAGpTBsuvaJonN1d6iyQD8kheJ2RwkaVCyFjZjvb9uW3ResizD31EzWGawZ",
+    "timestamp": 1796746842,
+    "legCount": 1,
+    "inputUsd": 11.30009637176403,
+    "status": "graded",
+    "totalCostUsd": 0.001127847598610912,
+    "totalCostPct": 0.009980867078524277,
+    "unexplainedUsd": -2.3903294442274113e-06,
+    "unexplainedPct": -2.1153177509177857e-05,
+    "grade": "A"
+   },
+   {
+    "txHash": "2kg8qdjsU9YS5fLUV5WJgW8N5CXYcL7Q6Fvu1G3iabGaVhYPZ5kdXPbaAFy2cU3CyiRVkyPNzjVQZkdZ5pHSBn8y",
+    "timestamp": 1796746793,
+    "legCount": 1,
+    "inputUsd": 22.611455706606677,
+    "status": "graded",
+    "totalCostUsd": 0.002259571688945852,
+    "totalCostPct": 0.00999303944984685,
+    "unexplainedUsd": -2.4862059377136327e-06,
+    "unexplainedPct": -1.0995337805638079e-05,
+    "grade": "A"
+   },
+   {
+    "txHash": "5y6GYv5nnmcfrYRJSaVavjsfrdHs8wV4PQCppmKTcJZz5nB4Y7wCRMvrtBQVQNN3pXD9Qr4sCYj7XH7PiDshurtr",
+    "timestamp": 1796746744,
+    "legCount": 1,
+    "inputUsd": 22.56868919367464,
+    "status": "graded",
+    "totalCostUsd": 0.0022537247121483792,
+    "totalCostPct": 0.009986068277195444,
+    "unexplainedUsd": -4.053083629638038e-06,
+    "unexplainedPct": -1.7958879201429217e-05,
+    "grade": "A"
+   },
+   {
+    "txHash": "4whACHMgoTTrtdZ3fdBS3cRwQVAnd4aSJDR4V9gyQYTQYSgNGMaDvNyV378oUcxD1MDw1cFps1NdtSqFTQyfXGhE",
+    "timestamp": 1796746718,
+    "legCount": 1,
+    "inputUsd": 5.995545955049393,
+    "status": "graded",
+    "totalCostUsd": 0.0006000143054618386,
+    "totalCostPct": 0.010007667524531475,
+    "unexplainedUsd": 3.956225541677428e-07,
+    "unexplainedPct": 6.598607651977934e-06,
+    "grade": "A"
+   },
+   {
+    "txHash": "2DyAZGxJ56kAQG1tuCuMrun6Z79GS49ChRDaaWT8KMNPEfZq7yi1ZVhGQx2zdNP1PvbZJZjf18GLem6QUbBceEky",
+    "timestamp": 1796746673,
+    "legCount": 1,
+    "inputUsd": 5.986455176211639,
+    "status": "graded",
+    "totalCostUsd": 0.0005987352707696235,
+    "totalCostPct": 0.01000149927036648,
+    "unexplainedUsd": 2.6056136576203303e-08,
+    "unexplainedPct": 4.3525151043880696e-07,
+    "grade": "A"
+   },
+   {
+    "txHash": "4LWNb8vVxhu235HezWCegNXzUJsRvmEay2yWRtAJi3o2EjCNzF8R3EaWxfVCEkCVV4QPMMojsh9c1yZb3aLHSgj2",
+    "timestamp": 1796746624,
+    "legCount": 1,
+    "inputUsd": 5.986037226856625,
+    "status": "graded",
+    "totalCostUsd": 0.0005985520220462495,
+    "totalCostPct": 0.009999136312764962,
+    "unexplainedUsd": -1.1576302274994564e-07,
+    "unexplainedPct": -1.933884110018054e-06,
+    "grade": "A"
+   },
+   {
+    "txHash": "26yZsuhkfRLvXEhx9KZdTWhauGSrBY1sLx9aLtQHGYoMof5mhpyVLdfy26BVinp45M2452yBqDPSXir2jRH9VM2c",
+    "timestamp": 1796742883,
+    "legCount": 1,
+    "inputUsd": 6.014221986615803,
+    "status": "graded",
+    "totalCostUsd": 0.0006018435026793195,
+    "totalCostPct": 0.010007005129153475,
+    "unexplainedUsd": 3.4869586252833433e-07,
+    "unexplainedPct": 5.7978548730713745e-06,
+    "grade": "A"
+   },
+   {
+    "txHash": "2vG3Ww4dMY2ykNxj4n7UXTvwDAaXNosnn32GAXc1eiYfSsnzefmZN5uCyaw4kqXupq9N9wrxQ7toFKRgZu8ciheC",
+    "timestamp": 1796742809,
+    "legCount": 1,
+    "inputUsd": 6.012039281145548,
+    "status": "graded",
+    "totalCostUsd": 0.0006018926978474768,
+    "totalCostPct": 0.010011456507529517,
+    "unexplainedUsd": 6.157860990646431e-07,
+    "unexplainedPct": 1.0242549495573317e-05,
+    "grade": "A"
+   },
+   {
+    "txHash": "49R3E18XRjTC79U4rkDT8KaC6ZFeSB64oNK9mLWuyLz95V3UnDdsjzTuAoJ9o6Gbc95bQwquCzXCGobGLAEvhR6H",
+    "timestamp": 1796742698,
+    "legCount": 3,
+    "inputUsd": 2.301087527512689,
+    "status": "partly_judged",
+    "totalCostUsd": null,
+    "totalCostPct": null,
+    "unexplainedUsd": null,
+    "unexplainedPct": null,
+    "grade": null
+   },
+   {
+    "txHash": "4ASzjidePhyhWRhCYphvxosA4w52n6MyCe894LEVd44x9MYgpgv57sRWq6zoen4jt9qoTXvtfXSzHZ8p1wggzQRW",
+    "timestamp": 1796740003,
+    "legCount": 1,
+    "inputUsd": 7.215192209572418,
+    "status": "partly_judged",
+    "totalCostUsd": null,
+    "totalCostPct": null,
+    "unexplainedUsd": null,
+    "unexplainedPct": null,
+    "grade": null
+   },
+   {
+    "txHash": "3RUSc5DE73Sh2MG1hp7Hvg9vqYn71K9LYjMyeJod2zsbx4eq2xhWZHGPf4z5aFBetbKqHoD3UVpLUPBwGZ7eougb",
+    "timestamp": 1796738868,
+    "legCount": 3,
+    "inputUsd": 5.977886009812832,
+    "status": "graded",
+    "totalCostUsd": 0.0022669719682990503,
+    "totalCostPct": 0.03792263627271857,
+    "unexplainedUsd": 0.00033187937057929103,
+    "unexplainedPct": 0.005551784862315937,
+    "grade": "A"
+   },
+   {
+    "txHash": "3aw7yC9ffsqWJQNWNx84fcVbQYyifnE9uYo5SvGAs2skci2xGbK3fbuALP2xrhMULLTGfjJbdKcLkMYTPppUa8cg",
+    "timestamp": 1796738855,
+    "legCount": 1,
+    "inputUsd": 153.52206960615456,
+    "status": "graded",
+    "totalCostUsd": 0.015357978840338763,
+    "totalCostPct": 0.010003759641684167,
+    "unexplainedUsd": -4.8048418535403e-05,
+    "unexplainedPct": -3.129740151280294e-05,
+    "grade": "A"
+   },
+   {
+    "txHash": "4vrbUeWgT8VGCLU7HfG8m6iRzaGAhVfaQgcGjZfBzou58uVcqsvyjKzZ17UVyMwx7y9SxqycpwKywWbaB3TmDzH7",
+    "timestamp": 1796738447,
+    "legCount": 1,
+    "inputUsd": 42.68516777337876,
+    "status": "graded",
+    "totalCostUsd": 0.004270130039915541,
+    "totalCostPct": 0.010003779445324499,
+    "unexplainedUsd": -2.4408747197819784e-06,
+    "unexplainedPct": -5.7183205481138255e-06,
+    "grade": "A"
+   },
+   {
+    "txHash": "5UKbGQ5ismaerHthK4Y83X5QEzitLneGSuR5X3RNK4eMnGCvcoCtYwzrz5viBtW3JKUpViDvkcwsHE5ShHqEaC7o",
+    "timestamp": 1796738271,
+    "legCount": 1,
+    "inputUsd": 14.975996594819101,
+    "status": "graded",
+    "totalCostUsd": 0.0015046402490304029,
+    "totalCostPct": 0.010047012494319933,
+    "unexplainedUsd": 6.5290741231125225e-06,
+    "unexplainedPct": 4.359692579905657e-05,
+    "grade": "A"
+   },
+   {
+    "txHash": "4YRd5h8mXwKYAW8SnCJigRMkqNPqe8hYyGBerPJtpg11nd6W158Pt9G6c2v5vo7QZFocBSC8vQJT7ze6NMwvzpJU",
+    "timestamp": 1796738129,
+    "legCount": 1,
+    "inputUsd": 47.29835005959903,
+    "status": "graded",
+    "totalCostUsd": 0.004729022888729885,
+    "totalCostPct": 0.00999828299036014,
+    "unexplainedUsd": -5.917495599018824e-06,
+    "unexplainedPct": -1.2510997934520739e-05,
+    "grade": "A"
+   },
+   {
+    "txHash": "CwtdnHtTnyYmZ2BTCuLZvnbjegXSzTJzYWU8R6qA3nGsu6FwNzFDWBtqmaxhXhGZnAecLKV7DMcgqqzy9zxVYdQ",
+    "timestamp": 1796738109,
+    "legCount": 2,
+    "inputUsd": 63.23709754121447,
+    "status": "partly_judged",
+    "totalCostUsd": null,
+    "totalCostPct": null,
+    "unexplainedUsd": null,
+    "unexplainedPct": null,
+    "grade": null
+   },
+   {
+    "txHash": "5YduUc6bJLBjLDKdGZvuvS7XJJrYEqiipDFzSnp2U1wsNqQL6JJ2jwG9BsibLEvjv3rnr4y6wvL8oKLq9hAnnYT",
+    "timestamp": 1796737957,
+    "legCount": 3,
+    "inputUsd": 5.999627616617864,
+    "status": "graded",
+    "totalCostUsd": 0.0019061764660982974,
+    "totalCostPct": 0.03177157963635176,
+    "unexplainedUsd": 0.0003397633914756516,
+    "unexplainedPct": 0.005663074663743623,
+    "grade": "A"
+   },
+   {
+    "txHash": "45GHhJpa97p95G1iN2F1XWEyat3dDGNwgfkjPWjBkRuhuAZPzbB5QHZ2SvrLhjFvAwXeBa4jAusoBkBW6d96z1s4",
+    "timestamp": 1796737451,
+    "legCount": 1,
+    "inputUsd": 5.990597242298432,
+    "status": "graded",
+    "totalCostUsd": 0.001955999715567592,
+    "totalCostPct": 0.032651163756372434,
+    "unexplainedUsd": 0.0006165621461089837,
+    "unexplainedPct": 0.01029216489059821,
+    "grade": "A"
+   },
+   {
+    "txHash": "zfXHQUQbCiqZvR1kjq7iJt2PQdu1ifGx8Zqxrkpvirc7f99pYiXZXDVY5aZHNZrajw8U8oasTxcAbfDBbyHbopR",
+    "timestamp": 1796737441,
+    "legCount": 1,
+    "inputUsd": 5.990597242298432,
+    "status": "partly_judged",
+    "totalCostUsd": null,
+    "totalCostPct": null,
+    "unexplainedUsd": null,
+    "unexplainedPct": null,
+    "grade": null
+   },
+   {
+    "txHash": "2ggjbd89ZRxjBxS6L23aXuvtkNSjomw8qYqRe16g6oHTF4cCuxgJcRtdMXFxvefkNEUKoLcTKVvyVSD7q7eGajiS",
+    "timestamp": 1796737437,
+    "legCount": 1,
+    "inputUsd": 5.990597242298432,
+    "status": "partly_judged",
+    "totalCostUsd": null,
+    "totalCostPct": null,
+    "unexplainedUsd": null,
+    "unexplainedPct": null,
+    "grade": null
+   },
+   {
+    "txHash": "DB2dVTAetUupDeQuLuVDRGfbkxojibnxMLNgTPNohsXms4S33mwD15Abeh9oSzi7iDRrJF7f4p1M1qwqtUq6TzA",
+    "timestamp": 1796737426,
+    "legCount": 1,
+    "inputUsd": 74.92493773140664,
+    "status": "graded",
+    "totalCostUsd": 0.007506887725542459,
+    "totalCostPct": 0.010019211163649403,
+    "unexplainedUsd": 1.3762544349274212e-06,
+    "unexplainedPct": 1.836844282555246e-06,
+    "grade": "A"
+   },
+   {
+    "txHash": "51MERBoZfc4477mxQiBhYogPdEqpBsdgLWTYWXEN6crHV3KeGvYDeUm85BnkKMujMDPfBY11rpinnvqZ8JpsE8tw",
+    "timestamp": 1796737402,
+    "legCount": 1,
+    "inputUsd": 142.24825713302354,
+    "status": "graded",
+    "totalCostUsd": 0.014214569825972283,
+    "totalCostPct": 0.009992790149041699,
+    "unexplainedUsd": -5.7177757938151184e-05,
+    "unexplainedPct": -4.019575289747232e-05,
+    "grade": "A"
+   },
+   {
+    "txHash": "3rnbKTKQ4HRLWD7sTt6oWsVbTWao5XGntu3WE9m8qsjutHPLA47tL6hUaY5YGRtSpPt2yuXfJg1KdMZPnM4KYqqP",
+    "timestamp": 1796737066,
+    "legCount": 1,
+    "inputUsd": 21.817649221502737,
+    "status": "partly_judged",
+    "totalCostUsd": null,
+    "totalCostPct": null,
+    "unexplainedUsd": null,
+    "unexplainedPct": null,
+    "grade": null
+   },
+   {
+    "txHash": "5BpXYPMCXBEzeDSsDF5oPmxaACzvXVrNbCRX4oCTCxXBfCtW365VgRgtu3uWr7G5LoGDUFfA1jFki2NxccxdvFTA",
+    "timestamp": 1796737054,
+    "legCount": 1,
+    "inputUsd": 87.50859646172839,
+    "status": "graded",
+    "totalCostUsd": 0.008764154824884357,
+    "totalCostPct": 0.010015192997315792,
+    "unexplainedUsd": -4.59374157123658e-06,
+    "unexplainedPct": -5.249474631038836e-06,
+    "grade": "A"
+   },
+   {
+    "txHash": "4bC9yAwuCnmb4pWy2pca8u3hiNnDsqw1BmQvn22b8wY6VJyiscyJV6ipM2P69uCxtVLtTqdhoMBJ2TCGQrwxTSRJ",
+    "timestamp": 1796736806,
+    "legCount": 2,
+    "inputUsd": 8.646203211147919,
+    "status": "graded",
+    "totalCostUsd": 0.012315022849323586,
+    "totalCostPct": 0.14243272507689042,
+    "unexplainedUsd": -0.00041509095478626455,
+    "unexplainedPct": -0.004800846621914577,
+    "grade": "A"
+   },
+   {
+    "txHash": "tRjuPqEqsAJLPftp6tMoMbDdugQc4BaCvMwf4nEdd643fS2rdn7w3ni6GqBfNrLMXdF26dvQptxqtek2FaG46ZE",
+    "timestamp": 1796736108,
+    "legCount": 1,
+    "inputUsd": 6.09603214502519,
+    "status": "graded",
+    "totalCostUsd": 0.0006101988523761812,
+    "totalCostPct": 0.010009770910971135,
+    "unexplainedUsd": 5.088263879361619e-07,
+    "unexplainedPct": 8.346845551846403e-06,
+    "grade": "A"
+   },
+   {
+    "txHash": "4UVKV4uD5dvkSNRCXxvtc9JfwqGxxBsZuQ4HVtRUpwscDtHGy9Dh7wzxXe9GqBnGtWaf318HdoxfUn61RHaV8Yd5",
+    "timestamp": 1796735775,
+    "legCount": 1,
+    "inputUsd": 8.670486551085455,
+    "status": "graded",
+    "totalCostUsd": 0.004361084506320167,
+    "totalCostPct": 0.050298036686005854,
+    "unexplainedUsd": -1.6559176578870238e-05,
+    "unexplainedPct": -0.00019098324507287542,
+    "grade": "A"
+   },
+   {
+    "txHash": "4gVUdCp2D76VAPryRTxsG41A1N8eeCdLSjmf6PN5zm9B5nFj6YyPuFFMpYyYjZDDTzdkuRXPECaDsjZqsSUHS5iZ",
+    "timestamp": 1796735019,
+    "legCount": 3,
+    "inputUsd": 29.505881012562373,
+    "status": "graded",
+    "totalCostUsd": 0.07213734538640469,
+    "totalCostPct": 0.2444846346248452,
+    "unexplainedUsd": 0.01671406951135076,
+    "unexplainedPct": 0.05664656989647116,
+    "grade": "A"
+   },
+   {
+    "txHash": "2w89zqvXQHgVna4wLDJEK3jnr38LpXm9yujXP8a2zhLUXUQU8Mh7vZpRhgXL4QNcQRsU38gPfagvRQujDR1Udzji",
+    "timestamp": 1796733252,
+    "legCount": 1,
+    "inputUsd": 29.949397878562763,
+    "status": "graded",
+    "totalCostUsd": 0.015006225318117558,
+    "totalCostPct": 0.05010526548468189,
+    "unexplainedUsd": 2.4554189294533508e-05,
+    "unexplainedPct": 8.198558580073809e-05,
+    "grade": "A"
+   },
+   {
+    "txHash": "ft12gz3umH7FAZAGkDufMDs5EAjSVTt71czQpkRb7j2oX6Gu2qosgebpSjuK8Cj955Agzk9ijL4V4fivrY66eMT",
+    "timestamp": 1796724054,
+    "legCount": 1,
+    "inputUsd": 102.94979094972638,
+    "status": "graded",
+    "totalCostUsd": 0.051238921957877194,
+    "totalCostPct": 0.049770787764784066,
+    "unexplainedUsd": -0.00029033649678890963,
+    "unexplainedPct": -0.0002820175680887881,
+    "grade": "A"
+   },
+   {
+    "txHash": "3cLUr8rbR2z9H4PNKDgjpxAA7Wy3sv7izmSymZiJbTCJ4JiDj2ZvZfDMhpm7PhRmfoPLLFRe6UAshn1zkDvVxjhJ",
+    "timestamp": 1796723888,
+    "legCount": 3,
+    "inputUsd": 192.1499190434917,
+    "status": "partly_judged",
+    "totalCostUsd": null,
+    "totalCostPct": null,
+    "unexplainedUsd": null,
+    "unexplainedPct": null,
+    "grade": null
+   },
+   {
+    "txHash": "cVcvcpKTb97AkmZwnpFLYxWytrmRR7c16k9BuR2q6DAaijcfiAXC2u9oBgM2saqMha4KAVeWGH9uoXQvHdVX3wK",
+    "timestamp": 1796717602,
+    "legCount": 1,
+    "inputUsd": 16.470083022032913,
+    "status": "graded",
+    "totalCostUsd": 0.008211336510124278,
+    "totalCostPct": 0.04985607236550983,
+    "unexplainedUsd": -2.652138644043563e-05,
+    "unexplainedPct": -0.00016102764269589016,
+    "grade": "A"
+   },
+   {
+    "txHash": "gD2uBmJZTHJwGMLy4CMKTiBaVHZc5PonafM3aeGAE3ypUiDfmLEAzgncLM5cEPCPD1P1RtVSg2UWf4kFk7V9hq3",
+    "timestamp": 1796717071,
+    "legCount": 1,
+    "inputUsd": 5.48805501145347,
+    "status": "graded",
+    "totalCostUsd": 0.0027454011612695257,
+    "totalCostPct": 0.05002502991569735,
+    "unexplainedUsd": 9.63896419527061e-07,
+    "unexplainedPct": 1.756353421231068e-05,
+    "grade": "A"
+   },
+   {
+    "txHash": "3cfLQXHJPZq2KFWVBKLU781GcUT8yz9n5LsEgMCaLHekEdrBjgtDeFhaUqSANThJ1Gc75NmFULzeg1YwWsA44gre",
+    "timestamp": 1796717063,
+    "legCount": 3,
+    "inputUsd": 0.17789593017096614,
+    "status": "graded",
+    "totalCostUsd": 0.013819069500748137,
+    "totalCostPct": 7.76806388289343,
+    "unexplainedUsd": 0.008148114500277711,
+    "unexplainedPct": 4.580270325716277,
+    "grade": "F"
+   },
+   {
+    "txHash": "2ctzDTAftnoE67w5KQ1YwWqaVzWU1Anfnp18sExqGiAtu49ZV93E8utwEm3ainBMEpJtUud11AgPmASM1WzXJ1ah",
+    "timestamp": 1796716601,
+    "legCount": 4,
+    "inputUsd": 11.884392175401661,
+    "status": "partly_judged",
+    "totalCostUsd": null,
+    "totalCostPct": null,
+    "unexplainedUsd": null,
+    "unexplainedPct": null,
+    "grade": null
+   },
+   {
+    "txHash": "Zpc2bqgmEDLBxSkjuPMBNGHQsQcBZ6NC4MxWNAArxJNeX82QQwh99vXsaaYxtHKjwHtALrEymnPk7afAwKTRjGN",
+    "timestamp": 1796714933,
+    "legCount": 3,
+    "inputUsd": 11.731753236653553,
+    "status": "partly_judged",
+    "totalCostUsd": null,
+    "totalCostPct": null,
+    "unexplainedUsd": null,
+    "unexplainedPct": null,
+    "grade": null
+   },
+   {
+    "txHash": "4f2aQ8mMBh4pPxFsjptdXbmyH4bZCuvsSZB1UE5Czd5noaVtctx9AqC3FyFJb673fv79bo4FcCxoSTjaSnMyBU9a",
+    "timestamp": 1796708529,
+    "legCount": 2,
+    "inputUsd": 30.06575020472379,
+    "status": "graded",
+    "totalCostUsd": 0.03200541669724458,
+    "totalCostPct": 0.10645141557856769,
+    "unexplainedUsd": 0.0038883698244129,
+    "unexplainedPct": 0.0129328880800785,
+    "grade": "A"
+   },
+   {
+    "txHash": "3DyQ5PX6eVXveY2KiMhA5TZ2SaATnmh3RUqfnHkmjMJvENvGtUnJy95413fGHE8578p7GuJpCkqfcqBfy2FU7Mos",
+    "timestamp": 1796708256,
+    "legCount": 3,
+    "inputUsd": 15.581217223271985,
+    "status": "graded",
+    "totalCostUsd": 0.015279412444166163,
+    "totalCostPct": 0.09806302181157549,
+    "unexplainedUsd": -0.0012772462007219353,
+    "unexplainedPct": -0.008197345447531855,
+    "grade": "A"
+   },
+   {
+    "txHash": "42MSi8chcGFF8mpv47Sv9GudMvN6XjBWDLz1qXrvirGxxyEPFCUkKqsS6pRkwB47r6YD8P1uNZbcbuKkiT5pspAh",
+    "timestamp": 1796707289,
+    "legCount": 1,
+    "inputUsd": 10.005029778135906,
+    "status": "graded",
+    "totalCostUsd": 0.005004049005552358,
+    "totalCostPct": 0.05001533345245766,
+    "unexplainedUsd": 9.976035901991e-07,
+    "unexplainedPct": 9.971020699800149e-06,
+    "grade": "A"
+   },
+   {
+    "txHash": "2ggQginPFraz1RXi84EwNG9K5vW3GcmCunCh2JSgtJ88KgNgf4AFFWgND8TNu51wN5buA9qzBu1NEWGSg4UzYGG5",
+    "timestamp": 1796695291,
+    "legCount": 3,
+    "inputUsd": 9.991696031063231,
+    "status": "graded",
+    "totalCostUsd": 0.03891477937453584,
+    "totalCostPct": 0.38947120942784386,
+    "unexplainedUsd": -0.0024950894619351145,
+    "unexplainedPct": -0.02497163098415043,
+    "grade": "A"
+   },
+   {
+    "txHash": "358i8gLrpQULh5LnpyfuJTsYSqDRJstzcYaPb54vgP7GkyP4V75kHbLd2nZnLSXSrcj27RazSBR9gjiJvctqE7qj",
+    "timestamp": 1796687503,
+    "legCount": 1,
+    "inputUsd": 78.39411173435178,
+    "status": "graded",
+    "totalCostUsd": 0.039160580868076666,
+    "totalCostPct": 0.04995347227197009,
+    "unexplainedUsd": -0.0005085309729082594,
+    "unexplainedPct": -0.0006486851648137553,
+    "grade": "A"
+   },
+   {
+    "txHash": "237t8AmKdSUseXtshWzPFtUT7djUsZz5DPZWMZyNo9vN5hh6P3xWQP34kHTBYTMsDwfTsF352KyJVhipAtfsQRkj",
+    "timestamp": 1796627707,
+    "legCount": 2,
+    "inputUsd": 45.8629915689508,
+    "status": "partly_judged",
+    "totalCostUsd": null,
+    "totalCostPct": null,
+    "unexplainedUsd": null,
+    "unexplainedPct": null,
+    "grade": null
+   },
+   {
+    "txHash": "4Av3JSBwwpuvNnPj4CFh9E4xb5XpzsXHwqGCtmeKV5GFRrQpAJPuEvGvYwDCLDADAeA8MkTQbephbQMGmt7fiUgX",
+    "timestamp": 1796624204,
+    "legCount": 2,
+    "inputUsd": 30.591681754072212,
+    "status": "graded",
+    "totalCostUsd": 0.017614003681822227,
+    "totalCostPct": 0.057577755363114484,
+    "unexplainedUsd": 0.0009192649318670056,
+    "unexplainedPct": 0.003004950624346233,
+    "grade": "A"
+   },
+   {
+    "txHash": "4jrf2ZUJVMntWUudkDfLdX93cthA1V3ee2rCsyZzVXtFbbkeCzjqxTe4kNH1dQWaGjS1fTgkwoH8jzSQhBvL6FLm",
+    "timestamp": 1796149536,
+    "legCount": 4,
+    "inputUsd": 144.42061540281745,
+    "status": "partly_judged",
+    "totalCostUsd": null,
+    "totalCostPct": null,
+    "unexplainedUsd": null,
+    "unexplainedPct": null,
+    "grade": null
+   },
+   {
+    "txHash": "2r2czPE3uw7egk596UAQj8vwfvcS9j8LC26S2uhLFxc6R5gTEQhzDzZAE11QiZTVw6qGyt3zo75QxkRRC9aW2SVR",
+    "timestamp": 1796146472,
+    "legCount": 3,
+    "inputUsd": 50.04388445630314,
+    "status": "graded",
+    "totalCostUsd": 0.10362560785179636,
+    "totalCostPct": 0.20706947307873197,
+    "unexplainedUsd": 0.025817759623902172,
+    "unexplainedPct": 0.05159023905597394,
+    "grade": "A"
+   },
+   {
+    "txHash": "5ijoXcPyLGgmx4Gkg5LHNqqUcu6Ydz1W7Uyzbhbup3ZjixnoF3aAu7ux2Qyw3WeKzFn9qfJCaGw6Z7h2XoeH1X68",
+    "timestamp": 1796131406,
+    "legCount": 2,
+    "inputUsd": 50.05769289589743,
+    "status": "graded",
+    "totalCostUsd": 0.1320257234028648,
+    "totalCostPct": 0.2637471201028628,
+    "unexplainedUsd": -0.019917997824830752,
+    "unexplainedPct": -0.0397900835467053,
+    "grade": "A"
+   },
+   {
+    "txHash": "4GfbVpWtTDSGXRKnWSKRH61WFbMoDkDmt48XCW9jUrApazEedEBrmbSZqdmwyvEJy56G9jGBVTfLf8ciiZt5DRzx",
+    "timestamp": 1796094792,
+    "legCount": 1,
+    "inputUsd": 1.8906524346966913,
+    "status": "partly_judged",
+    "totalCostUsd": null,
+    "totalCostPct": null,
+    "unexplainedUsd": null,
+    "unexplainedPct": null,
+    "grade": null
+   },
+   {
+    "txHash": "31bMWRqhcSzrmspEvUfjCv3boJVskLCca8aTVYFH8BsFFKrVCMnEPQx95qM53UZ3KdnQgWKrLL6tK7nfDLkyRn91",
+    "timestamp": 1796094775,
+    "legCount": 2,
+    "inputUsd": 50.00711695247063,
+    "status": "graded",
+    "totalCostUsd": 0.433567848188991,
+    "totalCostPct": 0.8670122866732679,
+    "unexplainedUsd": -0.007961054991253073,
+    "unexplainedPct": -0.01591984396704908,
+    "grade": "A"
+   },
+   {
+    "txHash": "3f3k8i1mYFuCfxuyGfms4V8QUBXN9UWmUNi1cywdqC3soy5zDd4KNoQS19oToHGHtiiWFA2tq5piD4btoRQrxgxK",
+    "timestamp": 1795664486,
+    "legCount": 1,
+    "inputUsd": 10.747788766523442,
+    "status": "graded",
+    "totalCostUsd": 0.007052688937590219,
+    "totalCostPct": 0.06561990648306659,
+    "unexplainedUsd": 1.9240301785708364e-05,
+    "unexplainedPct": 0.00017901637447171353,
+    "grade": "A"
+   },
+   {
+    "txHash": "HPwx8s38MraASetqdHMbtwuFs6ku9PLBx1LWN43e7QovB4hZGE6PjZgwxwoN8vUnDRa9UdVZ2gJ3fp6uYtvk4c1",
+    "timestamp": 1795663016,
+    "legCount": 1,
+    "inputUsd": 21.545973701981346,
+    "status": "graded",
+    "totalCostUsd": 0.0022503790503571636,
+    "totalCostPct": 0.01044454560969886,
+    "unexplainedUsd": -0.00031302295082941215,
+    "unexplainedPct": -0.001452814132046522,
+    "grade": "A"
+   },
+   {
+    "txHash": "58dmFibdmgVLb8uqJs8X78PMdppR8fxdKJ7r4a4cy7m5N6YwDN2rAdnX8gNq6j6rq3r7XJWUeMvusLCu3F8qXJca",
+    "timestamp": 1795662893,
+    "legCount": 1,
+    "inputUsd": 21.576724812481675,
+    "status": "graded",
+    "totalCostUsd": 0.01084775958581618,
+    "totalCostPct": 0.05027528357566568,
+    "unexplainedUsd": 4.846166733551454e-05,
+    "unexplainedPct": 0.00022460159156073817,
+    "grade": "A"
+   },
+   {
+    "txHash": "5pNN9HhMyNAKLhFgmMTVprtQ7oW87yxCTA7REx4m85cNP2W7sFqpaN7CsWSwuqT3pLFPCnbL35ejnTVmXZp6b57U",
+    "timestamp": 1795658363,
+    "legCount": 1,
+    "inputUsd": 9.185989171135683,
+    "status": "graded",
+    "totalCostUsd": 0.009193528952767472,
+    "totalCostPct": 0.10008207914783399,
+    "unexplainedUsd": 3.2374119674687874e-06,
+    "unexplainedPct": 3.5242932548205255e-05,
+    "grade": "A"
+   },
+   {
+    "txHash": "3DNphtbkSg32tXrLceKW4A9jzw312uPeiku5TrgQt5XsARmj2xtNCwYeB5bhNE8w5StC5FYkmrVkNE5KgeT6Gds3",
+    "timestamp": 1795656842,
+    "legCount": 1,
+    "inputUsd": 18.031321563405037,
+    "status": "graded",
+    "totalCostUsd": 0.042761952938169284,
+    "totalCostPct": 0.23715373711129198,
+    "unexplainedUsd": 0.00015702398810400417,
+    "unexplainedPct": 0.0008708401519647223,
+    "grade": "A"
+   },
+   {
+    "txHash": "3geS2bCH4qyBWX8DsY9ib2jJrqMhDbnJw4K5tPKFTvn2jfXNqSYLTDujXCcoTnBcKcVbN8jTPQ6fgSA3sXtKDC62",
+    "timestamp": 1795339282,
+    "legCount": 1,
+    "inputUsd": 14.745341868444429,
+    "status": "graded",
+    "totalCostUsd": 0.0280966827999084,
+    "totalCostPct": 0.1905461606152132,
+    "unexplainedUsd": -0.0007197166722406529,
+    "unexplainedPct": -0.004880976505406585,
+    "grade": "A"
+   }
+  ],
+  "legs": [
+   {
+    "txHash": "3ZjQYth5GqyZWcyhKdp1PQftmNQ7qDHAxHtLbByiEQBe6YqCF3X9k1XiiUHrXaD8B76ARthjAZdfn2SEBNng7cs9",
+    "order": 74899810,
+    "blockNumber": 479067150,
+    "timestamp": 1796748998,
+    "poolAddress": "DQfkVMGvZzqdq5jwoCRAyD26rJEioPM6kRGjC7BYts5P",
+    "poolName": "JupUSD / USDC",
+    "dex": "jup-lend-amm",
+    "side": "sell",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 5.0035912721367,
+    "fillPrice": 0.9999522,
+    "reference": null,
+    "totalCostPct": null,
+    "feePct": null,
+    "feeSource": "unknown",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": null,
+    "impactSource": "none",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 0,
+     "rank": null,
+     "windowMinutes": 30
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "fee_unknown",
+     "no_impact"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 3.5795151266324274e-05,
+     "band": "in_line",
+     "peers": 16,
+     "windowMinutes": 120,
+     "basis": "fill_ratio",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "2cW1Yu4xvcDAiBLDb3Y93NtKnYpLSEWP6ydnFew5HVCzeQuTcRMikPhaAE2JLakUSiY7DeBmTnKn6JnANup9Mfvg",
+    "order": 64,
+    "blockNumber": 479065057,
+    "timestamp": 1796748550,
+    "poolAddress": "FPPHjpjBk98pd5Z3xXQuDcrZdUdqfraCRJU8yvdT1ZKR",
+    "poolName": "USDC / USDT",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "quoteMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "baseSymbol": "USDC",
+    "quoteSymbol": "USDT",
+    "sizeUsd": 10.604912701378607,
+    "fillPrice": 1.0007513603862643,
+    "reference": {
+     "price": 1.0005417100762088,
+     "source": "prior_trade",
+     "ageSeconds": 166,
+     "txHash": "421KbcFim7MRbrhtbmxhR49Rbmt8HmznzfFSCeE5tizG3t7DaKexZHhRfHSQah3DGZC3WSbPghxL12sA6yePEcEV"
+    },
+    "totalCostPct": 0.020953680185860583,
+    "feePct": 0.02,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.0018875362174064114,
+    "impactSource": "fit",
+    "unexplainedPct": -0.0009338560315458296,
+    "unexplainedUsd": -9.90346169019939e-05,
+    "peers": {
+     "count": 5,
+     "rank": null,
+     "windowMinutes": 120
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_60s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "2cW1Yu4xvcDAiBLDb3Y93NtKnYpLSEWP6ydnFew5HVCzeQuTcRMikPhaAE2JLakUSiY7DeBmTnKn6JnANup9Mfvg",
+    "order": 67,
+    "blockNumber": 479065057,
+    "timestamp": 1796748550,
+    "poolAddress": "9qbTeg5Vqx84KE2qath4QJJT3Nt3sdr7Zuz9qkdNPo9U",
+    "poolName": "SOL / USDC",
+    "dex": "pancakeswap-v3-solana",
+    "side": "sell",
+    "baseMint": "So11111111111111111111111111111111111111112",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "SOL",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 4.490716791087407,
+    "fillPrice": 59.02389920053374,
+    "reference": null,
+    "totalCostPct": null,
+    "feePct": null,
+    "feeSource": "unknown",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": null,
+    "impactSource": "none",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 0,
+     "rank": null,
+     "windowMinutes": 30
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "fee_unknown",
+     "no_impact"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.0012572272991920443,
+     "band": "in_line",
+     "peers": 197,
+     "windowMinutes": 30,
+     "basis": "fill_ratio",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "2cW1Yu4xvcDAiBLDb3Y93NtKnYpLSEWP6ydnFew5HVCzeQuTcRMikPhaAE2JLakUSiY7DeBmTnKn6JnANup9Mfvg",
+    "order": 610,
+    "blockNumber": 479065057,
+    "timestamp": 1796748550,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 15.083478731671299,
+    "fillPrice": 1.0001507445344022,
+    "reference": {
+     "price": 1.0000506557660733,
+     "source": "prior_trade",
+     "ageSeconds": 11,
+     "txHash": "8N7CGvvu3oFPxSPoxCk5EyfT3GyUienytUDn9ab57UojT1MNdUvtK7ZkuYX3HfMYkgJMc8hiu2bPzaHDKDYJkLW"
+    },
+    "totalCostPct": 0.010008369851257465,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 2.560223180455619e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 5.809628077008873e-06,
+    "unexplainedUsd": 8.762940153848376e-07,
+    "peers": {
+     "count": 104,
+     "rank": 77.88461538461539,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": 1.295580979148e-05,
+     "band": "in_line",
+     "peers": 71,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "3VSBLDaQy2Nh58zyAEpgZQExm8pwTm4cEKRisFfcCZKC4zWWfNcpxQikwxcP6tMqp1LA7X4VWzbqbFbrUDR1GezD",
+    "order": 61,
+    "blockNumber": 479064489,
+    "timestamp": 1796748429,
+    "poolAddress": "8sLbNZoA1cfnvMJLPfp98ZLAnFSYCFApfJKMbiXNLwxj",
+    "poolName": "SOL / USDC 0.01%",
+    "dex": "raydium-clmm",
+    "side": "sell",
+    "baseMint": "So11111111111111111111111111111111111111112",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "SOL",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 1.6934746895702526,
+    "fillPrice": 58.955333378032726,
+    "reference": {
+     "price": 58.98032382456391,
+     "source": "prior_trade",
+     "ageSeconds": 2,
+     "txHash": "4JMP5ZrNvkWrRih2NgGMjwv2SeMJpoqJUd1G9mwu4npwzWx2bYedPF6RyKpR7S6dqNtRTNTZ4cX8iya7XJxxTEAD"
+    },
+    "totalCostPct": 0.042370819471119335,
+    "feePct": 0.01,
+    "feeSource": "pool",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.0043789558407590825,
+    "impactSource": "fit",
+    "unexplainedPct": 0.027991863630360256,
+    "unexplainedUsd": 0.00047403512571917176,
+    "peers": {
+     "count": 397,
+     "rank": 85.39042821158691,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.009643054243825312,
+     "band": "in_line",
+     "peers": 219,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "3VSBLDaQy2Nh58zyAEpgZQExm8pwTm4cEKRisFfcCZKC4zWWfNcpxQikwxcP6tMqp1LA7X4VWzbqbFbrUDR1GezD",
+    "order": 64,
+    "blockNumber": 479064489,
+    "timestamp": 1796748429,
+    "poolAddress": "7qbRF6YsyGuLUVs6Y1q64bdVrfe4ZcUUz1JRdoVNUJnm",
+    "poolName": "SOL / USDC",
+    "dex": "orca",
+    "side": "sell",
+    "baseMint": "So11111111111111111111111111111111111111112",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "SOL",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 5.986682639040002,
+    "fillPrice": 58.956836506341844,
+    "reference": {
+     "price": 58.99439901100243,
+     "source": "prior_trade",
+     "ageSeconds": 2,
+     "txHash": "3ufSTRurXcU3tyg7F6nEni2gagTskHWss6zmbPRXV9MqwFToP1JymKkH1dLjNMHwyUkTbg1D6Gdc3jSLh3gCsWaK"
+    },
+    "totalCostPct": 0.06367130658213269,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.010987092506279618,
+    "impactSource": "fit",
+    "unexplainedPct": 0.0026842140758530702,
+    "unexplainedUsd": 0.0001606953780737638,
+    "peers": {
+     "count": 150,
+     "rank": 68,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.001390345548787309,
+     "band": "in_line",
+     "peers": 135,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "3VSBLDaQy2Nh58zyAEpgZQExm8pwTm4cEKRisFfcCZKC4zWWfNcpxQikwxcP6tMqp1LA7X4VWzbqbFbrUDR1GezD",
+    "order": 67,
+    "blockNumber": 479064489,
+    "timestamp": 1796748429,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 7.681084367207413,
+    "fillPrice": 1.000152675202298,
+    "reference": {
+     "price": 1.0000527356249163,
+     "source": "prior_trade",
+     "ageSeconds": 0,
+     "txHash": "YqJsXuNqwzK6VRutKZkAXoRFNT2n7U5yF8C6LbJZUbMFRFzQA6uYUA9qtiqeivtthVuGmHzdmR7tQcjRYpX3sCn"
+    },
+    "totalCostPct": 0.009993430728358685,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.356699809038596e-06,
+    "impactSource": "fit",
+    "unexplainedPct": -7.925971450353737e-06,
+    "unexplainedUsd": -6.088005540224437e-07,
+    "peers": {
+     "count": 178,
+     "rank": 12.92134831460674,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": -1.2265577393296e-05,
+     "band": "in_line",
+     "peers": 120,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "TizGKg1uw1sWs9LEopZpuwZLQDRDhwrg4gXTs7VNDzTwock9TgV1PCLj5VA63fAdLauYXfNK1Ypcjee6BKGsawo",
+    "order": 69,
+    "blockNumber": 479064367,
+    "timestamp": 1796748403,
+    "poolAddress": "DZ2vZJMLKt1cExzyFeyoGV3panTJufRFMiLXJKSa2mPP",
+    "poolName": "JupUSD / USDC",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 7.693264162363256,
+    "fillPrice": 1.0001001043535749,
+    "reference": {
+     "price": 1.0000000751724594,
+     "source": "prior_trade",
+     "ageSeconds": 17,
+     "txHash": "5bybeuMwxmNFgq8jLAYt1XA7trufgVaQjpXuD4Vm96NxBzgApWCcte3i5HNntQjMNNZguFrHa8oYbHbyLrRMGTm9"
+    },
+    "totalCostPct": 0.010002917359599345,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 6.9507816782305e-08,
+    "impactSource": "fit",
+    "unexplainedPct": 2.847851782563488e-06,
+    "unexplainedUsd": 2.1909276058517998e-07,
+    "peers": {
+     "count": 34,
+     "rank": 55.88235294117647,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 1.91706786339e-06,
+     "band": "in_line",
+     "peers": 31,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "5b15TMDHm53zzd1rCd9xz6tL68Q8m9uYHYGB27iuc4DBgX6SGwuaMJNa32RBBjL1Ro412SKc387dKo13CRK85mEL",
+    "order": 30,
+    "blockNumber": 479059199,
+    "timestamp": 1796747299,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 6.961286560279606,
+    "fillPrice": 1.000154323530613,
+    "reference": {
+     "price": 1.000054252807135,
+     "source": "prior_trade",
+     "ageSeconds": 13,
+     "txHash": "2E6kRY89UDXCykHSHaPSGGDSoZRVrr4HQBdc4Fs4hfhcZDHfMmrBtjmoQM4K9o7CjKLxw7SrJ62WqXfev5NvCTy1"
+    },
+    "totalCostPct": 0.010006529465476558,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.2445540915163618e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 5.284911385042493e-06,
+    "unexplainedUsd": 3.6789782596964986e-07,
+    "peers": {
+     "count": 182,
+     "rank": 43.956043956043956,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": 1.41730367142e-06,
+     "band": "in_line",
+     "peers": 130,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "5hkDgSV8ACnYfdfTpSn2qmEn3oc5QLfc3xepEhyZpfYztNCfzXzTh3jVueYy7ByBMiMQSJPyKz1AEYVi74h33cXg",
+    "order": 30,
+    "blockNumber": 479058979,
+    "timestamp": 1796747251,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 6.965416982507146,
+    "fillPrice": 1.000154323530613,
+    "reference": {
+     "price": 1.0000543657656897,
+     "source": "prior_trade",
+     "ageSeconds": 1,
+     "txHash": "3zfhiwc65exfkyVHPR88r3Dym8EtXqfxWUyxRLU53ppBJAXMoxCrVvkJDhFLdDeRtvKyQTLUh2ujh4pAfN1pniTa"
+    },
+    "totalCostPct": 0.009995233093811087,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.2635183460865705e-06,
+    "impactSource": "fit",
+    "unexplainedPct": -6.030424535000606e-06,
+    "unexplainedUsd": -4.2004421467820984e-07,
+    "peers": {
+     "count": 185,
+     "rank": 19.45945945945946,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": -9.96652954012e-06,
+     "band": "in_line",
+     "peers": 134,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "2g92ThERmH8ceg556CVDhLdHgoqwP8qX3XwfdptB2QrjwW3t5adm3ubAzs2jLidJpqn31BkTkggaxg7mtN6weuS4",
+    "order": 30,
+    "blockNumber": 479058155,
+    "timestamp": 1796747074,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 6.974348491532823,
+    "fillPrice": 1.0001624923983936,
+    "reference": {
+     "price": 1.000062410135406,
+     "source": "prior_trade",
+     "ageSeconds": 3,
+     "txHash": "3WpifZbz8oKP4QtWzTLZkb77ZAACeCsE3q4dsNCoVHBk8ks6gBdNrUWrRitfhuxCj9SXdS3Gn3QkC4batu3X7ML"
+    },
+    "totalCostPct": 0.010007601722975577,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.209854907098321e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 6.391868068478278e-06,
+    "unexplainedUsd": 4.4579115421468296e-07,
+    "peers": {
+     "count": 192,
+     "rank": 48.4375,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": 2.76262002597e-06,
+     "band": "in_line",
+     "peers": 143,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "4UHuUTFQ1zXyvVm7j4TMRcQ9vZDzmmxKgNKNXd8eef4eiE5s8tvyA98E4X27Ls2o2P62dAVJhfxpT6EJAHxZaL2V",
+    "order": 30,
+    "blockNumber": 479057932,
+    "timestamp": 1796747026,
+    "poolAddress": "DZ2vZJMLKt1cExzyFeyoGV3panTJufRFMiLXJKSa2mPP",
+    "poolName": "JupUSD / USDC",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 6.991296532684192,
+    "fillPrice": 1.0001000111187146,
+    "reference": {
+     "price": 1.0000000296641143,
+     "source": "prior_trade",
+     "ageSeconds": 23,
+     "txHash": "5PhGJzqQpksoKAxJuHDKrYhkQaudWcZvB2aqvpHPZKLeLswsgNDNHie7Aao89QkXGK1PK9BVh3r4hSd5ykwXAELT"
+    },
+    "totalCostPct": 0.009998145163451233,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 6.087339264007735e-08,
+    "impactSource": "fit",
+    "unexplainedPct": -1.915709941407225e-06,
+    "unexplainedUsd": -1.339329627098897e-07,
+    "peers": {
+     "count": 22,
+     "rank": 18.181818181818183,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -4.357765093607e-06,
+     "band": "in_line",
+     "peers": 20,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "A1qkneAQzZg49ps8M3e2K8drvf4zBD2znCUybiPe9DdYbJTYW5KxSAe1ZzziCwMx3JEJVHgHiscBnrxvSfgqsxM",
+    "order": 30,
+    "blockNumber": 479057452,
+    "timestamp": 1796746922,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 5.991270961628229,
+    "fillPrice": 1.0000135001822525,
+    "reference": {
+     "price": 0.999913064593772,
+     "source": "prior_trade",
+     "ageSeconds": 9,
+     "txHash": "3P62a8gE6skCiKNCZyGPcuah9ZrZVgJ2tg58iBfwSmo2g1uH4SuXs4jnWsFLGhvvKGB7GGgpKBezYV54jQnmgNdz"
+    },
+    "totalCostPct": 0.01004443206482373,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.0599125940196086e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 4.33721522297102e-05,
+    "unexplainedUsd": 2.5985431619718174e-06,
+    "peers": {
+     "count": 186,
+     "rank": 98.9247311827957,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": 2.811282067743e-05,
+     "band": "in_line",
+     "peers": 42,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "3s8QH3pVicJH62XYUXErk2vJNtz3pzAGpTBsuvaJonN1d6iyQD8kheJ2RwkaVCyFjZjvb9uW3ResizD31EzWGawZ",
+    "order": 30,
+    "blockNumber": 479057075,
+    "timestamp": 1796746842,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 11.30009637176403,
+    "fillPrice": 1.0000136205946222,
+    "reference": {
+     "price": 0.9999138205252956,
+     "source": "prior_trade",
+     "ageSeconds": 3,
+     "txHash": "47YRVwxSnGirjM4W4U83pmWD8fYCxwmRFDGTeHzE9oN38cgo9zHbk4SP8wRGqxiCLkCTqrDJ8xaRCkXJ9jbK1MQZ"
+    },
+    "totalCostPct": 0.009980867078524277,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 2.0202560334541435e-06,
+    "impactSource": "fit",
+    "unexplainedPct": -2.1153177509177857e-05,
+    "unexplainedUsd": -2.3903294442274113e-06,
+    "peers": {
+     "count": 160,
+     "rank": 3.75,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": -2.0131008183572e-05,
+     "band": "in_line",
+     "peers": 121,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "2kg8qdjsU9YS5fLUV5WJgW8N5CXYcL7Q6Fvu1G3iabGaVhYPZ5kdXPbaAFy2cU3CyiRVkyPNzjVQZkdZ5pHSBn8y",
+    "order": 30,
+    "blockNumber": 479056851,
+    "timestamp": 1796746793,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 22.611455706606677,
+    "fillPrice": 1.000013664817332,
+    "reference": {
+     "price": 0.9999137430425252,
+     "source": "prior_trade",
+     "ageSeconds": 6,
+     "txHash": "25ZgSy4zfY6ZmqQsf33YXoCo8aSo2ejmn2b8rHfFiqH5Q12PHcjopiBiFHKL9kZLEdomqRRxER1zdkSP7NdYgVi8"
+    },
+    "totalCostPct": 0.00999303944984685,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 4.034787652487691e-06,
+    "impactSource": "fit",
+    "unexplainedPct": -1.0995337805638079e-05,
+    "unexplainedUsd": -2.4862059377136327e-06,
+    "peers": {
+     "count": 74,
+     "rank": 22.972972972972972,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": -5.992972037571e-06,
+     "band": "in_line",
+     "peers": 56,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "5y6GYv5nnmcfrYRJSaVavjsfrdHs8wV4PQCppmKTcJZz5nB4Y7wCRMvrtBQVQNN3pXD9Qr4sCYj7XH7PiDshurtr",
+    "order": 30,
+    "blockNumber": 479056619,
+    "timestamp": 1796746744,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 22.56868919367464,
+    "fillPrice": 1.000013664817332,
+    "reference": {
+     "price": 0.9999138127412784,
+     "source": "prior_trade",
+     "ageSeconds": 21,
+     "txHash": "5MAVqDjiKW9DA3ry51kk6VLdSci99LkoZgbeFmBLyQrwcdpHsRj18yWXg1Hkw5uXpzDEys2PyT1PaEkv6EdqK6Ug"
+    },
+    "totalCostPct": 0.009986068277195444,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 4.027156396872966e-06,
+    "impactSource": "fit",
+    "unexplainedPct": -1.7958879201429217e-05,
+    "unexplainedUsd": -4.053083629638038e-06,
+    "peers": {
+     "count": 75,
+     "rank": 13.333333333333334,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": -1.2908788547557e-05,
+     "band": "in_line",
+     "peers": 57,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "4whACHMgoTTrtdZ3fdBS3cRwQVAnd4aSJDR4V9gyQYTQYSgNGMaDvNyV378oUcxD1MDw1cFps1NdtSqFTQyfXGhE",
+    "order": 30,
+    "blockNumber": 479056499,
+    "timestamp": 1796746718,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 5.995545955049393,
+    "fillPrice": 1.000013666853447,
+    "reference": {
+     "price": 0.999913598824944,
+     "source": "prior_trade",
+     "ageSeconds": 3,
+     "txHash": "2BBbEtGBswgk5Bh1GM9gJVsqmDXtPZAdHH3LRubsH8n2aQTghJTm2tHeTT9VKmRfdwxwfaLERhdwBMa6LGV5MoR2"
+    },
+    "totalCostPct": 0.010007667524531475,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.0689168794972979e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 6.598607651977934e-06,
+    "unexplainedUsd": 3.956225541677428e-07,
+    "peers": {
+     "count": 202,
+     "rank": 48.01980198019802,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": 2.48662077055e-06,
+     "band": "in_line",
+     "peers": 157,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "2DyAZGxJ56kAQG1tuCuMrun6Z79GS49ChRDaaWT8KMNPEfZq7yi1ZVhGQx2zdNP1PvbZJZjf18GLem6QUbBceEky",
+    "order": 30,
+    "blockNumber": 479056285,
+    "timestamp": 1796746673,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 5.986455176211639,
+    "fillPrice": 1.0000135001822525,
+    "reference": {
+     "price": 0.9999134938414617,
+     "source": "prior_trade",
+     "ageSeconds": 1,
+     "txHash": "4mDrdtVBv1kfXZvLt3VvqBVqqpBLvRtPJYfhRUKzm3aJzqcvbAFUoXRwYzHm7SG4cvSgfLAzSqqdaZscNkyr3Hmw"
+    },
+    "totalCostPct": 0.01000149927036648,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.0640188560417531e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 4.3525151043880696e-07,
+    "unexplainedUsd": 2.6056136576203303e-08,
+    "peers": {
+     "count": 209,
+     "rank": 33.014354066985646,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": -3.908411795963e-06,
+     "band": "in_line",
+     "peers": 164,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "4LWNb8vVxhu235HezWCegNXzUJsRvmEay2yWRtAJi3o2EjCNzF8R3EaWxfVCEkCVV4QPMMojsh9c1yZb3aLHSgj2",
+    "order": 30,
+    "blockNumber": 479056056,
+    "timestamp": 1796746624,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 5.986037226856625,
+    "fillPrice": 1.0000133335111134,
+    "reference": {
+     "price": 0.9999133508121563,
+     "source": "prior_trade",
+     "ageSeconds": 5,
+     "txHash": "3aHxQMztWE4ukDWcXzJxwbiWoioTiei45h6M9cyp1eAmYiCRgiSxAy4ZFVcxfExw7DKbxMxkVSDaXKmJ684gYMDV"
+    },
+    "totalCostPct": 0.009999136312764962,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.0701968749803104e-06,
+    "impactSource": "fit",
+    "unexplainedPct": -1.933884110018054e-06,
+    "unexplainedUsd": -1.1576302274994564e-07,
+    "peers": {
+     "count": 206,
+     "rank": 26.21359223300971,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": -6.29361016299e-06,
+     "band": "in_line",
+     "peers": 165,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "26yZsuhkfRLvXEhx9KZdTWhauGSrBY1sLx9aLtQHGYoMof5mhpyVLdfy26BVinp45M2452yBqDPSXir2jRH9VM2c",
+    "order": 30,
+    "blockNumber": 479038555,
+    "timestamp": 1796742883,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 6.014221986615803,
+    "fillPrice": 0.9996999234063242,
+    "reference": {
+     "price": 0.9995998933937212,
+     "source": "prior_trade",
+     "ageSeconds": 3,
+     "txHash": "55M8L2P5cgqUeQab4Eb8v94spGetYVKku9r8hJYiZAKPBjukAfGSGH64ne3ViA4RTdmvoYBwRUSFLmj2mjXKfnnk"
+    },
+    "totalCostPct": 0.010007005129153475,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.207274280403943e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 5.7978548730713745e-06,
+    "unexplainedUsd": 3.4869586252833433e-07,
+    "peers": {
+     "count": 249,
+     "rank": 48.59437751004016,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": 4.23010988509e-06,
+     "band": "in_line",
+     "peers": 197,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "2vG3Ww4dMY2ykNxj4n7UXTvwDAaXNosnn32GAXc1eiYfSsnzefmZN5uCyaw4kqXupq9N9wrxQ7toFKRgZu8ciheC",
+    "order": 30,
+    "blockNumber": 479038209,
+    "timestamp": 1796742809,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 6.012039281145548,
+    "fillPrice": 0.9997000899730081,
+    "reference": {
+     "price": 0.9996000154522119,
+     "source": "prior_trade",
+     "ageSeconds": 4,
+     "txHash": "2Lrw1wTDrrsJrVvCX715rsH42tvu6Wgoc5qMjLb1LHPvfiAqyEZ3RFzy6sZA3aZgNccYVd8NNYqPBLLf5fVB7YvX"
+    },
+    "totalCostPct": 0.010011456507529517,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.2139580339437966e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 1.0242549495573317e-05,
+    "unexplainedUsd": 6.157860990646431e-07,
+    "peers": {
+     "count": 247,
+     "rank": 66.39676113360323,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": 8.68104304432e-06,
+     "band": "in_line",
+     "peers": 193,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "49R3E18XRjTC79U4rkDT8KaC6ZFeSB64oNK9mLWuyLz95V3UnDdsjzTuAoJ9o6Gbc95bQwquCzXCGobGLAEvhR6H",
+    "order": 14,
+    "blockNumber": 479037688,
+    "timestamp": 1796742698,
+    "poolAddress": "HYHXVGvwDSJC27iyirQUJjG3zFyHRy3UdB6bBfMhbeon",
+    "poolName": "SOL / USDC",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "So11111111111111111111111111111111111111112",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "SOL",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 0.31402524963194045,
+    "fillPrice": 59.01305927387592,
+    "reference": {
+     "price": 58.92742538831416,
+     "source": "prior_trade",
+     "ageSeconds": 1,
+     "txHash": "SkXUyBMCFFHeuxmyJBe4zCEdiw2mJVsrHkaYs3ahxhtfTzttuzDHEN7ZxATKoTgmXFbC3hi4EKCV53EFfpFEHgb"
+    },
+    "totalCostPct": 0.14532093502721036,
+    "feePct": 0.02,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.1343905218630502,
+    "impactSource": "fit",
+    "unexplainedPct": -0.009069586835839864,
+    "unexplainedUsd": -2.8480792701831745e-05,
+    "peers": {
+     "count": 28,
+     "rank": 89.28571428571429,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.05229486872971477,
+     "band": "costlier",
+     "peers": 18,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "49R3E18XRjTC79U4rkDT8KaC6ZFeSB64oNK9mLWuyLz95V3UnDdsjzTuAoJ9o6Gbc95bQwquCzXCGobGLAEvhR6H",
+    "order": 19,
+    "blockNumber": 479037688,
+    "timestamp": 1796742698,
+    "poolAddress": "23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT",
+    "poolName": "USDT / USDC",
+    "dex": "byreal",
+    "side": "buy",
+    "baseMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "USDT",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 1.9870622778807483,
+    "fillPrice": 0.999415811367505,
+    "reference": null,
+    "totalCostPct": null,
+    "feePct": null,
+    "feeSource": "unknown",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": null,
+    "impactSource": "none",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 0,
+     "rank": null,
+     "windowMinutes": 30
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "fee_unknown",
+     "no_impact"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -7.3027570881161e-05,
+     "band": "in_line",
+     "peers": 110,
+     "windowMinutes": 30,
+     "basis": "fill_ratio",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "49R3E18XRjTC79U4rkDT8KaC6ZFeSB64oNK9mLWuyLz95V3UnDdsjzTuAoJ9o6Gbc95bQwquCzXCGobGLAEvhR6H",
+    "order": 112,
+    "blockNumber": 479037688,
+    "timestamp": 1796742698,
+    "poolAddress": "ExcBWu8fGPdJiaF1b1z3iEef38sjQJks8xvj6M85pPY6",
+    "poolName": "USDT / SOL",
+    "dex": "raydium-clmm",
+    "side": "sell",
+    "baseMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "USDT",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 1.9868780476986956,
+    "fillPrice": 0.016942273601724362,
+    "reference": {
+     "price": 0.016946891859270456,
+     "source": "prior_trade",
+     "ageSeconds": 1,
+     "txHash": "4FYmwGWjfswShzwEmx67mwHi5NHqcdioHtcoFAxAD5NJAV4bxWEEngZvvUaQofjEsBvAr9NQEChjFPgLtuVciCpz"
+    },
+    "totalCostPct": 0.027251354315846778,
+    "feePct": 0.02,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.012012899573315316,
+    "impactSource": "fit",
+    "unexplainedPct": -0.004761545257468539,
+    "unexplainedUsd": -9.460609745188075e-05,
+    "peers": {
+     "count": 592,
+     "rank": 22.804054054054053,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.00961756955046748,
+     "band": "in_line",
+     "peers": 461,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "4ASzjidePhyhWRhCYphvxosA4w52n6MyCe894LEVd44x9MYgpgv57sRWq6zoen4jt9qoTXvtfXSzHZ8p1wggzQRW",
+    "order": 210,
+    "blockNumber": 479025130,
+    "timestamp": 1796740003,
+    "poolAddress": "4GQJhkBA8b4jZ3L2P7VmfHUjzQpkQSzPLw9V6o35BbwX",
+    "poolName": "WLFI / SOL",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WLFinEv6ypjkczcS83FZqFpgFZYwQXutRbxGe7oC16g",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "WLFI",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 7.215192209572418,
+    "fillPrice": 0.00012252807788981973,
+    "reference": {
+     "price": 0.00012130455299553298,
+     "source": "prior_trade",
+     "ageSeconds": 88,
+     "txHash": "5ZA7uxJD3VFy6WMcYdX5MGQUHY1kguQhbwqfgbDhUmcFqVkfMpKiAMxWULR3bkYMDZNoPuXoy3TrQjBmUfBjaWgR"
+    },
+    "totalCostPct": 1.0086388878839458,
+    "feePct": 1,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 1.0320614503579122,
+    "impactSource": "fit",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 0,
+     "rank": null,
+     "windowMinutes": 120
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "thin_recent_trading",
+     "reference_over_60s",
+     "fee_lower_bound"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "3RUSc5DE73Sh2MG1hp7Hvg9vqYn71K9LYjMyeJod2zsbx4eq2xhWZHGPf4z5aFBetbKqHoD3UVpLUPBwGZ7eougb",
+    "order": 61,
+    "blockNumber": 479019801,
+    "timestamp": 1796738868,
+    "poolAddress": "CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq",
+    "poolName": "SOL / USDC",
+    "dex": "raydium-clmm",
+    "side": "sell",
+    "baseMint": "So11111111111111111111111111111111111111112",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "SOL",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 5.977886009812832,
+    "fillPrice": 59.72785,
+    "reference": {
+     "price": 59.744502900580116,
+     "source": "prior_trade",
+     "ageSeconds": 2,
+     "txHash": "54mksyEyDtCyXv4WPxiCE2iDZm85HtoH65dPZWPhkqvDyjUfuTapo7c7wrqMd4ZTkoRNYcVTzMaAUUMwTYxskgMD"
+    },
+    "totalCostPct": 0.027873527724932037,
+    "feePct": 0.02,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.0023651456715680316,
+    "impactSource": "fit",
+    "unexplainedPct": 0.005508382053364005,
+    "unexplainedUsd": 0.0003292848001350877,
+    "peers": {
+     "count": 229,
+     "rank": 72.48908296943232,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.0019997554305867826,
+     "band": "in_line",
+     "peers": 167,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "3RUSc5DE73Sh2MG1hp7Hvg9vqYn71K9LYjMyeJod2zsbx4eq2xhWZHGPf4z5aFBetbKqHoD3UVpLUPBwGZ7eougb",
+    "order": 64,
+    "blockNumber": 479019801,
+    "timestamp": 1796738868,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 1.7645007157513717,
+    "fillPrice": 0.9995891159361809,
+    "reference": {
+     "price": 0.999488730138571,
+     "source": "prior_trade",
+     "ageSeconds": 3,
+     "txHash": "RXcKSXntnzRAPYFFVg3Rxev5xbpHQSFzvWyiXCo6LFoo8yuybawxVpncKfsehcKJoRTCrGR9hRihmuvBsxZQpm1"
+    },
+    "totalCostPct": 0.010043714809678585,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 4.0242885083644095e-07,
+    "impactSource": "fit",
+    "unexplainedPct": 4.3312380827748e-05,
+    "unexplainedUsd": 7.642472697145733e-07,
+    "peers": {
+     "count": 23,
+     "rank": 52.17391304347826,
+     "windowMinutes": 120
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": 7.57695566591e-06,
+     "band": "in_line",
+     "peers": 19,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "3RUSc5DE73Sh2MG1hp7Hvg9vqYn71K9LYjMyeJod2zsbx4eq2xhWZHGPf4z5aFBetbKqHoD3UVpLUPBwGZ7eougb",
+    "order": 67,
+    "blockNumber": 479019801,
+    "timestamp": 1796738868,
+    "poolAddress": "DZ2vZJMLKt1cExzyFeyoGV3panTJufRFMiLXJKSa2mPP",
+    "poolName": "JupUSD / USDC",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 4.216547641553238,
+    "fillPrice": 0.9995003711596376,
+    "reference": {
+     "price": 0.9993999931334285,
+     "source": "prior_trade",
+     "ageSeconds": 2,
+     "txHash": "63xFEcuUf9Zyx8CFeZVoaiC8NoBKj2Md9dvHwqSHNkjdwXB7Ap38K52VnogUL78pMbahBcFP6AQmmnKDjTE8CSfU"
+    },
+    "totalCostPct": 0.010043828987266634,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 4.2088826992526965e-07,
+    "impactSource": "fit",
+    "unexplainedPct": 4.3408098996708483e-05,
+    "unexplainedUsd": 1.8303231744888063e-06,
+    "peers": {
+     "count": 41,
+     "rank": 85.36585365853658,
+     "windowMinutes": 120
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "3aw7yC9ffsqWJQNWNx84fcVbQYyifnE9uYo5SvGAs2skci2xGbK3fbuALP2xrhMULLTGfjJbdKcLkMYTPppUa8cg",
+    "order": 11,
+    "blockNumber": 479019738,
+    "timestamp": 1796738855,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "sell",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 153.52206960615456,
+    "fillPrice": 0.999388718912341,
+    "reference": {
+     "price": 0.9994887053600711,
+     "source": "prior_trade",
+     "ageSeconds": 4,
+     "txHash": "PCej3MomLMjFdc84frk91Xiooc7euoG53VizPtDp82AHGaizBSQukMkRv3KkSJpTmSSwrUNSW7p7WBk8R1pypw4"
+    },
+    "totalCostPct": 0.010003759641684167,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 3.5057043196969764e-05,
+    "impactSource": "fit",
+    "unexplainedPct": -3.129740151280294e-05,
+    "unexplainedUsd": -4.8048418535403e-05,
+    "peers": {
+     "count": 17,
+     "rank": 35.294117647058826,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": -7.230786664910793e-06,
+     "band": "in_line",
+     "peers": 67,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "4vrbUeWgT8VGCLU7HfG8m6iRzaGAhVfaQgcGjZfBzou58uVcqsvyjKzZ17UVyMwx7y9SxqycpwKywWbaB3TmDzH7",
+    "order": 612,
+    "blockNumber": 479017832,
+    "timestamp": 1796738447,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 42.68516777337876,
+    "fillPrice": 0.9995874980302367,
+    "reference": {
+     "price": 0.9994875115040023,
+     "source": "prior_trade",
+     "ageSeconds": 8,
+     "txHash": "dW5Fx8Ec2zmLRD3BSviyML8U3R7aZLTs8cTdyvSRwQyfa1H5xRdPDSTWyfwydQs7nGB4RYpGccz5X6LnzxvRThX"
+    },
+    "totalCostPct": 0.010003779445324499,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 9.49776587261175e-06,
+    "impactSource": "fit",
+    "unexplainedPct": -5.7183205481138255e-06,
+    "unexplainedUsd": -2.4408747197819784e-06,
+    "peers": {
+     "count": 38,
+     "rank": 71.05263157894737,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": 5.47604686886e-06,
+     "band": "in_line",
+     "peers": 31,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "5UKbGQ5ismaerHthK4Y83X5QEzitLneGSuR5X3RNK4eMnGCvcoCtYwzrz5viBtW3JKUpViDvkcwsHE5ShHqEaC7o",
+    "order": 64,
+    "blockNumber": 479017000,
+    "timestamp": 1796738271,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 14.975996594819101,
+    "fillPrice": 0.999587367273484,
+    "reference": {
+     "price": 0.9994869486948695,
+     "source": "prior_trade",
+     "ageSeconds": 18,
+     "txHash": "w9EMeAWzB7Pjcyg4SGMnZG5iPbf656mkLJ9tbfLbPRRHBQdt14NMmcwZfFUEABdZ9DKV8Vm2CgFhzGZzLpz4kdd"
+    },
+    "totalCostPct": 0.010047012494319933,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 3.4155685208759707e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 4.359692579905657e-05,
+    "unexplainedUsd": 6.5290741231125225e-06,
+    "peers": {
+     "count": 59,
+     "rank": 94.91525423728814,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": 3.444722171808e-05,
+     "band": "in_line",
+     "peers": 14,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "4YRd5h8mXwKYAW8SnCJigRMkqNPqe8hYyGBerPJtpg11nd6W158Pt9G6c2v5vo7QZFocBSC8vQJT7ze6NMwvzpJU",
+    "order": 64,
+    "blockNumber": 479016343,
+    "timestamp": 1796738129,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 47.29835005959903,
+    "fillPrice": 0.9995872141275208,
+    "reference": {
+     "price": 0.9994872825605577,
+     "source": "prior_block_median",
+     "spreadPct": 1.2892193987323083e-05,
+     "ageSeconds": 20
+    },
+    "totalCostPct": 0.00999828299036014,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.0793988294660454e-05,
+    "impactSource": "fit",
+    "unexplainedPct": -1.2510997934520739e-05,
+    "unexplainedUsd": -5.917495599018824e-06,
+    "peers": {
+     "count": 33,
+     "rank": 39.39393939393939,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": -1.746235596752e-06,
+     "band": "in_line",
+     "peers": 27,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "CwtdnHtTnyYmZ2BTCuLZvnbjegXSzTJzYWU8R6qA3nGsu6FwNzFDWBtqmaxhXhGZnAecLKV7DMcgqqzy9zxVYdQ",
+    "order": 64,
+    "blockNumber": 479016249,
+    "timestamp": 1796738109,
+    "poolAddress": "23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT",
+    "poolName": "USDT / USDC",
+    "dex": "byreal",
+    "side": "sell",
+    "baseMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "USDT",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 63.23709754121447,
+    "fillPrice": 0.9996633339790181,
+    "reference": null,
+    "totalCostPct": null,
+    "feePct": null,
+    "feeSource": "unknown",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": null,
+    "impactSource": "none",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 0,
+     "rank": null,
+     "windowMinutes": 30
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "fee_unknown",
+     "no_impact"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 4.256937354296887e-05,
+     "band": "in_line",
+     "peers": 216,
+     "windowMinutes": 30,
+     "basis": "fill_ratio",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "CwtdnHtTnyYmZ2BTCuLZvnbjegXSzTJzYWU8R6qA3nGsu6FwNzFDWBtqmaxhXhGZnAecLKV7DMcgqqzy9zxVYdQ",
+    "order": 67,
+    "blockNumber": 479016249,
+    "timestamp": 1796738109,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 63.11159049377608,
+    "fillPrice": 0.9995871768503273,
+    "reference": {
+     "price": 0.999487157342699,
+     "source": "prior_trade",
+     "ageSeconds": 10,
+     "txHash": "nZDX9LXshj7Mx5T9t4dufGa9B7HXR6CPCXogdwwGADxt1zZXHHMmQGtxDpKLJGPJ4TetHRANHPneze7Y5xG8QJD"
+    },
+    "totalCostPct": 0.010007082821770678,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.4337285668035554e-05,
+    "impactSource": "fit",
+    "unexplainedPct": -7.254463897357942e-06,
+    "unexplainedUsd": -4.578407547419372e-06,
+    "peers": {
+     "count": 30,
+     "rank": 86.66666666666667,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": 9.49771065616e-06,
+     "band": "in_line",
+     "peers": 26,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "5YduUc6bJLBjLDKdGZvuvS7XJJrYEqiipDFzSnp2U1wsNqQL6JJ2jwG9BsibLEvjv3rnr4y6wvL8oKLq9hAnnYT",
+    "order": 61,
+    "blockNumber": 479015529,
+    "timestamp": 1796737957,
+    "poolAddress": "CahBYBuY5t1f1rBqrHLNkzJjmEeDjHhrmBCtbtmVwEum",
+    "poolName": "SOL / USDC",
+    "dex": "raydium-clmm",
+    "side": "sell",
+    "baseMint": "So11111111111111111111111111111111111111112",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "SOL",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 2.3218558876311133,
+    "fillPrice": 59.94801033591731,
+    "reference": {
+     "price": 59.96157429922095,
+     "source": "prior_trade",
+     "ageSeconds": 3,
+     "txHash": "2Bf9iddmvDfQ484jxF46BMafQvGxpTXUZC6LWqGXxQA7EVgdyPZpN61QjXhV8F9bSy38EG77pVqk2C583eiEGujr"
+    },
+    "totalCostPct": 0.022621092695047557,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.005311973056822239,
+    "impactSource": "fit",
+    "unexplainedPct": 0.0073091196382253166,
+    "unexplainedUsd": 0.00016970722465413645,
+    "peers": {
+     "count": 606,
+     "rank": 82.67326732673267,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.0037338337973053986,
+     "band": "in_line",
+     "peers": 384,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "5YduUc6bJLBjLDKdGZvuvS7XJJrYEqiipDFzSnp2U1wsNqQL6JJ2jwG9BsibLEvjv3rnr4y6wvL8oKLq9hAnnYT",
+    "order": 64,
+    "blockNumber": 479015529,
+    "timestamp": 1796737957,
+    "poolAddress": "G27y1ZPyDTkndb1FG6gwphR7mwtWRaiFyshg1J4FTWYb",
+    "poolName": "SOL / USDC",
+    "dex": "raydium-clmm",
+    "side": "sell",
+    "baseMint": "So11111111111111111111111111111111111111112",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "SOL",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 3.6777717289867504,
+    "fillPrice": 59.9394942903752,
+    "reference": {
+     "price": 59.952216591116944,
+     "source": "prior_trade",
+     "ageSeconds": 0,
+     "txHash": "36hg2n4S13kfNqHiQQWgKmnB6dnvpA7xQtFrcsTrQk9jHddCDye1Mx86YqirDQyHm2CvEyKcaCfSzgxa279qGnwe"
+    },
+    "totalCostPct": 0.02122073455349574,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.006609571930985257,
+    "impactSource": "fit",
+    "unexplainedPct": 0.004611162622510483,
+    "unexplainedUsd": 0.00016958803530829457,
+    "peers": {
+     "count": 393,
+     "rank": 72.01017811704834,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.0011018526576237891,
+     "band": "in_line",
+     "peers": 263,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "5YduUc6bJLBjLDKdGZvuvS7XJJrYEqiipDFzSnp2U1wsNqQL6JJ2jwG9BsibLEvjv3rnr4y6wvL8oKLq9hAnnYT",
+    "order": 67,
+    "blockNumber": 479015529,
+    "timestamp": 1796737957,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 5.999464574090827,
+    "fillPrice": 0.9995882768460506,
+    "reference": {
+     "price": 0.9994882362845351,
+     "source": "prior_trade",
+     "ageSeconds": 21,
+     "txHash": "2iij21FJqhq6xY7LJLeJENBg5o6V5azeF3HWhXqhqmDz42jyXg7W8UYSuSyNXZWQNPP6iYaXuaT8EiNbPtPKqDPz"
+    },
+    "totalCostPct": 0.010009178485916067,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.3755977176385058e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 7.802888198428847e-06,
+    "unexplainedUsd": 4.681315132206526e-07,
+    "peers": {
+     "count": 79,
+     "rank": 37.9746835443038,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": -2.114918090614e-06,
+     "band": "in_line",
+     "peers": 58,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "45GHhJpa97p95G1iN2F1XWEyat3dDGNwgfkjPWjBkRuhuAZPzbB5QHZ2SvrLhjFvAwXeBa4jAusoBkBW6d96z1s4",
+    "order": 61,
+    "blockNumber": 479013147,
+    "timestamp": 1796737451,
+    "poolAddress": "CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq",
+    "poolName": "SOL / USDC",
+    "dex": "raydium-clmm",
+    "side": "sell",
+    "baseMint": "So11111111111111111111111111111111111111112",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "SOL",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 5.990597242298432,
+    "fillPrice": 60.00145,
+    "reference": {
+     "price": 60.02104757053054,
+     "source": "prior_block_median",
+     "spreadPct": 0.0056344227215313625,
+     "ageSeconds": 1
+    },
+    "totalCostPct": 0.032651163756372434,
+    "feePct": 0.02,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.0023589988657742216,
+    "impactSource": "fit",
+    "unexplainedPct": 0.01029216489059821,
+    "unexplainedUsd": 0.0006165621461089837,
+    "peers": {
+     "count": 240,
+     "rank": 95.41666666666667,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.0074666464429906515,
+     "band": "in_line",
+     "peers": 177,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "zfXHQUQbCiqZvR1kjq7iJt2PQdu1ifGx8Zqxrkpvirc7f99pYiXZXDVY5aZHNZrajw8U8oasTxcAbfDBbyHbopR",
+    "order": 61,
+    "blockNumber": 479013099,
+    "timestamp": 1796737441,
+    "poolAddress": "DJNtGuBGEQiUCWE8F981M2C3ZghZt2XLD8f2sQdZ6rsZ",
+    "poolName": "SOL / USDC",
+    "dex": "pancakeswap-v3-solana",
+    "side": "sell",
+    "baseMint": "So11111111111111111111111111111111111111112",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "SOL",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 5.990597242298432,
+    "fillPrice": 59.99177,
+    "reference": null,
+    "totalCostPct": null,
+    "feePct": null,
+    "feeSource": "unknown",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": null,
+    "impactSource": "none",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 0,
+     "rank": null,
+     "windowMinutes": 30
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "fee_unknown",
+     "no_impact"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "2ggjbd89ZRxjBxS6L23aXuvtkNSjomw8qYqRe16g6oHTF4cCuxgJcRtdMXFxvefkNEUKoLcTKVvyVSD7q7eGajiS",
+    "order": 61,
+    "blockNumber": 479013082,
+    "timestamp": 1796737437,
+    "poolAddress": "DJNtGuBGEQiUCWE8F981M2C3ZghZt2XLD8f2sQdZ6rsZ",
+    "poolName": "SOL / USDC",
+    "dex": "pancakeswap-v3-solana",
+    "side": "sell",
+    "baseMint": "So11111111111111111111111111111111111111112",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "SOL",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 5.990597242298432,
+    "fillPrice": 59.99242,
+    "reference": null,
+    "totalCostPct": null,
+    "feePct": null,
+    "feeSource": "unknown",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": null,
+    "impactSource": "none",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 0,
+     "rank": null,
+     "windowMinutes": 30
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "fee_unknown",
+     "no_impact"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.0008881593407913023,
+     "band": "in_line",
+     "peers": 467,
+     "windowMinutes": 30,
+     "basis": "fill_ratio",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "DB2dVTAetUupDeQuLuVDRGfbkxojibnxMLNgTPNohsXms4S33mwD15Abeh9oSzi7iDRrJF7f4p1M1qwqtUq6TzA",
+    "order": 10,
+    "blockNumber": 479013028,
+    "timestamp": 1796737426,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "sell",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 74.92493773140664,
+    "fillPrice": 0.999387477276917,
+    "reference": {
+     "price": 0.9994876180519241,
+     "source": "prior_trade",
+     "ageSeconds": 9,
+     "txHash": "48a4EKvyPDzrGLiVvgqU4btbZgiCg2cgARcNZJek4nzBbtVCBoFeKyJhNPpCcw32RywDix5xHota8RvJvKdb5v6q"
+    },
+    "totalCostPct": 0.010019211163649403,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.7374319366848038e-05,
+    "impactSource": "fit",
+    "unexplainedPct": 1.836844282555246e-06,
+    "unexplainedUsd": 1.3762544349274212e-06,
+    "peers": {
+     "count": 24,
+     "rank": 79.16666666666667,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": 8.872719363894112e-06,
+     "band": "in_line",
+     "peers": 14,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "51MERBoZfc4477mxQiBhYogPdEqpBsdgLWTYWXEN6crHV3KeGvYDeUm85BnkKMujMDPfBY11rpinnvqZ8JpsE8tw",
+    "order": 10,
+    "blockNumber": 479012917,
+    "timestamp": 1796737402,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "sell",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 142.24825713302354,
+    "fillPrice": 0.9993875807230034,
+    "reference": {
+     "price": 0.999487457407188,
+     "source": "prior_trade",
+     "ageSeconds": 23,
+     "txHash": "66vVpPDkaR5kxczMNHzt56xM2CsS7s5rNtqDsHWCrfkvL7WPyZysghLXbT9R5US4WMwYK6ugjpd2qdaCSqch9EK7"
+    },
+    "totalCostPct": 0.009992790149041699,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 3.298590193917097e-05,
+    "impactSource": "fit",
+    "unexplainedPct": -4.019575289747232e-05,
+    "unexplainedUsd": -5.7177757938151184e-05,
+    "peers": {
+     "count": 22,
+     "rank": 13.636363636363637,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": -1.0407813917791712e-05,
+     "band": "in_line",
+     "peers": 23,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "3rnbKTKQ4HRLWD7sTt6oWsVbTWao5XGntu3WE9m8qsjutHPLA47tL6hUaY5YGRtSpPt2yuXfJg1KdMZPnM4KYqqP",
+    "order": 61,
+    "blockNumber": 479011347,
+    "timestamp": 1796737066,
+    "poolAddress": "DJNtGuBGEQiUCWE8F981M2C3ZghZt2XLD8f2sQdZ6rsZ",
+    "poolName": "SOL / USDC",
+    "dex": "pancakeswap-v3-solana",
+    "side": "sell",
+    "baseMint": "So11111111111111111111111111111111111111112",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "SOL",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 21.817649221502737,
+    "fillPrice": 59.7791525112285,
+    "reference": null,
+    "totalCostPct": null,
+    "feePct": null,
+    "feeSource": "unknown",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": null,
+    "impactSource": "none",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 0,
+     "rank": null,
+     "windowMinutes": 30
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "fee_unknown",
+     "no_impact"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -2.2876189350739905e-07,
+     "band": "in_line",
+     "peers": 347,
+     "windowMinutes": 30,
+     "basis": "fill_ratio",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "5BpXYPMCXBEzeDSsDF5oPmxaACzvXVrNbCRX4oCTCxXBfCtW365VgRgtu3uWr7G5LoGDUFfA1jFki2NxccxdvFTA",
+    "order": 11,
+    "blockNumber": 479011291,
+    "timestamp": 1796737054,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "sell",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 87.50859646172839,
+    "fillPrice": 0.9993876535610641,
+    "reference": {
+     "price": 0.9994877541886307,
+     "source": "prior_trade",
+     "ageSeconds": 46,
+     "txHash": "4xbD8r8GG9VvBnE3YwGuiTgtwQWZbJiw2wnTuHGv71mXfdXCuwdxcHanoMsZmG7e4TK32dCVxzxUEJ1RTvyB8Hu6"
+    },
+    "totalCostPct": 0.010015192997315792,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 2.044247194683128e-05,
+    "impactSource": "fit",
+    "unexplainedPct": -5.249474631038836e-06,
+    "unexplainedUsd": -4.59374157123658e-06,
+    "peers": {
+     "count": 24,
+     "rank": 66.66666666666667,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": -2.3197987868642746e-06,
+     "band": "in_line",
+     "peers": 14,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "4bC9yAwuCnmb4pWy2pca8u3hiNnDsqw1BmQvn22b8wY6VJyiscyJV6ipM2P69uCxtVLtTqdhoMBJ2TCGQrwxTSRJ",
+    "order": 31,
+    "blockNumber": 479010132,
+    "timestamp": 1796736806,
+    "poolAddress": "7DFVkReyQT52W1ocZ6Xuva1QSqa6KeGuk9boGALi9C4H",
+    "poolName": "RAY / USDC",
+    "dex": "raydium-clmm",
+    "side": "sell",
+    "baseMint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "RAY",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 8.646203211147919,
+    "fillPrice": 1.2033087302768526,
+    "reference": {
+     "price": 1.204681120430448,
+     "source": "prior_trade",
+     "ageSeconds": 7,
+     "txHash": "5L1QR6quUbS42UjorcEZ2tgEfBjzYpDzVZE1TeX6ZN6CpRZd8Dc22dnNp2NXJoRNjdDmz1TAX7B3Wb3Koxo5JFfH"
+    },
+    "totalCostPct": 0.11392144612550827,
+    "feePct": 0.1,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.025508146850256236,
+    "impactSource": "fit",
+    "unexplainedPct": -0.011586700724747972,
+    "unexplainedUsd": -0.0010018096901292582,
+    "peers": {
+     "count": 34,
+     "rank": 47.05882352941177,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.01067930870471374,
+     "band": "in_line",
+     "peers": 22,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "4bC9yAwuCnmb4pWy2pca8u3hiNnDsqw1BmQvn22b8wY6VJyiscyJV6ipM2P69uCxtVLtTqdhoMBJ2TCGQrwxTSRJ",
+    "order": 34,
+    "blockNumber": 479010132,
+    "timestamp": 1796736806,
+    "poolAddress": "6NUiVmsNjsi4AfsMsEiaezsaV9N4N1ZrD4jEnuWNRvyb",
+    "poolName": "JLP / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JLP",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 8.646203211147919,
+    "fillPrice": 3.281630384988006,
+    "reference": {
+     "price": 3.280695016880199,
+     "source": "prior_trade",
+     "ageSeconds": 3,
+     "txHash": "TfRT5vtzfiXqSomfKFbnDrYqneycDmDtJXqHgWZwztkLa2YYJnfQMNLCYe6XtTE1gG1HZb72KmZ4XZiJVZB8pvv"
+    },
+    "totalCostPct": 0.028511278951382155,
+    "feePct": 0.02,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.0017254248485487607,
+    "impactSource": "fit",
+    "unexplainedPct": 0.006785854102833394,
+    "unexplainedUsd": 0.0005867187353429936,
+    "peers": {
+     "count": 53,
+     "rank": 84.90566037735849,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.00441161124244423,
+     "band": "in_line",
+     "peers": 41,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "tRjuPqEqsAJLPftp6tMoMbDdugQc4BaCvMwf4nEdd643fS2rdn7w3ni6GqBfNrLMXdF26dvQptxqtek2FaG46ZE",
+    "order": 30,
+    "blockNumber": 479006844,
+    "timestamp": 1796736108,
+    "poolAddress": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+    "poolName": "JupUSD / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JuprjznTrTSp2UFa3ZBUFgwdAmtZCq4MQCwysN55USD",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JupUSD",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 6.09603214502519,
+    "fillPrice": 0.9995720018739466,
+    "reference": {
+     "price": 0.9994719570207294,
+     "source": "prior_trade",
+     "ageSeconds": 3,
+     "txHash": "5cnFmmKxqFj1oVcD8oZDTmgiC1ZWzXva5ii87amA4tXP4atgqJmVyu7XChQFnjo7nXmaGed3N9RLJXfFDgtMywkP"
+    },
+    "totalCostPct": 0.010009770910971135,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 1.4240654192889544e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 8.346845551846403e-06,
+    "unexplainedUsd": 5.088263879361619e-07,
+    "peers": {
+     "count": 155,
+     "rank": 47.74193548387097,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "collector"
+    ],
+    "peerVerdict": {
+     "gapPct": 4.26716558923e-06,
+     "band": "in_line",
+     "peers": 109,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "4UVKV4uD5dvkSNRCXxvtc9JfwqGxxBsZuQ4HVtRUpwscDtHGy9Dh7wzxXe9GqBnGtWaf318HdoxfUn61RHaV8Yd5",
+    "order": 40,
+    "blockNumber": 479005285,
+    "timestamp": 1796735775,
+    "poolAddress": "2AXXcN6oN9bBT5owwmTH53C7QHUXvhLeu718Kqt8rvY2",
+    "poolName": "RAY / SOL 0.05%",
+    "dex": "raydium-clmm",
+    "side": "buy",
+    "baseMint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "RAY",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 8.670486551085455,
+    "fillPrice": 0.02021236441591673,
+    "reference": {
+     "price": 0.020202203104387903,
+     "source": "prior_trade",
+     "ageSeconds": 7,
+     "txHash": "2do83MEyWiSKfiv2amCYdfQ3LpcmUnsBBxrb9kdbQziuPnQFXppZ9YdjGRc6S6a9gKjhoGmzWCUAzNCzmKymqM2y"
+    },
+    "totalCostPct": 0.050298036686005854,
+    "feePct": 0.05,
+    "feeSource": "pool",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.0004890199310787309,
+    "impactSource": "fit",
+    "unexplainedPct": -0.00019098324507287542,
+    "unexplainedUsd": -1.6559176578870238e-05,
+    "peers": {
+     "count": 50,
+     "rank": 48,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -5.1441870959815e-05,
+     "band": "in_line",
+     "peers": 42,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "4gVUdCp2D76VAPryRTxsG41A1N8eeCdLSjmf6PN5zm9B5nFj6YyPuFFMpYyYjZDDTzdkuRXPECaDsjZqsSUHS5iZ",
+    "order": 11,
+    "blockNumber": 479001720,
+    "timestamp": 1796735019,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "sell",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 22.96972511176119,
+    "fillPrice": 5.63237910371098,
+    "reference": {
+     "price": 5.639629868062364,
+     "source": "prior_trade",
+     "ageSeconds": 0,
+     "txHash": "39a9efTZQxyLWUaxXSLmPcUTrnT4AVymoZ18RvzLDyb8GpJCQzjfEXtWujRCJqso3baD7W7SrS2Mx5TumfJcPLjU"
+    },
+    "totalCostPct": 0.1285680890592893,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 2.290193636465336e-05,
+    "impactSource": "fit",
+    "unexplainedPct": 0.07854518712292465,
+    "unexplainedUsd": 0.018041613570654237,
+    "peers": {
+     "count": 27,
+     "rank": 96.29629629629629,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.07871244855218322,
+     "band": "costlier",
+     "peers": 21,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "4gVUdCp2D76VAPryRTxsG41A1N8eeCdLSjmf6PN5zm9B5nFj6YyPuFFMpYyYjZDDTzdkuRXPECaDsjZqsSUHS5iZ",
+    "order": 16,
+    "blockNumber": 479001720,
+    "timestamp": 1796735019,
+    "poolAddress": "GgB61FHx6PbuCixFnVat2KrDMDA3kCKLjep9rGKUN2Wd",
+    "poolName": "wXMR / USDC",
+    "dex": "meteora-damm-v2",
+    "side": "sell",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 2.95270037980762,
+    "fillPrice": 337.5220161181508,
+    "reference": {
+     "price": 341.17056886269984,
+     "source": "prior_trade",
+     "ageSeconds": 63,
+     "txHash": "3rVUVkMQEiTGRkLvTgFpuTJLB6JWSkjBbi6JW5cquHPPM55yv69hApzmmgvRJVG5F57adfjMBs2EMYBrLYT1ZLNZ"
+    },
+    "totalCostPct": 1.0694218896757721,
+    "feePct": 1,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.048399587132256804,
+    "impactSource": "fit",
+    "unexplainedPct": 0.021022302543515368,
+    "unexplainedUsd": 0.0006207256070466853,
+    "peers": {
+     "count": 33,
+     "rank": 100,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_60s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.029823723395624092,
+     "band": "in_line",
+     "peers": 33,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "4gVUdCp2D76VAPryRTxsG41A1N8eeCdLSjmf6PN5zm9B5nFj6YyPuFFMpYyYjZDDTzdkuRXPECaDsjZqsSUHS5iZ",
+    "order": 110,
+    "blockNumber": 479001720,
+    "timestamp": 1796735019,
+    "poolAddress": "FvqiTGa9q8heDBzp6YFuNedfvreouR7Vj1JmMPvJAC7C",
+    "poolName": "wXMR / USDC",
+    "dex": "raydium-clmm",
+    "side": "sell",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 3.5834555209935637,
+    "fillPrice": 337.7159631443747,
+    "reference": {
+     "price": 338.7585588003093,
+     "source": "prior_trade",
+     "ageSeconds": 176,
+     "txHash": "4xis2LqLVbvhmY69Wj61kYmqcxkGexFme1cTsaRW9Bijrtm68SYjs9fFNXoMtFQWRAE9vCHg9nzmYFA2cn1HYaX7"
+    },
+    "totalCostPct": 0.3077695393518208,
+    "feePct": 0.2,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.1621380017182793,
+    "impactSource": "fit",
+    "unexplainedPct": -0.05436846236645852,
+    "unexplainedUsd": -0.0019482696663501657,
+    "peers": {
+     "count": 9,
+     "rank": null,
+     "windowMinutes": 120
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_60s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "2w89zqvXQHgVna4wLDJEK3jnr38LpXm9yujXP8a2zhLUXUQU8Mh7vZpRhgXL4QNcQRsU38gPfagvRQujDR1Udzji",
+    "order": 13,
+    "blockNumber": 478993432,
+    "timestamp": 1796733252,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 29.949397878562763,
+    "fillPrice": 5.683251236879594,
+    "reference": {
+     "price": 5.680405054846259,
+     "source": "prior_trade",
+     "ageSeconds": 4,
+     "txHash": "4RoDjxjybV8ggQEgsVL7wZhwqLDotF2Yu6WcmSzzirL7GCRu7JK1LTTP2yXFDJKbyVd5w6QUTr1iY5SwJyUkkTW3"
+    },
+    "totalCostPct": 0.05010526548468189,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 2.3279898881150128e-05,
+    "impactSource": "fit",
+    "unexplainedPct": 8.198558580073809e-05,
+    "unexplainedUsd": 2.4554189294533508e-05,
+    "peers": {
+     "count": 22,
+     "rank": 86.36363636363636,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 7.755435453051e-05,
+     "band": "in_line",
+     "peers": 21,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "ft12gz3umH7FAZAGkDufMDs5EAjSVTt71czQpkRb7j2oX6Gu2qosgebpSjuK8Cj955Agzk9ijL4V4fivrY66eMT",
+    "order": 30,
+    "blockNumber": 478950336,
+    "timestamp": 1796724054,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "sell",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 102.94979094972638,
+    "fillPrice": 5.782956507204842,
+    "reference": {
+     "price": 5.785836163442167,
+     "source": "prior_trade",
+     "ageSeconds": 2,
+     "txHash": "3GgzRdhxpRy6Sc2zZY7QtRiGakb1uKW3ddBe64gEWEqKmahw9TEwTFSd9hyDLKATngukk3RuxPK9bpXdE8j7nkJx"
+    },
+    "totalCostPct": 0.049770787764784066,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 5.2805332872852736e-05,
+    "impactSource": "fit",
+    "unexplainedPct": -0.0002820175680887881,
+    "unexplainedUsd": -0.00029033649678890963,
+    "peers": {
+     "count": 41,
+     "rank": 17.073170731707318,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.00022918251244159952,
+     "band": "in_line",
+     "peers": 29,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "3cLUr8rbR2z9H4PNKDgjpxAA7Wy3sv7izmSymZiJbTCJ4JiDj2ZvZfDMhpm7PhRmfoPLLFRe6UAshn1zkDvVxjhJ",
+    "order": 30,
+    "blockNumber": 478949557,
+    "timestamp": 1796723888,
+    "poolAddress": "23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT",
+    "poolName": "USDT / USDC",
+    "dex": "byreal",
+    "side": "buy",
+    "baseMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "USDT",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 89.05266703654678,
+    "fillPrice": 0.9995078327891611,
+    "reference": null,
+    "totalCostPct": null,
+    "feePct": null,
+    "feeSource": "unknown",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": null,
+    "impactSource": "none",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 0,
+     "rank": null,
+     "windowMinutes": 30
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "fee_unknown",
+     "no_impact"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -8.0960114787978e-05,
+     "band": "in_line",
+     "peers": 109,
+     "windowMinutes": 30,
+     "basis": "fill_ratio",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "3cLUr8rbR2z9H4PNKDgjpxAA7Wy3sv7izmSymZiJbTCJ4JiDj2ZvZfDMhpm7PhRmfoPLLFRe6UAshn1zkDvVxjhJ",
+    "order": 36,
+    "blockNumber": 478949557,
+    "timestamp": 1796723888,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 89.04390148228302,
+    "fillPrice": 5.779968941873168,
+    "reference": {
+     "price": 5.776136066139146,
+     "source": "prior_trade",
+     "ageSeconds": 1,
+     "txHash": "4gg2Qaigd7oUQkwX4TCjgaXCRsXb4zMYVuQMQXcE15KgdovZta7U8jzv8FfMH1efzdUA4iveAjFfnToZqjuSoVwQ"
+    },
+    "totalCostPct": 0.06635708872045473,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 5.483868089405369e-05,
+    "impactSource": "fit",
+    "unexplainedPct": 0.016302250039560685,
+    "unexplainedUsd": 0.014516159464621859,
+    "peers": {
+     "count": 49,
+     "rank": 51.02040816326531,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.002099191915159359,
+     "band": "in_line",
+     "peers": 26,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "3cLUr8rbR2z9H4PNKDgjpxAA7Wy3sv7izmSymZiJbTCJ4JiDj2ZvZfDMhpm7PhRmfoPLLFRe6UAshn1zkDvVxjhJ",
+    "order": 311,
+    "blockNumber": 478949557,
+    "timestamp": 1796723888,
+    "poolAddress": "6JfnGnpyaGWjbYDA2hsMaCosrFdBrRWexPLc7VQrMjDP",
+    "poolName": "wXMR / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 14.053350524661894,
+    "fillPrice": 347.0205251713772,
+    "reference": {
+     "price": 346.1353740535041,
+     "source": "prior_trade",
+     "ageSeconds": 7,
+     "txHash": "56PYdAc5LE7pKX3rBZkQYDBAbKcw1krZZF3Bk9XduXPXeijnQbVbhomrybHcnRSC9jtWjBe2EaiZ6nLgUUSBzJ25"
+    },
+    "totalCostPct": 0.25572396935548175,
+    "feePct": 0.16,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.14295117906496088,
+    "impactSource": "fit",
+    "unexplainedPct": -0.047227209709479114,
+    "unexplainedUsd": -0.006637005323490256,
+    "peers": {
+     "count": 23,
+     "rank": 82.6086956521739,
+     "windowMinutes": 120
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.03122056456728051,
+     "band": "in_line",
+     "peers": 22,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "cVcvcpKTb97AkmZwnpFLYxWytrmRR7c16k9BuR2q6DAaijcfiAXC2u9oBgM2saqMha4KAVeWGH9uoXQvHdVX3wK",
+    "order": 30,
+    "blockNumber": 478920071,
+    "timestamp": 1796717602,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "sell",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 16.470083022032913,
+    "fillPrice": 5.641360428574851,
+    "reference": {
+     "price": 5.644174392244284,
+     "source": "prior_trade",
+     "ageSeconds": 48,
+     "txHash": "55qayh3qJ5a3fwdsgThf4RSQ9B8DvKRy17sKog3KhFAKKh9uZakVXEt6cec9qwUgWgrXRATHDn53nHtZd8JLSBmn"
+    },
+    "totalCostPct": 0.04985607236550983,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 1.7100008205721065e-05,
+    "impactSource": "fit",
+    "unexplainedPct": -0.00016102764269589016,
+    "unexplainedUsd": -2.652138644043563e-05,
+    "peers": {
+     "count": 89,
+     "rank": 25.84269662921348,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.00014399942694867445,
+     "band": "in_line",
+     "peers": 61,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "gD2uBmJZTHJwGMLy4CMKTiBaVHZc5PonafM3aeGAE3ypUiDfmLEAzgncLM5cEPCPD1P1RtVSg2UWf4kFk7V9hq3",
+    "order": 33,
+    "blockNumber": 478917601,
+    "timestamp": 1796717071,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 5.48805501145347,
+    "fillPrice": 5.642818181592662,
+    "reference": {
+     "price": 5.639996771520464,
+     "source": "prior_trade",
+     "ageSeconds": 4,
+     "txHash": "2krZ3mjtNvV7FZvWd5FUQw7PqU5Pszpy7XCTZaQPKNJ89gFkWv3MLQwg2zQKBkJNjQvkiv9VXhaJ37Gr72SqY5D4"
+    },
+    "totalCostPct": 0.05002502991569735,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 7.466381485035793e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 1.756353421231068e-05,
+    "unexplainedUsd": 9.63896419527061e-07,
+    "peers": {
+     "count": 120,
+     "rank": 60.833333333333336,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 1.99526829774e-06,
+     "band": "in_line",
+     "peers": 86,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "3cfLQXHJPZq2KFWVBKLU781GcUT8yz9n5LsEgMCaLHekEdrBjgtDeFhaUqSANThJ1Gc75NmFULzeg1YwWsA44gre",
+    "order": 23,
+    "blockNumber": 478917564,
+    "timestamp": 1796717063,
+    "poolAddress": "4Ui9QdDNuUaAGqCPcDSp191QrixLzQiLxJ1Gnqvz3szP",
+    "poolName": "JUP / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "JUP",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 0.17789593017096614,
+    "fillPrice": 0.20021429215916267,
+    "reference": {
+     "price": 0.2001461589640784,
+     "source": "prior_trade",
+     "ageSeconds": 4,
+     "txHash": "4zbVUV5oKx1TmYN6Q1L5ztPRuPYgZYXiVStaY23zAvW2SxDfzXfowwymyYBz5rL2G5T2ugsm57Bfdetd8emZaWjB"
+    },
+    "totalCostPct": 0.03404172002946538,
+    "feePct": 0.04,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.00031953633524504124,
+    "impactSource": "fit",
+    "unexplainedPct": -0.006277816305779664,
+    "unexplainedUsd": -1.1167979711591316e-05,
+    "peers": {
+     "count": 19,
+     "rank": 21.05263157894737,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.01635419822587188,
+     "band": "in_line",
+     "peers": 19,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "3cfLQXHJPZq2KFWVBKLU781GcUT8yz9n5LsEgMCaLHekEdrBjgtDeFhaUqSANThJ1Gc75NmFULzeg1YwWsA44gre",
+    "order": 26,
+    "blockNumber": 478917564,
+    "timestamp": 1796717063,
+    "poolAddress": "4h9SaY7YMVtKfTewpGFq8StWJgGdRN3gVD7XmAGCSbki",
+    "poolName": "JUP / SOL",
+    "dex": "orca",
+    "side": "sell",
+    "baseMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "JUP",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 0.1778677206759694,
+    "fillPrice": 0.0033699517278715147,
+    "reference": {
+     "price": 0.0033718430192991467,
+     "source": "prior_trade",
+     "ageSeconds": 62,
+     "txHash": "5cNLFb2me4ULQmLjzUVpmEYByiJ4dHgbsDTQDFwKvQBeA9gvGxe1NYBQp4fFBYuxVmQmPfsxCQfTybiJw7Mhhm1H"
+    },
+    "totalCostPct": 0.05609073188777473,
+    "feePct": 0.04,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.022230066573517646,
+    "impactSource": "fit",
+    "unexplainedPct": -0.006139334685742923,
+    "unexplainedUsd": -1.0919894670200126e-05,
+    "peers": {
+     "count": 23,
+     "rank": 21.73913043478261,
+     "windowMinutes": 120
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_60s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.00912525409653849,
+     "band": "in_line",
+     "peers": 20,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "3cfLQXHJPZq2KFWVBKLU781GcUT8yz9n5LsEgMCaLHekEdrBjgtDeFhaUqSANThJ1Gc75NmFULzeg1YwWsA44gre",
+    "order": 29,
+    "blockNumber": 478917564,
+    "timestamp": 1796717063,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 10.97381137944683,
+    "fillPrice": 5.64278299102513,
+    "reference": {
+     "price": 5.6357683348896614,
+     "source": "prior_trade",
+     "ageSeconds": 1,
+     "txHash": "26PzsBhYGWi7R9xWb3e2Ek7iKWdeV4kPFnSj9Hc5oWtmMYB4yKymUPPwW8CgQL1ypSx7YPq7xDWomwjdp4NNwJC3"
+    },
+    "totalCostPct": 0.12446672252375438,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 1.490180117742915e-05,
+    "impactSource": "fit",
+    "unexplainedPct": 0.07445182072257696,
+    "unexplainedUsd": 0.008170202374659503,
+    "peers": {
+     "count": 76,
+     "rank": 92.10526315789474,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.07440866316600349,
+     "band": "costlier",
+     "peers": 54,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "2ctzDTAftnoE67w5KQ1YwWqaVzWU1Anfnp18sExqGiAtu49ZV93E8utwEm3ainBMEpJtUud11AgPmASM1WzXJ1ah",
+    "order": 21,
+    "blockNumber": 478915409,
+    "timestamp": 1796716601,
+    "poolAddress": "GgoFghiA6Ca7YNmG6dRxwKQWkZhRK8ND47EREz46arot",
+    "poolName": "wXMR / USDC",
+    "dex": "meteora",
+    "side": "sell",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 4.60493929689374,
+    "fillPrice": 339.8377585418873,
+    "reference": {
+     "price": 340.6693652317202,
+     "source": "prior_trade",
+     "ageSeconds": 11,
+     "txHash": "2tGBfzDz1co47bZezQQe1nqvAJ41U3csH6yGKyq2F9H6CeKH1MeLm3pLQ6SKF5XDWG7JAhXpnJD6DdPSgrdVVj8h"
+    },
+    "totalCostPct": 0.24410961909275666,
+    "feePct": 0.1,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.09481717934316489,
+    "impactSource": "fit",
+    "unexplainedPct": 0.04929243974959178,
+    "unexplainedUsd": 0.002269886928426622,
+    "peers": {
+     "count": 29,
+     "rank": 82.75862068965517,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.03985668630507015,
+     "band": "in_line",
+     "peers": 25,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "2ctzDTAftnoE67w5KQ1YwWqaVzWU1Anfnp18sExqGiAtu49ZV93E8utwEm3ainBMEpJtUud11AgPmASM1WzXJ1ah",
+    "order": 26,
+    "blockNumber": 478915409,
+    "timestamp": 1796716601,
+    "poolAddress": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+    "poolName": "SOL / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "So11111111111111111111111111111111111111112",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "SOL",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 4.60138098666186,
+    "fillPrice": 59.47280913728916,
+    "reference": {
+     "price": 59.4487068727117,
+     "source": "prior_trade",
+     "ageSeconds": 0,
+     "txHash": "4jGScGPLEDWLD3DSAQcyuVXfYZxgD5aYj5tRUpV9gjvPiE8BYnstnotXMiMdz1qAKqqCoLkGhxBdC5LMWPMWgpuv"
+    },
+    "totalCostPct": 0.0405429585357752,
+    "feePct": 0.04,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 2.457202675858637e-05,
+    "impactSource": "fit",
+    "unexplainedPct": 0.0005183865090166111,
+    "unexplainedUsd": 2.3852938263310506e-05,
+    "peers": {
+     "count": 70,
+     "rank": 60,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.000100385457363097,
+     "band": "in_line",
+     "peers": 49,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "2ctzDTAftnoE67w5KQ1YwWqaVzWU1Anfnp18sExqGiAtu49ZV93E8utwEm3ainBMEpJtUud11AgPmASM1WzXJ1ah",
+    "order": 29,
+    "blockNumber": 478915409,
+    "timestamp": 1796716601,
+    "poolAddress": "CgHuN3ajFijPidxiWStiDBUBkchWGNb8tVTGaNgYx9UJ",
+    "poolName": "wXMR / SOL",
+    "dex": "raydium-clmm",
+    "side": "sell",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 7.279452878507922,
+    "fillPrice": 5.714303990076393,
+    "reference": null,
+    "totalCostPct": null,
+    "feePct": 0.18,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.03499809777447008,
+    "impactSource": "fit",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 0,
+     "rank": null,
+     "windowMinutes": 30
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "no_recent_price",
+     "fee_lower_bound"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "2ctzDTAftnoE67w5KQ1YwWqaVzWU1Anfnp18sExqGiAtu49ZV93E8utwEm3ainBMEpJtUud11AgPmASM1WzXJ1ah",
+    "order": 212,
+    "blockNumber": 478915409,
+    "timestamp": 1796716601,
+    "poolAddress": "4GQJhkBA8b4jZ3L2P7VmfHUjzQpkQSzPLw9V6o35BbwX",
+    "poolName": "WLFI / SOL",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WLFinEv6ypjkczcS83FZqFpgFZYwQXutRbxGe7oC16g",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "WLFI",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 11.88995884556567,
+    "fillPrice": 0.00012624976809989417,
+    "reference": null,
+    "totalCostPct": null,
+    "feePct": 1,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.0015464897727215923,
+    "impactSource": "fit",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 0,
+     "rank": null,
+     "windowMinutes": 30
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "no_recent_price",
+     "thin_recent_trading",
+     "fee_lower_bound"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "Zpc2bqgmEDLBxSkjuPMBNGHQsQcBZ6NC4MxWNAArxJNeX82QQwh99vXsaaYxtHKjwHtALrEymnPk7afAwKTRjGN",
+    "order": 53,
+    "blockNumber": 478907605,
+    "timestamp": 1796714933,
+    "poolAddress": "6JfnGnpyaGWjbYDA2hsMaCosrFdBrRWexPLc7VQrMjDP",
+    "poolName": "wXMR / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 10.96776553466595,
+    "fillPrice": 335.8203495797157,
+    "reference": {
+     "price": 335.0685534270122,
+     "source": "prior_trade",
+     "ageSeconds": 33,
+     "txHash": "3B5jd15z8ESNeE1NsXkRmKv9bXLeXnNV9uBb2oo5jRRdMzvCgfkCVrTdUQs1JSjRvmrSMiTarekytjKTGuAhGuWk"
+    },
+    "totalCostPct": 0.22437084740250215,
+    "feePct": 0.16,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.11277618495224437,
+    "impactSource": "fit",
+    "unexplainedPct": -0.04840533754974221,
+    "unexplainedUsd": -0.005308983928719342,
+    "peers": {
+     "count": 21,
+     "rank": 38.095238095238095,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.009182322790465531,
+     "band": "in_line",
+     "peers": 19,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "Zpc2bqgmEDLBxSkjuPMBNGHQsQcBZ6NC4MxWNAArxJNeX82QQwh99vXsaaYxtHKjwHtALrEymnPk7afAwKTRjGN",
+    "order": 56,
+    "blockNumber": 478907605,
+    "timestamp": 1796714933,
+    "poolAddress": "GgoFghiA6Ca7YNmG6dRxwKQWkZhRK8ND47EREz46arot",
+    "poolName": "wXMR / USDC",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 0.5563613817397506,
+    "fillPrice": 335.80147984334263,
+    "reference": {
+     "price": 335.277174490057,
+     "source": "prior_trade",
+     "ageSeconds": 115,
+     "txHash": "PaJvtPDhSyyMZqqGSZMEJXLtSFwS3PpUn5sC8p3niNQnD3267h8KQAwwDuuhTwdSaYxC3knGgpTCfhYTjWRHzsD"
+    },
+    "totalCostPct": 0.15637967424507554,
+    "feePct": 0.1,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.009338197720894665,
+    "impactSource": "fit",
+    "unexplainedPct": 0.04704147652418088,
+    "unexplainedUsd": 0.00026172060878071313,
+    "peers": {
+     "count": 6,
+     "rank": null,
+     "windowMinutes": 120
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_60s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "Zpc2bqgmEDLBxSkjuPMBNGHQsQcBZ6NC4MxWNAArxJNeX82QQwh99vXsaaYxtHKjwHtALrEymnPk7afAwKTRjGN",
+    "order": 511,
+    "blockNumber": 478907605,
+    "timestamp": 1796714933,
+    "poolAddress": "FvqiTGa9q8heDBzp6YFuNedfvreouR7Vj1JmMPvJAC7C",
+    "poolName": "wXMR / USDC",
+    "dex": "raydium-clmm",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 0.2076263202478532,
+    "fillPrice": 335.71700391335514,
+    "reference": null,
+    "totalCostPct": null,
+    "feePct": 0.2,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.20039198975311467,
+    "impactSource": "fit",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 0,
+     "rank": null,
+     "windowMinutes": 30
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "no_recent_price"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "4f2aQ8mMBh4pPxFsjptdXbmyH4bZCuvsSZB1UE5Czd5noaVtctx9AqC3FyFJb673fv79bo4FcCxoSTjaSnMyBU9a",
+    "order": 30,
+    "blockNumber": 478877617,
+    "timestamp": 1796708529,
+    "poolAddress": "CgHuN3ajFijPidxiWStiDBUBkchWGNb8tVTGaNgYx9UJ",
+    "poolName": "wXMR / SOL",
+    "dex": "raydium-clmm",
+    "side": "sell",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 7.940838711512777,
+    "fillPrice": 5.504003919860292,
+    "reference": {
+     "price": 5.514814341784296,
+     "source": "prior_trade",
+     "ageSeconds": 55,
+     "txHash": "2Ntk6cENTDsF1RCBp2ewcJggdKKY4AC1bwraDVv3GfoRJKH5prBgp4f7h3VNE7Q6EAdGNXxFUhAHq1QGvW1GvYtm"
+    },
+    "totalCostPct": 0.19602512893492555,
+    "feePct": 0.18,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.03473725456108821,
+    "impactSource": "fit",
+    "unexplainedPct": -0.018712125626162673,
+    "unexplainedUsd": -0.0014858997154692283,
+    "peers": {
+     "count": 26,
+     "rank": 3.8461538461538463,
+     "windowMinutes": 120
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.026096057557591965,
+     "band": "in_line",
+     "peers": 25,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "4f2aQ8mMBh4pPxFsjptdXbmyH4bZCuvsSZB1UE5Czd5noaVtctx9AqC3FyFJb673fv79bo4FcCxoSTjaSnMyBU9a",
+    "order": 33,
+    "blockNumber": 478877617,
+    "timestamp": 1796708529,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "sell",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 22.124911493211012,
+    "fillPrice": 5.502964866713611,
+    "reference": {
+     "price": 5.5070567512929,
+     "source": "prior_trade",
+     "ageSeconds": 41,
+     "txHash": "mqe6Afr4azfECZy9StAPJeAEU5qSEwXeqDmHSybsD2hroCBGtZskv8Ay4qhNet9a5ptW5eJUmCYqHZfDA8ivZPM"
+    },
+    "totalCostPct": 0.07430256785222203,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 1.1986886367262433e-05,
+    "impactSource": "fit",
+    "unexplainedPct": 0.02429058096585477,
+    "unexplainedUsd": 0.005374269539882129,
+    "peers": {
+     "count": 12,
+     "rank": 91.66666666666667,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.08511904748819618,
+     "band": "costlier",
+     "peers": 22,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "3DyQ5PX6eVXveY2KiMhA5TZ2SaATnmh3RUqfnHkmjMJvENvGtUnJy95413fGHE8578p7GuJpCkqfcqBfy2FU7Mos",
+    "order": 51,
+    "blockNumber": 478876328,
+    "timestamp": 1796708256,
+    "poolAddress": "5KqohoeGjTjyHAFJJywK4J7fkFuK82PfMyuseGgLKZu2",
+    "poolName": "USDG / SOL",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "USDG",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 5.565722165832203,
+    "fillPrice": 0.016753835640611944,
+    "reference": {
+     "price": 0.016746505734150235,
+     "source": "prior_block_median",
+     "spreadPct": 0.0035760217536329932,
+     "ageSeconds": 1
+    },
+    "totalCostPct": 0.043769766529631965,
+    "feePct": 0.04,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.0004636070707627284,
+    "impactSource": "fit",
+    "unexplainedPct": 0.003306159458869235,
+    "unexplainedUsd": 0.000184011649840043,
+    "peers": {
+     "count": 20,
+     "rank": 60,
+     "windowMinutes": 120
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.00106044846808219,
+     "band": "in_line",
+     "peers": 16,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "3DyQ5PX6eVXveY2KiMhA5TZ2SaATnmh3RUqfnHkmjMJvENvGtUnJy95413fGHE8578p7GuJpCkqfcqBfy2FU7Mos",
+    "order": 58,
+    "blockNumber": 478876328,
+    "timestamp": 1796708256,
+    "poolAddress": "6JfnGnpyaGWjbYDA2hsMaCosrFdBrRWexPLc7VQrMjDP",
+    "poolName": "wXMR / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 5.5713731935033675,
+    "fillPrice": 329.50927077479963,
+    "reference": {
+     "price": 328.8823734338118,
+     "source": "prior_trade",
+     "ageSeconds": 162,
+     "txHash": "M2NH9JVwAFu7GKXPkv6qUXstCun8erZ37Y7c7Z5GrBmZTw8f9XGcRYVgAnWjva1bKbhdpEMxPNzWLCwG5xZNDAa"
+    },
+    "totalCostPct": 0.19061445417171102,
+    "feePct": 0.16,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.0568656782532721,
+    "impactSource": "fit",
+    "unexplainedPct": -0.026251224081561077,
+    "unexplainedUsd": -0.0014625536614465944,
+    "peers": {
+     "count": 12,
+     "rank": 33.333333333333336,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_60s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.010007811838317034,
+     "band": "in_line",
+     "peers": 12,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "3DyQ5PX6eVXveY2KiMhA5TZ2SaATnmh3RUqfnHkmjMJvENvGtUnJy95413fGHE8578p7GuJpCkqfcqBfy2FU7Mos",
+    "order": 511,
+    "blockNumber": 478876328,
+    "timestamp": 1796708256,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 4.444121863936413,
+    "fillPrice": 5.521971498120528,
+    "reference": {
+     "price": 5.519210147772386,
+     "source": "prior_trade",
+     "ageSeconds": 7,
+     "txHash": "53NEpTgVQgt7DAKMs3GmyjjMkrznNFciEkJeUVXQyLsH8XcrP4e22P1GqH5GXovBp6Z5Ncn5p9cPAmUi2sHCqvnm"
+    },
+    "totalCostPct": 0.050031621811975055,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 2.4639507757128637e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 2.9157861199341758e-05,
+    "unexplainedUsd": 1.2958108846161792e-06,
+    "peers": {
+     "count": 125,
+     "rank": 94.4,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 5.51844342544e-06,
+     "band": "in_line",
+     "peers": 13,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "42MSi8chcGFF8mpv47Sv9GudMvN6XjBWDLz1qXrvirGxxyEPFCUkKqsS6pRkwB47r6YD8P1uNZbcbuKkiT5pspAh",
+    "order": 50,
+    "blockNumber": 478871811,
+    "timestamp": 1796707289,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 10.005029778135906,
+    "fillPrice": 5.530810282216159,
+    "reference": {
+     "price": 5.528045411870008,
+     "source": "prior_trade",
+     "ageSeconds": 1,
+     "txHash": "3XBXnphYbj3QRiRKR6n8m4dnC49779ffBHrGgpLdqCwYxsKb5nLntADBxcuY1tjGCJXME8xfn42bYbtZ4UJPh64m"
+    },
+    "totalCostPct": 0.05001533345245766,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 5.36243175785802e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 9.971020699800149e-06,
+    "unexplainedUsd": 9.976035901991e-07,
+    "peers": {
+     "count": 75,
+     "rank": 42.666666666666664,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -2.632606308196e-06,
+     "band": "in_line",
+     "peers": 63,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "2ggQginPFraz1RXi84EwNG9K5vW3GcmCunCh2JSgtJ88KgNgf4AFFWgND8TNu51wN5buA9qzBu1NEWGSg4UzYGG5",
+    "order": 50,
+    "blockNumber": 478815569,
+    "timestamp": 1796695291,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 1.2451136010843415,
+    "fillPrice": 5.521015223698049,
+    "reference": {
+     "price": 5.518934671371953,
+     "source": "prior_trade",
+     "ageSeconds": 8,
+     "txHash": "24fVVoUx9Y8pPqZgv4D9rznhTBBsb6DuRAGpqpxr1koHUfjdWnZogQCwZpz7bhLS2HahcJ99yF2uJccad4TkR887"
+    },
+    "totalCostPct": 0.03769844091266182,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 8.489117706641418e-07,
+    "impactSource": "fit",
+    "unexplainedPct": -0.01230240799910884,
+    "unexplainedUsd": -0.00015317895525779218,
+    "peers": {
+     "count": 32,
+     "rank": 3.125,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.06043800195243676,
+     "band": "in_line",
+     "peers": 12,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "2ggQginPFraz1RXi84EwNG9K5vW3GcmCunCh2JSgtJ88KgNgf4AFFWgND8TNu51wN5buA9qzBu1NEWGSg4UzYGG5",
+    "order": 58,
+    "blockNumber": 478815569,
+    "timestamp": 1796695291,
+    "poolAddress": "6JfnGnpyaGWjbYDA2hsMaCosrFdBrRWexPLc7VQrMjDP",
+    "poolName": "wXMR / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 6.1681211189846366,
+    "fillPrice": 326.4681312788616,
+    "reference": {
+     "price": 325.8546936509436,
+     "source": "prior_trade",
+     "ageSeconds": 198,
+     "txHash": "3XME5hJ2f54w8gCjj43crh3Yj7471jfruXVLvidgf3EvYG42Mcgk3UdE8JQLAsqZoC9RiErxxezD2cGzrhzB5TqR"
+    },
+    "totalCostPct": 0.18825496145075243,
+    "feePct": 0.16,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.06426351844431619,
+    "impactSource": "fit",
+    "unexplainedPct": -0.036008556993563735,
+    "unexplainedUsd": -0.002221051408561624,
+    "peers": {
+     "count": 15,
+     "rank": 0,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_60s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.012778904048006703,
+     "band": "in_line",
+     "peers": 15,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "2ggQginPFraz1RXi84EwNG9K5vW3GcmCunCh2JSgtJ88KgNgf4AFFWgND8TNu51wN5buA9qzBu1NEWGSg4UzYGG5",
+    "order": 511,
+    "blockNumber": 478815569,
+    "timestamp": 1796695291,
+    "poolAddress": "GgB61FHx6PbuCixFnVat2KrDMDA3kCKLjep9rGKUN2Wd",
+    "poolName": "wXMR / USDC",
+    "dex": "meteora-damm-v2",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 2.578461310994254,
+    "fillPrice": 326.5314067319283,
+    "reference": {
+     "price": 323.16825113490916,
+     "source": "prior_trade",
+     "ageSeconds": 218,
+     "txHash": "3bus28GTFAetavs1o3ydz2hc6NYLt86EVjceCYdeinCcPSmAMcfr2yXkteutVzj2gXspYSDRTxSjYiPTY5PUcFfG"
+    },
+    "totalCostPct": 1.040682550098387,
+    "feePct": 1,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.045369806703726215,
+    "impactSource": "fit",
+    "unexplainedPct": -0.004687256605339377,
+    "unexplainedUsd": -0.00012085909811569844,
+    "peers": {
+     "count": 15,
+     "rank": 0,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_60s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.007845536712284926,
+     "band": "in_line",
+     "peers": 15,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "358i8gLrpQULh5LnpyfuJTsYSqDRJstzcYaPb54vgP7GkyP4V75kHbLd2nZnLSXSrcj27RazSBR9gjiJvctqE7qj",
+    "order": 30,
+    "blockNumber": 478779110,
+    "timestamp": 1796687503,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "sell",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 78.39411173435178,
+    "fillPrice": 5.321467253811784,
+    "reference": {
+     "price": 5.324126840036547,
+     "source": "prior_block_median",
+     "spreadPct": 2.5270757931947717e-05,
+     "ageSeconds": 69
+    },
+    "totalCostPct": 0.04995347227197009,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.0006021574367838432,
+    "impactSource": "fit",
+    "unexplainedPct": -0.0006486851648137553,
+    "unexplainedUsd": -0.0005085309729082594,
+    "peers": {
+     "count": 13,
+     "rank": 7.6923076923076925,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_60s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -4.645014746359139e-05,
+     "band": "in_line",
+     "peers": 36,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "237t8AmKdSUseXtshWzPFtUT7djUsZz5DPZWMZyNo9vN5hh6P3xWQP34kHTBYTMsDwfTsF352KyJVhipAtfsQRkj",
+    "order": 50,
+    "blockNumber": 478498448,
+    "timestamp": 1796627707,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 17.06426888294279,
+    "fillPrice": 4.976794315869934,
+    "reference": {
+     "price": 4.974211772935333,
+     "source": "prior_trade",
+     "ageSeconds": 4,
+     "txHash": "BfBtV9VgaLCbqDFtZxvXH1FkzGzDZMYTK8YmH6CK2eCoSfWVgN4GqZjFDuytt81qGGXYCsLmeS8zQR4xBGqkJsu"
+    },
+    "totalCostPct": 0.05191863660996745,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 2.577620692371502e-05,
+    "impactSource": "fit",
+    "unexplainedPct": 0.0018928604030437337,
+    "unexplainedUsd": 0.0003230027887541374,
+    "peers": {
+     "count": 32,
+     "rank": 90.625,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.00168669242161934,
+     "band": "in_line",
+     "peers": 19,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "237t8AmKdSUseXtshWzPFtUT7djUsZz5DPZWMZyNo9vN5hh6P3xWQP34kHTBYTMsDwfTsF352KyJVhipAtfsQRkj",
+    "order": 55,
+    "blockNumber": 478498448,
+    "timestamp": 1796627707,
+    "poolAddress": "CgHuN3ajFijPidxiWStiDBUBkchWGNb8tVTGaNgYx9UJ",
+    "poolName": "wXMR / SOL",
+    "dex": "raydium-clmm",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 28.798722686008002,
+    "fillPrice": 4.975017256195725,
+    "reference": null,
+    "totalCostPct": null,
+    "feePct": 0.18,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.07893338745935269,
+    "impactSource": "fit",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 0,
+     "rank": null,
+     "windowMinutes": 30
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "no_recent_price",
+     "fee_lower_bound"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "4Av3JSBwwpuvNnPj4CFh9E4xb5XpzsXHwqGCtmeKV5GFRrQpAJPuEvGvYwDCLDADAeA8MkTQbephbQMGmt7fiUgX",
+    "order": 53,
+    "blockNumber": 478482028,
+    "timestamp": 1796624204,
+    "poolAddress": "GgoFghiA6Ca7YNmG6dRxwKQWkZhRK8ND47EREz46arot",
+    "poolName": "wXMR / USDC",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 2.762152926140541,
+    "fillPrice": 307.2182106931165,
+    "reference": {
+     "price": 306.90851502800257,
+     "source": "prior_trade",
+     "ageSeconds": 18,
+     "txHash": "3hbv2zAGLAWvFK3j86V7GV9LUgDo9jqxt5Eb5JYP5ZnugVHC8wDFvtMqUBTynd6ZQfbbtk9MUdw76Wh9VCExsMKA"
+    },
+    "totalCostPct": 0.10090813709929392,
+    "feePct": 0.1,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.00036371198913661345,
+    "impactSource": "fit",
+    "unexplainedPct": 0.0005444251101572981,
+    "unexplainedUsd": 1.5037854110853673e-05,
+    "peers": {
+     "count": 35,
+     "rank": 45.714285714285715,
+     "windowMinutes": 120
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "4Av3JSBwwpuvNnPj4CFh9E4xb5XpzsXHwqGCtmeKV5GFRrQpAJPuEvGvYwDCLDADAeA8MkTQbephbQMGmt7fiUgX",
+    "order": 58,
+    "blockNumber": 478482028,
+    "timestamp": 1796624204,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 27.82952882793167,
+    "fillPrice": 4.964832056105943,
+    "reference": {
+     "price": 4.962188345930842,
+     "source": "prior_block_median",
+     "spreadPct": 0.005700467732737201,
+     "ageSeconds": 0
+    },
+    "totalCostPct": 0.05327710257652292,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 2.7938412275169203e-05,
+    "impactSource": "fit",
+    "unexplainedPct": 0.003249164164247747,
+    "unexplainedUsd": 0.000904227077756152,
+    "peers": {
+     "count": 14,
+     "rank": 57.142857142857146,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "4jrf2ZUJVMntWUudkDfLdX93cthA1V3ee2rCsyZzVXtFbbkeCzjqxTe4kNH1dQWaGjS1fTgkwoH8jzSQhBvL6FLm",
+    "order": 30,
+    "blockNumber": 476265729,
+    "timestamp": 1796149536,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "sell",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 131.46024121468972,
+    "fillPrice": 5.316587451331685,
+    "reference": {
+     "price": 5.32421399583621,
+     "source": "prior_trade",
+     "ageSeconds": 12,
+     "txHash": "5fFF8Rx4v6Fcd8GRKQTrKYPSKp55eYkdze3DY8TLC4D1HVKkjudQxqfXxH1PjQQLyWBrUKVpZRVyJAjE188M6u3X"
+    },
+    "totalCostPct": 0.1432426365748931,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.0002680981217428041,
+    "impactSource": "fit",
+    "unexplainedPct": 0.09297453845315032,
+    "unexplainedUsd": 0.12222455251875584,
+    "peers": {
+     "count": 29,
+     "rank": 93.10344827586206,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.06037212330173541,
+     "band": "costlier",
+     "peers": 15,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "4jrf2ZUJVMntWUudkDfLdX93cthA1V3ee2rCsyZzVXtFbbkeCzjqxTe4kNH1dQWaGjS1fTgkwoH8jzSQhBvL6FLm",
+    "order": 35,
+    "blockNumber": 476265729,
+    "timestamp": 1796149536,
+    "poolAddress": "6JfnGnpyaGWjbYDA2hsMaCosrFdBrRWexPLc7VQrMjDP",
+    "poolName": "wXMR / USDC",
+    "dex": "orca",
+    "side": "sell",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 9.446315380012845,
+    "fillPrice": 388.36194974790607,
+    "reference": {
+     "price": 389.18058827096405,
+     "source": "prior_trade",
+     "ageSeconds": 12,
+     "txHash": "5fFF8Rx4v6Fcd8GRKQTrKYPSKp55eYkdze3DY8TLC4D1HVKkjudQxqfXxH1PjQQLyWBrUKVpZRVyJAjE188M6u3X"
+    },
+    "totalCostPct": 0.21034926913878418,
+    "feePct": 0.16,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.08974693805287466,
+    "impactSource": "fit",
+    "unexplainedPct": -0.03939766891409049,
+    "unexplainedUsd": -0.0037216280579982696,
+    "peers": {
+     "count": 13,
+     "rank": 38.46153846153846,
+     "windowMinutes": 120
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.008072379574858138,
+     "band": "in_line",
+     "peers": 11,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "4jrf2ZUJVMntWUudkDfLdX93cthA1V3ee2rCsyZzVXtFbbkeCzjqxTe4kNH1dQWaGjS1fTgkwoH8jzSQhBvL6FLm",
+    "order": 38,
+    "blockNumber": 476265729,
+    "timestamp": 1796149536,
+    "poolAddress": "FvqiTGa9q8heDBzp6YFuNedfvreouR7Vj1JmMPvJAC7C",
+    "poolName": "wXMR / USDC",
+    "dex": "raydium-clmm",
+    "side": "sell",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 3.5140588081148816,
+    "fillPrice": 388.4161416373159,
+    "reference": {
+     "price": 389.57689244900985,
+     "source": "prior_trade",
+     "ageSeconds": 24,
+     "txHash": "33FjeACRcbQ78tmGpWbesZ9653EYkAV1YeNFGguXdJ9MtRBU4XXht7aHrWTXoeZBCU4C1DNYUgptN452zpNX9miK"
+    },
+    "totalCostPct": 0.29795165837405096,
+    "feePct": 0.2,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.12229618368414491,
+    "impactSource": "fit",
+    "unexplainedPct": -0.024344525310093956,
+    "unexplainedUsd": -0.0008554809359531133,
+    "peers": {
+     "count": 5,
+     "rank": null,
+     "windowMinutes": 120
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "4jrf2ZUJVMntWUudkDfLdX93cthA1V3ee2rCsyZzVXtFbbkeCzjqxTe4kNH1dQWaGjS1fTgkwoH8jzSQhBvL6FLm",
+    "order": 14953613,
+    "blockNumber": 476265729,
+    "timestamp": 1796149536,
+    "poolAddress": "7DyH4hFA9KY2Uf3ZC2fUGP9ATsLqAEq3pUpyJPA2Mjft",
+    "poolName": "SOL / USDC",
+    "dex": "zerofi",
+    "side": "buy",
+    "baseMint": "So11111111111111111111111111111111111111112",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "SOL",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 12.98298445,
+    "fillPrice": 73.0137418856089,
+    "reference": null,
+    "totalCostPct": null,
+    "feePct": null,
+    "feeSource": "unknown",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": null,
+    "impactSource": "none",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 0,
+     "rank": null,
+     "windowMinutes": 30
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "fee_unknown",
+     "no_impact"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.012594872393593649,
+     "band": "in_line",
+     "peers": 46,
+     "windowMinutes": 30,
+     "basis": "fill_ratio",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "2r2czPE3uw7egk596UAQj8vwfvcS9j8LC26S2uhLFxc6R5gTEQhzDzZAE11QiZTVw6qGyt3zo75QxkRRC9aW2SVR",
+    "order": 21,
+    "blockNumber": 476251498,
+    "timestamp": 1796146472,
+    "poolAddress": "GgoFghiA6Ca7YNmG6dRxwKQWkZhRK8ND47EREz46arot",
+    "poolName": "wXMR / USDC",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 17.196668248095325,
+    "fillPrice": 388.9479434936871,
+    "reference": {
+     "price": 388.169065672691,
+     "source": "prior_trade",
+     "ageSeconds": 236,
+     "txHash": "1fTAZ7iKUKmAm2D3eeF7BaCywtFwT3HVCuLzBvN2xiKDmZvogRuQ7GwKaWyNpC1wubqrszoXpxntpgV5fWmwcdV"
+    },
+    "totalCostPct": 0.2006542740973814,
+    "feePct": 0.1,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.013930156985545547,
+    "impactSource": "fit",
+    "unexplainedPct": 0.08672411711183586,
+    "unexplainedUsd": 0.014913658710812079,
+    "peers": {
+     "count": 12,
+     "rank": 75,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_60s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 9.44436795793e-05,
+     "band": "in_line",
+     "peers": 11,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "2r2czPE3uw7egk596UAQj8vwfvcS9j8LC26S2uhLFxc6R5gTEQhzDzZAE11QiZTVw6qGyt3zo75QxkRRC9aW2SVR",
+    "order": 29,
+    "blockNumber": 476251498,
+    "timestamp": 1796146472,
+    "poolAddress": "CgHuN3ajFijPidxiWStiDBUBkchWGNb8tVTGaNgYx9UJ",
+    "poolName": "wXMR / SOL",
+    "dex": "raydium-clmm",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 20.27769281141906,
+    "fillPrice": 5.3156831768583785,
+    "reference": {
+     "price": 5.300109414112826,
+     "source": "prior_trade",
+     "ageSeconds": 109,
+     "txHash": "62zG9m74NywLja9eB11GaPpweorF7YGLxxtaNXY4FKeWhC2EGHmG26Mw6Ghzxh5ptNFaPjafhbv5h9ji9cMBVQsv"
+    },
+    "totalCostPct": 0.2938385140518675,
+    "feePct": 0.18,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.07608293105663155,
+    "impactSource": "fit",
+    "unexplainedPct": 0.03775558299523593,
+    "unexplainedUsd": 0.007655961138934314,
+    "peers": {
+     "count": 11,
+     "rank": 100,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_60s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.04632647324233013,
+     "band": "in_line",
+     "peers": 11,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "2r2czPE3uw7egk596UAQj8vwfvcS9j8LC26S2uhLFxc6R5gTEQhzDzZAE11QiZTVw6qGyt3zo75QxkRRC9aW2SVR",
+    "order": 212,
+    "blockNumber": 476251498,
+    "timestamp": 1796146472,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 12.569523396788751,
+    "fillPrice": 5.31540069553922,
+    "reference": {
+     "price": 5.311371131778222,
+     "source": "prior_trade",
+     "ageSeconds": 18,
+     "txHash": "3MkKZpJxYti4U9ZNHA5mY7DtgLz1joUKtiQrdsskgp9R6EoAXBsreKvG3Jwm1jrzzEv5kK2gjCLXB6QeijkKy8J"
+    },
+    "totalCostPct": 0.07586673310943487,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 2.5341422415053738e-05,
+    "impactSource": "fit",
+    "unexplainedPct": 0.02584139168701981,
+    "unexplainedUsd": 0.0032481397741557787,
+    "peers": {
+     "count": 18,
+     "rank": 100,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.02582699655428824,
+     "band": "in_line",
+     "peers": 44,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "5ijoXcPyLGgmx4Gkg5LHNqqUcu6Ydz1W7Uyzbhbup3ZjixnoF3aAu7ux2Qyw3WeKzFn9qfJCaGw6Z7h2XoeH1X68",
+    "order": 24,
+    "blockNumber": 476181134,
+    "timestamp": 1796131406,
+    "poolAddress": "6pm6pJ6wAGvRtrN4thGUijpKiJJPduJFzQQ6m5LqffUQ",
+    "poolName": "wXMR / ZEC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "ZEC",
+    "sizeUsd": 47.43526916306168,
+    "fillPrice": 0.46087614854084463,
+    "reference": {
+     "price": 0.4596298471665857,
+     "source": "prior_trade",
+     "ageSeconds": 41,
+     "txHash": "326cgJbsVkUDKN4NNYLe24xAXQSvsYYwvHMAKUnaK7UPuijzTzZf18VKH53HEu4efAitkhcgnVPHcuebqoU1aKJV"
+    },
+    "totalCostPct": 0.271153272996036,
+    "feePct": 0.16,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.15755339702267193,
+    "impactSource": "fit",
+    "unexplainedPct": -0.046400124026635924,
+    "unexplainedUsd": -0.022010023724029205,
+    "peers": {
+     "count": 6,
+     "rank": null,
+     "windowMinutes": 120
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "5ijoXcPyLGgmx4Gkg5LHNqqUcu6Ydz1W7Uyzbhbup3ZjixnoF3aAu7ux2Qyw3WeKzFn9qfJCaGw6Z7h2XoeH1X68",
+    "order": 210,
+    "blockNumber": 476181134,
+    "timestamp": 1796131406,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 2.6224237328357476,
+    "fillPrice": 5.339597716953861,
+    "reference": {
+     "price": 5.332676853040679,
+     "source": "prior_trade",
+     "ageSeconds": 88,
+     "txHash": "2uJebUSRh4vTvhYsFw9hEoPdpyeRbNE6xuKtRL9g3RcXLtTWBRnEZ9vrJwmvtNavZRpsyXAiwf3dmDTjYwrrLjsY"
+    },
+    "totalCostPct": 0.12978217326699487,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 7.655022521515174e-06,
+    "impactSource": "fit",
+    "unexplainedPct": 0.07977451824447335,
+    "unexplainedUsd": 0.002092025899198452,
+    "peers": {
+     "count": 27,
+     "rank": 96.29629629629629,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_60s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.07971771961154644,
+     "band": "costlier",
+     "peers": 24,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "4GfbVpWtTDSGXRKnWSKRH61WFbMoDkDmt48XCW9jUrApazEedEBrmbSZqdmwyvEJy56G9jGBVTfLf8ciiZt5DRzx",
+    "order": 50,
+    "blockNumber": 476009915,
+    "timestamp": 1796094792,
+    "poolAddress": "CgHuN3ajFijPidxiWStiDBUBkchWGNb8tVTGaNgYx9UJ",
+    "poolName": "wXMR / SOL",
+    "dex": "raydium-clmm",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 1.8906524346966913,
+    "fillPrice": 6.081419492600263,
+    "reference": {
+     "price": 6.064899044390749,
+     "source": "second_candle",
+     "uncertaintyPct": 0.18,
+     "ageSeconds": 3
+    },
+    "totalCostPct": 0.2723944469412608,
+    "feePct": 0.18,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.009274690170962557,
+    "impactSource": "fit",
+    "unexplainedPct": null,
+    "unexplainedUsd": null,
+    "peers": {
+     "count": 11,
+     "rank": 100,
+     "windowMinutes": 30
+    },
+    "confidence": "low",
+    "confidenceReasons": [
+     "candle_high_fee",
+     "fee_lower_bound"
+    ],
+    "grade": null,
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "31bMWRqhcSzrmspEvUfjCv3boJVskLCca8aTVYFH8BsFFKrVCMnEPQx95qM53UZ3KdnQgWKrLL6tK7nfDLkyRn91",
+    "order": 53,
+    "blockNumber": 476009839,
+    "timestamp": 1796094775,
+    "poolAddress": "2vubYtiKw7j7td1e7xwKC1aVURRU7wfaCKCX9Td3tBq1",
+    "poolName": "wXMR / USDC",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 41.17155097627918,
+    "fillPrice": 448.8483177376355,
+    "reference": {
+     "price": 444.359835652908,
+     "source": "prior_trade",
+     "ageSeconds": 23,
+     "txHash": "5E1PgjtzxXWpzDGHiudkZ6DDsjf3HUoFanVgCG6ufdbVyysS4EZKxugEPXoT1VqmVwodB2TgNp17qDE2rXp7qJsD"
+    },
+    "totalCostPct": 1.0101007617244433,
+    "feePct": 1,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.0228678938390825,
+    "impactSource": "fit",
+    "unexplainedPct": -0.012767132114639123,
+    "unexplainedUsd": -0.005256426306787556,
+    "peers": {
+     "count": 4,
+     "rank": null,
+     "windowMinutes": 120
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "31bMWRqhcSzrmspEvUfjCv3boJVskLCca8aTVYFH8BsFFKrVCMnEPQx95qM53UZ3KdnQgWKrLL6tK7nfDLkyRn91",
+    "order": 58,
+    "blockNumber": 476009839,
+    "timestamp": 1796094775,
+    "poolAddress": "6JfnGnpyaGWjbYDA2hsMaCosrFdBrRWexPLc7VQrMjDP",
+    "poolName": "wXMR / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 8.83556597619145,
+    "fillPrice": 448.66883497538873,
+    "reference": {
+     "price": 447.77214706228415,
+     "source": "prior_trade",
+     "ageSeconds": 23,
+     "txHash": "5d2iuRXWqAxTMTSjNGWX14abJ83meFrNLg7zdXa4iXjCWeQUQ5SeDTD6CKLvQxpCQNd3btjiZtkrMQvJj9yPmTvU"
+    },
+    "totalCostPct": 0.20025540199128644,
+    "feePct": 0.16,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.07086610301206407,
+    "impactSource": "fit",
+    "unexplainedPct": -0.03061070102077762,
+    "unexplainedUsd": -0.0027046286844655165,
+    "peers": {
+     "count": 11,
+     "rank": 27.272727272727273,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": null
+   },
+   {
+    "txHash": "3f3k8i1mYFuCfxuyGfms4V8QUBXN9UWmUNi1cywdqC3soy5zDd4KNoQS19oToHGHtiiWFA2tq5piD4btoRQrxgxK",
+    "order": 41,
+    "blockNumber": 474001081,
+    "timestamp": 1795664486,
+    "poolAddress": "2nJjE2ba3iGtefN4UNM1KN5FdYCwssU4Bzhc8URceqh6",
+    "poolName": "KMNO / JitoSOL",
+    "dex": "orca",
+    "side": "sell",
+    "baseMint": "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS",
+    "quoteMint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+    "baseSymbol": "KMNO",
+    "quoteSymbol": "JitoSOL",
+    "sizeUsd": 10.747788766523442,
+    "fillPrice": 0.00025465885906657054,
+    "reference": {
+     "price": 0.0002548260756991388,
+     "source": "prior_trade",
+     "ageSeconds": 22,
+     "txHash": "4va9GqoRTzQ8mnPDXqmAZNNpUCHS2rxGxp4YwTzx1acPZ8TvncRoXhZ377WV6EpMCvjXqamG6XXWnnxMnNGvMzif"
+    },
+    "totalCostPct": 0.06561990648306659,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.01544089010859488,
+    "impactSource": "fit",
+    "unexplainedPct": 0.00017901637447171353,
+    "unexplainedUsd": 1.9240301785708364e-05,
+    "peers": {
+     "count": 38,
+     "rank": 65.78947368421052,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.0004400038838332329,
+     "band": "in_line",
+     "peers": 36,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "HPwx8s38MraASetqdHMbtwuFs6ku9PLBx1LWN43e7QovB4hZGE6PjZgwxwoN8vUnDRa9UdVZ2gJ3fp6uYtvk4c1",
+    "order": 30,
+    "blockNumber": 473994224,
+    "timestamp": 1795663016,
+    "poolAddress": "3ndjN1nJVUKGrJBc1hhVpER6kWTZKHdyDrPyCJyX3CXK",
+    "poolName": "KMNO / USDC",
+    "dex": "orca",
+    "side": "buy",
+    "baseMint": "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "KMNO",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 21.545973701981346,
+    "fillPrice": 0.023798308417066427,
+    "reference": {
+     "price": 0.023795823051474613,
+     "source": "prior_trade",
+     "ageSeconds": 9,
+     "txHash": "5xDRKum6WfCG3ne4WrwjY4n6HYWfBgg3DvaP2TMGFNoU9rmAaHJuM6Lwd2tYooEzLbi1kpk8RXzZuQ5JsVhACign"
+    },
+    "totalCostPct": 0.01044454560969886,
+    "feePct": 0.01,
+    "feeSource": "onchain",
+    "feeIsLowerBound": false,
+    "expectedImpactPct": 0.0018973597417453825,
+    "impactSource": "fit",
+    "unexplainedPct": -0.001452814132046522,
+    "unexplainedUsd": -0.00031302295082941215,
+    "peers": {
+     "count": 61,
+     "rank": 18.0327868852459,
+     "windowMinutes": 30
+    },
+    "confidence": "high",
+    "confidenceReasons": [],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.00121837024381871,
+     "band": "in_line",
+     "peers": 38,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": false
+    }
+   },
+   {
+    "txHash": "58dmFibdmgVLb8uqJs8X78PMdppR8fxdKJ7r4a4cy7m5N6YwDN2rAdnX8gNq6j6rq3r7XJWUeMvusLCu3F8qXJca",
+    "order": 33,
+    "blockNumber": 473993660,
+    "timestamp": 1795662893,
+    "poolAddress": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+    "poolName": "wXMR / SOL",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 21.576724812481675,
+    "fillPrice": 7.31716411432377,
+    "reference": {
+     "price": 7.313487237875658,
+     "source": "prior_trade",
+     "ageSeconds": 9,
+     "txHash": "zVnfyU7gwTtmCBQH8SxVsQFXXGcU38yKmjNHrDikyYGDyWGH8y8PQDwkSsjSWcsBvMGCJgZAKSDLxWkh99E9gZy"
+    },
+    "totalCostPct": 0.05027528357566568,
+    "feePct": 0.05,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 5.068198410493812e-05,
+    "impactSource": "fit",
+    "unexplainedPct": 0.00022460159156073817,
+    "unexplainedUsd": 4.846166733551454e-05,
+    "peers": {
+     "count": 70,
+     "rank": 88.57142857142857,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.00024540619278793,
+     "band": "in_line",
+     "peers": 17,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "5pNN9HhMyNAKLhFgmMTVprtQ7oW87yxCTA7REx4m85cNP2W7sFqpaN7CsWSwuqT3pLFPCnbL35ejnTVmXZp6b57U",
+    "order": 54,
+    "blockNumber": 473972599,
+    "timestamp": 1795658363,
+    "poolAddress": "GgoFghiA6Ca7YNmG6dRxwKQWkZhRK8ND47EREz46arot",
+    "poolName": "wXMR / USDC",
+    "dex": "meteora",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "USDC",
+    "sizeUsd": 9.185989171135683,
+    "fillPrice": 520.7609540670114,
+    "reference": {
+     "price": 520.240286771446,
+     "source": "prior_trade",
+     "ageSeconds": 6,
+     "txHash": "3escup2wvHsSXFLhaNMLHoiDVc6Pi7cuEPV72cqaMr7YjtQhJrdqfyCdua5evTThvbA4yX82dxqimT1RfYUVH4pG"
+    },
+    "totalCostPct": 0.10008207914783399,
+    "feePct": 0.1,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 4.683621528577715e-05,
+    "impactSource": "fit",
+    "unexplainedPct": 3.5242932548205255e-05,
+    "unexplainedUsd": 3.2374119674687874e-06,
+    "peers": {
+     "count": 38,
+     "rank": 21.05263157894737,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -1.8002931313854e-05,
+     "band": "in_line",
+     "peers": 35,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "3DNphtbkSg32tXrLceKW4A9jzw312uPeiku5TrgQt5XsARmj2xtNCwYeB5bhNE8w5StC5FYkmrVkNE5KgeT6Gds3",
+    "order": 50,
+    "blockNumber": 473965508,
+    "timestamp": 1795656842,
+    "poolAddress": "CgHuN3ajFijPidxiWStiDBUBkchWGNb8tVTGaNgYx9UJ",
+    "poolName": "wXMR / SOL",
+    "dex": "raydium-clmm",
+    "side": "buy",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 18.031321563405037,
+    "fillPrice": 7.323953326781646,
+    "reference": {
+     "price": 7.306625391608724,
+     "source": "prior_trade",
+     "ageSeconds": 137,
+     "txHash": "2vEbdcW6iunzTN5yQC3JY2wU2174powKV2LNjiYoc6pSiYqCYR4J9ismCth9koVjDR7E7cnCM3DjjN6HeTVXbFng"
+    },
+    "totalCostPct": 0.23715373711129198,
+    "feePct": 0.18,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.05628289695932727,
+    "impactSource": "fit",
+    "unexplainedPct": 0.0008708401519647223,
+    "unexplainedUsd": 0.00015702398810400417,
+    "peers": {
+     "count": 12,
+     "rank": 83.33333333333333,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_60s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": 0.02422977975796632,
+     "band": "in_line",
+     "peers": 43,
+     "windowMinutes": 120,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   },
+   {
+    "txHash": "3geS2bCH4qyBWX8DsY9ib2jJrqMhDbnJw4K5tPKFTvn2jfXNqSYLTDujXCcoTnBcKcVbN8jTPQ6fgSA3sXtKDC62",
+    "order": 41,
+    "blockNumber": 472488655,
+    "timestamp": 1795339282,
+    "poolAddress": "CgHuN3ajFijPidxiWStiDBUBkchWGNb8tVTGaNgYx9UJ",
+    "poolName": "wXMR / SOL",
+    "dex": "raydium-clmm",
+    "side": "sell",
+    "baseMint": "WXMRyRZhsa19ety5erZhHg4N3xj3EVN92u94422teJp",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseSymbol": "wXMR",
+    "quoteSymbol": "SOL",
+    "sizeUsd": 14.745341868444429,
+    "fillPrice": 6.914663938293578,
+    "reference": {
+     "price": 6.927864718527348,
+     "source": "prior_trade",
+     "ageSeconds": 41,
+     "txHash": "2L2MZspXvgbeRJi1fUiuu1Skrj4jVW1T1umbKuuhjhU1pCYEJxiutwF3bYGKjy3tjBxMJedBsK9RCEpjjP7M81o4"
+    },
+    "totalCostPct": 0.1905461606152132,
+    "feePct": 0.18,
+    "feeSource": "onchain",
+    "feeIsLowerBound": true,
+    "expectedImpactPct": 0.015427137120619792,
+    "impactSource": "fit",
+    "unexplainedPct": -0.004880976505406585,
+    "unexplainedUsd": -0.0007197166722406529,
+    "peers": {
+     "count": 14,
+     "rank": 28.571428571428573,
+     "windowMinutes": 30
+    },
+    "confidence": "medium",
+    "confidenceReasons": [
+     "reference_over_15s",
+     "fee_lower_bound"
+    ],
+    "grade": "A",
+    "sandwich": {
+     "probable": false
+    },
+    "tradeSources": [
+     "earlier_audit"
+    ],
+    "peerVerdict": {
+     "gapPct": -0.0023530212106249587,
+     "band": "in_line",
+     "peers": 14,
+     "windowMinutes": 30,
+     "basis": "total_cost",
+     "feeMayVary": true
+    }
+   }
+  ],
+  "notices": {
+   "legsFailed": 0,
+   "legCap": 100,
+   "moreSwaps": true,
+   "savedOnly": false
+  }
+ }
+}
