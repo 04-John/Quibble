@@ -340,7 +340,6 @@ export default function MethodPage() {
             </Section>
             <hr className="hair" />
 
-<<<<<<< HEAD
             <Section i={6}>
               <ul className="stack g2 ink2 list-disc pl-5">
                 <li>A prior trade&apos;s price stands in for the pool&apos;s mid price. It is close to it, not the same.</li>
@@ -350,86 +349,14 @@ export default function MethodPage() {
                 </li>
                 <li>A routed swap is judged leg by leg. Whether the route itself was the best one is not judged.</li>
                 <li>
-                  Priority fees and tips are network fees, outside the unexplained cost. A swap&apos;s evidence page shows
-                  them on their own.
+                  Priority fees and tips are network fees, outside the unexplained cost. This version does not show
+                  them.
                 </li>
               </ul>
             </Section>
             <Link href="/method/validation" className="btn self-start phone-only">
               See the validation
             </Link>
-=======
-              <Section i={5}>
-                <p className="ink2">
-                  Peer groups, impact fits and the index use {pools.total} pools whose trades are collected every{" "}
-                  {pools.rules.pollMinutes} minutes. They were chosen on {dayOf(pools.chosenAt)} from CoinGecko&apos;s
-                  list of Solana pools, in three tiers by 24-hour trading volume. A pool had to be at least{" "}
-                  {pools.rules.minAgeDays} days old, trade at least {fmtCount(pools.rules.minTx24h)} times a day, and sit
-                  on a DEX whose pool fee can be read ({pools.rules.feePathDexes.map(dexName).join(", ")}); no DEX fills
-                  more than {Math.round(pools.rules.dexShare * 100)}% of a tier. {pools.additions.pools} more
-                  were added on {dayOf(pools.additions.approved_at)}.
-                </p>
-                <p className="ink2">
-                  The index leads with what trades cost in total. The unexplained part is close to zero at the median by
-                  design, because expected impact is fitted to each pool&apos;s typical trade, so the index shows how far
-                  the costly tail reaches instead: the 90th percentile of unexplained cost and the share of trades graded C
-                  or worse.
-                </p>
-                <div className="row g2">
-                  {pools.byDex.map(([dex, n]) => (
-                    <span key={dex} className="tag">
-                      {dexName(dex)} · {n}
-                    </span>
-                  ))}
-                </div>
-                <div className="card stack g3">
-                  <span className="h3">Left out when the list was chosen</span>
-                  <div className="stack">
-                    {pools.excluded.map(([reason, n]) => (
-                      <div key={reason} className="kv">
-                        <span>{reason.charAt(0).toUpperCase() + reason.slice(1)}</span>
-                        <i />
-                        <span>{fmtCount(n)}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <span className="sm ink2">
-                    The imitation pairs and the pools with implausible trading among them:
-                  </span>
-                  <div className="stack">
-                    {pools.quality.map((q) => (
-                      <div key={q.name + q.dex} className="kv">
-                        <span>
-                          {q.name} · {dexName(q.dex)}
-                        </span>
-                        <i />
-                        <span className="text-right">{plainReason(q.reason)}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </Section>
-              <hr className="hair" />
-
-              <Section i={6}>
-                <ul className="stack g2 ink2 list-disc pl-5">
-                  <li>A prior trade&apos;s price stands in for the pool&apos;s mid price. It is close to it, not the same.</li>
-                  <li>
-                    The fitted impact line assumes cost grows in proportion to size, which simplifies pools with concentrated
-                    liquidity.
-                  </li>
-                  <li>A routed swap is judged leg by leg. Whether the route itself was the best one is not judged.</li>
-                  <li>
-                    Priority fees and tips are network fees, outside the unexplained cost. This version does not show
-                    them.
-                  </li>
-                </ul>
-              </Section>
-              <Link href="/method/validation" className="btn self-start phone-only">
-                See the validation
-              </Link>
-            </div>
->>>>>>> origin/lane-a
           </div>
         </div>
       </main>
