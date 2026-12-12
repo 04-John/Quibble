@@ -52,7 +52,7 @@ Order matters: finish each phase before starting the next.
 - [x] Confidence levels; low confidence excluded from totals (4.6) (7 Dec: `src/engine/confidence.ts`, tests first; block median within 0.05% judged by age, 5-trade rule on the 4.2 window edges (decided 7 Dec 2026); hand-check legs agree with every note in the set (2 "medium at most", 1 "low"), checked with the impact taken as fitted since the set has no expected impact)
 - [x] Grades on unexplained cost (4.7) (7 Dec: `legGrade` in `src/engine/grade.ts`, band edges inclusive above, negative is A, no grade for low legs; unit-tested, as the hand-check set has no expected unexplained cost. Swap-level grades for routed swaps are the next item)
 - [x] Routed swaps grouped by transaction and audited leg by leg (7 Dec: `src/engine/swaps.ts`, tests first; input legs per the 4 Dec rule, swap graded on summed unexplained USD ÷ input, "Partly judged" with any low leg (decided 7 Dec 2026); hand-checked R1 to R4 reproduce input USD exactly and swap cost % with 0 pp difference)
-- [ ] Priority fees and tips reported separately, never inside unexplained cost (4.10) (owner, 8 Dec 2026: built in Phase 6 with the swap evidence page, from the `park/network-fees` branch; `GET /api/swap-fees` is lane A, the display is lane B)
+- [ ] Priority fees and tips reported separately, never inside unexplained cost (4.10) (owner, 8 Dec 2026: built in Phase 6 with the swap evidence page, from the `park/network-fees` branch; `GET /api/swap-fees` is lane A, the display is lane B) 12 Dec: not started; next after Phase 5 and the sample wallets (owner's order).
 - [x] One wallet's audit in the engine: each leg through 4.2 to 4.7 (asking the caller for a block order or candles instead of guessing), legs grouped into swaps, summary strip and DEX chart (8 Dec: `src/engine/audit.ts`, `auditLeg` and `auditWallet`; the six hand-checked impact legs A1, A2, M1, M2, R2.1, R2.2 reproduce reference, total cost, fee, fit size, expected impact, unexplained cost, recent trades, confidence and grade within 0.01 pp, and R2's swap grade; summary counting decided 7 Dec unit-tested. The fit and the peers share one costing pass, checked identical on all 144,058 costed hand-check trades; a busy pool's leg went from 45 s to 15 s on the owner's PC, about 20 times slower than CI)
 - [x] Widened impact fit (owner, 9 Dec 2026, SPEC 4.4): fewer than 20 usable trades in 6 hours → fit over 24 hours, medium at most, note "impact fitted over 24 hours" (9 Dec: `expectedImpact` order 6-hour fit, 24-hour fit, constant product, none; `auditLeg` asks for trades back to T − 24 h − 60 s only when needed (`need_trades_24h`); reason `impact_fit_24h`; contract `fit_24h`; unit tests in impact, confidence and audit; the six hand-checked impact legs reproduce unchanged, A2 with its real 24-hour window saved; all 30 hand-checked legs unchanged per `scripts/fit-coverage-handcheck.ts`; measured on 8 Dec: 87.04% → 88.00% judged, tier 3 65.97% → 70.79%)
 - [x] Engine has no network, database or clock access (8 Dec: `tests/engine/purity.test.ts` checks every file in `src/engine/` imports only `decimal.js` and engine modules and never reads the clock, `fetch`, `process.env` or a socket)
@@ -63,17 +63,17 @@ Order matters: finish each phase before starting the next.
 ## Phase 4: API (SPEC 7.4, 7.5)
 
 - [ ] `GET /api/audit` returning summary, DEX breakdown and legs in the SPEC 7.5 shape (10 Dec: works on the deployed site as a background job; at least 17 live audits so far, five saved as `tests/fixtures/api/` and parsed against the contract in `tests/fixtures.test.ts`. Not ticked: the optional `days` parameter of SPEC 7.4 is not read yet)
-- [ ] Saved audits reused for 10 minutes; index and pre-trade responses cached 5 minutes (SPEC 7.7)
+- [ ] Saved audits reused for 10 minutes; index and pre-trade responses cached 5 minutes (SPEC 7.7) (11 Dec: audits reused for 10 minutes and `/api/index` cached 5 minutes, both live; ticked with `/api/pretrade`)
 - [x] `GET /api/index` with groups by DEX, liquidity tier and trade size (11 Dec: live, `?group=` and `?days=`, cached 5 minutes; `tests/app/index-route.test.ts`; real responses in `tests/fixtures/api/index-*-7d.json`)
-- [ ] `GET /api/pretrade` with fee, expected impact, typical range and trade count per pool
+- [ ] `GET /api/pretrade` with fee, expected impact, typical range and trade count per pool (12 Dec: first today, owner's spec: per-token liquidity, each pool's reserve with snapshot age, a 7-day series by size band)
 - [x] `GET /api/health` reporting the collector's last successful run (10 Dec: live at https://quibble-rho.vercel.app/api/health: last run, freshness per tier, database size, calls and the saved-only state; `src/app/api/health/route.ts`, `tests/data/freshness.test.ts`)
-- [ ] Every route validates input and returns a typed error
+- [ ] Every route validates input and returns a typed error (11 Dec: every route so far validates with Zod and answers a typed error, each with a test in `tests/app/`; ticked once `/api/pretrade` and `/api/swap-fees` exist)
 - [ ] Rate limit on `/api/audit` per IP; 100-leg cap with a visible notice (10 Dec, API side done and checked live: 3 new audits a minute per connection, the 4th got 429 with Retry-After 33, a saved audit still loaded; cap with `notices.moreSwaps`; `tests/app/audit-route.test.ts`, `tests/data/start-limit.test.ts`. Ticked once the page shows the notice and screen 18, lane B)
 - [ ] Saved-audits-only mode when the daily call threshold is passed (10 Dec, API side built: 25,000 calls in the UTC day, `notices.savedOnly`, 503 with nothing saved, shown in `/api/health`; route tests only, as the threshold has not been passed live. Ticked once the page shows the notice, lane B)
 
 ## Phase 5: validation (SPEC 10)
 
-- [ ] Property checks script runs over the database and prints a report (10.2)
+- [ ] Property checks script runs over the database and prints a report (10.2) (12 Dec: next after `/api/pretrade`, run on GitHub Actions)
 - [ ] All five properties pass, or the failure is investigated and fixed
 - [ ] Cross-check of 200 legs between prior-trade and second-candle references (10.3)
 - [ ] Fee convention check (`notebooks/fee_convention_check.py`) rerun on at least 5 pools and 50 blocks from collected data; if it fails, stop and tell the owner (SPEC 4.2)
@@ -139,9 +139,9 @@ Order matters: finish each phase before starting the next.
 
 ## Phase 8: live site (SPEC 11)
 
-- [ ] Deployed to a public URL
+- [x] Deployed to a public URL (10 Dec: https://quibble-rho.vercel.app on Vercel, deployed from `main`; every merge since redeploys, checked with `/api/health` and live audits)
 - [ ] The five variables in `.env.example` set locally and on the host; only `NEXT_PUBLIC_SITE_URL` reaches the browser (moved from Phase 0 by the owner, 4 Dec)
-- [ ] Database on a hosted Postgres; row rate measured and within the tier
+- [ ] Database on a hosted Postgres; row rate measured and within the tier (11 Dec: Neon, 1.7 GB of the 5 GB ceiling, about 4.3 million trades; the row rate since 4 Dec is in `/api/health`; ticked once the rate is written down against the ceiling)
 - [ ] Collector schedule confirmed running in production
 - [ ] Three real sample wallets chosen from collected data, their audits saved
 - [ ] Index headline figures computed from real data and shown on Home and Index

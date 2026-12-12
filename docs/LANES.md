@@ -14,6 +14,29 @@ Decided by the owner on 8 Dec 2026: no phase is cut. Two Claude Code sessions wo
 
 `docs/BUILD_CHECKLIST.md` is shared: each lane ticks only its own items, and a merge keeps both lanes' ticks.
 
+## Lane A status (12 Dec 2026, morning)
+
+Kept current so nothing is lost between sessions. Owner's decisions are dated in SPEC; this is where lane A stands.
+
+**Done and live** (https://quibble-rho.vercel.app, main at 48ac94b or later):
+- Audit as a background job with continuation (SPEC 6 step 9): runs of a function each, lease, hand-over via `/api/audit/jobs/{id}/continue`, a stalled job resumed by the next poll, state saved before storing trades, run budgets from the run's start, and a per-pool pipeline (four pools at a time, released after use) after CGMeSH ran out of memory. A time limit never fails a leg.
+- Fetching: stored ranges reused (`pool_ranges`), at most 3 requests per pool, fee-unknown pools fetch T − 1 h to T + 30 min (SPEC 4.4 fetching rule), `tradeSources` per leg.
+- Benchmark, all 12 wallets (11 Dec): 973 found, 549 fully judged (56.4%), 309 judged against peers (31.8%), 88.2% together, 0 failed; each wallet in one run of 4 to 62 s. Before: 41.5% judged, 173 failed. `scripts/benchmark-live.ts`, `.github/workflows/benchmark.yml`.
+- Method (frozen 11 Dec): reference rule 2b (5 minutes, medium); peer verdict (SPEC 4.5: same-side peers, Tukey hinges, 0.05 pp floor, fee-unknown references with the hour's oversize median); PumpSwap fees (event fee for the swap, on-chain tier for window trades, 2% boundary cap; hand-checked P1 and P2); index rules and figures (SPEC 4.9).
+- Engine speed: shared per-pool cost cache (costs, slopes, reference sides and ages), exact.
+- Routes: `/api/audit`, `/api/audit/jobs/{id}`, `/api/audit/latest`, `/api/audit/peers`, `/api/index`, `/api/health`, `/api/collect`; per-IP limit (3 new audits a minute) and saved-audits-only mode (25,000 calls a day).
+- Daily index job (`.github/workflows/index.yml`, 01:30 UTC), backfilled 4 to 10 Dec with the figures and tracked-tokens table.
+- Fixtures for lane B in `tests/fixtures/api/`: audits (5 wallets), index (4 groupings), peer tables (total_cost, fill_ratio).
+
+**In progress / next (owner's order for 12 Dec):**
+1. `GET /api/pretrade` first (lane B blocked): per-token liquidity (sum of `reserve_in_usd` over its tracked pools from the latest snapshot, with its time), each pool's `reserve_in_usd` with snapshot age, a per-token 7-day series by size band (median total cost in bp and trade count, bands under 20 trades left out); SPEC 4.9, fixtures `tests/fixtures/api/pretrade-*.json`.
+2. Phase 5: property checks (10.2), 200-leg cross-check (10.3), fee-convention rerun (5 pools, 50 blocks), grade cut-off study, 1-hour vs 6-hour reference check, fee-cancel check (exact costs vs fee-cancelled ratios), published results (10.5). Database-heavy scripts run on GitHub Actions.
+3. Three sample wallets from deployed audits; `GET /api/swap-fees` (priority fee and Jito tip, SPEC 4.10); the Snyk fixes.
+
+**Open decisions (owner):** none for lane A at the moment. Recorded earlier and still open on the lane B side: liquidity on screen 11's token list and screen 12's pool rows, and screen 12's "unexplained cost by size" chart, are answered by the 12 Dec pre-trade spec above.
+
+**Known issues:** the collector still depends on the owner's PC cron (cron-job.org not yet running, Phase 2 item unticked); this PC often cannot reach the site or the database, so fixtures may be saved through a route's own read function (each file's `_meta.note` says so).
+
 ## The contract between the lanes
 
 - **Shapes.** `src/types/api.ts` holds a Zod schema for every API response (SPEC 7.4, 7.5). Lane A's routes parse their output with them; lane B's pages import the inferred types. A low-confidence leg cannot carry an unexplained cost or a grade: the schema rejects it (hard rule 3).
