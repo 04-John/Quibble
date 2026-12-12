@@ -15,6 +15,8 @@ import { fmtCount, fmtDay, fmtPct, fmtRank, fmtShortTime, fmtSignedPct, fmtUsd, 
 import { Findings } from "./Findings";
 import { driverCard } from "./findings";
 import { DataCredit } from "./DataCredit";
+import { LeadLine } from "./LeadLine";
+import { reportLead } from "./leads";
 import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
 import { JudgedShare } from "./JudgedShare";
@@ -431,6 +433,7 @@ export function WalletReport({ audit, csvExport = false }: { audit: AuditRespons
           </span>
         </div>
 
+        <LeadLine>{reportLead(audit)}</LeadLine>
         <Notices audit={audit} />
         <Hero audit={audit} onShare={() => setSharing(true)} onSwaps={openList} onExport={onExport} />
         <DataCredit />
