@@ -19,14 +19,14 @@ export function SampleHeroCard({ audit, label }: { audit: AuditResponse; label: 
           <span className="avatar">{audit.wallet.slice(0, 3)}</span>
           <span className="stack grow min-w-0">
             <span className="h3">{label}</span>
-            <span className="cap ink2 truncate" title={audit.wallet}>
+            <span className="cap ink2" title={audit.wallet}>
               {f.wallet}
             </span>
           </span>
           <span className="tag sig whitespace-nowrap">Sample wallet</span>
         </span>
         <span className="stack g1">
-          <span className="num-xl hi">{f.total}</span>
+          <span className={`num-xl ${f.better ? "sig" : "hi"}`}>{f.total}</span>
           <span className="sm ink2">{f.period}</span>
         </span>
         {f.bar && <CostBar {...f.bar} onHero />}

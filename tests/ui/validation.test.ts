@@ -66,3 +66,48 @@ describe("screen 10's validation card", () => {
     expect(card).toContain('href="/method/validation"');
   });
 });
+
+describe("15: grades, peer gap, reference window and peer verdicts on low legs (owner, 12 Dec 2026; lane A's validation.json)", async () => {
+  const { GradeDistribution } = await import("@/components/GradeDistribution");
+  const { PeerGapCheck } = await import("@/components/PeerGapCheck");
+  const { ReferenceWindowCheck } = await import("@/components/ReferenceWindowCheck");
+  const { ConfidenceShares } = await import("@/components/ConfidenceShares");
+  const { fmtTiny, lowWithVerdict } = await import("@/components/validation-data");
+  const { fmtShare } = await import("@/components/index-data");
+  const { fmtCount } = await import("@/components/format");
+  const v = VALIDATION;
+  const r = (el: React.ReactElement) => renderToStaticMarkup(el).replace(/&#x27;/g, "'");
+
+  it("shows each grade's share of index trades and of audited legs, with the fixed-bands sentence", () => {
+    const html = r(createElement(GradeDistribution, { g: v.grades! }));
+    for (const g of ["A", "B", "C", "D", "F"]) {
+      expect(html).toContain(fmtShare(v.grades!.indexTrades.shares[g])!);
+      expect(html).toContain(`Audited legs: ${fmtShare(v.grades!.auditedLegs.shares[g])}`);
+    }
+    expect(html).toContain(fmtCount(v.grades!.indexTrades.n));
+    expect(html).toContain("The bands are fixed.");
+  });
+
+  it("passes the peer-gap check only when every verdict lands in the same band", () => {
+    const c = v.peerGapCheck!;
+    expect(r(createElement(PeerGapCheck, { c }))).toContain(c.sameBand === c.verdicts ? ">Pass<" : ">Fail<");
+    expect(r(createElement(PeerGapCheck, { c: { ...c, sameBand: c.verdicts - 1 } }))).toContain(">Fail<");
+    expect(fmtTiny("2.2e-47")).toBe("2.2 × 10⁻⁴⁷");
+    expect(fmtTiny("0")).toBe("0");
+  });
+
+  it("shows the 1-hour against 6-hour check as measured, with no pass mark", () => {
+    const html = r(createElement(ReferenceWindowCheck, { c: v.referenceWindowCheck! }));
+    expect(html).toContain(`${fmtCount(v.referenceWindowCheck!.sameReference)} of ${fmtCount(v.referenceWindowCheck!.sampled)}`);
+    expect(html).toContain("No pass mark was set");
+    expect(html).not.toMatch(/>Pass<|>Fail</);
+  });
+
+  it("notes under Low how many not-judged legs got a peer verdict", () => {
+    const p = lowWithVerdict(v.confidence)!;
+    expect(p.low).toBe(473); // lane A: 328 of 473 low legs
+    expect(p.cheaper + p.inLine + p.costlier).toBe(p.legs);
+    expect(r(createElement(ConfidenceShares, { c: v.confidence }))).toContain(`${fmtCount(p.legs)} of these ${fmtCount(p.low)} legs were judged against peers`);
+    expect(lowWithVerdict({ ...v.confidence, auditedLowWithPeerVerdict: undefined })).toBeNull();
+  });
+});

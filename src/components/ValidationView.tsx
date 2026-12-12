@@ -2,8 +2,11 @@ import Link from "next/link";
 import type { ValidationResults } from "@/types/api";
 import { ConfidenceShares } from "./ConfidenceShares";
 import { FeeConvention } from "./FeeConvention";
+import { GradeDistribution } from "./GradeDistribution";
 import { HandChecks } from "./HandChecks";
+import { PeerGapCheck } from "./PeerGapCheck";
 import { PropertyChecks } from "./PropertyChecks";
+import { ReferenceWindowCheck } from "./ReferenceWindowCheck";
 import { SecondMethod } from "./SecondMethod";
 import { type ConventionNote, type ConventionRow, handRows, runLine, VALIDATION_DOC_URL, validationCounts } from "./validation-data";
 
@@ -11,7 +14,7 @@ import { type ConventionNote, type ConventionRow, handRows, runLine, VALIDATION_
  * Screen 15 Validation results (SPEC 10.5; mobile from the same layout): lane A's Phase 5 run as
  * published. The stats lead with each check's count, failures named; then the hand-checked swaps, the
  * property checks with the investigation under the failure, the second method, the fee convention with
- * its open finding, and confidence. The rest of the write-up is linked in the repository.
+ * its open finding, the peer-gap and reference-window checks, the grade distribution, and confidence. The rest of the write-up is linked in the repository.
  */
 export function ValidationView({ v, convention, notes }: { v: ValidationResults; convention: ConventionRow[]; notes: ConventionNote[] }) {
   const n = validationCounts(v);
@@ -56,11 +59,17 @@ export function ValidationView({ v, convention, notes }: { v: ValidationResults;
 
       <SecondMethod cross={v.crossCheck} />
       <FeeConvention rows={convention} notes={notes} />
+      {(v.peerGapCheck || v.referenceWindowCheck) && (
+        <div className="grid2 g6">
+          {v.peerGapCheck && <PeerGapCheck c={v.peerGapCheck} />}
+          {v.referenceWindowCheck && <ReferenceWindowCheck c={v.referenceWindowCheck} />}
+        </div>
+      )}
+      {v.grades && <GradeDistribution g={v.grades} />}
       <ConfidenceShares c={v.confidence} />
 
       <p className="sm ink2">
-        The full write-up, with the per-pool second-method table, the 1-hour against 6-hour reference check, the peer-gap check and the grade
-        distribution, is in the repository:{" "}
+        The full write-up, with the per-pool second-method table, is in the repository:{" "}
         <a className="link inline-flex" href={VALIDATION_DOC_URL} target="_blank" rel="noopener">
           docs/VALIDATION.md
         </a>

@@ -31,6 +31,8 @@ export function heroFigures(audit: AuditResponse) {
   return {
     wallet: `${shortAddress(audit.wallet)}, ${swapCountText(audit)}`,
     total: s.totalUnexplainedUsd === null ? "Not judged" : fmtUsdSigned(s.totalUnexplainedUsd),
+    /** A total at or below −$0.005 (paid less than expected) is green, as the report's hero shows it. */
+    better: s.totalUnexplainedUsd !== null && s.totalUnexplainedUsd <= -0.005,
     period: `unexplained cost, ${windowDays(audit)} days to ${fmtDay(audit.window.end)}`,
     bar,
     rank: `Peer rank ${rankText(s.peerRank)}`,

@@ -33,7 +33,10 @@ export function ShareCard({ audit }: { audit: AuditResponse }) {
           <span className="desk-only"> · {windowDays(audit)} days</span>
         </span>
       </span>
-      <span className="num-xl max-sm:!text-[28px] max-sm:!leading-[32px]">{total === null ? "Not judged" : fmtUsdSigned(total)}</span>
+      {/* Cheaper than expected shows in green, as on the report's hero, the shared view and the image. */}
+      <span className={`num-xl max-sm:!text-[28px] max-sm:!leading-[32px] ${total !== null && total <= -0.005 ? "!text-on-hero-green" : ""}`}>
+        {total === null ? "Not judged" : fmtUsdSigned(total)}
+      </span>
       <span className="row between ink2 sm">
         <span>
           Unexplained<span className="desk-only"> cost</span>, {swapCountText(audit)}
