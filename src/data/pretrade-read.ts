@@ -45,6 +45,7 @@ export async function readPretrade(a: { mint: string; sizeUsd: number; side: Sid
         feeIsLowerBound: fee.feeIsLowerBound,
         expectedImpactPct: e.expectedImpactPct === null ? null : e.expectedImpactPct.toNumber(),
         impactSource: e.impactSource,
+        notEstimated: e.notEstimated,
         fitTrades: e.fitTrades,
         typicalUnexplained: e.typicalUnexplained && { p25: e.typicalUnexplained.p25.toNumber(), p75: e.typicalUnexplained.p75.toNumber(), trades: e.typicalUnexplained.trades },
         tradeCount: e.tradeCount,

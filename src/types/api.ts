@@ -322,6 +322,12 @@ export const PretradePool = z.object({
   typicalUnexplained: z.object({ p25: pct, p75: pct, trades: z.number().int() }).nullable(),
   /** Trades in the last 24 hours. */
   tradeCount: z.number().int(),
+  /**
+   * SPEC 4.9 (owner, 12 Dec 2026, late night): "few_trades_this_size" when the pool has a fee and a 24-hour fit but
+   * fewer than 5 of the fit's trades were at least half the size asked for; `expectedImpactPct` and
+   * `typicalUnexplained` are then null. Show "Not estimated: few trades this size in the last 24 hours".
+   */
+  notEstimated: z.enum(["few_trades_this_size"]).nullable().default(null),
   /** The pool's liquidity (CoinGecko `reserve_in_usd`) from its latest snapshot, its time and age in seconds. */
   reserveUsd: usd.nullable(),
   reserveAt: unix.nullable(),
