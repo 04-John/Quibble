@@ -1,6 +1,6 @@
 // GET /api/health (SPEC 11): the collector's last successful run, freshness per
-// tier and per pool (owner, 6 Dec 2026), call usage and database size. Warns when the database passes 4 GB (owner, 5 Dec 2026; the
-// agreed ceiling is 5 GB).
+// tier and per pool (owner, 6 Dec 2026), call usage and database size. Warns when the database passes 10 GB (owner, 12 Dec 2026, raised from 4 GB; the
+// agreed ceiling is 15 GB, our own threshold: Neon's paid plans have no storage cap).
 import { sql } from "drizzle-orm";
 import { connection } from "next/server";
 import { callsOnDay, callsTotal, db } from "@/data/db";
@@ -8,7 +8,7 @@ import { DAILY_CALL_THRESHOLD } from "@/data/jobs";
 import { freshness, POOL_STALE_SECONDS, type PoolPosition, type TierNewest } from "@/lib/freshness";
 
 
-const DB_WARN_BYTES = 4 * 1024 ** 3;
+const DB_WARN_BYTES = 10 * 1024 ** 3;
 const CALL_ALLOWANCE = 500_000;
 /** A collector scheduled every 15 minutes is stale after 45 minutes without a successful run. */
 const STALE_SECONDS = 45 * 60;
@@ -38,7 +38,7 @@ export async function GET() {
     const bytes = Number(size.bytes);
     const total = await callsTotal();
     const warnings: string[] = [];
-    if (bytes > DB_WARN_BYTES) warnings.push(`Database is ${(bytes / 1024 ** 3).toFixed(2)} GB, over the 4 GB warning level (limit 5 GB).`);
+    if (bytes > DB_WARN_BYTES) warnings.push(`Database is ${(bytes / 1024 ** 3).toFixed(2)} GB, over the 10 GB warning level (limit 15 GB).`);
     const lastRun = last?.finished_at ?? null;
     if (lastRun === null || now - lastRun > STALE_SECONDS) warnings.push("No successful collector run in the last 45 minutes.");
     if (fresh.warning) warnings.push(fresh.warning);
@@ -49,7 +49,7 @@ export async function GET() {
       warnings,
       collector: { lastSuccessfulRun: lastRun, secondsAgo: lastRun === null ? null : now - lastRun, lastRunPools: last?.pools_run ?? 0, lastRunTradesInserted: last?.trades_inserted ?? 0 },
       freshness: { newestTradeByTier: fresh.tiers, poolStaleAfterSeconds: POOL_STALE_SECONDS, stalePools: fresh.stalePools },
-      database: { bytes, gb: Number((bytes / 1024 ** 3).toFixed(3)), warnAtGb: 4, limitGb: 5, tradesApprox: Number(trades?.n ?? 0) },
+      database: { bytes, gb: Number((bytes / 1024 ** 3).toFixed(3)), warnAtGb: 10, limitGb: 15, tradesApprox: Number(trades?.n ?? 0) },
       calls: { today: callsToday, total, allowance: CALL_ALLOWANCE, remaining: CALL_ALLOWANCE - total, dailyThreshold: DAILY_CALL_THRESHOLD, savedOnly: callsToday >= DAILY_CALL_THRESHOLD },
     });
   } catch {

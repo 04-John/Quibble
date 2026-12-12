@@ -150,5 +150,6 @@ sample of pools and confirms every trade is stored.
 
 ## Limits (owner, 5 Dec 2026)
 
-- Database: `/api/health` warns above 4 GB; keep the total under 5 GB.
+- Database: `/api/health` warns above 10 GB; keep the total under 15 GB (owner, 12 Dec 2026, raised from 4 and 5 GB; these are our own thresholds, as Neon's paid plans have no storage cap). Nothing is deleted without the owner's approval.
+- Storage projection (12 Dec 2026, `scripts/storage-report.ts` via `.github/workflows/db-report.yml`): 2.79 GB now, almost all of it the trades table (6.64 M trades, 417 bytes each with indexes). The collector adds about 122,000 trades (51 MB) a day, so **about 3.3 GB on 22 Dec** from collection alone. Audits add trades for untracked pools: 4.2 M of today's trades, 2.6 M of them fetched on 11 Dec for the 12 benchmark wallets (about 90 MB per heavy wallet), so each 50 newly audited heavy wallets add about 4.4 GB. Storage costs $0.35 per GB-month on Neon's Launch plan, plus $0.20 per GB-month for the 1-day restore history.
 - CoinGecko: the 500,000-call hackathon allowance is the binding limit; usage is in `api_calls` and `/api/health`.
