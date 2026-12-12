@@ -200,7 +200,7 @@ for (const p of conv.sort((x, y) => y.convention!.blocks - x.convention!.blocks)
   md.push(`| ${row.join(" | ")} |`);
 }
 const convOpen = conv.filter((p) => !closes(p.convention!.medianAfterFee, p.convention!.expectedFromFee));
-const feeNotes: { pool: string; text: string }[] = [];
+const feeNotes: { pool: string; lead: string; text: string }[] = [];
 for (const p of convOpen) {
   const c = p.convention!;
   const bps = p.transferFeeBps ?? 0;
@@ -208,7 +208,7 @@ for (const p of convOpen) {
   const [lead, rest] = bps
     ? [`${p.name ?? p.pool} fails the check, all blocks and isolated (${isolatedVerdict(c)}), and the cause is found:`, `one of its tokens is a Token-2022 token with a ${pct(bps / 10000, 2)} transfer fee, which the pool fee read on chain (${p.feePct}%) leaves out. Removing the pool fee and one transfer fee a round trip leaves ${pp(afterBoth(c.medianRawGap, p.feePct, bps))} over all blocks and ${pp(afterBoth(c.isolatedRawGap, p.feePct, bps))} over isolated ones. The method does not model transfer fees, so since 12 Dec 2026 (owner) a pool with a transfer-fee token on either side has its fee unverified: its swaps are "Not judged: pool fee unverified" and get a peer verdict only, and it is left out of the index and of the properties above (its trades are counted as low).`]
     : [`Open, reported to the owner:`, `${p.name ?? p.pool} (${p.dex}, fee ${p.feePct}%, ${p.collected.toLocaleString("en-US")} trades in the period): removing the fee leaves ${pp(c.medianAfterFee)} of gap over all blocks${c.isolatedBlocks !== undefined ? ` and ${pp(c.isolatedAfterFee ?? null)} over ${c.isolatedBlocks} isolated blocks (${isolatedVerdict(c)})` : ""}, so the check does not pass there. No cause is shown yet.`];
-  feeNotes.push({ pool: p.pool, text: `${lead} ${rest}` });
+  feeNotes.push({ pool: p.pool, lead, text: rest });
   md.push(``, `**${lead}** ${rest}`);
 }
 // Every tracked pool the transfer-fee rule covers, whether or not it had enough blocks for the check.

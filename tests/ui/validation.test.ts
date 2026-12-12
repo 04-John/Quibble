@@ -4,13 +4,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ValidationCard } from "@/components/ValidationCard";
 import { ValidationView } from "@/components/ValidationView";
-import { conventionOpenText, conventionRows, CROSS_CHECK_NOTE, handRows, VALIDATION, validationCounts } from "@/components/validation-data";
+import { conventionNotes, conventionRows, CROSS_CHECK_NOTE, handRows, VALIDATION, validationCounts } from "@/components/validation-data";
 
 // Lane A's published Phase 5 run (12 Dec 2026): src/data/published/validation.json, docs/VALIDATION.md and
 // docs/validation/phase5-2026-12-12.json.
 const doc = readFileSync("docs/VALIDATION.md", "utf8");
 const unescape = (html: string) => html.replace(/<!-- -->/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
-const page = unescape(renderToStaticMarkup(createElement(ValidationView, { v: VALIDATION, convention: conventionRows(), open: conventionOpenText() })));
+const page = unescape(renderToStaticMarkup(createElement(ValidationView, { v: VALIDATION, convention: conventionRows(), notes: conventionNotes() })));
 
 describe("screen 15 shows the run as published (SPEC 10.5)", () => {
   it("every property with Pass or Fail, its detail, and the investigation under a failure", () => {
@@ -42,13 +42,17 @@ describe("screen 15 shows the run as published (SPEC 10.5)", () => {
     expect(page).toContain(CROSS_CHECK_NOTE);
   });
 
-  it("the fee-convention check keeps the write-up's pools and its open finding word for word", () => {
+  it("the fee-convention check keeps the write-up's pools and each failing pool's finding word for word", () => {
     const rows = conventionRows();
     for (const r of rows) expect(doc).toContain(`| ${r.name} | ${r.dex} | ${r.fee.replace("%", "")} | ${r.blocks} | ${r.rawGap} | ${r.expected} | ${r.after} |`);
     expect(rows.filter((r) => !r.pass).map((r) => r.name)).toEqual(["GP / GLDx"]);
-    const open = conventionOpenText()!;
-    expect(doc).toContain(`**Open, reported to the owner:** ${open}`);
-    expect(page).toContain(open);
+    const notes = conventionNotes();
+    expect(notes.map((n) => n.pool)).toEqual(rows.filter((r) => !r.pass).map((r) => r.pool));
+    for (const n of notes) {
+      expect(doc).toContain(`**${n.lead}** ${n.text}`);
+      expect(page).toContain(n.lead);
+      expect(page).toContain(n.text);
+    }
   });
 });
 

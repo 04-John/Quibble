@@ -1,6 +1,6 @@
 import { Chip } from "./Chip";
 import { TableRow } from "./TableRow";
-import { CONVENTION_MIN_BLOCKS, type ConventionRow } from "./validation-data";
+import { CONVENTION_MIN_BLOCKS, type ConventionNote, type ConventionRow } from "./validation-data";
 
 const COLUMNS = "minmax(150px,1.4fr) 110px 64px 64px 96px 112px 112px 64px";
 
@@ -9,7 +9,7 @@ const COLUMNS = "minmax(150px,1.4fr) 110px 64px 64px 96px 112px 112px 64px";
  * close the gap between a small buy and a small sell in the same block. A pool where it does not is
  * marked Fail and the published finding is shown in full.
  */
-export function FeeConvention({ rows, open }: { rows: ConventionRow[]; open: string | null }) {
+export function FeeConvention({ rows, notes }: { rows: ConventionRow[]; notes: ConventionNote[] }) {
   return (
     <section className="card flush" aria-label="Fee convention">
       <div className="head stack g1">
@@ -67,12 +67,12 @@ export function FeeConvention({ rows, open }: { rows: ConventionRow[]; open: str
           </div>
         ))}
       </div>
-      {open && (
-        <p className="head border-b-0 border-t border-line">
-          <span className="font-semibold">Open, reported to the owner: </span>
-          {open}
+      {notes.map((n) => (
+        <p key={n.pool} className="head border-b-0 border-t border-line">
+          <span className="font-semibold">{n.lead} </span>
+          {n.text}
         </p>
-      )}
+      ))}
     </section>
   );
 }

@@ -385,14 +385,14 @@ export const ValidationResults = z.object({
   /**
    * The fee convention check (SPEC 4.2; section 5 of docs/VALIDATION.md), from runs since 12 Dec 2026:
    * all blocks and isolated blocks, the transfer fee where a token has one, and each failing pool's note
-   * as the write-up gives it (without its bold).
+   * as the write-up gives it: `lead` in bold, then `text`.
    */
   feeConvention: z
     .object({
       minBlocks: z.number().int(),
       isolatedMinBlocks: z.number().int(),
       rows: z.array(FeeConventionRow),
-      notes: z.array(z.object({ pool: z.string(), text: z.string() })),
+      notes: z.array(z.object({ pool: z.string(), lead: z.string(), text: z.string() })),
       /** Tracked pools with a transfer-fee token: their fee is unverified (owner, 12 Dec 2026). */
       transferFeePools: z.array(z.object({ pool: z.string(), name: z.string().nullable(), transferFeeBps: z.number().int(), trades: z.number().int() })),
     })
