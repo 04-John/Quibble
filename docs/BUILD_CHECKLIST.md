@@ -165,7 +165,7 @@ In this order. One that cannot be finished cleanly by 13 Dec stays behind its fl
 - [ ] README: what it is, setup steps, `.env.example`
 - [ ] README section "How CoinGecko API is used", naming each endpoint
 - [ ] README section "How Solana is used"
-- [ ] Two to four screenshots or GIFs
+- [x] Two to four screenshots or GIFs (12 Dec 2026: four in `docs/screenshots/`, in the README: home, wallet report and swap evidence from the "Costlier swaps" sample's saved audit (`/api/audit` mocked with it, no audit started), and /costs from the index)
 - [ ] Fresh-clone test passes on a clean machine
 - [ ] CoinGecko attribution on every screen that shows data
 - [ ] No API key anywhere in the repo history
