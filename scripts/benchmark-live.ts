@@ -62,7 +62,9 @@ async function main() {
   const [base, out, ...wallets] = process.argv.slice(2);
   const results = [];
   for (const w of wallets) {
-    const r = await one(base.replace(/\/$/, ""), w);
+    const full = await one(base.replace(/\/$/, ""), w);
+    // MASK_ADDRESSES (refresh-audits workflow): wallets that are not the benchmark's own show only a prefix.
+    const r = process.env.MASK_ADDRESSES ? { ...full, address: `${w.slice(0, 6)}…` } : full;
     console.log(JSON.stringify(r));
     results.push(r);
     writeFileSync(out, JSON.stringify(results, null, 2));

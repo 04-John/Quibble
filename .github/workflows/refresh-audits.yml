@@ -1,0 +1,77 @@
+name: refresh-audits
+
+# Re-runs, through the deployed site, every wallet whose latest saved audit was made with an earlier
+# method version (SPEC 7.7; owner, 12 Dec 2026), so validation counts come from one method version.
+# Started by hand from the Actions tab. The database is only read, to list those wallets; the
+# audits themselves go through the site's public API like any visitor's. Addresses are never
+# printed in full and no artifact is kept.
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "The deployed site"
+        required: true
+        default: "https://quibble-rho.vercel.app"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      BASE_URL: ${{ inputs.base_url }}
+    steps:
+      - name: Check secrets are set
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "Secret DATABASE_URL is not set"; exit 1; fi
+
+      - name: Mask database host, user and password
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          node -e '
+            const u = new URL(process.env.DATABASE_URL);
+            const parts = [u.hostname, u.hostname.replace("-pooler.", "."), u.hostname.split(".")[0].replace(/-pooler$/, ""), decodeURIComponent(u.username), decodeURIComponent(u.password)];
+            for (const p of parts) if (p && p.length >= 6) console.log("::add-mask::" + p);
+          '
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund --loglevel=error
+        env:
+          HUSKY: "0"
+
+      - name: Check inputs
+        run: |
+          case "$BASE_URL" in https://*) ;; *) echo "base_url must start with https://"; exit 1;; esac
+
+      - name: List outdated audits (read-only)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node node_modules/tsx/dist/cli.mjs scripts/outdated-audits.ts "$RUNNER_TEMP/outdated.txt"
+
+      - name: Re-run them on the site
+        env:
+          MASK_ADDRESSES: "1"
+        run: |
+          mapfile -t wallets < "$RUNNER_TEMP/outdated.txt"
+          for w in "${wallets[@]}"; do
+            printf '%s' "$w" | grep -Eq '^[1-9A-HJ-NP-Za-km-z]{32,44}$' || { echo "Not a Solana address"; exit 1; }
+          done
+          if [ "${#wallets[@]}" -eq 0 ]; then echo "Nothing to re-run"; exit 0; fi
+          node node_modules/tsx/dist/cli.mjs scripts/benchmark-live.ts "$BASE_URL" "$RUNNER_TEMP/refresh.json" "${wallets[@]}"
