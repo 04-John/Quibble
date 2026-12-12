@@ -25,6 +25,7 @@ import { PeerGroup } from "./PeerGroup";
 import { SwapSkeleton } from "./SwapSkeleton";
 import { DataCredit } from "./DataCredit";
 import { LeadLine } from "./LeadLine";
+import { EXTRA_COST, EXTRA_COST_TIP } from "./terms";
 import {
   ageText,
   FEE_SOURCE_TEXT,
@@ -235,6 +236,57 @@ function verdict(leg: AuditedLeg, noun = "swap"): string {
   return first + peers;
 }
 
+/**
+ * "In plain words" (06, desktop), at the top of the page under the swap's title (owner, 12 Dec 2026,
+ * night): the verdict sentence for the swap, or for each leg of a routed one, then its peer rank and
+ * confidence with the reasons.
+ */
+export function PlainWords({ legs }: { legs: AuditedLeg[] }) {
+  const single = legs.length === 1;
+  const first = legs[0];
+  return (
+    <section className="card row items-start g8 dots desk-only" aria-label="In plain words">
+      <div className="stack g3 grow basis-[420px]">
+        <span className="label">In plain words</span>
+        {legs.map((leg) => (
+          <LeadLine key={leg.order}>
+            {!single && <span className="font-bold">{pairOf(leg)}: </span>}
+            {verdict(leg, single ? "swap" : "leg")}
+          </LeadLine>
+        ))}
+      </div>
+      <div className="stack g2 basis-[300px] shrink-0">
+        <div className="stack">
+          {single && (
+            <Kv
+              k="Peer rank"
+              v={
+                first.peers.rank === null
+                  ? "No peer group"
+                  : `${fmtRank(first.peers.rank)} / 100`
+              }
+            />
+          )}
+          {legs.map((leg) => (
+            <Kv
+              key={leg.order}
+              k={single ? "Confidence" : `Confidence, ${pairOf(leg)}`}
+              v={CONF[leg.confidence]}
+            />
+          ))}
+        </div>
+        {legs.some((l) => l.confidenceReasons.length > 0) && (
+          <ul className="cap ink2 stack g1">
+            {[...new Set(legs.flatMap((l) => l.confidenceReasons))].map((r) => (
+              <li key={r}>{REASON_TEXT[r]}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export function LegEvidence({
   leg,
   heading,
@@ -412,7 +464,7 @@ export function SwapEvidence({
           </div>
           <div className="row g4">
             <div className="stack g1 r">
-              <span className="label">Unexplained</span>
+              <span className="label" title={EXTRA_COST_TIP}>{EXTRA_COST}</span>
               <span
                 className={`num-lg ${better(swap.unexplainedPct) ? "sig" : ""}`}
               >
@@ -434,45 +486,7 @@ export function SwapEvidence({
         </div>
 
         {/* The answer first (owner, 12 Dec 2026, night): "In plain words" opens the page, then the details. */}
-        <section className="card row items-start g8 dots desk-only" aria-label="In plain words">
-          <div className="stack g3 grow basis-[420px]">
-            <span className="label">In plain words</span>
-            {legs.map((leg) => (
-              <LeadLine key={leg.order}>
-                {!single && <span className="font-bold">{pairOf(leg)}: </span>}
-                {verdict(leg, single ? "swap" : "leg")}
-              </LeadLine>
-            ))}
-          </div>
-          <div className="stack g2 basis-[300px] shrink-0">
-            <div className="stack">
-              {single && (
-                <Kv
-                  k="Peer rank"
-                  v={
-                    first.peers.rank === null
-                      ? "No peer group"
-                      : `${fmtRank(first.peers.rank)} / 100`
-                  }
-                />
-              )}
-              {legs.map((leg) => (
-                <Kv
-                  key={leg.order}
-                  k={single ? "Confidence" : `Confidence, ${pairOf(leg)}`}
-                  v={CONF[leg.confidence]}
-                />
-              ))}
-            </div>
-            {legs.some((l) => l.confidenceReasons.length > 0) && (
-              <ul className="cap ink2 stack g1">
-                {[...new Set(legs.flatMap((l) => l.confidenceReasons))].map((r) => (
-                  <li key={r}>{REASON_TEXT[r]}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
+        <PlainWords legs={legs} />
 
         <div className="row g1 flex-nowrap phone-only items-center">
           <Link
@@ -497,7 +511,7 @@ export function SwapEvidence({
               : verdict(first, "leg").replace("This leg", "The first leg")}
           </LeadLine>
           <span className="row between">
-            <span className="label">Unexplained</span>
+            <span className="label" title={EXTRA_COST_TIP}>{EXTRA_COST}</span>
             {single && (
               <Confidence
                 level={first.confidence}

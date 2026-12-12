@@ -11,7 +11,6 @@ const load = (name: string) =>
   AuditResponse.parse((JSON.parse(readFileSync(`tests/fixtures/api/${name}.json`, "utf8")) as { body: { audit: unknown } }).body.audit);
 const audit = load("audit-saved-judged");
 const judged = audit.legs.filter((l) => l.unexplainedPct !== null) as (AuditedLeg & { unexplainedUsd: number })[];
-const total = judged.reduce((a, l) => a.plus(l.unexplainedUsd), new Decimal(0));
 const ADVICE = /\b(you should|try|consider|avoid|use)\b/i;
 
 describe("findings (owner, 11 Dec 2026)", () => {

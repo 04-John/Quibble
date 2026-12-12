@@ -9,6 +9,7 @@ import { PublicShell } from "./PublicShell";
 import { feeIsLowerBound } from "./report-data";
 import { swapCountText, windowDays } from "./ShareCard";
 import { SummaryStats } from "./SummaryStats";
+import { EXTRA_COST, EXTRA_COST_TIP } from "./terms";
 
 /**
  * 09 Shared report card (`/r/[address]`): what someone sees from a shared link. The total unexplained
@@ -48,7 +49,7 @@ export function SharedReport({ audit }: { audit: AuditResponse }) {
         </div>
 
         <section className="card dots stack g5 p-10 max-sm:p-[18px]" aria-label="Report card">
-          <span className="label">Unexplained cost</span>
+          <span className="label" title={EXTRA_COST_TIP}>{EXTRA_COST}</span>
           <span className={`num-xl !text-[96px] !leading-[96px] max-sm:!text-[48px] max-sm:!leading-[52px] ${total !== null && total <= -0.005 ? "!text-on-hero-green" : ""}`}>
             {total === null ? "Not judged" : fmtUsdSigned(total)}
           </span>
@@ -66,7 +67,7 @@ export function SharedReport({ audit }: { audit: AuditResponse }) {
                 </span>
                 <span>
                   <span className="sw k-un" />
-                  Unexplained
+                  {EXTRA_COST}
                 </span>
               </span>
             </>

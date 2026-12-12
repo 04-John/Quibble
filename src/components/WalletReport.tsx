@@ -31,6 +31,7 @@ import { useToast } from "./ToastProvider";
 import { auditCsv, csvFileName } from "./audit-csv";
 import { swapCountText } from "./ShareCard";
 import { TableRow } from "./TableRow";
+import { EXTRA_COST, EXTRA_COST_TIP } from "./terms";
 
 /** Rows shown before "Show all swaps". */
 const FIRST_ROWS = 20;
@@ -77,7 +78,7 @@ function CostParts({ audit }: { audit: AuditResponse }) {
         <span className="sw k-imp" />
         Expected impact
       </Chip>
-      <Chip tone="yellow">Unexplained</Chip>
+      <Chip tone="yellow" title={EXTRA_COST_TIP}>{EXTRA_COST}</Chip>
     </>
   );
 }
@@ -91,9 +92,9 @@ function Hero({ audit, onShare, onSwaps, onExport }: { audit: AuditResponse; onS
     <section className="hero big stack gap-[18px]" aria-label="Headline">
       <div className="row end gap-5">
         <div className="stack gap-1 grow basis-[300px]">
-          <span className="sm ink2">
-            <span className="desk-only">Unexplained cost, {swapCountText(audit)}</span>
-            <span className="phone-only">Unexplained cost</span>
+          <span className="sm ink2" title={EXTRA_COST_TIP}>
+            <span className="desk-only">{EXTRA_COST}, {swapCountText(audit)}</span>
+            <span className="phone-only">{EXTRA_COST}</span>
           </span>
           <span className={`num-xl ${s.totalUnexplainedUsd !== null && s.totalUnexplainedUsd <= -0.005 ? "sig" : ""}`}>
             {s.totalUnexplainedUsd === null ? "Not judged" : signedUsd(s.totalUnexplainedUsd)}
@@ -182,9 +183,9 @@ function PerSwapChart({ audit }: { audit: AuditResponse }) {
   const cols = swapColumns(audit.legs);
   const { start, end } = audit.window;
   return (
-    <section className="card stack g5" aria-label="Unexplained cost per swap">
+    <section className="card stack g5" aria-label="Extra cost per swap">
       <div className="row between g3">
-        <h2 className="h1">Unexplained cost per swap</h2>
+        <h2 className="h1" title={EXTRA_COST_TIP}>{EXTRA_COST} per swap</h2>
         <span className="row g4 sm ink2">
           <span>
             <span className="sw k-un" />

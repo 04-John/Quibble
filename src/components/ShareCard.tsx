@@ -1,6 +1,7 @@
 import type { AuditResponse } from "@/types/api";
 import { fmtRank, fmtUsdSigned, shortAddress } from "./format";
 import { Logo } from "./Logo";
+import { EXTRA_COST } from "./terms";
 
 /** Days the audit window spans, as the report states it ("30 days"). */
 export function windowDays(audit: Pick<AuditResponse, "window">): number {
@@ -39,7 +40,7 @@ export function ShareCard({ audit }: { audit: AuditResponse }) {
       </span>
       <span className="row between ink2 sm">
         <span>
-          Unexplained<span className="desk-only"> cost</span>, {swapCountText(audit)}
+          {EXTRA_COST}, {swapCountText(audit)}
         </span>
         <span className="mono whitespace-nowrap">
           {rank === null ? "No peer rank" : <><span className="desk-only">Peer rank</span><span className="phone-only">Rank</span> {rank}</>}
