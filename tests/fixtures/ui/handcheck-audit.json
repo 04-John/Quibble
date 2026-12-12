@@ -6,6 +6,7 @@
  },
  "createdAt": 1796942012,
  "fromSaved": false,
+ "methodVersion": 2,
  "summary": {
   "totalUnexplainedUsd": 0.4365952086682892,
   "medianUnexplainedPct": -0.002760789966407087,

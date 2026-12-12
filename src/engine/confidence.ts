@@ -11,8 +11,12 @@ export type Confidence = "high" | "medium" | "low";
 
 /** A prior-trade reference this old or newer can be high (SPEC 4.6). */
 export const HIGH_MAX_AGE_SECONDS = 15;
-/** A second-level candle in a pool with a fee above this is low (SPEC 4.2, 4.6). */
-export const CANDLE_MAX_FEE_PCT = new D("0.30");
+/**
+ * A one-second candle in a pool with a fee at or above this is low (SPEC 4.2, 4.6; owner, 12 Dec 2026, from
+ * the Phase 5 cross-check: in such pools 7 of 100 candle closes agreed with the prior-trade reference within
+ * 0.1%, because a close is a fill with the fee in it). Until 12 Dec the rule was "above 0.30%".
+ */
+export const CANDLE_HIGH_FEE_PCT = new D("0.1");
 /** Fewer stored trades than this in the hour before the swap make the leg low (SPEC 4.6). */
 export const MIN_RECENT_TRADES = 5;
 export const RECENT_WINDOW_SECONDS = 3600;
@@ -24,7 +28,10 @@ export type ConfidenceReason =
   | "block_order_failed"
   | "second_candle"
   | "minute_candle"
+  /** Before 12 Dec 2026 (fee above 0.30%); kept so older saved audits still read. No longer given. */
   | "candle_fee_over_030"
+  /** Owner, 12 Dec 2026: a one-second candle in a pool with a fee of 0.1% or more. */
+  | "candle_high_fee"
   | "no_recent_price"
   | "fee_lower_bound"
   | "fee_estimated"
@@ -83,7 +90,7 @@ export function confidence(a: ConfidenceInput): ConfidenceResult {
       else if (!r.blockOrderFailed && r.ageSeconds > HIGH_MAX_AGE_SECONDS) add("medium", "reference_over_15s");
       break;
     case "second_candle":
-      if (a.fee.feePct !== null && dec(a.fee.feePct).gt(CANDLE_MAX_FEE_PCT)) add("low", "candle_fee_over_030");
+      if (a.fee.feePct !== null && dec(a.fee.feePct).gte(CANDLE_HIGH_FEE_PCT)) add("low", "candle_high_fee");
       else add("medium", "second_candle");
       break;
     case "minute_candle":

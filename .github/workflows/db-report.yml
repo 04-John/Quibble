@@ -6,6 +6,11 @@ name: db-report
 
 on:
   workflow_dispatch:
+    inputs:
+      wallet:
+        description: "Optional: a wallet whose latest audit jobs and their failures to print"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -20,6 +25,8 @@ jobs:
     timeout-minutes: 30
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # The input reaches the script through the environment, never pasted into the shell line.
+      WALLET: ${{ inputs.wallet }}
     steps:
       - name: Check secrets are set
         run: |
@@ -47,3 +54,9 @@ jobs:
 
       - name: Storage report (read-only)
         run: node node_modules/tsx/dist/cli.mjs scripts/storage-report.ts
+
+      - name: Audit job failures for one wallet (read-only)
+        if: ${{ inputs.wallet != '' }}
+        run: |
+          if ! printf '%s' "$WALLET" | grep -Eq '^[1-9A-HJ-NP-Za-km-z]{32,44}$'; then echo "Not a Solana address"; exit 1; fi
+          node node_modules/tsx/dist/cli.mjs scripts/job-failures.ts "$WALLET"

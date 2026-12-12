@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { AuditResponse } from "@/types/api";
 import { costliestSwaps } from "./costliest";
 import { CostBar } from "./CostBar";
+import { isEarlierMethod } from "@/engine/method-version";
 import { fmtDay, fmtPct, fmtShortTime, fmtUsd, fmtUsdSigned, shortAddress } from "./format";
 import { LegGrade } from "./LegGrade";
 import { PublicShell } from "./PublicShell";
@@ -43,6 +44,7 @@ export function SharedReport({ audit }: { audit: AuditResponse }) {
           <h1 className="num-lg" title={audit.wallet}>
             {shortAddress(audit.wallet)}
           </h1>
+          {isEarlierMethod(audit) && <span className="sm ink2">Made with an earlier version of the method.</span>}
         </div>
 
         <section className="card dots stack g5 p-10 max-sm:p-[18px]" aria-label="Report card">

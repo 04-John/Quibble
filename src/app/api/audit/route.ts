@@ -6,6 +6,7 @@ import { after, connection, NextResponse } from "next/server";
 import { SOLANA_ADDRESS } from "@/data/audit-plan";
 import { isSampleWallet } from "@/config/samples";
 import { savedAudit } from "@/data/audit";
+import { isEarlierMethod } from "@/engine/method-version";
 import { runJob, savedOnlyMode, startOrJoin } from "@/data/jobs";
 import { clientKey } from "@/lib/client-key";
 import { AuditStartResponse, type ApiError } from "@/types/api";
@@ -21,9 +22,12 @@ export async function GET(request: Request) {
   if (!SOLANA_ADDRESS.test(address)) return error(400, { error: "invalid_input", message: "That is not a Solana wallet address." });
   try {
     const now = Math.floor(Date.now() / 1000);
-    // A sample wallet always opens its latest saved audit, whatever its age (owner, 12 Dec 2026).
+    // A sample wallet opens its latest saved audit, whatever its age (owner, 12 Dec 2026).
     const saved = await savedAudit(address, now, isSampleWallet(address) ? null : undefined);
-    if (saved) return NextResponse.json(AuditStartResponse.parse({ kind: "saved", audit: saved }));
+    // A saved audit made with an earlier method is re-run when a new audit may start, samples included
+    // (owner, 12 Dec 2026), and otherwise served as it is: the page says "Made with an earlier version of
+    // the method". After a version change the benchmark workflow renews the samples at once.
+    if (saved && !isEarlierMethod(saved)) return NextResponse.json(AuditStartResponse.parse({ kind: "saved", audit: saved }));
     // SPEC 11: past the day's call threshold no audit starts; the wallet's last saved audit is served with a notice.
     if (await savedOnlyMode(now)) {
       const last = await savedAudit(address, now, null);
@@ -32,6 +36,7 @@ export async function GET(request: Request) {
     }
     const started = await startOrJoin(address, now, clientKey(request.headers));
     if ("retryAfter" in started) {
+      if (saved) return NextResponse.json(AuditStartResponse.parse({ kind: "saved", audit: saved }));
       return error(429, { error: "rate_limited", message: "Too many new audits from this connection. Try again in a minute.", retryAfter: started.retryAfter }, { "retry-after": String(started.retryAfter) });
     }
     const { jobId, created } = started;

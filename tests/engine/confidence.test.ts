@@ -40,8 +40,8 @@ describe("medium", () => {
     expect(reasons({ reference: priorTrade(60) })).toEqual([{ level: "medium", reason: "reference_over_15s" }]);
   });
 
-  it("a second-level candle, with a pool fee of 0.30% or less", () => {
-    expect(level({ reference: { kind: "second_candle", ageSeconds: 2 }, fee: { feePct: new D("0.3"), confidenceCap: null } })).toBe("medium");
+  it("a second-level candle, with a pool fee under 0.1% (owner, 12 Dec 2026; was 0.30% or less)", () => {
+    expect(level({ reference: { kind: "second_candle", ageSeconds: 2 }, fee: { feePct: new D("0.05"), confidenceCap: null } })).toBe("medium");
   });
 
   it("the constant-product fallback", () => {
@@ -69,9 +69,18 @@ describe("low", () => {
     expect(reasons({ reference: { kind: "minute_candle", ageSeconds: 100 } })).toEqual([{ level: "low", reason: "minute_candle" }]);
   });
 
-  it("a second-level candle in a pool with a fee above 0.30%", () => {
-    const r = reasons({ reference: { kind: "second_candle", ageSeconds: 2 }, fee: { feePct: new D("0.3001"), confidenceCap: null } });
-    expect(r).toEqual([{ level: "low", reason: "candle_fee_over_030" }]);
+  it("a one-second candle in a pool with a fee of 0.1% or more (owner, 12 Dec 2026)", () => {
+    for (const fee of ["0.1", "0.25", "0.3001", "1.25"]) {
+      const r = reasons({ reference: { kind: "second_candle", ageSeconds: 2 }, fee: { feePct: new D(fee), confidenceCap: null } });
+      expect(r).toEqual([{ level: "low", reason: "candle_high_fee" }]);
+    }
+  });
+
+  it("a one-second candle in a pool with a fee under 0.1% stays medium", () => {
+    for (const fee of ["0.01", "0.05", "0.0999"]) {
+      const r = reasons({ reference: { kind: "second_candle", ageSeconds: 2 }, fee: { feePct: new D(fee), confidenceCap: null } });
+      expect(r).toEqual([{ level: "medium", reason: "second_candle" }]);
+    }
   });
 
   it("no recent price", () => {
