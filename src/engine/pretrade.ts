@@ -41,21 +41,29 @@ export interface PretradeEstimate {
  * SPEC 4.9 pre-trade check for one pool. `trades`: the pool's stored trades from at least `now` − 24 h − 60 s
  * to `now`. A fee that is unknown, or fewer than 20 usable trades, gives no impact and no range.
  */
-export function pretradePool(a: { trades: EngineTrade[]; now: number; fee: PoolFee; sizeUsd: DecimalInput; cache?: TradeCostCache }): PretradeEstimate {
+export function pretradePool(a: {
+  trades: EngineTrade[];
+  now: number;
+  fee: PoolFee;
+  sizeUsd: DecimalInput;
+  cache?: TradeCostCache;
+  /** Each trade's own fee when fees differ per trade (PumpSwap tiers, SPEC 4.4), as the audit's fit uses it; `fee` is then the fee a trade made now pays. */
+  feeOf?: (t: EngineTrade) => DecimalInput;
+}): PretradeEstimate {
   const tradeCount = a.trades.filter((t) => t.timestamp >= a.now - WIDE_WINDOW_SECONDS && t.timestamp <= a.now).length;
   const none: PretradeEstimate = { feePct: a.fee.feePct, expectedImpactPct: null, impactSource: "none", fitTrades: 0, typicalUnexplained: null, tradeCount, notEstimated: null };
   const f = a.fee.feePct;
   if (f === null) return none;
   // A swap made now: every stored trade is in an earlier block.
   const swap = { block: Number.MAX_SAFE_INTEGER, timestamp: a.now };
-  const points = fitPoints({ swap, feePct: f, trades: a.trades, medianSizeUsd: medianSizeUsd({ swap, trades: a.trades }), spanSeconds: WIDE_WINDOW_SECONDS });
+  const points = fitPoints({ swap, feePct: f, feeOf: a.feeOf, trades: a.trades, medianSizeUsd: medianSizeUsd({ swap, trades: a.trades }), spanSeconds: WIDE_WINDOW_SECONDS });
   const fit = fitImpact({ points, feePct: f, cache: a.cache });
   if (!fit) return none;
   const size = dec(a.sizeUsd);
   const atSize = points.filter((p) => p.sizeUsd.gt(0) && p.sizeUsd.gte(size.mul(AT_SIZE_SHARE))).length;
   if (atSize < MIN_TRADES_AT_SIZE) return { ...none, fitTrades: fit.trades, notEstimated: "few_trades_this_size" };
   const band = sizeBand(size);
-  const similar = points.filter((p) => sizeBand(p.sizeUsd) === band).map((p) => p.costPct.minus(f).minus(fit.k.mul(p.sizeUsd)));
+  const similar = points.filter((p) => sizeBand(p.sizeUsd) === band).map((p) => p.costPct.minus(p.feePct ?? f).minus(fit.k.mul(p.sizeUsd)));
   return {
     feePct: f,
     expectedImpactPct: fit.k.mul(size),

@@ -1,0 +1,203 @@
+// Pre-trade for a token quibble does not track (SPEC 4.9 "Any token"; owner, 12 Dec 2026, late night), against a
+// fake CoinGecko client with the chain reads mocked: which pools are fetched, each fee's source and the
+// "Fee unknown" and "unverified" cases, the 24-hour window and its page cap, the same estimate as a tracked pool,
+// the 15-minute cache, the per-connection limit, the daily threshold, and the calls counted.
+import Decimal from "decimal.js";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { D } from "@/engine/decimal";
+import { pretradePool } from "@/engine/pretrade";
+import type { EngineTrade } from "@/engine/reference";
+
+const transferFees = new Map<string, number | null>();
+let transferFail = false;
+vi.mock("@/data/transfer-fees", () => ({
+  readTransferFees: async (mints: string[]) => {
+    if (transferFail) throw new Error("rpc down");
+    return new Map(mints.map((m) => [m, transferFees.get(m) ?? 0]));
+  },
+}));
+vi.mock("@/data/rpc", () => ({ getAccounts: async (a: string[]) => a.map(() => null) }));
+let savedOnly = false;
+vi.mock("@/data/jobs", async (orig) => ({ ...(await orig<typeof import("@/data/jobs")>()), savedOnlyMode: async () => savedOnly }));
+const recordCalls = vi.fn(async () => undefined);
+vi.mock("@/data/db", async (orig) => ({ ...(await orig<typeof import("@/data/db")>()), recordCalls: (...a: unknown[]) => recordCalls(...(a as [])) }));
+
+const { fetchedPretrade, loadFetchedInputs, fetchedPretradeBody, FETCH_MAX_PAGES } = await import("@/data/pretrade-fetch");
+
+const NOW = 1_797_100_000;
+const SOL = "So11111111111111111111111111111111111111112";
+const pool = (address: string, baseMint: string, reserve: number | null, a: { dex?: string; name?: string; feePct?: string | null } = {}) => ({
+  address,
+  name: a.name ?? `${address} / SOL`,
+  dex: a.dex ?? "raydium",
+  baseMint,
+  quoteMint: SOL,
+  feePct: a.feePct ? new Decimal(a.feePct) : null,
+  reserveUsd: reserve === null ? null : new Decimal(reserve),
+});
+
+// `n` trades in a pool's last 24 hours, `every` seconds apart, newest first as CoinGecko pages them: sells fill at
+// 99.75 quote per token and buys at 100.25, sizes $50 to $2,450.
+function trades(mint: string, n: number, every = 600) {
+  return Array.from({ length: n }, (_, i) => {
+    const ts = NOW - 60 - i * every;
+    const sell = i % 2 === 0;
+    const size = 50 + (i % 7) * 400;
+    const base = new Decimal(size).div(100);
+    const quote = base.mul(sell ? "99.75" : "100.25");
+    return {
+      id: `solana_${ts}_tx${i}_0_${ts}`,
+      legIndex: 0,
+      blockNumber: ts,
+      timestamp: ts,
+      txHash: `tx${mint.slice(0, 4)}${i}`,
+      sender: "w",
+      kind: sell ? ("sell" as const) : ("buy" as const),
+      fromToken: sell ? mint : SOL,
+      toToken: sell ? SOL : mint,
+      fromAmount: sell ? base : quote,
+      toAmount: sell ? quote : base,
+      priceFromUsd: null,
+      priceToUsd: null,
+      volumeUsd: new Decimal(size),
+      isAnomalous: false,
+    };
+  });
+}
+
+function client(pools: ReturnType<typeof pool>[], tradesByPool: Record<string, ReturnType<typeof trades>>, pageSize = 50) {
+  const calls = { tokenPools: 0, pages: 0 };
+  return {
+    calls,
+    tokenPools: async ({ mint }: { mint: string }) => {
+      calls.tokenPools++;
+      return { pools, tokens: [{ mint, symbol: "TEST", name: "Test", decimals: 6, image: null }] };
+    },
+    poolTradesRange: async ({ pool: p, from, to, cursor }: { pool: string; from: number; to: number; cursor?: string | null }) => {
+      calls.pages++;
+      const all = (tradesByPool[p] ?? []).filter((t) => t.timestamp >= from && t.timestamp <= to);
+      const start = cursor ? Number(cursor) : 0;
+      return { trades: all.slice(start, start + pageSize), nextCursor: start + pageSize < all.length ? String(start + pageSize) : null };
+    },
+  } as never as import("@/data/coingecko").CoinGeckoClient & { calls: typeof calls };
+}
+
+beforeEach(() => {
+  transferFees.clear();
+  transferFail = false;
+  savedOnly = false;
+  recordCalls.mockClear();
+});
+
+describe("loadFetchedInputs", () => {
+  const MINT = "Mint111111111111111111111111111111111111111";
+  const pools = [
+    pool("P-small", MINT, 1_000, { feePct: "0.3" }),
+    pool("P-record", MINT, 90_000, { feePct: "0.25" }),
+    pool("P-other", "OtherMint1111111111111111111111111111111111", 5_000_000, { feePct: "0.25" }),
+    pool("P-name", MINT, 50_000, { name: "TEST / SOL 0.3%", dex: "orca" }),
+    pool("P-unknown", MINT, 20_000, { dex: "meteora" }),
+  ];
+  const byPool = { "P-record": trades(MINT, 140), "P-name": trades(MINT, 140), "P-unknown": trades(MINT, 140), "P-small": trades(MINT, 140) };
+
+  it("takes the 3 most liquid pools where the token is the base, with each fee's source", async () => {
+    const r = (await loadFetchedInputs({ client: client(pools, byPool), mint: MINT, now: NOW }))!;
+    expect(r.pools.map((p) => p.address)).toEqual(["P-record", "P-name", "P-unknown"]);
+    expect(r.pools.map((p) => [p.feePct, p.feeSource, p.feeUnknownReason])).toEqual([
+      ["0.25", "pool", null],
+      ["0.3", "name", null],
+      [null, "unknown", "fee_unknown"],
+    ]);
+    expect(r.symbol).toBe("TEST");
+    expect(r.fetchedAt).toBe(NOW);
+  });
+
+  it("a transfer fee on either token, or mints that cannot be read, leaves the fee unverified", async () => {
+    transferFees.set(MINT, 300);
+    const r = (await loadFetchedInputs({ client: client(pools, byPool), mint: MINT, now: NOW }))!;
+    expect(r.pools.map((p) => [p.feePct, p.feeUnknownReason])).toEqual([
+      [null, "fee_unverified"],
+      [null, "fee_unverified"],
+      [null, "fee_unknown"],
+    ]);
+    transferFees.clear();
+    transferFail = true;
+    const r2 = (await loadFetchedInputs({ client: client(pools, byPool), mint: MINT, now: NOW }))!;
+    expect(r2.pools[0].feeUnknownReason).toBe("fee_unverified");
+  });
+
+  it("keeps the 24-hour window's trades, oldest first, and says when the page cap cut it short", async () => {
+    const r = (await loadFetchedInputs({ client: client(pools, byPool), mint: MINT, now: NOW }))!;
+    // 140 trades every 10 minutes reach back 23 h 20 min: all in the window, in 3 pages of 50.
+    expect(r.pools[0].trades).toHaveLength(140);
+    expect(r.pools[0].tradesComplete).toBe(true);
+    expect(r.pools[0].trades[0].timestamp).toBeLessThan(r.pools[0].trades[139].timestamp);
+    // 600 trades a minute apart (10 hours): 12 pages of 50, past the cap.
+    const many = { "P-record": trades(MINT, 600, 60) };
+    const capped = (await loadFetchedInputs({ client: client([pools[1]], many, 50), mint: MINT, now: NOW }))!;
+    expect(capped.pools[0].trades).toHaveLength(50 * FETCH_MAX_PAGES);
+    expect(capped.pools[0].tradesComplete).toBe(false);
+  });
+
+  it("is null when no pool has the token as its base", async () => {
+    expect(await loadFetchedInputs({ client: client([pools[2]], {}), mint: MINT, now: NOW })).toBeNull();
+  });
+});
+
+describe("fetchedPretradeBody", () => {
+  const MINT = "Mint222222222222222222222222222222222222222";
+  it("is the tracked estimate over the fetched trades; a pool with no fee shows no figure and says why", async () => {
+    const inputs = (await loadFetchedInputs({ client: client([pool("A", MINT, 90_000, { feePct: "0.25" }), pool("B", MINT, 20_000, { dex: "meteora" })], { A: trades(MINT, 4000, 20), B: trades(MINT, 4000, 20) }, 5000), mint: MINT, now: NOW }))!;
+    const body = fetchedPretradeBody({ inputs, sizeUsd: 300, side: "buy", now: NOW + 120 });
+    const direct = pretradePool({
+      trades: inputs.pools[0].trades as EngineTrade[],
+      now: NOW + 120,
+      fee: { feePct: new D("0.25"), feeSource: "pool", feeIsLowerBound: false, confidenceCap: null, label: null },
+      sizeUsd: "300",
+    });
+    expect(direct.impactSource).toBe("fit_24h");
+    expect(body.pools[0].expectedImpactPct).toBe(direct.expectedImpactPct!.toNumber());
+    expect(body.pools[0].fitTrades).toBe(direct.fitTrades);
+    expect(body.pools[0].tradeCount).toBe(direct.tradeCount);
+    expect(body.pools[1]).toMatchObject({ feePct: null, expectedImpactPct: null, typicalUnexplained: null, feeUnknownReason: "fee_unknown" });
+    expect(body).toMatchObject({ source: "fetched", fetchedAt: NOW, bands: [], symbol: "TEST", liquidity: { reserveUsd: 110_000, snapshotAt: NOW, pools: 2 } });
+    expect(body.pools[0].reserveAgeSeconds).toBe(120);
+  });
+});
+
+describe("fetchedPretrade", () => {
+  it("reuses a token's fetch for 15 minutes, at any size or side, and counts the calls as pre-trade", async () => {
+    const MINT = "Mint333333333333333333333333333333333333333";
+    const c = client([pool("C", MINT, 90_000, { feePct: "0.25" })], { C: trades(MINT, 140) });
+    const first = await fetchedPretrade({ client: c, mint: MINT, sizeUsd: 300, side: "buy", now: NOW, clientKey: "k1" });
+    expect("body" in first).toBe(true);
+    expect(recordCalls).toHaveBeenCalledWith("pretrade", expect.anything());
+    await fetchedPretrade({ client: c, mint: MINT, sizeUsd: 900, side: "sell", now: NOW + 899, clientKey: "k1" });
+    expect(c.calls.tokenPools).toBe(1);
+    await fetchedPretrade({ client: c, mint: MINT, sizeUsd: 900, side: "sell", now: NOW + 900, clientKey: "k1" });
+    expect(c.calls.tokenPools).toBe(2);
+  });
+
+  it("a connection may start 3 fetches a minute; a cached token does not count", async () => {
+    const mints = ["Mint4a", "Mint4b", "Mint4c", "Mint4d"].map((m) => m.padEnd(43, "4"));
+    const c = client(mints.map((m, i) => pool(`D${i}`, m, 1_000, { feePct: "0.25" })), {});
+    const out = [];
+    for (const m of mints) out.push(await fetchedPretrade({ client: c, mint: m, sizeUsd: 300, side: "buy", now: NOW, clientKey: "k2" }));
+    expect(out.slice(0, 3).every((r) => "body" in r)).toBe(true);
+    expect(out[3]).toEqual({ retryAfter: expect.any(Number) });
+    // Another connection is not held back, and a token fetched already is answered from the cache.
+    expect("body" in (await fetchedPretrade({ client: c, mint: mints[3], sizeUsd: 300, side: "buy", now: NOW, clientKey: "k3" }))).toBe(true);
+    expect("body" in (await fetchedPretrade({ client: c, mint: mints[0], sizeUsd: 300, side: "buy", now: NOW + 1, clientKey: "k2" }))).toBe(true);
+  });
+
+  it("past the daily threshold nothing is fetched; no pool is 'not found'", async () => {
+    const MINT = "Mint555555555555555555555555555555555555555";
+    const c = client([pool("E", MINT, 1_000, { feePct: "0.25" })], {});
+    savedOnly = true;
+    expect(await fetchedPretrade({ client: c, mint: MINT, sizeUsd: 300, side: "buy", now: NOW, clientKey: "k5" })).toEqual({ savedOnly: true });
+    expect(c.calls.tokenPools).toBe(0);
+    savedOnly = false;
+    const none = client([], {});
+    expect(await fetchedPretrade({ client: none, mint: MINT.replace("5", "6"), sizeUsd: 300, side: "buy", now: NOW, clientKey: "k6" })).toEqual({ notFound: true });
+  });
+});

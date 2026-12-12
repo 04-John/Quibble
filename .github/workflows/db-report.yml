@@ -67,8 +67,8 @@ jobs:
           path: study.md
           if-no-files-found: ignore
 
-      - name: Points behind the 0.20% Meteora SOL/USDC pool's pre-trade fit, 12 Dec 19:00 to 22:00 (read-only)
-        run: node node_modules/tsx/dist/cli.mjs scripts/pretrade-points.ts BVRbyLjjfSBcoyiYFuxbgKYnWuiFaF9CSXEa5vdSZ9Hh 1797102000 1797105600 1797109200 1797112800
+      - name: Untracked pools by fee source, for the any-token pre-trade fixtures (read-only)
+        run: node node_modules/tsx/dist/cli.mjs scripts/untracked-candidates.ts
 
       - name: Audit job failures for one wallet (read-only)
         if: ${{ inputs.wallet != '' }}

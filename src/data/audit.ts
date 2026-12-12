@@ -333,7 +333,7 @@ async function savePools(client: CoinGeckoClient, addresses: string[], now: numb
   return new Set(addresses.filter((a) => !records.has(a)));
 }
 
-const toEngine = (r: TradeRow): EngineTrade => ({
+export const toEngine = (r: TradeRow): EngineTrade => ({
   id: `${r.txHash}:${r.side}:${r.baseAmount.toFixed()}:${r.timestamp}`,
   txHash: r.txHash,
   block: r.blockNumber,
