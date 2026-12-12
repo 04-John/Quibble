@@ -1,5 +1,5 @@
 {
-  "computedAt": "2026-12-12T12:37:51.429Z",
+  "computedAt": "2026-12-12T14:27:34.795Z",
   "days": {
     "from": "2026-12-05",
     "to": "2026-12-11"
@@ -293,60 +293,201 @@
       "key": "unexplained_near_zero",
       "name": "Median unexplained cost across all trades is near zero",
       "pass": true,
-      "detail": "median -0.000000 pp over 786,339 trades (criterion: within 0.01 pp)",
+      "detail": "median -0.000000 pp over 783,478 trades (criterion: within 0.01 pp)",
       "note": null
     },
     {
       "key": "cost_rises_with_size",
       "name": "Cost rises with size within a pool",
       "pass": false,
-      "detail": "50 of 81 pools show a positive rank correlation between size and cost (criterion: 90%)",
-      "note": "Investigated: in the 31 pools without a positive correlation, cost hardly moves with size (median spread between size-band medians 0.0006 pp): most are stablecoin or deep pools where every size pays the fee and nothing measurable on top, so the sign of the correlation is noise. Where cost moves by more than 0.01 pp across bands (38 pools), it rises with size in 36."
+      "detail": "44 of 75 pools show a positive rank correlation between size and cost (criterion: 90%)",
+      "note": "Investigated: in the 31 pools without a positive correlation, cost hardly moves with size (median spread between size-band medians 0.0006 pp): most are stablecoin or deep pools where every size pays the fee and nothing measurable on top, so the sign of the correlation is noise. Where cost moves by more than 0.01 pp across bands (34 pools), it rises with size in 32."
     },
     {
       "key": "buys_sells_similar",
       "name": "Buys and sells in a pool have similar median cost",
       "pass": true,
-      "detail": "59 of 61 pools have buy and sell medians within 0.05 pp (criterion: 90%)",
+      "detail": "56 of 57 pools have buy and sell medians within 0.05 pp (criterion: 90%)",
       "note": null
     },
     {
       "key": "split_is_identity",
       "name": "Fee + impact + unexplained equals total, for every swap",
       "pass": true,
-      "detail": "largest difference 1e-15 pp over 623 judged audited legs",
+      "detail": "largest difference 5.7e-16 pp over 614 judged audited legs",
       "note": null
     }
   ],
   "crossCheck": {
     "legs": 200,
-    "withCandle": 185,
-    "agree": 111,
-    "agreeRate": 0.6,
+    "withCandle": 180,
+    "agree": 87,
+    "agreeRate": 0.48333333333333334,
     "tolerancePct": 0.1,
     "byFee": [
       {
         "label": "fee under 0.1%",
-        "legs": 109,
-        "agree": 108,
-        "rate": 0.9908256880733946
+        "legs": 80,
+        "agree": 80,
+        "rate": 1
       },
       {
         "label": "fee 0.1% and over",
-        "legs": 76,
-        "agree": 3,
-        "rate": 0.039473684210526314
+        "legs": 100,
+        "agree": 7,
+        "rate": 0.07
+      }
+    ]
+  },
+  "feeConvention": {
+    "minBlocks": 50,
+    "isolatedMinBlocks": 20,
+    "rows": [
+      {
+        "pool": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+        "name": "SOL / USDC",
+        "dex": "raydium",
+        "feePct": 0.25,
+        "blocks": 1731,
+        "rawGapPp": 0.501991,
+        "expectedFromFeePp": 0.501881,
+        "afterFeePp": 0.000109,
+        "pass": true,
+        "isolatedBlocks": 1314,
+        "isolatedRawGapPp": 0.50198,
+        "isolatedAfterFeePp": 0.000098,
+        "isolatedResult": "pass",
+        "transferFeeBps": 0,
+        "afterPoolAndTransferPp": null,
+        "isolatedAfterPoolAndTransferPp": null
+      },
+      {
+        "pool": "6fNtUWWpf9VckoZXce7pFUyxA9wPRVPpe83txqdYFiCn",
+        "name": "GP / GLDx",
+        "dex": "raydium",
+        "feePct": 1.25,
+        "blocks": 150,
+        "rawGapPp": 5.718116,
+        "expectedFromFeePp": 2.547669,
+        "afterFeePp": 3.091681,
+        "pass": false,
+        "isolatedBlocks": 41,
+        "isolatedRawGapPp": 5.721081,
+        "isolatedAfterFeePp": 3.094573,
+        "isolatedResult": "fail",
+        "transferFeeBps": 300,
+        "afterPoolAndTransferPp": -0.00106889104375,
+        "isolatedAfterPoolAndTransferPp": 0.0017357070890625
+      },
+      {
+        "pool": "Cxgh8N6SZgcJkdgWf1VWLn7VqDGEhqNKqxY9mmyBTbVN",
+        "name": "JLP / SOL",
+        "dex": "orca",
+        "feePct": 0.01,
+        "blocks": 135,
+        "rawGapPp": 0.020313,
+        "expectedFromFeePp": 0.020003,
+        "afterFeePp": 0.00031,
+        "pass": true,
+        "isolatedBlocks": 102,
+        "isolatedRawGapPp": 0.020307,
+        "isolatedAfterFeePp": 0.000304,
+        "isolatedResult": "pass",
+        "transferFeeBps": 0,
+        "afterPoolAndTransferPp": null,
+        "isolatedAfterPoolAndTransferPp": null
+      },
+      {
+        "pool": "BCDdHonby65iduz3Ev3c9v5XjNkzyu5e56KRFHpBM4T9",
+        "name": "USD1 / USDC",
+        "dex": "raydium-clmm",
+        "feePct": 0.01,
+        "blocks": 132,
+        "rawGapPp": 0.02026,
+        "expectedFromFeePp": 0.020003,
+        "afterFeePp": 0.000257,
+        "pass": true,
+        "isolatedBlocks": 112,
+        "isolatedRawGapPp": 0.020267,
+        "isolatedAfterFeePp": 0.000264,
+        "isolatedResult": "pass",
+        "transferFeeBps": 0,
+        "afterPoolAndTransferPp": null,
+        "isolatedAfterPoolAndTransferPp": null
+      },
+      {
+        "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
+        "name": "PSOL / SOL",
+        "dex": "orca",
+        "feePct": 0.01,
+        "blocks": 115,
+        "rawGapPp": 0.020017,
+        "expectedFromFeePp": 0.020003,
+        "afterFeePp": 0.000014,
+        "pass": true,
+        "isolatedBlocks": 38,
+        "isolatedRawGapPp": 0.020015,
+        "isolatedAfterFeePp": 0.000012,
+        "isolatedResult": "pass",
+        "transferFeeBps": 0,
+        "afterPoolAndTransferPp": null,
+        "isolatedAfterPoolAndTransferPp": null
+      }
+    ],
+    "notes": [
+      {
+        "pool": "6fNtUWWpf9VckoZXce7pFUyxA9wPRVPpe83txqdYFiCn",
+        "lead": "GP / GLDx fails the check, all blocks and isolated (fail), and the cause is found:",
+        "text": "one of its tokens is a Token-2022 token with a 3.00% transfer fee, which the pool fee read on chain (1.25%) leaves out. Removing the pool fee and one transfer fee a round trip leaves -0.0011 pp over all blocks and 0.0017 pp over isolated ones. The method does not model transfer fees, so since 12 Dec 2026 (owner) a pool with a transfer-fee token on either side has its fee unverified: its swaps are \"Not judged: pool fee unverified\" and get a peer verdict only, and it is left out of the index and of the properties above (its trades are counted as low)."
+      }
+    ],
+    "transferFeePools": [
+      {
+        "pool": "6fNtUWWpf9VckoZXce7pFUyxA9wPRVPpe83txqdYFiCn",
+        "name": "GP / GLDx",
+        "transferFeeBps": 300,
+        "trades": 6638
+      },
+      {
+        "pool": "Ad7pbBvVRNofo96WR6eHwmU2o4naZ6Lao1J98hW8a1TQ",
+        "name": "PURR / HYPE",
+        "transferFeeBps": 300,
+        "trades": 2782
+      },
+      {
+        "pool": "D1rDVEp78cvBctREKZmpLdRnPNe3Ufmgq6ZjMYye9kmq",
+        "name": "MASK / SOL",
+        "transferFeeBps": 300,
+        "trades": 2393
+      },
+      {
+        "pool": "3atxWPUUTYW9P1pTmkW55EErdYYervnjqobKanz5T48j",
+        "name": "Jarvis / STRK",
+        "transferFeeBps": 100,
+        "trades": 1815
+      },
+      {
+        "pool": "BUVzsLLLG7GWoyJVoU31pXiBveazA6GXTavZ9VD3CwS9",
+        "name": "STONK / KNOTS",
+        "transferFeeBps": 300,
+        "trades": 1294
+      },
+      {
+        "pool": "4iVHkn5WhmGwrKb2fYFNPnTkqhwYTEEezvsju9YEBY76",
+        "name": "ALLINU / SOL",
+        "transferFeeBps": 100,
+        "trades": 1035
       }
     ]
   },
   "confidence": {
     "trades": 915195,
-    "high": 0.5698228246439283,
-    "medium": 0.2893809516004786,
-    "low": 0.14079622375559306,
-    "auditedLegs": 1138,
-    "auditedHigh": 0.3268892794376098,
-    "auditedMedium": 0.22056239015817222,
-    "auditedLow": 0.45254833040421794
+    "high": 0.5686766208294407,
+    "medium": 0.28740104567878977,
+    "low": 0.14392233349176953,
+    "auditedLegs": 1146,
+    "auditedHigh": 0.3333333333333333,
+    "auditedMedium": 0.2024432809773124,
+    "auditedLow": 0.4642233856893543
   }
 }

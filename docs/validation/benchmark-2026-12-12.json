@@ -1,0 +1,267 @@
+[
+  {
+    "address": "GW9uMToYMoCX5hsTgYF2jzLoxmpbv3Rn8jMecsjfgFY1",
+    "seconds": 12.9,
+    "stepsAt": {
+      "find_swaps": 0.2,
+      "measure": 9.9,
+      "rank": 12.9
+    },
+    "measured": 33,
+    "judged": 16,
+    "peerJudged": 14,
+    "failed": 0,
+    "found": 33,
+    "moreSwaps": false,
+    "lowReasons": {
+      "fee_unknown": 17,
+      "no_impact": 17,
+      "thin_recent_trading": 3
+    }
+  },
+  {
+    "address": "9HkpNL3dN6qkApF6wpzmVwzAZQpHppgCukahuy1g8VD1",
+    "seconds": 3.6,
+    "stepsAt": {
+      "find_swaps": 0.1,
+      "measure": 1.4,
+      "rank": 3.6
+    },
+    "measured": 32,
+    "judged": 7,
+    "peerJudged": 5,
+    "failed": 0,
+    "found": 32,
+    "moreSwaps": false,
+    "lowReasons": {
+      "no_recent_price": 7,
+      "thin_recent_trading": 12,
+      "impact_fit_24h": 4,
+      "fee_unknown": 7,
+      "no_impact": 19,
+      "second_candle": 5,
+      "reference_over_60s": 3,
+      "fee_lower_bound": 3
+    }
+  },
+  {
+    "address": "CoJqTCWLhZ6cRC7FKS5WAx1t58ScMsH1NFF867Yegac9",
+    "seconds": 25.2,
+    "stepsAt": {
+      "find_swaps": 0,
+      "load_trades": 1.1,
+      "measure": 18.8,
+      "rank": 25.2
+    },
+    "measured": 21,
+    "judged": 19,
+    "peerJudged": 0,
+    "failed": 0,
+    "found": 21,
+    "moreSwaps": false,
+    "lowReasons": {
+      "no_impact": 2,
+      "thin_recent_trading": 2,
+      "second_candle": 2
+    }
+  },
+  {
+    "address": "82ureU556176nygQECrGexr1xd8HmChjRjKR4JxPXTYS",
+    "seconds": 10.6,
+    "stepsAt": {
+      "find_swaps": 0.1,
+      "load_trades": 1.9,
+      "rank": 10.6
+    },
+    "measured": 100,
+    "judged": 100,
+    "peerJudged": 0,
+    "failed": 0,
+    "found": 100,
+    "moreSwaps": true,
+    "lowReasons": {}
+  },
+  {
+    "address": "Hv6fAzEffrKYSzsMhy1xtb3MiBjb5TTaGfH7tZAkbuzk",
+    "seconds": 102.6,
+    "stepsAt": {
+      "find_swaps": 0.3,
+      "load_trades": 1.3,
+      "measure": 2.4,
+      "rank": 102.6
+    },
+    "measured": 98,
+    "judged": 22,
+    "peerJudged": 58,
+    "failed": 0,
+    "found": 98,
+    "moreSwaps": true,
+    "lowReasons": {
+      "fee_unknown": 67,
+      "no_impact": 75,
+      "fee_unverified": 8,
+      "thin_recent_trading": 2,
+      "no_recent_price": 1
+    }
+  },
+  {
+    "address": "3v7PzD9UaB6gf5KJ8JqSKk9uL5XoAYCWTFrUhASGtCz6",
+    "seconds": 21.6,
+    "stepsAt": {
+      "find_swaps": 0.1,
+      "measure": 1.2,
+      "rank": 21.6
+    },
+    "measured": 100,
+    "judged": 86,
+    "peerJudged": 8,
+    "failed": 0,
+    "found": 100,
+    "moreSwaps": true,
+    "lowReasons": {
+      "fee_unknown": 9,
+      "no_impact": 9,
+      "thin_recent_trading": 2,
+      "reference_over_60s": 1,
+      "fee_lower_bound": 4,
+      "no_recent_price": 4
+    }
+  },
+  {
+    "address": "CQwT1byuHgjKnL6vzmuNaAywKfDBVxDmFVgsQDBWxcWt",
+    "seconds": 69,
+    "stepsAt": {
+      "find_swaps": 0.1,
+      "load_trades": 1.1,
+      "measure": 2.2,
+      "rank": 69
+    },
+    "measured": 100,
+    "judged": 40,
+    "peerJudged": 37,
+    "failed": 0,
+    "found": 100,
+    "moreSwaps": true,
+    "lowReasons": {
+      "fee_unknown": 40,
+      "no_impact": 49,
+      "no_recent_price": 15,
+      "thin_recent_trading": 8,
+      "impact_fit_24h": 6,
+      "fee_lower_bound": 6,
+      "fee_unverified": 4
+    }
+  },
+  {
+    "address": "GHigB15jr7wZ8GitjD4Hf5naqyUJfMbKa1n1PmSiBhUc",
+    "seconds": 96.9,
+    "stepsAt": {
+      "find_swaps": 0.1,
+      "measure": 1.1,
+      "rank": 96.9
+    },
+    "measured": 100,
+    "judged": 51,
+    "peerJudged": 22,
+    "failed": 0,
+    "found": 100,
+    "moreSwaps": true,
+    "lowReasons": {
+      "fee_unknown": 39,
+      "no_impact": 40,
+      "thin_recent_trading": 11,
+      "no_recent_price": 8,
+      "impact_fit_24h": 2,
+      "impact_fallback": 3,
+      "fee_lower_bound": 2
+    }
+  },
+  {
+    "address": "812AJccFiXH1hefhaiSLWfKNfeE79i8w6xpa16s3W9nC",
+    "seconds": 250.2,
+    "stepsAt": {
+      "find_swaps": 0.1,
+      "load_trades": 1.1,
+      "measure": 7.4,
+      "rank": 250.2
+    },
+    "measured": 98,
+    "judged": 50,
+    "peerJudged": 35,
+    "failed": 1,
+    "found": 99,
+    "moreSwaps": true,
+    "lowReasons": {
+      "fee_unknown": 35,
+      "no_impact": 46,
+      "thin_recent_trading": 1,
+      "no_recent_price": 2,
+      "fee_estimated": 1
+    }
+  },
+  {
+    "address": "CGMeSHY3DK3pHXkeYNd9L28sWrFo72siak9fz6WR4D33",
+    "seconds": 61.9,
+    "stepsAt": {
+      "find_swaps": 0.1,
+      "load_trades": 1.2,
+      "measure": 2.3,
+      "rank": 61.9
+    },
+    "measured": 100,
+    "judged": 44,
+    "peerJudged": 54,
+    "failed": 0,
+    "found": 100,
+    "moreSwaps": true,
+    "lowReasons": {
+      "fee_unknown": 54,
+      "no_impact": 54,
+      "no_recent_price": 2,
+      "fee_lower_bound": 1
+    }
+  },
+  {
+    "address": "A2tyVCYU3PFjTd5bPMM77UqaFQ33ZKN6aVe7VdvMjYsh",
+    "seconds": 134.3,
+    "stepsAt": {
+      "find_swaps": 0.1,
+      "load_trades": 1.2,
+      "measure": 2.3,
+      "rank": 134.3
+    },
+    "measured": 100,
+    "judged": 34,
+    "peerJudged": 59,
+    "failed": 0,
+    "found": 100,
+    "moreSwaps": true,
+    "lowReasons": {
+      "fee_unknown": 60,
+      "no_impact": 66,
+      "fee_unverified": 5
+    }
+  },
+  {
+    "address": "4Ki4ZLTnydWxS7YBJjTsfnEj8Y4pdDzcBQK5NAQEt3w5",
+    "seconds": 62.4,
+    "stepsAt": {
+      "find_swaps": 0.1,
+      "measure": 4.5,
+      "rank": 62.4
+    },
+    "measured": 99,
+    "judged": 71,
+    "peerJudged": 19,
+    "failed": 0,
+    "found": 99,
+    "moreSwaps": false,
+    "lowReasons": {
+      "fee_unknown": 24,
+      "no_impact": 24,
+      "thin_recent_trading": 1,
+      "reference_over_60s": 1,
+      "no_recent_price": 3
+    }
+  }
+]

@@ -5,7 +5,7 @@ import { FeeConvention } from "./FeeConvention";
 import { HandChecks } from "./HandChecks";
 import { PropertyChecks } from "./PropertyChecks";
 import { SecondMethod } from "./SecondMethod";
-import { type ConventionRow, handRows, runLine, VALIDATION_DOC_URL, validationCounts } from "./validation-data";
+import { type ConventionNote, type ConventionRow, handRows, runLine, VALIDATION_DOC_URL, validationCounts } from "./validation-data";
 
 /**
  * Screen 15 Validation results (SPEC 10.5; mobile from the same layout): lane A's Phase 5 run as
@@ -13,7 +13,7 @@ import { type ConventionRow, handRows, runLine, VALIDATION_DOC_URL, validationCo
  * property checks with the investigation under the failure, the second method, the fee convention with
  * its open finding, and confidence. The rest of the write-up is linked in the repository.
  */
-export function ValidationView({ v, convention, open }: { v: ValidationResults; convention: ConventionRow[]; open: string | null }) {
+export function ValidationView({ v, convention, notes }: { v: ValidationResults; convention: ConventionRow[]; notes: ConventionNote[] }) {
   const n = validationCounts(v);
   const stat = (no: string, label: string, figure: string, of: string | null, text: string, fails: string[]) => (
     <div className="stat stack g2 max-sm:border-l-0 max-sm:border-t max-sm:first:border-t-0">
@@ -55,7 +55,7 @@ export function ValidationView({ v, convention, open }: { v: ValidationResults; 
       </div>
 
       <SecondMethod cross={v.crossCheck} />
-      <FeeConvention rows={convention} open={open} />
+      <FeeConvention rows={convention} notes={notes} />
       <ConfidenceShares c={v.confidence} />
 
       <p className="sm ink2">

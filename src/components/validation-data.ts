@@ -1,15 +1,11 @@
 import Decimal from "decimal.js";
-import { z } from "zod";
 import published from "@/data/published/validation.json";
-import raw from "../../docs/validation/phase5-2026-12-12.json";
 import { ValidationResults } from "@/types/api";
-import { fmtCount, fmtDay } from "./format";
+import { fmtDay } from "./format";
 
 /**
  * Screen 15 Validation results (SPEC 10.5) from lane A's published Phase 5 run: `validation.json` for the
- * hand-checked swaps, the property checks, the second method and confidence, and the run's raw results
- * (`docs/validation/phase5-2026-12-12.json`) for the fee-convention check, selected by the publisher's own
- * rule (`scripts/validation-publish.ts`). Every pass and fail is shown as published, failures with their
+ * hand-checked swaps, the property checks, the second method, the fee-convention check and confidence. Every pass and fail is shown as published, failures with their
  * investigation. Nothing here is computed beyond formatting and the publisher's own selection.
  */
 
@@ -55,65 +51,38 @@ export function handRows(v: ValidationResults = VALIDATION): HandRow[] {
 export const CROSS_CHECK_NOTE =
   "A candle closes on a trade's fill, fee included, while a prior-trade reference has the fee removed, so pools with a fee near or above 0.1% differ by about their fee even when both are right.";
 
-// The fields of the raw results the fee-convention check uses (validated, not trusted).
-const RawPools = z.object({
-  pools: z.array(
-    z.object({
-      pool: z.string(),
-      name: z.string().nullable(),
-      dex: z.string(),
-      feePct: z.number().nullable(),
-      collected: z.number().int(),
-      convention: z
-        .object({ blocks: z.number().int(), medianRawGap: z.number().nullable(), expectedFromFee: z.number().nullable(), medianAfterFee: z.number().nullable() })
-        .nullable(),
-    }),
-  ),
-});
-
 /** The publisher's rule: a pool is in the check with at least 50 blocks holding a small buy and a small sell. */
 export const CONVENTION_MIN_BLOCKS = 50;
 
 export type ConventionRow = { pool: string; name: string; dex: string; fee: string; blocks: number; rawGap: string; expected: string; after: string; pass: boolean };
 
 /**
- * The fee-convention check (SPEC 4.2): each pool with at least 50 blocks, most blocks first, as section 5
- * of the write-up. A pool does not pass when removing the fee leaves more than a tenth of the gap the fee
- * explains (the publisher's rule for "Open, reported to the owner").
+ * The fee-convention check (SPEC 4.2), as published in `validation.json` (`feeConvention`, lane A, 12 Dec
+ * 2026): each pool with at least 50 blocks, most blocks first, as section 5 of the write-up, with the
+ * publisher's pass or fail.
  */
-export function conventionRows(data: unknown = raw): ConventionRow[] {
-  return RawPools.parse(data)
-    .pools.filter((p) => p.convention && p.convention.blocks >= CONVENTION_MIN_BLOCKS)
-    .sort((a, b) => b.convention!.blocks - a.convention!.blocks)
-    .map((p) => {
-      const c = p.convention!;
-      const open = c.expectedFromFee !== null && c.medianAfterFee !== null && Math.abs(c.medianAfterFee) > 0.1 * c.expectedFromFee;
-      return {
-        pool: p.pool,
-        name: p.name ?? p.pool,
-        dex: p.dex,
-        fee: p.feePct === null ? "–" : `${p.feePct}%`,
-        blocks: c.blocks,
-        rawGap: c.medianRawGap === null ? "–" : pp4(c.medianRawGap),
-        expected: c.expectedFromFee === null ? "–" : pp4(c.expectedFromFee),
-        after: c.medianAfterFee === null ? "–" : pp4(c.medianAfterFee),
-        pass: !open,
-      };
-    });
+export function conventionRows(v: ValidationResults = VALIDATION): ConventionRow[] {
+  return (v.feeConvention?.rows ?? []).map((r) => ({
+    pool: r.pool,
+    name: r.name ?? r.pool,
+    dex: r.dex,
+    fee: r.feePct === null ? "–" : `${r.feePct}%`,
+    blocks: r.blocks,
+    rawGap: r.rawGapPp === null ? "–" : pp4(r.rawGapPp),
+    expected: r.expectedFromFeePp === null ? "–" : pp4(r.expectedFromFeePp),
+    after: r.afterFeePp === null ? "–" : pp4(r.afterFeePp),
+    pass: r.pass,
+  }));
 }
 
+export type ConventionNote = { pool: string; lead: string; text: string };
+
 /**
- * The open fee-convention result in the write-up's words (section 5, "Open, reported to the owner"),
- * built as the publisher builds it; a test checks it matches `docs/VALIDATION.md` exactly. Null when
- * every pool passes.
+ * Each failing pool's finding in the write-up's words (section 5: `lead` is bold there); a test checks
+ * they match `docs/VALIDATION.md` exactly. Empty when every pool passes.
  */
-export function conventionOpenText(data: unknown = raw): string | null {
-  const pools = RawPools.parse(data).pools;
-  const open = conventionRows(data).filter((r) => !r.pass);
-  if (open.length === 0) return null;
-  const full = open.map((r) => pools.find((p) => p.pool === r.pool)!);
-  const names = full.map((p) => `${p.name ?? p.pool} (${p.dex}, fee ${p.feePct}%, ${fmtCount(p.collected)} trades in the period)`).join("; ");
-  return `${names}: removing the fee leaves ${open.map((r) => r.after).join(", ")} of gap, so the check does not pass there. Its buy and sell medians and its median unexplained cost are consistent with the fee read on chain; the likely cause, other trades in the same block moving a thin pool's price between the small buy and sell, is not yet shown.`;
+export function conventionNotes(v: ValidationResults = VALIDATION): ConventionNote[] {
+  return v.feeConvention?.notes ?? [];
 }
 
 /** The headline counts, for screen 15's stats and screen 10's validation card. */
