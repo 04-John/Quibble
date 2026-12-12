@@ -771,6 +771,8 @@ For a sample of 200 legs, compute the reference price both from the prior trade 
 
 **The execution index (owner, 11 Dec 2026).** The index rules, figures and their display are recorded in 4.9 ("Index rules", "Index figures", "Index rule for the oversize median") and frozen on 11 Dec 2026. The property "median unexplained cost across all trades is near zero" (above) holds on the index: about 10⁻⁶ percentage points overall per day, 4 to 10 Dec 2026.
 
+**Phase 5 results (12 Dec 2026).** Published in `docs/VALIDATION.md` (screen 15 reads `src/data/published/validation.json`); raw results in `docs/validation/phase5-2026-12-12.json`, from `.github/workflows/phase5.yml` run 48974594215 over 5 to 11 Dec. Pass criteria were committed (cbdc545) before the run was read; SPEC 10.2 gives no tolerances, so they are lane A's and open to the owner. Hand-checked set 27 of 27; properties 4 of 5 (cost rising with size fails on the stated test, investigated: the failing pools are flat at the fee); cross-check 111 of 185 within 0.1% (108 of 109 where the fee is under 0.1%, 3 of 76 at 0.1% and over: a candle's close includes the fee); fee convention open on one thin pool (GP / GLDx), reported to the owner; peer gap from exact costs and from fee-cancelled ratios identical on 1,868 trades; 1-hour and 6-hour oversize medians choose the same reference on 95.2% of 3,925 trades.
+
 ### 10.5 What to publish
 
 - The hand-checked set as a table in the repo, with transaction links.

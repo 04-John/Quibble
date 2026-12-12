@@ -73,13 +73,13 @@ Order matters: finish each phase before starting the next.
 
 ## Phase 5: validation (SPEC 10)
 
-- [ ] Property checks script runs over the database and prints a report (10.2) (12 Dec: next after `/api/pretrade`, run on GitHub Actions)
-- [ ] All five properties pass, or the failure is investigated and fixed
-- [ ] Cross-check of 200 legs between prior-trade and second-candle references (10.3)
-- [ ] Fee convention check (`notebooks/fee_convention_check.py`) rerun on at least 5 pools and 50 blocks from collected data; if it fails, stop and tell the owner (SPEC 4.2)
-- [ ] Grade cut-offs reset from the real distribution
-- [ ] Share of legs at each confidence level computed
-- [ ] Published in the repo: the hand-checked table with transaction links, the property results and the cross-check agreement rate, each with the date computed (10.5)
+- [x] Property checks script runs over the database and prints a report (10.2) (12 Dec: next after `/api/pretrade`, run on GitHub Actions) 12 Dec: `scripts/phase5.ts` (`npm run checks`), run read-only by `.github/workflows/phase5.yml` (run 48974594215, 5 to 11 Dec, 915,195 trades), report in `docs/VALIDATION.md`.
+- [ ] All five properties pass, or the failure is investigated and fixed 12 Dec: 4 of 5 pass. "Cost rises with size" fails the pre-set test (50 of 81 pools with a positive rank correlation, 90% needed); investigated, not fixed: the 31 failing pools are flat at the fee (median band spread 0.0006 pp), and where cost moves by more than 0.01 pp it rises in 36 of 38. Left unticked for the owner to decide on the test.
+- [x] Cross-check of 200 legs between prior-trade and second-candle references (10.3) 12 Dec: 200 legs, 185 with a candle, 111 agree within 0.1%; 108 of 109 where the fee is under 0.1%, 3 of 76 at 0.1% and over (a candle closes on a fill with the fee in it). In `docs/VALIDATION.md` section 3.
+- [ ] Fee convention check (`notebooks/fee_convention_check.py`) rerun on at least 5 pools and 50 blocks from collected data; if it fails, stop and tell the owner (SPEC 4.2) 12 Dec: rerun on the 5 exact-fee pools with 50 or more two-sided blocks (115 to 1,731 blocks each). 4 close the gap to 0.0003 pp or less; GP / GLDx (Raydium, 1.25%, thin) leaves 3.09 pp. Stopped and reported to the owner; unticked.
+- [ ] Grade cut-offs reset from the real distribution 12 Dec: distribution published (`docs/VALIDATION.md` section 8: index-trade quartiles about -0.0014% and +0.0013%, 98% of trades in band A); the new bands are the owner's decision.
+- [x] Share of legs at each confidence level computed 12 Dec: trades 57.0% high, 28.9% medium, 14.1% low; audited legs (18 wallets, 1,138) 32.7% high, 22.1% medium, 45.3% low.
+- [x] Published in the repo: the hand-checked table with transaction links, the property results and the cross-check agreement rate, each with the date computed (10.5) 12 Dec: `docs/VALIDATION.md` (27 swaps with Solscan links, the property results, the cross-check rate, the date), `src/data/published/validation.json` for screen 15.
 
 ## Phase 6: interface, desktop (DESIGN.md, screens 01 to 19)
 

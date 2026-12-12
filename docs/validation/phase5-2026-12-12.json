@@ -1,0 +1,5237 @@
+{
+  "computedAt": "2026-12-12T12:37:51.429Z",
+  "days": {
+    "from": "2026-12-05",
+    "to": "2026-12-11"
+  },
+  "trades": {
+    "collected": 915195,
+    "levels": {
+      "high": 521499,
+      "medium": 264840,
+      "low": 128856
+    }
+  },
+  "auditedLegs": {
+    "wallets": 18,
+    "legs": 1138,
+    "levels": {
+      "high": 372,
+      "medium": 251,
+      "low": 515
+    }
+  },
+  "identity": {
+    "legs": 623,
+    "maxResidualPct": "1e-15"
+  },
+  "overallMedianUnexplainedPct": -4.5e-7,
+  "gradeStudy": {
+    "indexTrades": {
+      "quantiles": {
+        "n": 786339,
+        "p01": -0.141691,
+        "p05": -0.018088,
+        "p25": -0.001365,
+        "p50": 0,
+        "p75": 0.001326,
+        "p90": 0.011253,
+        "p95": 0.02508,
+        "p99": 0.199591
+      },
+      "shares": {
+        "A": 0.979817,
+        "B": 0.01627,
+        "C": 0.002435,
+        "D": 0.000932,
+        "F": 0.000546
+      }
+    },
+    "auditedLegs": {
+      "quantiles": {
+        "n": 623,
+        "p01": -2.752079,
+        "p05": -0.612132,
+        "p25": -0.002044,
+        "p50": 0.000002,
+        "p75": 0.004611,
+        "p90": 0.047041,
+        "p95": 0.213617,
+        "p99": 3.003604
+      },
+      "shares": {
+        "A": 0.929374,
+        "B": 0.030498,
+        "C": 0.014446,
+        "D": 0.014446,
+        "F": 0.011236
+      }
+    }
+  },
+  "medianWindow": {
+    "sampled": 3925,
+    "sameReference": 3736,
+    "differentBothPriced": 151,
+    "referenceKinds": {
+      "prior_trade": 3420,
+      "prior_block_median": 493,
+      "none": 6,
+      "need_block_order": 6
+    },
+    "costDiffPct": {
+      "n": 151,
+      "p01": 0,
+      "p05": 0,
+      "p25": 0.000038,
+      "p50": 0.004037,
+      "p75": 0.14476,
+      "p90": 1.008134,
+      "p95": 3.172271,
+      "p99": 10.82162
+    }
+  },
+  "feeCancel": {
+    "verdicts": 1868,
+    "sameBand": 1868,
+    "noVerdict": 2027,
+    "maxAbsGapDiffPct": "2e-47",
+    "gapDiffPct": {
+      "n": 1868,
+      "p01": 0,
+      "p05": 0,
+      "p25": 0,
+      "p50": 0,
+      "p75": 0,
+      "p90": 0,
+      "p95": 0,
+      "p99": 0
+    }
+  },
+  "crossCheck": {
+    "legs": 200,
+    "withCandle": 185,
+    "agreeWithin01": 111,
+    "noCandle": 15,
+    "failed": 0,
+    "diffPct": {
+      "n": 185,
+      "p01": 0.000063,
+      "p05": 0.01,
+      "p25": 0.020004,
+      "p50": 0.050025,
+      "p75": 0.250627,
+      "p90": 1.228152,
+      "p95": 2.538506,
+      "p99": 6.854436
+    },
+    "byPool": [
+      {
+        "pool": "DZ2vZJMLKt1cExzyFeyoGV3panTJufRFMiLXJKSa2mPP",
+        "name": "JupUSD / USDC",
+        "dex": "meteora",
+        "fee": 0.01,
+        "n": 6,
+        "agree": 6
+      },
+      {
+        "pool": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+        "name": "JupUSD / USDC",
+        "dex": "orca",
+        "fee": 0.01,
+        "n": 10,
+        "agree": 10
+      },
+      {
+        "pool": "etBNYfdT6ACLUUWihLgdHLphS9Ab8kSbkBS531iuwHA",
+        "name": "GTA6 / SOL",
+        "dex": "orca",
+        "fee": 0.08,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "CeJtMnbsdFWKMP97Fwesr38gaLd4AgphHkNLjUdLKNWS",
+        "name": "POPPY / SOL",
+        "dex": "pumpswap",
+        "fee": 1.2,
+        "n": 2,
+        "agree": 0
+      },
+      {
+        "pool": "4kdxjt8pKEW4qV4ji4HANixwswDJw3Egn8L4x2BEWQqT",
+        "name": "WBTC / SOL",
+        "dex": "meteora",
+        "fee": 0.03,
+        "n": 8,
+        "agree": 8
+      },
+      {
+        "pool": "4XhCWxdmoRrUX4Kde4RQ2bmWWgNLur5DQJn9Jzt8pN3e",
+        "name": "SPCX / USDC",
+        "dex": "orca",
+        "fee": 0.02,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+        "name": "Bonk / USDC",
+        "dex": "meteora",
+        "fee": 0.2,
+        "n": 2,
+        "agree": 0
+      },
+      {
+        "pool": "FpCMFDFGYotvufJ7HrFHsWEiiQCGbkLCtwHiDnh7o28Q",
+        "name": "SOL / USDC",
+        "dex": "orca",
+        "fee": 0.02,
+        "n": 5,
+        "agree": 5
+      },
+      {
+        "pool": "B8YAwjGYk6qidWzGBXMAxP7nYfG8g74EZ3Y4gFSsobRw",
+        "name": "GOOGLx / USDC",
+        "dex": "raydium-clmm",
+        "fee": 0.25,
+        "n": 2,
+        "agree": 0
+      },
+      {
+        "pool": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+        "name": "SOL / USDC",
+        "dex": "raydium",
+        "fee": 0.25,
+        "n": 10,
+        "agree": 0
+      },
+      {
+        "pool": "H5RARYj5aSnFTUxepk4LBkHtmY9vQcQxFJXmHhJFS11h",
+        "name": "GTR / SOL",
+        "dex": "raydium-clmm",
+        "fee": 0.01,
+        "n": 2,
+        "agree": 2
+      },
+      {
+        "pool": "yquAZYchc6uNFNNS1R5SRby7vz5Msw6CvtTMxVmUBX7",
+        "name": "QPANIC / SOL",
+        "dex": "pumpswap",
+        "fee": 1.2,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "FktzPPXejbQLNhbBQdqJyJbhmwMmcykzzMuLBpk5X7Gb",
+        "name": "RUMORS / SOL",
+        "dex": "pumpswap",
+        "fee": 1.1,
+        "n": 3,
+        "agree": 0
+      },
+      {
+        "pool": "GpCMYi2GqBzsCSGYraPvCtBmpp36hGPhvjt8U9d4bEt4",
+        "name": "SAH / SOL",
+        "dex": "pumpswap",
+        "fee": 1.2,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+        "name": "WBTC / SOL",
+        "dex": "orca",
+        "fee": 0.05,
+        "n": 4,
+        "agree": 4
+      },
+      {
+        "pool": "2bMYpWYUZuWSi9NB5RhNrxyvZdsZxjA6u1JsaP7paByS",
+        "name": "PIXIE / SOL",
+        "dex": "pumpswap",
+        "fee": 1.2,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+        "name": "SOL / USDC",
+        "dex": "orca",
+        "fee": 0.04,
+        "n": 5,
+        "agree": 5
+      },
+      {
+        "pool": "G27y1ZPyDTkndb1FG6gwphR7mwtWRaiFyshg1J4FTWYb",
+        "name": "SOL / USDC",
+        "dex": "raydium-clmm",
+        "fee": 0.01,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "HuW9e5q4suBMS16nYztSEQN9cjGwBgAaX2S1zhQho7WL",
+        "name": "GMEx / SOL",
+        "dex": "raydium-clmm",
+        "fee": 0.2,
+        "n": 2,
+        "agree": 0
+      },
+      {
+        "pool": "7VCCqayp2EN5JhFAfe8LTxcU2yvw7KNjePLqDrWG1BhE",
+        "name": "GOOGL / USDC",
+        "dex": "raydium-clmm",
+        "fee": 0.25,
+        "n": 2,
+        "agree": 0
+      },
+      {
+        "pool": "4FXYufEqW2iFMLdfq5Z6PyvKHXrXT5nsNfWN92hTAbuw",
+        "name": "CASH / SOL",
+        "dex": "orca",
+        "fee": 0.04,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "CypupSW2ycMYnzdQ5DzibZdQqHJuvDFSBURJd9zPt2Lr",
+        "name": "SFNC / SOL",
+        "dex": "pumpswap",
+        "fee": 1.25,
+        "n": 2,
+        "agree": 0
+      },
+      {
+        "pool": "8sLbNZoA1cfnvMJLPfp98ZLAnFSYCFApfJKMbiXNLwxj",
+        "name": "SOL / USDC 0.01%",
+        "dex": "raydium-clmm",
+        "fee": 0.01,
+        "n": 2,
+        "agree": 2
+      },
+      {
+        "pool": "C9PUFGznjLLTDkwiAZeEz2cQQnPqeJfDYZhYTBeq4PMh",
+        "name": "ERIC / SOL",
+        "dex": "pumpswap",
+        "fee": 0.95,
+        "n": 3,
+        "agree": 0
+      },
+      {
+        "pool": "BofA2ViUSudPBTUms2KRuG6AHNeMawjNfwqTJDgx5BKW",
+        "name": "PUMP / SOL",
+        "dex": "orca",
+        "fee": 0.16,
+        "n": 3,
+        "agree": 0
+      },
+      {
+        "pool": "HTvjzsfX3yU6BUodCjZ5vZkUrAxMDTrBs3CJaq43ashR",
+        "name": "SOL / USDC",
+        "dex": "meteora",
+        "fee": 0.01,
+        "n": 6,
+        "agree": 6
+      },
+      {
+        "pool": "hSQxf9L7Tpwf1PKjWWSbnew2vyTPpGrfWwNa4gq2n2x",
+        "name": "GMEx / USDC",
+        "dex": "orca",
+        "fee": 0.65,
+        "n": 3,
+        "agree": 0
+      },
+      {
+        "pool": "CeNoKCBoX2QTUDhEyX3cXjKFocwvEspzzan15QgNVEe4",
+        "name": "PONKE / SOL",
+        "dex": "orca",
+        "fee": 0.3,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "3o1hzVmT4VcaEnQjAVTiX17D9qqMfSPNjVFCW9mkXB7K",
+        "name": "GOOGL / GOOGLx",
+        "dex": "orca",
+        "fee": 0.01,
+        "n": 3,
+        "agree": 3
+      },
+      {
+        "pool": "83v8iPyZihDEjDdY8RdZddyZNyUtXngz69Lgo9Kt5d6d",
+        "name": "SOL / USDC",
+        "dex": "orca",
+        "fee": 0.01,
+        "n": 3,
+        "agree": 3
+      },
+      {
+        "pool": "8GuXrPq6deS1ZzNXYmBjVZ5P48cAmKGrhhpdAn2FURPC",
+        "name": "cbBTC / WBTC",
+        "dex": "raydium-clmm",
+        "fee": 0.01,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "XcATqTyxC2JCT8mUqC1buEEiBWEpaBUPXg81ErnBvWD",
+        "name": "ANT / SOL",
+        "dex": "meteora",
+        "fee": 0.15,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "HhL9Ey1Q6Fsmz5soJUDfiZZ9yCyU8DcrttoBSpiRADEX",
+        "name": "Charity / SOL",
+        "dex": "pumpswap",
+        "fee": 1.2,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "CmcVVxuMMCdsevwThLwU4PdESB5NxiZJU4mGrxB6QDE4",
+        "name": "GOOGLx / SOL",
+        "dex": "meteora",
+        "fee": 0.2,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "DdYnRoKNkFY2E7b5KfEvcszFarofSUdseZ1k9xR6TBap",
+        "name": "AMD / USDC",
+        "dex": "orca",
+        "fee": 0.08,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "GxgCVoHKS4yWz2DqYML2vgXDLVHCwGSy76MMjbKejnZk",
+        "name": "GOOGLx / USDC",
+        "dex": "orca",
+        "fee": 0.05,
+        "n": 10,
+        "agree": 10
+      },
+      {
+        "pool": "DVa7Qmb5ct9RCpaU7UTpSaf3GVMYz17vNVU67XpdCRut",
+        "name": "RAY / USDT",
+        "dex": "raydium",
+        "fee": 0.25,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv",
+        "name": "SOL / USDC",
+        "dex": "raydium-clmm",
+        "fee": 0.04,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "5uTwG3y3F5cx4YkodgTjWEHDrX5HDKZ5bZZ72x8eQ6zE",
+        "name": "PONKE / SOL",
+        "dex": "raydium",
+        "fee": 0.25,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "8iXCpJ8p4poPf8kWUx59s5sRn476ABoFE2PXwS9bjCpB",
+        "name": "JOHNNY / SOL",
+        "dex": "pumpswap",
+        "fee": 1.2,
+        "n": 2,
+        "agree": 0
+      },
+      {
+        "pool": "Dy3MgWYniTYwvfhQrHJ95ZHxyLG3VKHBLaCE5vyVrbxv",
+        "name": "BWBF / SOL",
+        "dex": "pumpswap",
+        "fee": 0.3,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "8aDaBQkTrS6HVMjyc6EZebgdiaXhLYGriDWKWWp1NpFF",
+        "name": "TSLAx / USDC",
+        "dex": "raydium-clmm",
+        "fee": 0.1,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "6JfnGnpyaGWjbYDA2hsMaCosrFdBrRWexPLc7VQrMjDP",
+        "name": "wXMR / USDC",
+        "dex": "orca",
+        "fee": 0.16,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "BmBq2MPZVWJAicnXmZn7s9AyLDMtJMkGK8YrwuGR2hVB",
+        "name": "URKO / USDT",
+        "dex": "raydium-clmm",
+        "fee": 0.01,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "6xwEmWwW5UsUs3yuogciEk6JMJsckHS7FgQCcdFgzKzE",
+        "name": "BWBF / SOL",
+        "dex": "meteora-damm-v2",
+        "fee": 0.1,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "BFKBQT4yFZPtzyttHQayNmjDJYduvFaPXuytMgnaqexV",
+        "name": "wXMR / SOL",
+        "dex": "meteora",
+        "fee": 0.05,
+        "n": 9,
+        "agree": 8
+      },
+      {
+        "pool": "2QdhepnKRTLjjSqPL1PtKNwqrUkoLee5Gqs8bvZhRdMv",
+        "name": "SOL / USDC 0.05%",
+        "dex": "raydium-clmm",
+        "fee": 0.05,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "DooKsMJL138KtXmumQ14rrupLFPXwTDyn1azRzUXHcWH",
+        "name": "JOSE / SOL",
+        "dex": "pumpswap",
+        "fee": 1.25,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "6fteKNvMdv7tYmBoJHhj1jx6rHcEwC6RdSEmVpyS613J",
+        "name": "syrupUSDC / USDC",
+        "dex": "orca",
+        "fee": 0.01,
+        "n": 2,
+        "agree": 2
+      },
+      {
+        "pool": "CruHRQDwVLcjidjPJZ1fyXLYYpwBcg4VykQbxEinE6b",
+        "name": "Gilbert / SOL",
+        "dex": "pumpswap",
+        "fee": 1.25,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "4Ui9QdDNuUaAGqCPcDSp191QrixLzQiLxJ1Gnqvz3szP",
+        "name": "JUP / USDC",
+        "dex": "orca",
+        "fee": 0.04,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "E2Z2vqwGRZfJWAFw9DPHWSnCd8dPt9BkhfQ6JyXjthm1",
+        "name": "PYTH / SOL",
+        "dex": "orca",
+        "fee": 0.3,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+        "name": "WETH / SOL",
+        "dex": "orca",
+        "fee": 0.05,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "CahBYBuY5t1f1rBqrHLNkzJjmEeDjHhrmBCtbtmVwEum",
+        "name": "SOL / USDC",
+        "dex": "raydium-clmm",
+        "fee": 0.01,
+        "n": 2,
+        "agree": 2
+      },
+      {
+        "pool": "3nMFwZXwY1s1M5s8vYAHqd4wGs4iSxXE4LRoUMMYqEgF",
+        "name": "SOL / USDT 0.01%",
+        "dex": "raydium-clmm",
+        "fee": 0.01,
+        "n": 3,
+        "agree": 3
+      },
+      {
+        "pool": "77Mo2jGmyDx2L5dUmJszCS2x3Aqaq9BBVYUa5sJ5cqjV",
+        "name": "DonateGG / SOL",
+        "dex": "pumpswap",
+        "fee": 1.2,
+        "n": 2,
+        "agree": 0
+      },
+      {
+        "pool": "AqJ5JYNb7ApkJwvbuXxPnTtKeuizjvC1s2fkp382y9LC",
+        "name": "mSOL / USDC",
+        "dex": "orca",
+        "fee": 0.05,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "GgoFghiA6Ca7YNmG6dRxwKQWkZhRK8ND47EREz46arot",
+        "name": "wXMR / USDC",
+        "dex": "meteora",
+        "fee": 0.1,
+        "n": 2,
+        "agree": 1
+      },
+      {
+        "pool": "HeiJt1xSu3dFyBDsD9SraBceFh3S9achMJKXA8tHWoYh",
+        "name": "SOLO / SOL",
+        "dex": "raydium-clmm",
+        "fee": 0.2,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "5BQCndqT4ZHv4PDqVX4kXD2rZNLfDb64akKd1ATrVwsz",
+        "name": "STONK / USDC",
+        "dex": "orca",
+        "fee": 0.08,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "AxqAWNZqozhTn2pkDPgpf5kc5DeBuhLKKNWnt3dLrxdi",
+        "name": "USDS / USDC",
+        "dex": "orca",
+        "fee": 0.01,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "5AFbwVSQPJf4cgEjq4TajZYyPYUvYktrRN3SahNrPnmv",
+        "name": "GTA6 / SOL",
+        "dex": "meteora",
+        "fee": 0.2,
+        "n": 2,
+        "agree": 0
+      },
+      {
+        "pool": "6tgpinsu1Mj5tr6c3HE8BXCGa1jfTtX86jGWYouKwrtV",
+        "name": "GTR / USDC",
+        "dex": "raydium-clmm",
+        "fee": 0.25,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "ECiS3qfj4hzwJDPLmdobqXuHynGf3i9MEpNNGRDYFW8u",
+        "name": "Wobbling / SOL",
+        "dex": "pumpswap",
+        "fee": 1.2,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "9Jv86C7y7tMRuWwaLXA97caegfLs7YspKsetqGej2aGa",
+        "name": "ANSEM / SOL",
+        "dex": "meteora",
+        "fee": 2,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "Hcj6WHJHve9t8n3MHMF2XBzNiDagSLKAXhon1NLRC7xE",
+        "name": "SOL / USDC",
+        "dex": "meteora",
+        "fee": 0.03,
+        "n": 2,
+        "agree": 2
+      },
+      {
+        "pool": "CYJt76HcGoQaUAQc34cfjcUKVuam5GoqNSnQNn9tcDt4",
+        "name": "MINAJ / SOL",
+        "dex": "pumpswap",
+        "fee": 1.2,
+        "n": 2,
+        "agree": 0
+      },
+      {
+        "pool": "7qbRF6YsyGuLUVs6Y1q64bdVrfe4ZcUUz1JRdoVNUJnm",
+        "name": "SOL / USDC",
+        "dex": "orca",
+        "fee": 0.05,
+        "n": 2,
+        "agree": 2
+      },
+      {
+        "pool": "D8SCjMdqXv99aZNEVewe9DZgi66TM5yqjSogsKnqsN8y",
+        "name": "NOVA / SOL",
+        "dex": "pumpswap",
+        "fee": 1.1,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6",
+        "name": "SOL / USDC",
+        "dex": "meteora",
+        "fee": 0.04,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "CSyCAtzWkxYwfL8xFpeTxiBoVQUrNki4c41gJeN5Rctq",
+        "name": "lilpump / SOL",
+        "dex": "raydium",
+        "fee": 0.25,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "GYqytuXSiX3GaPuCkLMY4jeRR3mAtyAuQqhD32d45g5y",
+        "name": "MET / SOL",
+        "dex": "meteora",
+        "fee": 0.04,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "HCfytQ49w6Dn9UhHCqjNYTZYQ6z5SwqmsyYYqW4EKDdA",
+        "name": "WBTC / SOL 0.05%",
+        "dex": "raydium-clmm",
+        "fee": 0.05,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "HDhWhQCBrSh9xNWmNtsTi86eWj3yCoEiaRodjgNydo1b",
+        "name": "cbBTC / SOL",
+        "dex": "meteora",
+        "fee": 0.03,
+        "n": 2,
+        "agree": 2
+      },
+      {
+        "pool": "JCTYQ5RdzEe9zFTbzhHDRaAMrLW5EY99wAiwpGYmnqNp",
+        "name": "GOOGL / USDC",
+        "dex": "meteora",
+        "fee": 0.25,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "9tXiuRRw7kbejLhZXtxDxYs2REe43uH2e7k1kocgdM9B",
+        "name": "PYUSD / USDC",
+        "dex": "orca",
+        "fee": 0.01,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "CYbD9RaToYMtWKA7QZyoLahnHdWq553Vm62Lh6qWtuxq",
+        "name": "SOL / USDC",
+        "dex": "raydium-clmm",
+        "fee": 0.02,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "Hz1EtXTGaFEtAWRgRNpDMFV6vnSZtQUY9UqmdM6vfKSS",
+        "name": "cbBTC / SOL",
+        "dex": "meteora",
+        "fee": 0.01,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "CgHuN3ajFijPidxiWStiDBUBkchWGNb8tVTGaNgYx9UJ",
+        "name": "wXMR / SOL",
+        "dex": "raydium-clmm",
+        "fee": 0.18,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "CVeAg2262o6bgGNWaZmJE1va53BUizsCbXRbwLQFG7Wd",
+        "name": "TYRION / SOL",
+        "dex": "pumpswap",
+        "fee": 1.2,
+        "n": 2,
+        "agree": 0
+      },
+      {
+        "pool": "G2twgF2suh2bRgTsdrrPiCfn6syoKASj2WHT3PEHwCqL",
+        "name": "LARPCOIN / SOL",
+        "dex": "pumpswap",
+        "fee": 1.2,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "HGekzxfgpBdJ69c7f3Z5UNJatgQhuj2KXdYwSZqprcN3",
+        "name": "ZEC / USDC",
+        "dex": "meteora",
+        "fee": 0.15,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "6m5aXAve4uh6Kt4ytKyCLWNMjd8PYP5vujwNCtycrUiD",
+        "name": "AMZNx / USDC",
+        "dex": "raydium-clmm",
+        "fee": 0.25,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "HYHXVGvwDSJC27iyirQUJjG3zFyHRy3UdB6bBfMhbeon",
+        "name": "SOL / USDC",
+        "dex": "meteora",
+        "fee": 0.02,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "qhJ7kLjrE68sbDF11CpwMt3P9rqiwZtretM5ZzeAX6o",
+        "name": "CATE / SOL",
+        "dex": "meteora",
+        "fee": 0.5,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "B4NmHvLQjWYZ8dLZqFkf3qCLfwAqipMzHpwUsa5MaKHp",
+        "name": "SPCX / USD1",
+        "dex": "raydium-clmm",
+        "fee": 0.25,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "6jaReAWRd5gYksrxPE4hQUZtAaNzi1v7T3ebWHYQz5Hj",
+        "name": "ZEC / Zpepe",
+        "dex": "raydium",
+        "fee": 1.25,
+        "n": 1,
+        "agree": 0
+      },
+      {
+        "pool": "2AXXcN6oN9bBT5owwmTH53C7QHUXvhLeu718Kqt8rvY2",
+        "name": "RAY / SOL 0.05%",
+        "dex": "raydium-clmm",
+        "fee": 0.05,
+        "n": 1,
+        "agree": 1
+      },
+      {
+        "pool": "EbvHdZkL8n5R9qQipCzPzYybWXQZATMnyfSkqJHXw9gU",
+        "name": "EURC / SOL",
+        "dex": "orca",
+        "fee": 0.05,
+        "n": 1,
+        "agree": 1
+      }
+    ]
+  },
+  "pools": [
+    {
+      "pool": "A9RdNEf4T9x1eNPnEHFX1ABHS7J4e9kxBm43S3o5r9Kw",
+      "name": "USDG / ONYC",
+      "dex": "raydium-clmm",
+      "tier": 1,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 7403,
+      "judged": 4571,
+      "medianSmallTotal": 0.010019,
+      "smallTrades": 2792,
+      "smallMinusFee": 0.000019,
+      "medianUnexplained": 8.5e-7,
+      "spearmanSizeCost": 0.3133,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 2792,
+          "median": 0.010019
+        },
+        {
+          "band": "100to1k",
+          "n": 885,
+          "median": 0.010793
+        },
+        {
+          "band": "1kto10k",
+          "n": 725,
+          "median": 0.011534
+        },
+        {
+          "band": "gte10k",
+          "n": 169,
+          "median": 0.023468
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.010026,
+      "medianSell": 0.010022,
+      "buys": 2124,
+      "sells": 2447,
+      "buySellGap": 0.000003,
+      "convention": {
+        "blocks": 2,
+        "medianRawGap": -0.19905,
+        "expectedFromFee": 0.020003,
+        "medianAfterFee": -0.219009
+      }
+    },
+    {
+      "pool": "CeaZcxBNLpJWtxzt58qQmfMBtJY8pQLvursXTJYGQpbN",
+      "name": "cbBTC / SOL",
+      "dex": "orca",
+      "tier": 1,
+      "feePct": 0.16,
+      "feeExact": true,
+      "collected": 43465,
+      "judged": 40887,
+      "medianSmallTotal": 0.162708,
+      "smallTrades": 6640,
+      "smallMinusFee": 0.002708,
+      "medianUnexplained": 0.00000781,
+      "spearmanSizeCost": 0.4323,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 6640,
+          "median": 0.162708
+        },
+        {
+          "band": "100to1k",
+          "n": 25961,
+          "median": 0.164764
+        },
+        {
+          "band": "1kto10k",
+          "n": 8222,
+          "median": 0.169133
+        },
+        {
+          "band": "gte10k",
+          "n": 64,
+          "median": 0.221245
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.165406,
+      "medianSell": 0.165296,
+      "buys": 20994,
+      "sells": 19893,
+      "buySellGap": 0.00011,
+      "convention": {
+        "blocks": 26,
+        "medianRawGap": 0.326544,
+        "expectedFromFee": 0.32077,
+        "medianAfterFee": 0.005756
+      }
+    },
+    {
+      "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
+      "name": "PSOL / SOL",
+      "dex": "orca",
+      "tier": 2,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 14942,
+      "judged": 12044,
+      "medianSmallTotal": 0.010004,
+      "smallTrades": 11473,
+      "smallMinusFee": 0.000004,
+      "medianUnexplained": 4e-8,
+      "spearmanSizeCost": 0.2001,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 11473,
+          "median": 0.010004
+        },
+        {
+          "band": "100to1k",
+          "n": 531,
+          "median": 0.010091
+        },
+        {
+          "band": "1kto10k",
+          "n": 36,
+          "median": 0.010683
+        },
+        {
+          "band": "gte10k",
+          "n": 4,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.010005,
+      "medianSell": 0.010004,
+      "buys": 7073,
+      "sells": 4971,
+      "buySellGap": 0.000001,
+      "convention": {
+        "blocks": 115,
+        "medianRawGap": 0.020017,
+        "expectedFromFee": 0.020003,
+        "medianAfterFee": 0.000014
+      }
+    },
+    {
+      "pool": "Ad7pbBvVRNofo96WR6eHwmU2o4naZ6Lao1J98hW8a1TQ",
+      "name": "PURR / HYPE",
+      "dex": "raydium-clmm",
+      "tier": 2,
+      "feePct": 1,
+      "feeExact": true,
+      "collected": 2782,
+      "judged": 613,
+      "medianSmallTotal": 1.073735,
+      "smallTrades": 538,
+      "smallMinusFee": 0.073735,
+      "medianUnexplained": 0.00435554,
+      "spearmanSizeCost": 0.4496,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 538,
+          "median": 1.073735
+        },
+        {
+          "band": "100to1k",
+          "n": 66,
+          "median": 4.056577
+        },
+        {
+          "band": "1kto10k",
+          "n": 9,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.107256,
+      "medianSell": 1.10932,
+      "buys": 335,
+      "sells": 278,
+      "buySellGap": -0.002064,
+      "convention": {
+        "blocks": 4,
+        "medianRawGap": 5.186402,
+        "expectedFromFee": 2.030405,
+        "medianAfterFee": 3.093193
+      }
+    },
+    {
+      "pool": "7yMhxapzceFUo24KNgP77mGj1crdAv8ayYfqGvB5skZf",
+      "name": "TSUKI / SOL",
+      "dex": "raydium",
+      "tier": 3,
+      "feePct": 0.25,
+      "feeExact": true,
+      "collected": 651,
+      "judged": 12,
+      "medianSmallTotal": 0.257633,
+      "smallTrades": 12,
+      "smallMinusFee": 0.007633,
+      "medianUnexplained": 0.00385782,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 12,
+          "median": null
+        },
+        {
+          "band": "100to1k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 0.257633,
+      "medianSell": 0.258437,
+      "buys": 4,
+      "sells": 8,
+      "buySellGap": -0.000804,
+      "convention": null
+    },
+    {
+      "pool": "4iVHkn5WhmGwrKb2fYFNPnTkqhwYTEEezvsju9YEBY76",
+      "name": "ALLINU / SOL",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 0.5,
+      "feeExact": false,
+      "collected": 1035,
+      "judged": 116,
+      "medianSmallTotal": 0.683122,
+      "smallTrades": 103,
+      "smallMinusFee": 0.183122,
+      "medianUnexplained": -0.00408719,
+      "spearmanSizeCost": 0.5294,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 103,
+          "median": 0.683122
+        },
+        {
+          "band": "100to1k",
+          "n": 13,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 1.14832,
+      "medianSell": 0.500064,
+      "buys": 44,
+      "sells": 72,
+      "buySellGap": 0.648256,
+      "convention": null
+    },
+    {
+      "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
+      "name": "USX / USDC",
+      "dex": "orca",
+      "tier": 1,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 4981,
+      "judged": 2678,
+      "medianSmallTotal": 0.010001,
+      "smallTrades": 2437,
+      "smallMinusFee": 0.000001,
+      "medianUnexplained": -3.2e-7,
+      "spearmanSizeCost": -0.1802,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 2437,
+          "median": 0.010001
+        },
+        {
+          "band": "100to1k",
+          "n": 215,
+          "median": 0.010005
+        },
+        {
+          "band": "1kto10k",
+          "n": 18,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 8,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.010004,
+      "medianSell": 0.010002,
+      "buys": 797,
+      "sells": 1881,
+      "buySellGap": 0.000003,
+      "convention": {
+        "blocks": 3,
+        "medianRawGap": 0.020422,
+        "expectedFromFee": 0.020003,
+        "medianAfterFee": 0.000419
+      }
+    },
+    {
+      "pool": "Bozs9pP4XbCM3E6pyChEnztRp1YLbDo1CDkj3SW8TJnD",
+      "name": "QQQ / USDC",
+      "dex": "raydium-clmm",
+      "tier": 3,
+      "feePct": 0.25,
+      "feeExact": false,
+      "collected": 3159,
+      "judged": 2356,
+      "medianSmallTotal": 0.261063,
+      "smallTrades": 2022,
+      "smallMinusFee": 0.011063,
+      "medianUnexplained": -0.0000604,
+      "spearmanSizeCost": 0.7771,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 2022,
+          "median": 0.261063
+        },
+        {
+          "band": "100to1k",
+          "n": 331,
+          "median": 0.271932
+        },
+        {
+          "band": "1kto10k",
+          "n": 3,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.263448,
+      "medianSell": 0.260104,
+      "buys": 971,
+      "sells": 1385,
+      "buySellGap": 0.003344,
+      "convention": null
+    },
+    {
+      "pool": "5cvcHrD2uh2CXhmZnMHsTVWJW1qtyikVaN3MCJNaCKMh",
+      "name": "JupSOL / JitoSOL",
+      "dex": "meteora",
+      "tier": 1,
+      "feePct": 0.01,
+      "feeExact": false,
+      "collected": 3218,
+      "judged": 1736,
+      "medianSmallTotal": 0.01,
+      "smallTrades": 1327,
+      "smallMinusFee": 0,
+      "medianUnexplained": 0,
+      "spearmanSizeCost": -0.0637,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 1327,
+          "median": 0.01
+        },
+        {
+          "band": "100to1k",
+          "n": 283,
+          "median": 0.010001
+        },
+        {
+          "band": "1kto10k",
+          "n": 110,
+          "median": 0.012007
+        },
+        {
+          "band": "gte10k",
+          "n": 16,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.010001,
+      "medianSell": 0.01,
+      "buys": 1055,
+      "sells": 681,
+      "buySellGap": 0.000001,
+      "convention": null
+    },
+    {
+      "pool": "BCDdHonby65iduz3Ev3c9v5XjNkzyu5e56KRFHpBM4T9",
+      "name": "USD1 / USDC",
+      "dex": "raydium-clmm",
+      "tier": 1,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 93042,
+      "judged": 92114,
+      "medianSmallTotal": 0.010011,
+      "smallTrades": 87384,
+      "smallMinusFee": 0.000011,
+      "medianUnexplained": -3.6e-7,
+      "spearmanSizeCost": -0.3372,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 87384,
+          "median": 0.010011
+        },
+        {
+          "band": "100to1k",
+          "n": 3795,
+          "median": 0.00999
+        },
+        {
+          "band": "1kto10k",
+          "n": 577,
+          "median": 0.010049
+        },
+        {
+          "band": "gte10k",
+          "n": 358,
+          "median": 0.010382
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.01001,
+      "medianSell": 0.010011,
+      "buys": 51057,
+      "sells": 41057,
+      "buySellGap": -0.000001,
+      "convention": {
+        "blocks": 132,
+        "medianRawGap": 0.02026,
+        "expectedFromFee": 0.020003,
+        "medianAfterFee": 0.000257
+      }
+    },
+    {
+      "pool": "75q2mxtoFGF352jTvsfgE795XKjFewRi3hbdCU4f6Ypc",
+      "name": "WLD / USDC",
+      "dex": "raydium-clmm",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": false,
+      "collected": 935,
+      "judged": 350,
+      "medianSmallTotal": 1.045176,
+      "smallTrades": 282,
+      "smallMinusFee": 0.045176,
+      "medianUnexplained": -0.00063118,
+      "spearmanSizeCost": 0.6637,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 282,
+          "median": 1.045176
+        },
+        {
+          "band": "100to1k",
+          "n": 68,
+          "median": 1.101265
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.057794,
+      "medianSell": 1.04264,
+      "buys": 175,
+      "sells": 175,
+      "buySellGap": 0.015154,
+      "convention": null
+    },
+    {
+      "pool": "BqCfmajD8Z67KrVE8i4XN43vyPS9hppFAt5dPZFFaMfu",
+      "name": "OUSD / USDC",
+      "dex": "orca",
+      "tier": 3,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 1543,
+      "judged": 198,
+      "medianSmallTotal": 0.010005,
+      "smallTrades": 154,
+      "smallMinusFee": 0.000005,
+      "medianUnexplained": -0.00000336,
+      "spearmanSizeCost": -0.514,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 154,
+          "median": 0.010005
+        },
+        {
+          "band": "100to1k",
+          "n": 31,
+          "median": 0.009995
+        },
+        {
+          "band": "1kto10k",
+          "n": 11,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 2,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.010001,
+      "medianSell": 0.01009,
+      "buys": 180,
+      "sells": 18,
+      "buySellGap": -0.000088,
+      "convention": null
+    },
+    {
+      "pool": "7Vjkgt9FQwUV1wb64XGKuLYdfdJPWdmHuPGFwaUwzBWt",
+      "name": "neet / USDC",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": false,
+      "collected": 571,
+      "judged": 94,
+      "medianSmallTotal": 1.000005,
+      "smallTrades": 81,
+      "smallMinusFee": 0.000005,
+      "medianUnexplained": -0.00091887,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 81,
+          "median": 1.000005
+        },
+        {
+          "band": "100to1k",
+          "n": 12,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 1,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 1.010101,
+      "medianSell": 0.999999,
+      "buys": 43,
+      "sells": 51,
+      "buySellGap": 0.010102,
+      "convention": null
+    },
+    {
+      "pool": "E8TRsCYBVaB4GD4Nx3F8SGpH3KMYTADR1EkdQC2EJFGK",
+      "name": "$BC / SOL",
+      "dex": "raydium-clmm",
+      "tier": 2,
+      "feePct": 0.25,
+      "feeExact": true,
+      "collected": 3897,
+      "judged": 1334,
+      "medianSmallTotal": 0.250661,
+      "smallTrades": 965,
+      "smallMinusFee": 0.000661,
+      "medianUnexplained": 0.00013353,
+      "spearmanSizeCost": 0.4639,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 965,
+          "median": 0.250661
+        },
+        {
+          "band": "100to1k",
+          "n": 234,
+          "median": 0.31361
+        },
+        {
+          "band": "1kto10k",
+          "n": 131,
+          "median": 0.446021
+        },
+        {
+          "band": "gte10k",
+          "n": 4,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.251396,
+      "medianSell": 0.250462,
+      "buys": 707,
+      "sells": 627,
+      "buySellGap": 0.000934,
+      "convention": {
+        "blocks": 1,
+        "medianRawGap": 0.498109,
+        "expectedFromFee": 0.501881,
+        "medianAfterFee": -0.003754
+      }
+    },
+    {
+      "pool": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2",
+      "name": "SOL / USDC",
+      "dex": "raydium",
+      "tier": 1,
+      "feePct": 0.25,
+      "feeExact": true,
+      "collected": 274341,
+      "judged": 273992,
+      "medianSmallTotal": 0.250841,
+      "smallTrades": 228626,
+      "smallMinusFee": 0.000841,
+      "medianUnexplained": -5e-7,
+      "spearmanSizeCost": 0.4366,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 228626,
+          "median": 0.250841
+        },
+        {
+          "band": "100to1k",
+          "n": 43214,
+          "median": 0.257229
+        },
+        {
+          "band": "1kto10k",
+          "n": 2133,
+          "median": 0.292093
+        },
+        {
+          "band": "gte10k",
+          "n": 19,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.251257,
+      "medianSell": 0.250721,
+      "buys": 143674,
+      "sells": 130318,
+      "buySellGap": 0.000536,
+      "convention": {
+        "blocks": 1731,
+        "medianRawGap": 0.501991,
+        "expectedFromFee": 0.501881,
+        "medianAfterFee": 0.000109
+      }
+    },
+    {
+      "pool": "7nVQtYQipN564E9oBi6yZFGox4WL6CR4zsLyYipqgTWu",
+      "name": "SPCX / USDC",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.75,
+      "feeExact": false,
+      "collected": 1130,
+      "judged": 430,
+      "medianSmallTotal": 0.755558,
+      "smallTrades": 171,
+      "smallMinusFee": 0.005558,
+      "medianUnexplained": 0.00248599,
+      "spearmanSizeCost": -0.1351,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 171,
+          "median": 0.755558
+        },
+        {
+          "band": "100to1k",
+          "n": 150,
+          "median": 0.755667
+        },
+        {
+          "band": "1kto10k",
+          "n": 108,
+          "median": 0.755661
+        },
+        {
+          "band": "gte10k",
+          "n": 1,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.755668,
+      "medianSell": 0.750001,
+      "buys": 272,
+      "sells": 158,
+      "buySellGap": 0.005667,
+      "convention": null
+    },
+    {
+      "pool": "DXWbip5LducMAbDSSpLYz9Xik3253EPeAYQufQtx7LXs",
+      "name": "HOODx / USDC",
+      "dex": "raydium-clmm",
+      "tier": 2,
+      "feePct": 1,
+      "feeExact": true,
+      "collected": 4073,
+      "judged": 3259,
+      "medianSmallTotal": 1.012624,
+      "smallTrades": 1253,
+      "smallMinusFee": 0.012624,
+      "medianUnexplained": -0.00007465,
+      "spearmanSizeCost": 0.6033,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 1253,
+          "median": 1.012624
+        },
+        {
+          "band": "100to1k",
+          "n": 1960,
+          "median": 1.022031
+        },
+        {
+          "band": "1kto10k",
+          "n": 46,
+          "median": 1.070988
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.023476,
+      "medianSell": 1.013282,
+      "buys": 1587,
+      "sells": 1672,
+      "buySellGap": 0.010194,
+      "convention": {
+        "blocks": 10,
+        "medianRawGap": 2.031085,
+        "expectedFromFee": 2.030405,
+        "medianAfterFee": 0.000666
+      }
+    },
+    {
+      "pool": "BkocTzcvrhjwy38EYVyvhhVydeyqedasLVCJ8Z2HFyCN",
+      "name": "neet / SOL",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 1,
+      "feeExact": false,
+      "collected": 537,
+      "judged": 61,
+      "medianSmallTotal": 1.000009,
+      "smallTrades": 47,
+      "smallMinusFee": 0.000009,
+      "medianUnexplained": 3.1e-7,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 47,
+          "median": 1.000009
+        },
+        {
+          "band": "100to1k",
+          "n": 14,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 1.0101,
+      "medianSell": 1,
+      "buys": 23,
+      "sells": 38,
+      "buySellGap": 0.0101,
+      "convention": null
+    },
+    {
+      "pool": "Cxgh8N6SZgcJkdgWf1VWLn7VqDGEhqNKqxY9mmyBTbVN",
+      "name": "JLP / SOL",
+      "dex": "orca",
+      "tier": 3,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 52030,
+      "judged": 49579,
+      "medianSmallTotal": 0.013971,
+      "smallTrades": 48103,
+      "smallMinusFee": 0.003971,
+      "medianUnexplained": -0.0000672,
+      "spearmanSizeCost": 0.3318,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 48103,
+          "median": 0.013971
+        },
+        {
+          "band": "100to1k",
+          "n": 1453,
+          "median": 0.02499
+        },
+        {
+          "band": "1kto10k",
+          "n": 23,
+          "median": 0.012346
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.014716,
+      "medianSell": 0.013567,
+      "buys": 19536,
+      "sells": 30043,
+      "buySellGap": 0.001149,
+      "convention": {
+        "blocks": 135,
+        "medianRawGap": 0.020313,
+        "expectedFromFee": 0.020003,
+        "medianAfterFee": 0.00031
+      }
+    },
+    {
+      "pool": "BVRbyLjjfSBcoyiYFuxbgKYnWuiFaF9CSXEa5vdSZ9Hh",
+      "name": "SOL / USDC",
+      "dex": "meteora",
+      "tier": 1,
+      "feePct": 0.2,
+      "feeExact": false,
+      "collected": 7001,
+      "judged": 3923,
+      "medianSmallTotal": 0.200512,
+      "smallTrades": 2368,
+      "smallMinusFee": 0.000512,
+      "medianUnexplained": -0.00017405,
+      "spearmanSizeCost": 0.3031,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 2368,
+          "median": 0.200512
+        },
+        {
+          "band": "100to1k",
+          "n": 456,
+          "median": 0.200401
+        },
+        {
+          "band": "1kto10k",
+          "n": 1099,
+          "median": 0.399964
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.207817,
+      "medianSell": 0.20115,
+      "buys": 1973,
+      "sells": 1950,
+      "buySellGap": 0.006667,
+      "convention": null
+    },
+    {
+      "pool": "Et9ds3gAzGath532xasPiXt5bJxhSqkuZX4fPwwYwTcL",
+      "name": "xBTC / WBTC",
+      "dex": "orca",
+      "tier": 3,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 1010,
+      "judged": 196,
+      "medianSmallTotal": 0.011559,
+      "smallTrades": 170,
+      "smallMinusFee": 0.001559,
+      "medianUnexplained": -0.00032121,
+      "spearmanSizeCost": -0.0055,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 170,
+          "median": 0.011559
+        },
+        {
+          "band": "100to1k",
+          "n": 26,
+          "median": 0.013807
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.011537,
+      "medianSell": 0.011727,
+      "buys": 66,
+      "sells": 130,
+      "buySellGap": -0.00019,
+      "convention": {
+        "blocks": 1,
+        "medianRawGap": 0.060577,
+        "expectedFromFee": 0.020003,
+        "medianAfterFee": 0.040566
+      }
+    },
+    {
+      "pool": "8qs7oJiYXzNWEN4KxS1HfthVA1SkyfWzk1WTxb8Qv2Y6",
+      "name": "JLP / SOL",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.4,
+      "feeExact": false,
+      "collected": 838,
+      "judged": 375,
+      "medianSmallTotal": 0.400068,
+      "smallTrades": 294,
+      "smallMinusFee": 0.000068,
+      "medianUnexplained": -0.00000393,
+      "spearmanSizeCost": -0.1431,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 294,
+          "median": 0.400068
+        },
+        {
+          "band": "100to1k",
+          "n": 80,
+          "median": 0.40107
+        },
+        {
+          "band": "1kto10k",
+          "n": 1,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.401606,
+      "medianSell": 0.4,
+      "buys": 171,
+      "sells": 204,
+      "buySellGap": 0.001605,
+      "convention": null
+    },
+    {
+      "pool": "CzY4J5AJAHVmHtA1TGg44SfSzk1UEhnHCQWj3VKUjHT9",
+      "name": "EXEN / USDC",
+      "dex": "meteora-damm-v2",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": true,
+      "collected": 52,
+      "judged": 0,
+      "medianSmallTotal": null,
+      "smallTrades": 0,
+      "smallMinusFee": null,
+      "medianUnexplained": null,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "100to1k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": null,
+      "medianSell": null,
+      "buys": 0,
+      "sells": 0,
+      "buySellGap": null,
+      "convention": null
+    },
+    {
+      "pool": "J24aSiPSxLgVpDoegcbkxw1Jcaq69qj7rMsdEnYva3k",
+      "name": "PAXG / XAUt0",
+      "dex": "orca",
+      "tier": 2,
+      "feePct": 0.05,
+      "feeExact": false,
+      "collected": 5050,
+      "judged": 3690,
+      "medianSmallTotal": 0.050041,
+      "smallTrades": 2740,
+      "smallMinusFee": 0.000041,
+      "medianUnexplained": 0,
+      "spearmanSizeCost": -0.1075,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 2740,
+          "median": 0.050041
+        },
+        {
+          "band": "100to1k",
+          "n": 914,
+          "median": 0.050963
+        },
+        {
+          "band": "1kto10k",
+          "n": 34,
+          "median": 0.059031
+        },
+        {
+          "band": "gte10k",
+          "n": 2,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.050249,
+      "medianSell": 0.050113,
+      "buys": 1363,
+      "sells": 2327,
+      "buySellGap": 0.000136,
+      "convention": null
+    },
+    {
+      "pool": "JDr2NLW1FArFFxUGpz39xiz7mfWiVqZd8zgxWD4gHEry",
+      "name": "BB84 / SOL",
+      "dex": "raydium",
+      "tier": 3,
+      "feePct": 2.1,
+      "feeExact": true,
+      "collected": 945,
+      "judged": 175,
+      "medianSmallTotal": 2.224656,
+      "smallTrades": 136,
+      "smallMinusFee": 0.124656,
+      "medianUnexplained": -0.011,
+      "spearmanSizeCost": 0.6004,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 136,
+          "median": 2.224656
+        },
+        {
+          "band": "100to1k",
+          "n": 38,
+          "median": 4.128658
+        },
+        {
+          "band": "1kto10k",
+          "n": 1,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 2.221675,
+      "medianSell": 2.375585,
+      "buys": 95,
+      "sells": 80,
+      "buySellGap": -0.15391,
+      "convention": null
+    },
+    {
+      "pool": "3atxWPUUTYW9P1pTmkW55EErdYYervnjqobKanz5T48j",
+      "name": "Jarvis / STRK",
+      "dex": "raydium",
+      "tier": 3,
+      "feePct": 1.25,
+      "feeExact": true,
+      "collected": 1815,
+      "judged": 515,
+      "medianSmallTotal": 1.882293,
+      "smallTrades": 414,
+      "smallMinusFee": 0.632293,
+      "medianUnexplained": -0.01375317,
+      "spearmanSizeCost": 0.6535,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 414,
+          "median": 1.882293
+        },
+        {
+          "band": "100to1k",
+          "n": 101,
+          "median": 4.092711
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.969411,
+      "medianSell": 2.300966,
+      "buys": 331,
+      "sells": 184,
+      "buySellGap": -0.331555,
+      "convention": null
+    },
+    {
+      "pool": "6fteKNvMdv7tYmBoJHhj1jx6rHcEwC6RdSEmVpyS613J",
+      "name": "syrupUSDC / USDC",
+      "dex": "orca",
+      "tier": 1,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 5295,
+      "judged": 3429,
+      "medianSmallTotal": 0.010002,
+      "smallTrades": 3328,
+      "smallMinusFee": 0.000002,
+      "medianUnexplained": -2.6e-7,
+      "spearmanSizeCost": -0.2746,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 3328,
+          "median": 0.010002
+        },
+        {
+          "band": "100to1k",
+          "n": 27,
+          "median": 0.009979
+        },
+        {
+          "band": "1kto10k",
+          "n": 28,
+          "median": 0.010319
+        },
+        {
+          "band": "gte10k",
+          "n": 46,
+          "median": 0.012578
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.010004,
+      "medianSell": 0.010001,
+      "buys": 1658,
+      "sells": 1771,
+      "buySellGap": 0.000002,
+      "convention": {
+        "blocks": 1,
+        "medianRawGap": 0.022212,
+        "expectedFromFee": 0.020003,
+        "medianAfterFee": 0.002208
+      }
+    },
+    {
+      "pool": "9R9nmGDRdLLwWjc9raRjaRoZZNXiXQBEPGFRj6SfSkPQ",
+      "name": "PYUSD / PRIME",
+      "dex": "orca",
+      "tier": 1,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 1599,
+      "judged": 332,
+      "medianSmallTotal": 0.01002,
+      "smallTrades": 95,
+      "smallMinusFee": 0.00002,
+      "medianUnexplained": 5.1e-7,
+      "spearmanSizeCost": 0.451,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 95,
+          "median": 0.01002
+        },
+        {
+          "band": "100to1k",
+          "n": 105,
+          "median": 0.010091
+        },
+        {
+          "band": "1kto10k",
+          "n": 85,
+          "median": 0.01017
+        },
+        {
+          "band": "gte10k",
+          "n": 47,
+          "median": 0.011801
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.01005,
+      "medianSell": 0.010152,
+      "buys": 171,
+      "sells": 161,
+      "buySellGap": -0.000102,
+      "convention": {
+        "blocks": 1,
+        "medianRawGap": 0.020054,
+        "expectedFromFee": 0.020003,
+        "medianAfterFee": 0.000051
+      }
+    },
+    {
+      "pool": "CHcTjbnaBMHQFwyA6KpAqgte9GqvnEvWP5jGzDE7e3At",
+      "name": "GLDx / SOL",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 0.75,
+      "feeExact": false,
+      "collected": 1782,
+      "judged": 965,
+      "medianSmallTotal": 0.755171,
+      "smallTrades": 521,
+      "smallMinusFee": 0.005171,
+      "medianUnexplained": -0.00000396,
+      "spearmanSizeCost": -0.1927,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 521,
+          "median": 0.755171
+        },
+        {
+          "band": "100to1k",
+          "n": 435,
+          "median": 0.75001
+        },
+        {
+          "band": "1kto10k",
+          "n": 9,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.755668,
+      "medianSell": 0.75,
+      "buys": 420,
+      "sells": 545,
+      "buySellGap": 0.005668,
+      "convention": null
+    },
+    {
+      "pool": "9tXiuRRw7kbejLhZXtxDxYs2REe43uH2e7k1kocgdM9B",
+      "name": "PYUSD / USDC",
+      "dex": "orca",
+      "tier": 1,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 11955,
+      "judged": 7834,
+      "medianSmallTotal": 0.010001,
+      "smallTrades": 6597,
+      "smallMinusFee": 0.000001,
+      "medianUnexplained": -0.00000124,
+      "spearmanSizeCost": -0.2176,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 6597,
+          "median": 0.010001
+        },
+        {
+          "band": "100to1k",
+          "n": 719,
+          "median": 0.009991
+        },
+        {
+          "band": "1kto10k",
+          "n": 282,
+          "median": 0.010001
+        },
+        {
+          "band": "gte10k",
+          "n": 236,
+          "median": 0.010396
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.010023,
+      "medianSell": 0.009997,
+      "buys": 1168,
+      "sells": 6666,
+      "buySellGap": 0.000026,
+      "convention": {
+        "blocks": 1,
+        "medianRawGap": 0.020346,
+        "expectedFromFee": 0.020003,
+        "medianAfterFee": 0.000343
+      }
+    },
+    {
+      "pool": "CpG1ZMHhK7iGKpvS1A6Ytf4hJbziY8xq1jKAX5GbfaZ2",
+      "name": "USDv / GOLD",
+      "dex": "raydium-clmm",
+      "tier": 2,
+      "feePct": 0.15,
+      "feeExact": true,
+      "collected": 3213,
+      "judged": 2294,
+      "medianSmallTotal": 0.154322,
+      "smallTrades": 949,
+      "smallMinusFee": 0.004322,
+      "medianUnexplained": -0.00003816,
+      "spearmanSizeCost": 0.3613,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 949,
+          "median": 0.154322
+        },
+        {
+          "band": "100to1k",
+          "n": 1333,
+          "median": 0.156415
+        },
+        {
+          "band": "1kto10k",
+          "n": 5,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 7,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.155446,
+      "medianSell": 0.156054,
+      "buys": 1213,
+      "sells": 1081,
+      "buySellGap": -0.000608,
+      "convention": null
+    },
+    {
+      "pool": "5fmn36ftb8ktiJSPx4wWkK7CUBdWAcLXDqQ4XBxhCJET",
+      "name": "tSAT / tBTC",
+      "dex": "raydium-clmm",
+      "tier": 3,
+      "feePct": 0.25,
+      "feeExact": true,
+      "collected": 613,
+      "judged": 292,
+      "medianSmallTotal": 0.259988,
+      "smallTrades": 195,
+      "smallMinusFee": 0.009988,
+      "medianUnexplained": 0.00016743,
+      "spearmanSizeCost": 0.6511,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 195,
+          "median": 0.259988
+        },
+        {
+          "band": "100to1k",
+          "n": 94,
+          "median": 0.276359
+        },
+        {
+          "band": "1kto10k",
+          "n": 3,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.264814,
+      "medianSell": 0.261622,
+      "buys": 144,
+      "sells": 148,
+      "buySellGap": 0.003192,
+      "convention": null
+    },
+    {
+      "pool": "hSQxf9L7Tpwf1PKjWWSbnew2vyTPpGrfWwNa4gq2n2x",
+      "name": "GMEx / USDC",
+      "dex": "orca",
+      "tier": 3,
+      "feePct": 0.65,
+      "feeExact": false,
+      "collected": 8953,
+      "judged": 7180,
+      "medianSmallTotal": 0.656788,
+      "smallTrades": 5340,
+      "smallMinusFee": 0.006788,
+      "medianUnexplained": 0.00199057,
+      "spearmanSizeCost": 0.4061,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 5340,
+          "median": 0.656788
+        },
+        {
+          "band": "100to1k",
+          "n": 1782,
+          "median": 0.683445
+        },
+        {
+          "band": "1kto10k",
+          "n": 58,
+          "median": 0.736497
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.660424,
+      "medianSell": 0.659642,
+      "buys": 3205,
+      "sells": 3975,
+      "buySellGap": 0.000782,
+      "convention": null
+    },
+    {
+      "pool": "CwZbEdMZdxjnPLcRGRz8PwuvA4tK4iBmS9YZrMvnrNJr",
+      "name": "bSOL / mSOL",
+      "dex": "orca",
+      "tier": 2,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 339,
+      "judged": 12,
+      "medianSmallTotal": 0.013465,
+      "smallTrades": 12,
+      "smallMinusFee": 0.003465,
+      "medianUnexplained": 0.0002151,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 12,
+          "median": null
+        },
+        {
+          "band": "100to1k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 0.013465,
+      "medianSell": 0.017132,
+      "buys": 6,
+      "sells": 6,
+      "buySellGap": -0.003667,
+      "convention": null
+    },
+    {
+      "pool": "Cokh3k8e1yqXUkekLjeVrHhH6sQkJAJbpKuuYfQ1DYG5",
+      "name": "SKHY / MU",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.15,
+      "feeExact": false,
+      "collected": 4198,
+      "judged": 2909,
+      "medianSmallTotal": 0.15132,
+      "smallTrades": 1172,
+      "smallMinusFee": 0.00132,
+      "medianUnexplained": 0.00009325,
+      "spearmanSizeCost": -0.0659,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 1172,
+          "median": 0.15132
+        },
+        {
+          "band": "100to1k",
+          "n": 1557,
+          "median": 0.150178
+        },
+        {
+          "band": "1kto10k",
+          "n": 180,
+          "median": 0.273152
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.150372,
+      "medianSell": 0.150189,
+      "buys": 1362,
+      "sells": 1547,
+      "buySellGap": 0.000184,
+      "convention": null
+    },
+    {
+      "pool": "E8eQ1j7r1EaknRfkfkTrtUaeFBrw5rzcJGL7Kzj3WNf3",
+      "name": "1WIN / USDC",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.2,
+      "feeExact": false,
+      "collected": 3820,
+      "judged": 1485,
+      "medianSmallTotal": 0.200193,
+      "smallTrades": 1297,
+      "smallMinusFee": 0.000193,
+      "medianUnexplained": -0.00000301,
+      "spearmanSizeCost": 0.1484,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 1297,
+          "median": 0.200193
+        },
+        {
+          "band": "100to1k",
+          "n": 157,
+          "median": 0.412236
+        },
+        {
+          "band": "1kto10k",
+          "n": 31,
+          "median": 1.209552
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.200402,
+      "medianSell": 0.2,
+      "buys": 794,
+      "sells": 691,
+      "buySellGap": 0.000402,
+      "convention": null
+    },
+    {
+      "pool": "H2USRSaWuUchkbdmSJgKNfAm7ocyD4ZnCm69oRGyecKw",
+      "name": "cbBTC / SOL",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.15,
+      "feeExact": false,
+      "collected": 3835,
+      "judged": 2217,
+      "medianSmallTotal": 0.150612,
+      "smallTrades": 1045,
+      "smallMinusFee": 0.000612,
+      "medianUnexplained": -0.00002022,
+      "spearmanSizeCost": 0.0079,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 1045,
+          "median": 0.150612
+        },
+        {
+          "band": "100to1k",
+          "n": 1047,
+          "median": 0.150146
+        },
+        {
+          "band": "1kto10k",
+          "n": 125,
+          "median": 0.299697
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.150379,
+      "medianSell": 0.150235,
+      "buys": 897,
+      "sells": 1320,
+      "buySellGap": 0.000143,
+      "convention": null
+    },
+    {
+      "pool": "6sT1fW2omQZxvUVnfrqSULdrauZ7tGDgdBcZcZF3Fu73",
+      "name": "USDC / JUP",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 0.2,
+      "feeExact": false,
+      "collected": 1365,
+      "judged": 458,
+      "medianSmallTotal": 0.200403,
+      "smallTrades": 414,
+      "smallMinusFee": 0.000403,
+      "medianUnexplained": 0.00001225,
+      "spearmanSizeCost": -0.0592,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 414,
+          "median": 0.200403
+        },
+        {
+          "band": "100to1k",
+          "n": 44,
+          "median": 0.217804
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.200425,
+      "medianSell": 0.20005,
+      "buys": 236,
+      "sells": 222,
+      "buySellGap": 0.000375,
+      "convention": null
+    },
+    {
+      "pool": "6fNtUWWpf9VckoZXce7pFUyxA9wPRVPpe83txqdYFiCn",
+      "name": "GP / GLDx",
+      "dex": "raydium",
+      "tier": 3,
+      "feePct": 1.25,
+      "feeExact": true,
+      "collected": 6638,
+      "judged": 784,
+      "medianSmallTotal": 1.370234,
+      "smallTrades": 705,
+      "smallMinusFee": 0.120234,
+      "medianUnexplained": -0.00348305,
+      "spearmanSizeCost": 0.5626,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 705,
+          "median": 1.370234
+        },
+        {
+          "band": "100to1k",
+          "n": 74,
+          "median": 4.052094
+        },
+        {
+          "band": "1kto10k",
+          "n": 5,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.43424,
+      "medianSell": 1.407149,
+      "buys": 360,
+      "sells": 424,
+      "buySellGap": 0.02709,
+      "convention": {
+        "blocks": 150,
+        "medianRawGap": 5.718116,
+        "expectedFromFee": 2.547669,
+        "medianAfterFee": 3.091681
+      }
+    },
+    {
+      "pool": "GSKiKkYYkzwGS3GFChA2yBttTeecQa1TdNraJokA8UAQ",
+      "name": "MEGA / USDC",
+      "dex": "raydium-clmm",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": false,
+      "collected": 465,
+      "judged": 104,
+      "medianSmallTotal": 1.028436,
+      "smallTrades": 26,
+      "smallMinusFee": 0.028436,
+      "medianUnexplained": 0.00241975,
+      "spearmanSizeCost": 0.7274,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 26,
+          "median": 1.028436
+        },
+        {
+          "band": "100to1k",
+          "n": 78,
+          "median": 1.137949
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.14808,
+      "medianSell": 1.136474,
+      "buys": 53,
+      "sells": 51,
+      "buySellGap": 0.011606,
+      "convention": null
+    },
+    {
+      "pool": "Gis8fU4MutdDa6tHCouMV5Xfgo7hER2fKQWG3v9aQ16U",
+      "name": "FLUID / SOL",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 0.3,
+      "feeExact": false,
+      "collected": 1347,
+      "judged": 514,
+      "medianSmallTotal": 0.3,
+      "smallTrades": 386,
+      "smallMinusFee": 0,
+      "medianUnexplained": -6e-8,
+      "spearmanSizeCost": -0.1982,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 386,
+          "median": 0.3
+        },
+        {
+          "band": "100to1k",
+          "n": 126,
+          "median": 0.3
+        },
+        {
+          "band": "1kto10k",
+          "n": 2,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.300903,
+      "medianSell": 0.3,
+      "buys": 95,
+      "sells": 419,
+      "buySellGap": 0.000903,
+      "convention": null
+    },
+    {
+      "pool": "HbjYfcWZBjCBYTJpZkLGxqArVmZVu3mQcRudb6Wg1sVh",
+      "name": "PUMP / SOL",
+      "dex": "meteora",
+      "tier": 1,
+      "feePct": 0.2,
+      "feeExact": false,
+      "collected": 13559,
+      "judged": 10134,
+      "medianSmallTotal": 0.200398,
+      "smallTrades": 8090,
+      "smallMinusFee": 0.000398,
+      "medianUnexplained": -0.00000215,
+      "spearmanSizeCost": -0.0184,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 8090,
+          "median": 0.200398
+        },
+        {
+          "band": "100to1k",
+          "n": 1578,
+          "median": 0.2004
+        },
+        {
+          "band": "1kto10k",
+          "n": 466,
+          "median": 0.200401
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.200401,
+      "medianSell": 0.2,
+      "buys": 5005,
+      "sells": 5129,
+      "buySellGap": 0.000401,
+      "convention": null
+    },
+    {
+      "pool": "C1cq3X7JvzcWCLx6TXa9KEwMGmemK8WHXurh8bfjN73k",
+      "name": "INF / USDC",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": false,
+      "collected": 275,
+      "judged": 12,
+      "medianSmallTotal": 1.010102,
+      "smallTrades": 9,
+      "smallMinusFee": 0.010102,
+      "medianUnexplained": 0.00091463,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 9,
+          "median": null
+        },
+        {
+          "band": "100to1k",
+          "n": 3,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 1.027706,
+      "medianSell": 1.000004,
+      "buys": 4,
+      "sells": 8,
+      "buySellGap": 0.027702,
+      "convention": null
+    },
+    {
+      "pool": "4b14YJiML4rBJfiQ9SABaffGqrhsCxbb6zztjSv76Cvg",
+      "name": "ORE / GLDx",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": false,
+      "collected": 659,
+      "judged": 73,
+      "medianSmallTotal": 1.010062,
+      "smallTrades": 51,
+      "smallMinusFee": 0.010062,
+      "medianUnexplained": -0.02058387,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 51,
+          "median": 1.010062
+        },
+        {
+          "band": "100to1k",
+          "n": 22,
+          "median": 1.097252
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.01016,
+      "medianSell": 1.000004,
+      "buys": 34,
+      "sells": 39,
+      "buySellGap": 0.010156,
+      "convention": null
+    },
+    {
+      "pool": "AtcGozT6i1GR3wJAjVwRwmt7qbHqZrBUqKs2DcMAKoVe",
+      "name": "Bonk / SOL",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 0.25,
+      "feeExact": false,
+      "collected": 813,
+      "judged": 53,
+      "medianSmallTotal": 0.250627,
+      "smallTrades": 50,
+      "smallMinusFee": 0.000627,
+      "medianUnexplained": 0.00057075,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 50,
+          "median": 0.250627
+        },
+        {
+          "band": "100to1k",
+          "n": 3,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 0.250627,
+      "medianSell": 0.25,
+      "buys": 44,
+      "sells": 9,
+      "buySellGap": 0.000627,
+      "convention": null
+    },
+    {
+      "pool": "3rnGsqSr5fFXNVjhEEQjiERFu64YH2ChKsdwfRei7QmD",
+      "name": "SPCX / ORE",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 0.3,
+      "feeExact": false,
+      "collected": 1216,
+      "judged": 208,
+      "medianSmallTotal": 0.300541,
+      "smallTrades": 171,
+      "smallMinusFee": 0.000541,
+      "medianUnexplained": 0.00010576,
+      "spearmanSizeCost": 0.1208,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 171,
+          "median": 0.300541
+        },
+        {
+          "band": "100to1k",
+          "n": 37,
+          "median": 0.300822
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.30089,
+      "medianSell": 0.3,
+      "buys": 147,
+      "sells": 61,
+      "buySellGap": 0.00089,
+      "convention": null
+    },
+    {
+      "pool": "7E2VdM6xYRYsUxMsTcofCcwT3JMMfCnBoHaRnZ8z3mZW",
+      "name": "KMNO / JupSOL",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.25,
+      "feeExact": false,
+      "collected": 2003,
+      "judged": 1382,
+      "medianSmallTotal": 0.25,
+      "smallTrades": 832,
+      "smallMinusFee": 0,
+      "medianUnexplained": -1e-8,
+      "spearmanSizeCost": -0.1907,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 832,
+          "median": 0.25
+        },
+        {
+          "band": "100to1k",
+          "n": 550,
+          "median": 0.250626
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.250627,
+      "medianSell": 0.25,
+      "buys": 702,
+      "sells": 680,
+      "buySellGap": 0.000627,
+      "convention": null
+    },
+    {
+      "pool": "B5dL1cPzmzhz3F4ucoUzKnTNSnpybEoHrC4McTYMHkef",
+      "name": "RENDER / SOL",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 0.25,
+      "feeExact": false,
+      "collected": 1053,
+      "judged": 96,
+      "medianSmallTotal": 0.25,
+      "smallTrades": 53,
+      "smallMinusFee": 0,
+      "medianUnexplained": -0.00171886,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 53,
+          "median": 0.25
+        },
+        {
+          "band": "100to1k",
+          "n": 43,
+          "median": 0.49532
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.250757,
+      "medianSell": 0.250004,
+      "buys": 35,
+      "sells": 61,
+      "buySellGap": 0.000752,
+      "convention": null
+    },
+    {
+      "pool": "JCTYQ5RdzEe9zFTbzhHDRaAMrLW5EY99wAiwpGYmnqNp",
+      "name": "GOOGL / USDC",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 0.25,
+      "feeExact": false,
+      "collected": 959,
+      "judged": 365,
+      "medianSmallTotal": 0.25,
+      "smallTrades": 285,
+      "smallMinusFee": 0,
+      "medianUnexplained": -2.2e-7,
+      "spearmanSizeCost": -0.0562,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 285,
+          "median": 0.25
+        },
+        {
+          "band": "100to1k",
+          "n": 77,
+          "median": 0.25
+        },
+        {
+          "band": "1kto10k",
+          "n": 3,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.250599,
+      "medianSell": 0.25,
+      "buys": 95,
+      "sells": 270,
+      "buySellGap": 0.000599,
+      "convention": null
+    },
+    {
+      "pool": "5D6YvjigZaStjPhvehtXj7Xx8DNRGtJAuwgMv1br8k7M",
+      "name": "FLOAT / SOL",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 1,
+      "feeExact": false,
+      "collected": 5418,
+      "judged": 2626,
+      "medianSmallTotal": 1.0101,
+      "smallTrades": 2163,
+      "smallMinusFee": 0.0101,
+      "medianUnexplained": 0.00003071,
+      "spearmanSizeCost": 0.3219,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 2163,
+          "median": 1.0101
+        },
+        {
+          "band": "100to1k",
+          "n": 446,
+          "median": 1.548551
+        },
+        {
+          "band": "1kto10k",
+          "n": 17,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.010101,
+      "medianSell": 1.000001,
+      "buys": 1557,
+      "sells": 1069,
+      "buySellGap": 0.0101,
+      "convention": null
+    },
+    {
+      "pool": "D1rDVEp78cvBctREKZmpLdRnPNe3Ufmgq6ZjMYye9kmq",
+      "name": "MASK / SOL",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": false,
+      "collected": 2393,
+      "judged": 708,
+      "medianSmallTotal": 1.008126,
+      "smallTrades": 646,
+      "smallMinusFee": 0.008126,
+      "medianUnexplained": -0.00015121,
+      "spearmanSizeCost": 0.3951,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 646,
+          "median": 1.008126
+        },
+        {
+          "band": "100to1k",
+          "n": 59,
+          "median": 1.010101
+        },
+        {
+          "band": "1kto10k",
+          "n": 3,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.010101,
+      "medianSell": 1,
+      "buys": 343,
+      "sells": 365,
+      "buySellGap": 0.010101,
+      "convention": null
+    },
+    {
+      "pool": "APMCZRS9hatjUyiuPCt2kfTf1ZW6pmVdxQtaTSfqYLQj",
+      "name": "BP / SOL",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 0.8,
+      "feeExact": false,
+      "collected": 700,
+      "judged": 109,
+      "medianSmallTotal": 0.806451,
+      "smallTrades": 77,
+      "smallMinusFee": 0.006451,
+      "medianUnexplained": 0.00345808,
+      "spearmanSizeCost": -0.0072,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 77,
+          "median": 0.806451
+        },
+        {
+          "band": "100to1k",
+          "n": 32,
+          "median": 0.806452
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.806452,
+      "medianSell": 0.800002,
+      "buys": 60,
+      "sells": 49,
+      "buySellGap": 0.00645,
+      "convention": null
+    },
+    {
+      "pool": "E8MUbDoVguUatmYMuQMEPqdx6fT1RjHkqfox4LyyoWbe",
+      "name": "cbBTC / WETH",
+      "dex": "orca",
+      "tier": 2,
+      "feePct": 0.16,
+      "feeExact": true,
+      "collected": 16268,
+      "judged": 14700,
+      "medianSmallTotal": 0.165837,
+      "smallTrades": 11370,
+      "smallMinusFee": 0.005837,
+      "medianUnexplained": -0.00002491,
+      "spearmanSizeCost": 0.4869,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 11370,
+          "median": 0.165837
+        },
+        {
+          "band": "100to1k",
+          "n": 3299,
+          "median": 0.172773
+        },
+        {
+          "band": "1kto10k",
+          "n": 31,
+          "median": 0.240692
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.166753,
+      "medianSell": 0.167377,
+      "buys": 7832,
+      "sells": 6868,
+      "buySellGap": -0.000624,
+      "convention": null
+    },
+    {
+      "pool": "hwACqK4NXf5iN47KHS2575JeY2LvqGnbHeQvjSeyfj2",
+      "name": "PEAQ / USDC",
+      "dex": "raydium-clmm",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": true,
+      "collected": 3267,
+      "judged": 2054,
+      "medianSmallTotal": 1.006803,
+      "smallTrades": 1399,
+      "smallMinusFee": 0.006803,
+      "medianUnexplained": -0.00003324,
+      "spearmanSizeCost": 0.7685,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 1399,
+          "median": 1.006803
+        },
+        {
+          "band": "100to1k",
+          "n": 633,
+          "median": 1.103007
+        },
+        {
+          "band": "1kto10k",
+          "n": 22,
+          "median": 1.410675
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.067022,
+      "medianSell": 1.007637,
+      "buys": 645,
+      "sells": 1409,
+      "buySellGap": 0.059386,
+      "convention": {
+        "blocks": 13,
+        "medianRawGap": 2.028546,
+        "expectedFromFee": 2.030405,
+        "medianAfterFee": -0.001822
+      }
+    },
+    {
+      "pool": "dAVkU4eGCj9qzEV2pDFynpF3nwL97odmbFHfDBKDvLz",
+      "name": "PAYAI / SOL",
+      "dex": "raydium-clmm",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": true,
+      "collected": 1496,
+      "judged": 300,
+      "medianSmallTotal": 1.028334,
+      "smallTrades": 258,
+      "smallMinusFee": 0.028334,
+      "medianUnexplained": 0.00249988,
+      "spearmanSizeCost": 0.7007,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 258,
+          "median": 1.028334
+        },
+        {
+          "band": "100to1k",
+          "n": 38,
+          "median": 1.131168
+        },
+        {
+          "band": "1kto10k",
+          "n": 4,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.034185,
+      "medianSell": 1.023251,
+      "buys": 230,
+      "sells": 70,
+      "buySellGap": 0.010934,
+      "convention": {
+        "blocks": 4,
+        "medianRawGap": 2.028835,
+        "expectedFromFee": 2.030405,
+        "medianAfterFee": -0.001539
+      }
+    },
+    {
+      "pool": "AS5MV3ear4NZPMWXbCsEz3AdbCaXEnq4ChdaWsvLgkcM",
+      "name": "USDS / USDC",
+      "dex": "raydium-clmm",
+      "tier": 1,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 937,
+      "judged": 76,
+      "medianSmallTotal": 0.010012,
+      "smallTrades": 50,
+      "smallMinusFee": 0.000012,
+      "medianUnexplained": -1e-8,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 50,
+          "median": 0.010012
+        },
+        {
+          "band": "100to1k",
+          "n": 15,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 10,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 1,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 0.010028,
+      "medianSell": 0.010012,
+      "buys": 36,
+      "sells": 40,
+      "buySellGap": 0.000016,
+      "convention": {
+        "blocks": 2,
+        "medianRawGap": 0.021581,
+        "expectedFromFee": 0.020003,
+        "medianAfterFee": 0.001578
+      }
+    },
+    {
+      "pool": "FaoZEZFsRS2jJAzg5PXwNjDdA1hDAjDGAkDf4xRfY79w",
+      "name": "ZBCN / SOL",
+      "dex": "orca",
+      "tier": 2,
+      "feePct": 1,
+      "feeExact": true,
+      "collected": 2642,
+      "judged": 1253,
+      "medianSmallTotal": 1.013982,
+      "smallTrades": 977,
+      "smallMinusFee": 0.013982,
+      "medianUnexplained": -0.00111217,
+      "spearmanSizeCost": 0.8686,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 977,
+          "median": 1.013982
+        },
+        {
+          "band": "100to1k",
+          "n": 267,
+          "median": 1.079335
+        },
+        {
+          "band": "1kto10k",
+          "n": 9,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.030736,
+      "medianSell": 1.007445,
+      "buys": 448,
+      "sells": 805,
+      "buySellGap": 0.023291,
+      "convention": null
+    },
+    {
+      "pool": "ATg3gTNEy6crHhC9xupwvou9WnUJgXc8eDpPVuJ94fSH",
+      "name": "VCHF / USDC 0.05%",
+      "dex": "raydium-clmm",
+      "tier": 2,
+      "feePct": 0.05,
+      "feeExact": true,
+      "collected": 2008,
+      "judged": 469,
+      "medianSmallTotal": 0.050049,
+      "smallTrades": 453,
+      "smallMinusFee": 0.000049,
+      "medianUnexplained": -0.00000203,
+      "spearmanSizeCost": -0.1452,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 453,
+          "median": 0.050049
+        },
+        {
+          "band": "100to1k",
+          "n": 9,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 7,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 0.050063,
+      "medianSell": 0.050046,
+      "buys": 211,
+      "sells": 258,
+      "buySellGap": 0.000017,
+      "convention": {
+        "blocks": 1,
+        "medianRawGap": 0.101977,
+        "expectedFromFee": 0.100075,
+        "medianAfterFee": 0.0019
+      }
+    },
+    {
+      "pool": "88LoXa6pK8RjStugRxTwz3scTHMc986y7xE1DLNbwfPy",
+      "name": "PUMP / USDC",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.2,
+      "feeExact": false,
+      "collected": 2370,
+      "judged": 1140,
+      "medianSmallTotal": 0.200374,
+      "smallTrades": 836,
+      "smallMinusFee": 0.000374,
+      "medianUnexplained": -0.00000398,
+      "spearmanSizeCost": 0.0066,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 836,
+          "median": 0.200374
+        },
+        {
+          "band": "100to1k",
+          "n": 292,
+          "median": 0.2004
+        },
+        {
+          "band": "1kto10k",
+          "n": 12,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.200409,
+      "medianSell": 0.2,
+      "buys": 505,
+      "sells": 635,
+      "buySellGap": 0.000409,
+      "convention": null
+    },
+    {
+      "pool": "5khV9XKkMHD9Qzmg1Gz9Cy4qSkk9zhNnxUXGcSNQGars",
+      "name": "ONYC / SOL",
+      "dex": "meteora",
+      "tier": 1,
+      "feePct": 0.2,
+      "feeExact": false,
+      "collected": 6653,
+      "judged": 4066,
+      "medianSmallTotal": 0.200401,
+      "smallTrades": 1522,
+      "smallMinusFee": 0.000401,
+      "medianUnexplained": -0.0000034,
+      "spearmanSizeCost": 0.1544,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 1522,
+          "median": 0.200401
+        },
+        {
+          "band": "100to1k",
+          "n": 1897,
+          "median": 0.200401
+        },
+        {
+          "band": "1kto10k",
+          "n": 647,
+          "median": 0.396198
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.200401,
+      "medianSell": 0.200003,
+      "buys": 2122,
+      "sells": 1944,
+      "buySellGap": 0.000398,
+      "convention": null
+    },
+    {
+      "pool": "5u7PMsDxbaALbV9viti9Y4pEBVJqWSSp69uEsXGtiANq",
+      "name": "JEANPHIL / SOL",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": false,
+      "collected": 1022,
+      "judged": 61,
+      "medianSmallTotal": 1.010012,
+      "smallTrades": 47,
+      "smallMinusFee": 0.010012,
+      "medianUnexplained": -0.01212566,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 47,
+          "median": 1.010012
+        },
+        {
+          "band": "100to1k",
+          "n": 14,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 1.010101,
+      "medianSell": 1.000023,
+      "buys": 32,
+      "sells": 29,
+      "buySellGap": 0.010078,
+      "convention": null
+    },
+    {
+      "pool": "5nTLQMvg4UH7gzDe7PNTvNRVwZyd44MKZGd24cshAyFA",
+      "name": "NBIS / USDC",
+      "dex": "raydium-clmm",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": false,
+      "collected": 3478,
+      "judged": 2530,
+      "medianSmallTotal": 1.022469,
+      "smallTrades": 2363,
+      "smallMinusFee": 0.022469,
+      "medianUnexplained": -0.00106645,
+      "spearmanSizeCost": 0.6379,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 2363,
+          "median": 1.022469
+        },
+        {
+          "band": "100to1k",
+          "n": 166,
+          "median": 1.101747
+        },
+        {
+          "band": "1kto10k",
+          "n": 1,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.030329,
+      "medianSell": 1.018045,
+      "buys": 958,
+      "sells": 1572,
+      "buySellGap": 0.012284,
+      "convention": null
+    },
+    {
+      "pool": "6oWHuR7vHbuVbg6FuhhBUmAeUKMEDrLzcyde8DbwEeFt",
+      "name": "UNITY / SOL",
+      "dex": "raydium",
+      "tier": 3,
+      "feePct": 0.25,
+      "feeExact": true,
+      "collected": 623,
+      "judged": 51,
+      "medianSmallTotal": 0.336267,
+      "smallTrades": 49,
+      "smallMinusFee": 0.086267,
+      "medianUnexplained": 0.01318524,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 49,
+          "median": 0.336267
+        },
+        {
+          "band": "100to1k",
+          "n": 2,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 0.430518,
+      "medianSell": 0.325653,
+      "buys": 17,
+      "sells": 34,
+      "buySellGap": 0.104866,
+      "convention": null
+    },
+    {
+      "pool": "AT2TVoJHLrT2N8c7bvEPp1km8tpjNdtSmeXZPPLBVSGQ",
+      "name": "NVDA / USDC",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 0.75,
+      "feeExact": false,
+      "collected": 1140,
+      "judged": 502,
+      "medianSmallTotal": 0.755587,
+      "smallTrades": 85,
+      "smallMinusFee": 0.005587,
+      "medianUnexplained": 4e-7,
+      "spearmanSizeCost": -0.0824,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 85,
+          "median": 0.755587
+        },
+        {
+          "band": "100to1k",
+          "n": 341,
+          "median": 0.750001
+        },
+        {
+          "band": "1kto10k",
+          "n": 76,
+          "median": 0.755647
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.755674,
+      "medianSell": 0.75,
+      "buys": 223,
+      "sells": 279,
+      "buySellGap": 0.005674,
+      "convention": null
+    },
+    {
+      "pool": "ARwi1S4DaiTG5DX7S4M4ZsrXqpMD1MrTmbu9ue2tpmEq",
+      "name": "USDC / USDT",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.01,
+      "feeExact": false,
+      "collected": 1280,
+      "judged": 324,
+      "medianSmallTotal": 0.010011,
+      "smallTrades": 242,
+      "smallMinusFee": 0.000011,
+      "medianUnexplained": -0.00000514,
+      "spearmanSizeCost": -0.2483,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 242,
+          "median": 0.010011
+        },
+        {
+          "band": "100to1k",
+          "n": 70,
+          "median": 0.009999
+        },
+        {
+          "band": "1kto10k",
+          "n": 12,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.010002,
+      "medianSell": 0.010003,
+      "buys": 161,
+      "sells": 163,
+      "buySellGap": -0.000001,
+      "convention": null
+    },
+    {
+      "pool": "AHNN6JmvaGG6XUoSg7sEr38gRYDB2jTbUvqXVuqaRHpq",
+      "name": "SPCXx / USDC",
+      "dex": "raydium-clmm",
+      "tier": 2,
+      "feePct": 0.8,
+      "feeExact": true,
+      "collected": 15511,
+      "judged": 13370,
+      "medianSmallTotal": 0.806142,
+      "smallTrades": 7491,
+      "smallMinusFee": 0.006142,
+      "medianUnexplained": -0.00002507,
+      "spearmanSizeCost": 0.6041,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 7491,
+          "median": 0.806142
+        },
+        {
+          "band": "100to1k",
+          "n": 5427,
+          "median": 0.812729
+        },
+        {
+          "band": "1kto10k",
+          "n": 451,
+          "median": 0.83506
+        },
+        {
+          "band": "gte10k",
+          "n": 1,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.808792,
+      "medianSell": 0.80202,
+      "buys": 7005,
+      "sells": 6365,
+      "buySellGap": 0.006771,
+      "convention": {
+        "blocks": 36,
+        "medianRawGap": 1.61941,
+        "expectedFromFee": 1.619407,
+        "medianAfterFee": 0.000003
+      }
+    },
+    {
+      "pool": "8e8EiakqpXzeJoZ1h5ZrTSN6SsXXukP2JN2E9N6cFwKm",
+      "name": "JLP / SOL",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.1,
+      "feeExact": false,
+      "collected": 7066,
+      "judged": 6216,
+      "medianSmallTotal": 0.100062,
+      "smallTrades": 4485,
+      "smallMinusFee": 0.000062,
+      "medianUnexplained": -6.3e-7,
+      "spearmanSizeCost": -0.2304,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 4485,
+          "median": 0.100062
+        },
+        {
+          "band": "100to1k",
+          "n": 1673,
+          "median": 0.100002
+        },
+        {
+          "band": "1kto10k",
+          "n": 56,
+          "median": 0.100093
+        },
+        {
+          "band": "gte10k",
+          "n": 2,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.1001,
+      "medianSell": 0.1,
+      "buys": 3031,
+      "sells": 3185,
+      "buySellGap": 0.0001,
+      "convention": null
+    },
+    {
+      "pool": "6iMKsFAkkvXS6E1Q4hyHARQkLn3HFLrwTo1JStLw5q2p",
+      "name": "ORE / GLDx",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.3,
+      "feeExact": false,
+      "collected": 1278,
+      "judged": 400,
+      "medianSmallTotal": 0.300073,
+      "smallTrades": 274,
+      "smallMinusFee": 0.000073,
+      "medianUnexplained": -0.0000038,
+      "spearmanSizeCost": -0.1551,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 274,
+          "median": 0.300073
+        },
+        {
+          "band": "100to1k",
+          "n": 123,
+          "median": 0.300001
+        },
+        {
+          "band": "1kto10k",
+          "n": 3,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.300902,
+      "medianSell": 0.3,
+      "buys": 172,
+      "sells": 228,
+      "buySellGap": 0.000902,
+      "convention": null
+    },
+    {
+      "pool": "qhJ7kLjrE68sbDF11CpwMt3P9rqiwZtretM5ZzeAX6o",
+      "name": "CATE / SOL",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.5,
+      "feeExact": false,
+      "collected": 2593,
+      "judged": 1035,
+      "medianSmallTotal": 0.500286,
+      "smallTrades": 859,
+      "smallMinusFee": 0.000286,
+      "medianUnexplained": -0.00000143,
+      "spearmanSizeCost": 0.2917,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 859,
+          "median": 0.500286
+        },
+        {
+          "band": "100to1k",
+          "n": 164,
+          "median": 0.810568
+        },
+        {
+          "band": "1kto10k",
+          "n": 12,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.502513,
+      "medianSell": 0.5,
+      "buys": 461,
+      "sells": 574,
+      "buySellGap": 0.002513,
+      "convention": null
+    },
+    {
+      "pool": "879F697iuDJGMevRkRcnW21fcXiAeLJK1ffsw2ATebce",
+      "name": "MEW / SOL",
+      "dex": "raydium",
+      "tier": 2,
+      "feePct": 0.25,
+      "feeExact": true,
+      "collected": 9773,
+      "judged": 7735,
+      "medianSmallTotal": 0.254535,
+      "smallTrades": 5285,
+      "smallMinusFee": 0.004535,
+      "medianUnexplained": -0.0000106,
+      "spearmanSizeCost": 0.8158,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 5285,
+          "median": 0.254535
+        },
+        {
+          "band": "100to1k",
+          "n": 2395,
+          "median": 0.26431
+        },
+        {
+          "band": "1kto10k",
+          "n": 55,
+          "median": 0.330349
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.256664,
+      "medianSell": 0.255838,
+      "buys": 3951,
+      "sells": 3784,
+      "buySellGap": 0.000826,
+      "convention": {
+        "blocks": 15,
+        "medianRawGap": 0.501885,
+        "expectedFromFee": 0.501881,
+        "medianAfterFee": 0.000003
+      }
+    },
+    {
+      "pool": "A8sbqhcCcQGnitLQwJAfvMzTb9fPctDVgRe2Ys8dJANV",
+      "name": "BP / SOL",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.5,
+      "feeExact": false,
+      "collected": 1834,
+      "judged": 890,
+      "medianSmallTotal": 0.501609,
+      "smallTrades": 458,
+      "smallMinusFee": 0.001609,
+      "medianUnexplained": -5e-8,
+      "spearmanSizeCost": 0.197,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 458,
+          "median": 0.501609
+        },
+        {
+          "band": "100to1k",
+          "n": 389,
+          "median": 0.502483
+        },
+        {
+          "band": "1kto10k",
+          "n": 43,
+          "median": 0.998285
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.502513,
+      "medianSell": 0.5,
+      "buys": 401,
+      "sells": 489,
+      "buySellGap": 0.002513,
+      "convention": null
+    },
+    {
+      "pool": "5bY2fh9rgTYaBDxFGFJmddhaDkm5zwiWP6b2ZsjJZyP",
+      "name": "PLTRx / USDC",
+      "dex": "orca",
+      "tier": 3,
+      "feePct": 0.65,
+      "feeExact": false,
+      "collected": 6439,
+      "judged": 4038,
+      "medianSmallTotal": 0.658146,
+      "smallTrades": 3392,
+      "smallMinusFee": 0.008146,
+      "medianUnexplained": 0.00017506,
+      "spearmanSizeCost": 0.3179,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 3392,
+          "median": 0.658146
+        },
+        {
+          "band": "100to1k",
+          "n": 636,
+          "median": 0.687778
+        },
+        {
+          "band": "1kto10k",
+          "n": 10,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.660381,
+      "medianSell": 0.6586,
+      "buys": 1966,
+      "sells": 2072,
+      "buySellGap": 0.001781,
+      "convention": null
+    },
+    {
+      "pool": "6cDtJkcJKFEsGDhptmgvy3XtbwyRqnW3GoGcmnwVzJ7U",
+      "name": "JUP / bSOL",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 0.3,
+      "feeExact": false,
+      "collected": 2016,
+      "judged": 1384,
+      "medianSmallTotal": 0.300003,
+      "smallTrades": 1212,
+      "smallMinusFee": 0.000003,
+      "medianUnexplained": -7.2e-7,
+      "spearmanSizeCost": 0.0114,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 1212,
+          "median": 0.300003
+        },
+        {
+          "band": "100to1k",
+          "n": 166,
+          "median": 0.3
+        },
+        {
+          "band": "1kto10k",
+          "n": 6,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.300903,
+      "medianSell": 0.3,
+      "buys": 670,
+      "sells": 714,
+      "buySellGap": 0.000903,
+      "convention": null
+    },
+    {
+      "pool": "6CbXZPSQj4CEeTsmnTsBYvY1yPgS4AsvQKKMbqbMtfyD",
+      "name": "hyloSOL / JitoSOL",
+      "dex": "orca",
+      "tier": 3,
+      "feePct": 0.01,
+      "feeExact": false,
+      "collected": 560,
+      "judged": 40,
+      "medianSmallTotal": 0.010006,
+      "smallTrades": 39,
+      "smallMinusFee": 0.000006,
+      "medianUnexplained": -0.00000181,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 39,
+          "median": 0.010006
+        },
+        {
+          "band": "100to1k",
+          "n": 1,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 0.010006,
+      "medianSell": 0.010064,
+      "buys": 37,
+      "sells": 3,
+      "buySellGap": -0.000058,
+      "convention": null
+    },
+    {
+      "pool": "4D2MXM8H7sKpyeXMQ9T4eULc3qb2fWBBE8Un9P6eEx8W",
+      "name": "AUTO / PRIME",
+      "dex": "orca",
+      "tier": 1,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 1052,
+      "judged": 195,
+      "medianSmallTotal": 0.010084,
+      "smallTrades": 48,
+      "smallMinusFee": 0.000084,
+      "medianUnexplained": -0.00030537,
+      "spearmanSizeCost": 0.157,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 48,
+          "median": 0.010084
+        },
+        {
+          "band": "100to1k",
+          "n": 17,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 122,
+          "median": 0.011596
+        },
+        {
+          "band": "gte10k",
+          "n": 8,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.01167,
+      "medianSell": 0.010055,
+      "buys": 139,
+      "sells": 56,
+      "buySellGap": 0.001615,
+      "convention": null
+    },
+    {
+      "pool": "FXPopoKVLHeXonysHMEonZZJ4nsUdFqr4RpFuAvLUvFB",
+      "name": "USDe / PYUSD",
+      "dex": "orca",
+      "tier": 1,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 1289,
+      "judged": 127,
+      "medianSmallTotal": 0.010019,
+      "smallTrades": 77,
+      "smallMinusFee": 0.000019,
+      "medianUnexplained": -0.00000353,
+      "spearmanSizeCost": -0.1059,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 77,
+          "median": 0.010019
+        },
+        {
+          "band": "100to1k",
+          "n": 41,
+          "median": 0.010018
+        },
+        {
+          "band": "1kto10k",
+          "n": 4,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 5,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.010019,
+      "medianSell": 0.010135,
+      "buys": 87,
+      "sells": 40,
+      "buySellGap": -0.000116,
+      "convention": null
+    },
+    {
+      "pool": "9aJrewHLYMjXiZK5u2UU4aWi4R3jFGtoKJJo4AaHYyjt",
+      "name": "tGBP / USDC",
+      "dex": "orca",
+      "tier": 2,
+      "feePct": 0.02,
+      "feeExact": true,
+      "collected": 2473,
+      "judged": 1276,
+      "medianSmallTotal": 0.022176,
+      "smallTrades": 788,
+      "smallMinusFee": 0.002176,
+      "medianUnexplained": 0.00000631,
+      "spearmanSizeCost": 0.5505,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 788,
+          "median": 0.022176
+        },
+        {
+          "band": "100to1k",
+          "n": 475,
+          "median": 0.025824
+        },
+        {
+          "band": "1kto10k",
+          "n": 13,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.023533,
+      "medianSell": 0.023829,
+      "buys": 626,
+      "sells": 650,
+      "buySellGap": -0.000296,
+      "convention": {
+        "blocks": 11,
+        "medianRawGap": 0.039684,
+        "expectedFromFee": 0.040012,
+        "medianAfterFee": -0.000328
+      }
+    },
+    {
+      "pool": "2QrWsSWrGvoAqkDC5XSGqjS752RWLaopqAaGrbugSxBL",
+      "name": "JUP / JitoSOL",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.3,
+      "feeExact": false,
+      "collected": 3482,
+      "judged": 2559,
+      "medianSmallTotal": 0.3,
+      "smallTrades": 1900,
+      "smallMinusFee": 0,
+      "medianUnexplained": -2e-8,
+      "spearmanSizeCost": 0.0141,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 1900,
+          "median": 0.3
+        },
+        {
+          "band": "100to1k",
+          "n": 630,
+          "median": 0.3
+        },
+        {
+          "band": "1kto10k",
+          "n": 29,
+          "median": 0.300433
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.300903,
+      "medianSell": 0.3,
+      "buys": 1017,
+      "sells": 1542,
+      "buySellGap": 0.000903,
+      "convention": null
+    },
+    {
+      "pool": "3p56hq3LRGtzREyEqfr7RxTt9v4UHiTezY6YLpw4kM3E",
+      "name": "ANT / USDC",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.25,
+      "feeExact": false,
+      "collected": 1902,
+      "judged": 689,
+      "medianSmallTotal": 0.250532,
+      "smallTrades": 460,
+      "smallMinusFee": 0.000532,
+      "medianUnexplained": -0.00006771,
+      "spearmanSizeCost": 0.1306,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 460,
+          "median": 0.250532
+        },
+        {
+          "band": "100to1k",
+          "n": 229,
+          "median": 0.250638
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.250664,
+      "medianSell": 0.250008,
+      "buys": 361,
+      "sells": 328,
+      "buySellGap": 0.000655,
+      "convention": null
+    },
+    {
+      "pool": "5p58XYzEUuvceAb4momaQ943rTPLgigdBXtJNdnZTDJ9",
+      "name": "USDG / USDe",
+      "dex": "orca",
+      "tier": 2,
+      "feePct": 0.01,
+      "feeExact": false,
+      "collected": 648,
+      "judged": 30,
+      "medianSmallTotal": 0.010002,
+      "smallTrades": 11,
+      "smallMinusFee": 0.000002,
+      "medianUnexplained": 0.00006469,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 11,
+          "median": null
+        },
+        {
+          "band": "100to1k",
+          "n": 13,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 6,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 0.01006,
+      "medianSell": 0.010414,
+      "buys": 14,
+      "sells": 16,
+      "buySellGap": -0.000354,
+      "convention": null
+    },
+    {
+      "pool": "GGt6BCqThdBTKjKqi3YEXqMaWYX6X74VS64koMwhf2gt",
+      "name": "MSFT / USDC",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 0.25,
+      "feeExact": false,
+      "collected": 867,
+      "judged": 95,
+      "medianSmallTotal": 0.250011,
+      "smallTrades": 66,
+      "smallMinusFee": 0.000011,
+      "medianUnexplained": 0.00001399,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 66,
+          "median": 0.250011
+        },
+        {
+          "band": "100to1k",
+          "n": 25,
+          "median": 0.25057
+        },
+        {
+          "band": "1kto10k",
+          "n": 4,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.250647,
+      "medianSell": 0.25,
+      "buys": 46,
+      "sells": 49,
+      "buySellGap": 0.000647,
+      "convention": null
+    },
+    {
+      "pool": "BM1KpngQa9efH9k6cDvRGatGqE95xbZdLKJHdFKcmBMC",
+      "name": "TAO / SOL",
+      "dex": "orca",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": false,
+      "collected": 1892,
+      "judged": 1175,
+      "medianSmallTotal": 1.016834,
+      "smallTrades": 1113,
+      "smallMinusFee": 0.016834,
+      "medianUnexplained": -0.00012938,
+      "spearmanSizeCost": 0.584,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 1113,
+          "median": 1.016834
+        },
+        {
+          "band": "100to1k",
+          "n": 59,
+          "median": 1.036307
+        },
+        {
+          "band": "1kto10k",
+          "n": 3,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.019784,
+      "medianSell": 1.009589,
+      "buys": 656,
+      "sells": 519,
+      "buySellGap": 0.010195,
+      "convention": null
+    },
+    {
+      "pool": "BGm1tav58oGcsQJehL9WXBFXF7D27vZsKefj4xJKD5Y",
+      "name": "SOL / USDC",
+      "dex": "meteora",
+      "tier": 1,
+      "feePct": 0.1,
+      "feeExact": false,
+      "collected": 35248,
+      "judged": 29106,
+      "medianSmallTotal": 0.10012,
+      "smallTrades": 17174,
+      "smallMinusFee": 0.00012,
+      "medianUnexplained": -0.00001087,
+      "spearmanSizeCost": 0.267,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 17174,
+          "median": 0.10012
+        },
+        {
+          "band": "100to1k",
+          "n": 5810,
+          "median": 0.108582
+        },
+        {
+          "band": "1kto10k",
+          "n": 5825,
+          "median": 0.198914
+        },
+        {
+          "band": "gte10k",
+          "n": 297,
+          "median": 0.200177
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.100911,
+      "medianSell": 0.100777,
+      "buys": 14795,
+      "sells": 14311,
+      "buySellGap": 0.000134,
+      "convention": null
+    },
+    {
+      "pool": "gS49b21LHbNTNMF8UnMHhGMwACHyMY1bV6qfzoZgtrt",
+      "name": "zBTC / SOL",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.4,
+      "feeExact": false,
+      "collected": 745,
+      "judged": 260,
+      "medianSmallTotal": 0.400007,
+      "smallTrades": 247,
+      "smallMinusFee": 0.000007,
+      "medianUnexplained": -0.00004168,
+      "spearmanSizeCost": -0.2834,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 247,
+          "median": 0.400007
+        },
+        {
+          "band": "100to1k",
+          "n": 8,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 5,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 0.401129,
+      "medianSell": 0.399978,
+      "buys": 97,
+      "sells": 163,
+      "buySellGap": 0.001151,
+      "convention": null
+    },
+    {
+      "pool": "JCWhn7o8Lrj8Sf5c6caWngksVD2zb9eMEbQS4z619kFB",
+      "name": "CARDS / SOL",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": false,
+      "collected": 633,
+      "judged": 153,
+      "medianSmallTotal": 1.009028,
+      "smallTrades": 103,
+      "smallMinusFee": 0.009028,
+      "medianUnexplained": -0.00000225,
+      "spearmanSizeCost": -0.0594,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 103,
+          "median": 1.009028
+        },
+        {
+          "band": "100to1k",
+          "n": 47,
+          "median": 1.010101
+        },
+        {
+          "band": "1kto10k",
+          "n": 3,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.010101,
+      "medianSell": 1,
+      "buys": 77,
+      "sells": 76,
+      "buySellGap": 0.010101,
+      "convention": null
+    },
+    {
+      "pool": "5Hm18bAMV77YtjA1T1hc31Mpk2BcXay9YtkR5kkZW8AT",
+      "name": "TAO / SOL",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 0.3,
+      "feeExact": false,
+      "collected": 913,
+      "judged": 172,
+      "medianSmallTotal": 0.300872,
+      "smallTrades": 137,
+      "smallMinusFee": 0.000872,
+      "medianUnexplained": -0.00008229,
+      "spearmanSizeCost": -0.3506,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 137,
+          "median": 0.300872
+        },
+        {
+          "band": "100to1k",
+          "n": 35,
+          "median": 0.3
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.300903,
+      "medianSell": 0.299999,
+      "buys": 80,
+      "sells": 92,
+      "buySellGap": 0.000903,
+      "convention": null
+    },
+    {
+      "pool": "3WY9N19nTtPSqrbWTeaFn2HfJ9MfdyLRSrRvy97GnDgY",
+      "name": "TripleT / SOL",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": false,
+      "collected": 2934,
+      "judged": 1359,
+      "medianSmallTotal": 1.010101,
+      "smallTrades": 1098,
+      "smallMinusFee": 0.010101,
+      "medianUnexplained": -0.00207466,
+      "spearmanSizeCost": 0.2733,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 1098,
+          "median": 1.010101
+        },
+        {
+          "band": "100to1k",
+          "n": 258,
+          "median": 1.685563
+        },
+        {
+          "band": "1kto10k",
+          "n": 3,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.01029,
+      "medianSell": 1.000012,
+      "buys": 731,
+      "sells": 628,
+      "buySellGap": 0.010278,
+      "convention": null
+    },
+    {
+      "pool": "2e3dimMUyj67E8GELwcD96HiJeXa4diKVkmn8A5wf4rt",
+      "name": "META / SOL",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 1,
+      "feeExact": false,
+      "collected": 752,
+      "judged": 131,
+      "medianSmallTotal": 1.000057,
+      "smallTrades": 112,
+      "smallMinusFee": 0.000057,
+      "medianUnexplained": -0.00027213,
+      "spearmanSizeCost": 0.1589,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 112,
+          "median": 1.000057
+        },
+        {
+          "band": "100to1k",
+          "n": 19,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 1.010094,
+      "medianSell": 1.000005,
+      "buys": 51,
+      "sells": 80,
+      "buySellGap": 0.010089,
+      "convention": null
+    },
+    {
+      "pool": "AxqAWNZqozhTn2pkDPgpf5kc5DeBuhLKKNWnt3dLrxdi",
+      "name": "USDS / USDC",
+      "dex": "orca",
+      "tier": 2,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 794,
+      "judged": 168,
+      "medianSmallTotal": 0.010118,
+      "smallTrades": 158,
+      "smallMinusFee": 0.000118,
+      "medianUnexplained": -0.00000114,
+      "spearmanSizeCost": -0.2366,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 158,
+          "median": 0.010118
+        },
+        {
+          "band": "100to1k",
+          "n": 6,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 4,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 0.010066,
+      "medianSell": 0.01056,
+      "buys": 139,
+      "sells": 29,
+      "buySellGap": -0.000494,
+      "convention": {
+        "blocks": 2,
+        "medianRawGap": 0.02111,
+        "expectedFromFee": 0.020003,
+        "medianAfterFee": 0.001107
+      }
+    },
+    {
+      "pool": "BUVzsLLLG7GWoyJVoU31pXiBveazA6GXTavZ9VD3CwS9",
+      "name": "STONK / KNOTS",
+      "dex": "raydium",
+      "tier": 3,
+      "feePct": 1.25,
+      "feeExact": true,
+      "collected": 1294,
+      "judged": 125,
+      "medianSmallTotal": 1.374556,
+      "smallTrades": 92,
+      "smallMinusFee": 0.124556,
+      "medianUnexplained": -0.02057755,
+      "spearmanSizeCost": 0.566,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 92,
+          "median": 1.374556
+        },
+        {
+          "band": "100to1k",
+          "n": 31,
+          "median": 1.902273
+        },
+        {
+          "band": "1kto10k",
+          "n": 2,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 1.844033,
+      "medianSell": 1.373524,
+      "buys": 57,
+      "sells": 68,
+      "buySellGap": 0.470508,
+      "convention": null
+    },
+    {
+      "pool": "HDhWhQCBrSh9xNWmNtsTi86eWj3yCoEiaRodjgNydo1b",
+      "name": "cbBTC / SOL",
+      "dex": "meteora",
+      "tier": 1,
+      "feePct": 0.03,
+      "feeExact": false,
+      "collected": 106676,
+      "judged": 104849,
+      "medianSmallTotal": 0.031141,
+      "smallTrades": 43965,
+      "smallMinusFee": 0.001141,
+      "medianUnexplained": -0.00015729,
+      "spearmanSizeCost": 0.2473,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 43965,
+          "median": 0.031141
+        },
+        {
+          "band": "100to1k",
+          "n": 54039,
+          "median": 0.043685
+        },
+        {
+          "band": "1kto10k",
+          "n": 6840,
+          "median": 0.050142
+        },
+        {
+          "band": "gte10k",
+          "n": 5,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.033595,
+      "medianSell": 0.036454,
+      "buys": 54104,
+      "sells": 50745,
+      "buySellGap": -0.002859,
+      "convention": null
+    },
+    {
+      "pool": "AmwBErg7v39CRnwYirbG5Ssy7Ps3qHo6nA9ttmsZmfDm",
+      "name": "zBTC / cbBTC",
+      "dex": "meteora",
+      "tier": 2,
+      "feePct": 0.01,
+      "feeExact": false,
+      "collected": 818,
+      "judged": 361,
+      "medianSmallTotal": 0.011089,
+      "smallTrades": 300,
+      "smallMinusFee": 0.001089,
+      "medianUnexplained": -0.0002057,
+      "spearmanSizeCost": -0.3226,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 300,
+          "median": 0.011089
+        },
+        {
+          "band": "100to1k",
+          "n": 59,
+          "median": 0.00987
+        },
+        {
+          "band": "1kto10k",
+          "n": 2,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.010561,
+      "medianSell": 0.010647,
+      "buys": 179,
+      "sells": 182,
+      "buySellGap": -0.000086,
+      "convention": null
+    },
+    {
+      "pool": "6HfaJiUuTXFZEfmdkQSNbvfe6i95Nh2wUVJ5dWMf7gtw",
+      "name": "retire / SOL",
+      "dex": "raydium",
+      "tier": 3,
+      "feePct": 0.25,
+      "feeExact": true,
+      "collected": 1334,
+      "judged": 136,
+      "medianSmallTotal": 0.251586,
+      "smallTrades": 128,
+      "smallMinusFee": 0.001586,
+      "medianUnexplained": -0.0001788,
+      "spearmanSizeCost": 0.5167,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 128,
+          "median": 0.251586
+        },
+        {
+          "band": "100to1k",
+          "n": 8,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 0.253326,
+      "medianSell": 0.251383,
+      "buys": 34,
+      "sells": 102,
+      "buySellGap": 0.001943,
+      "convention": {
+        "blocks": 2,
+        "medianRawGap": 0.502012,
+        "expectedFromFee": 0.501881,
+        "medianAfterFee": 0.00013
+      }
+    },
+    {
+      "pool": "C8WEvgFKj8VQvQxdE5p5FMb39wU2dAWxH47msrx1BPgK",
+      "name": "ANONCOIN / SOL",
+      "dex": "meteora-damm-v2",
+      "tier": 3,
+      "feePct": 2,
+      "feeExact": false,
+      "collected": 911,
+      "judged": 13,
+      "medianSmallTotal": 2.006332,
+      "smallTrades": 13,
+      "smallMinusFee": 0.006332,
+      "medianUnexplained": 0.00493051,
+      "spearmanSizeCost": null,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 13,
+          "median": null
+        },
+        {
+          "band": "100to1k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": null,
+      "medianBuy": 1.986938,
+      "medianSell": 2.006332,
+      "buys": 4,
+      "sells": 9,
+      "buySellGap": -0.019394,
+      "convention": null
+    },
+    {
+      "pool": "96iq9i3atPwMJxUNJLCzwMZunV1Mj5Wnh951wamCestJ",
+      "name": "ORE / USDv",
+      "dex": "meteora",
+      "tier": 3,
+      "feePct": 0.3,
+      "feeExact": false,
+      "collected": 433,
+      "judged": 137,
+      "medianSmallTotal": 0.300668,
+      "smallTrades": 108,
+      "smallMinusFee": 0.000668,
+      "medianUnexplained": -0.00000376,
+      "spearmanSizeCost": -0.0377,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 108,
+          "median": 0.300668
+        },
+        {
+          "band": "100to1k",
+          "n": 29,
+          "median": 0.300364
+        },
+        {
+          "band": "1kto10k",
+          "n": 0,
+          "median": null
+        },
+        {
+          "band": "gte10k",
+          "n": 0,
+          "median": null
+        }
+      ],
+      "bandsRise": false,
+      "medianBuy": 0.300903,
+      "medianSell": 0.3,
+      "buys": 64,
+      "sells": 73,
+      "buySellGap": 0.000903,
+      "convention": null
+    },
+    {
+      "pool": "4tgA77vUnDaTADqGJYhJYT1Qf8nnukxFGohoXR3tzPau",
+      "name": "JupUSD / USDC",
+      "dex": "orca",
+      "tier": 1,
+      "feePct": 0.01,
+      "feeExact": true,
+      "collected": 32547,
+      "judged": 30744,
+      "medianSmallTotal": 0.010006,
+      "smallTrades": 26274,
+      "smallMinusFee": 0.000006,
+      "medianUnexplained": 0,
+      "spearmanSizeCost": -0.2277,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 26274,
+          "median": 0.010006
+        },
+        {
+          "band": "100to1k",
+          "n": 4124,
+          "median": 0.010007
+        },
+        {
+          "band": "1kto10k",
+          "n": 255,
+          "median": 0.010077
+        },
+        {
+          "band": "gte10k",
+          "n": 91,
+          "median": 0.01061
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.010005,
+      "medianSell": 0.010009,
+      "buys": 22426,
+      "sells": 8318,
+      "buySellGap": -0.000003,
+      "convention": {
+        "blocks": 28,
+        "medianRawGap": 0.020033,
+        "expectedFromFee": 0.020003,
+        "medianAfterFee": 0.00003
+      }
+    },
+    {
+      "pool": "AsSyvUnbfaZJPRrNh3kUuvZTeHKoMVWEoHz86f4Q5D9x",
+      "name": "MET / SOL",
+      "dex": "meteora",
+      "tier": 1,
+      "feePct": 0.2,
+      "feeExact": false,
+      "collected": 10393,
+      "judged": 7972,
+      "medianSmallTotal": 0.200382,
+      "smallTrades": 3144,
+      "smallMinusFee": 0.000382,
+      "medianUnexplained": 0.00008646,
+      "spearmanSizeCost": 0.173,
+      "bandMedians": [
+        {
+          "band": "lt100",
+          "n": 3144,
+          "median": 0.200382
+        },
+        {
+          "band": "100to1k",
+          "n": 3886,
+          "median": 0.200401
+        },
+        {
+          "band": "1kto10k",
+          "n": 936,
+          "median": 0.296427
+        },
+        {
+          "band": "gte10k",
+          "n": 6,
+          "median": null
+        }
+      ],
+      "bandsRise": true,
+      "medianBuy": 0.200401,
+      "medianSell": 0.2,
+      "buys": 4123,
+      "sells": 3849,
+      "buySellGap": 0.000401,
+      "convention": null
+    }
+  ]
+}

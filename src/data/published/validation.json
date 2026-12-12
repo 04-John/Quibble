@@ -1,0 +1,352 @@
+{
+  "computedAt": "2026-12-12T12:37:51.429Z",
+  "days": {
+    "from": "2026-12-05",
+    "to": "2026-12-11"
+  },
+  "handChecked": {
+    "swaps": 27,
+    "matched": 27,
+    "tolerancePp": 0.01,
+    "rows": [
+      {
+        "id": "R1",
+        "label": "Routed, 2 hops: USDC to SOL (Orca SOL/USDC) to ZEC (Orca ZEC/SOL), $1,356",
+        "txHash": "p216Ji6Fd7gtaqufGiaoQU2LvWiMU2Z3G9mfmDkcMrsbMcQBzGV42K23XZ5JTVmXXR4we1SJG5ax2LUUGvYXtDh",
+        "legs": 2,
+        "byHandPct": 0.254118,
+        "enginePct": 0.254118,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "R2",
+        "label": "Routed across DEXes: Raydium CLMM SOL/USDC then Orca ZEC/SOL, $100",
+        "txHash": "1HG2HxYDfnbjexT1WYPKCn1mmyB3Nx7ah8coJxWUARpfY2VqYkgzHUcYitAjy5VdeHjaP6YbNZtLih5WvkM1Ypj",
+        "legs": 2,
+        "byHandPct": 0.207287,
+        "enginePct": 0.207287,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "R3",
+        "label": "Routed, 3 legs: split across two Raydium CLMM SOL/USDC pools plus Orca CASH/USDC",
+        "txHash": "5jysp6FvdQ1wwHH48zkuomGp1m6ikuumHbMjBRFXn2sAkPBEDkfmA7StT4miVEazCeyz5Ypdm3CUkTq3SzEvGdLW",
+        "legs": 3,
+        "byHandPct": 0.090934,
+        "enginePct": 0.090934,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "R4",
+        "label": "Routed, 2 hops: ZEC to SOL (Orca ZEC/SOL) then SOL to USDT (Raydium CLMM SOL/USDT), $9",
+        "txHash": "3hbshz1nY4n4pdoPrbmwKi3cRpMHqEPMTtzs2Z8aBwjaTZ4saCShFUgL5qWiAsCSFM8pCVuT78u6N9RpSogEu1Cv",
+        "legs": 2,
+        "byHandPct": 0.165195,
+        "enginePct": 0.165195,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S01",
+        "label": "Orca SOL/USDC, sell $0.42",
+        "txHash": "3aBqm3uMzZMeJK8cRii7yXBQKccfsSe6AZ3PtVvdSvw6cFA6eC4J4NxqopeajRzFCuBdt538uFbfb22ycwRr4SP4",
+        "legs": 1,
+        "byHandPct": 0.040373,
+        "enginePct": 0.040373,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S02",
+        "label": "Orca SOL/USDC, buy $4,689",
+        "txHash": "4RvXyjt92rQbubsFVeHDPrR1Lg1ShWJ8hi8mSAki8x5DBELJ3YkrNEdNDbANhRpJEWxTe7BS5Rf9DHsksrfHW1GT",
+        "legs": 1,
+        "byHandPct": 0.060749,
+        "enginePct": 0.060749,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S03",
+        "label": "Raydium CLMM SOL/USDC (0.04%), buy $1,091",
+        "txHash": "3ZyZzTqsRAtXovZ3TnQfapsT94NAaZaEdKJvCKw7h9HVxeYaCgWWzNGruwqysjg3bVnZKTmvRY4jMPA74nEfpZE2",
+        "legs": 1,
+        "byHandPct": 0.055872,
+        "enginePct": 0.055872,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S04",
+        "label": "Raydium CLMM SOL/USDC (0.01%), buy $0.64",
+        "txHash": "2uptkBLfoR9xBzH76BX37CVQxpjERS6RZQ5qCoo6imvvzbVXfzvv5TNEutPgDGSjM6XXdsuKkDdaQUtsVqYykE3i",
+        "legs": 1,
+        "byHandPct": -0.006105,
+        "enginePct": -0.006105,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S05",
+        "label": "Raydium CLMM SOL/USDC (0.02%), sell $74",
+        "txHash": "3TnGen2XVUCrPKi3wW8JdDzcagRYD1YotowfzCGWCDpr9Uu62YPZpsaakEeHgv8H4LT6sJ4JVwfuL5LB59KmQeQB",
+        "legs": 1,
+        "byHandPct": 0.037747,
+        "enginePct": 0.037747,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S06",
+        "label": "Raydium CLMM BIRB/USDC, sell $110",
+        "txHash": "9LTx2eDsFSHpVRj9oXdfcEa99rcrW7BRfjKftiA9BU3uBA4BMbqPh6WfBUYFas83n6eE163hVAN8jvmRsYkw7hY",
+        "legs": 1,
+        "byHandPct": 0.021249,
+        "enginePct": 0.021249,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S07",
+        "label": "Orca ZEC/SOL (0.16%), buy $2,105",
+        "txHash": "598NmMVCh1kP7ETJ3R71SxyKUQDUEX6tpEY11YGfMB77WFnMNnDiihVqo7DDfWHsqaixyvuee5ck2thjkbMdYfci",
+        "legs": 1,
+        "byHandPct": 0.169054,
+        "enginePct": 0.169054,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S08",
+        "label": "Orca WBTC/SOL, buy $824",
+        "txHash": "5Avi8rvoRsJgXGxaFkzgYvz6G9juTpRWKB6F2iNYxK6U4LnziochW3orkHEeK1pANMDxJcbqREcvYvtVjUrRYjBY",
+        "legs": 1,
+        "byHandPct": 0.062803,
+        "enginePct": 0.062803,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S09",
+        "label": "Orca WETH/SOL, buy $1,628",
+        "txHash": "52jqtVFeU9QC4kw3KqBdM6LLMURWeeTEAjEZRyPs8fv6pngXfGajJYspafLqLTxFQdPRbK5fgVmfD2oaD4fnbrVd",
+        "legs": 1,
+        "byHandPct": 0.056117,
+        "enginePct": 0.056117,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S10",
+        "label": "Orca WETH/SOL, buy $500",
+        "txHash": "2hBdhbfa8VGHox9aTK2X5NYJ4mTwTzZegL5JNr6fG95BZwUT9PYBrkAHcKxjApp1JAy9um7KrWmLAUbeUgSApE7M",
+        "legs": 1,
+        "byHandPct": 0.052349,
+        "enginePct": 0.052349,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S11",
+        "label": "Orca CASH/USDC, sell $25",
+        "txHash": "5CQn4FThK54ArEn7WppxctkKwGHtBeRTsbg8Q9G5m9ej9v3uCxuN3Nvvef3bZ5sxKzPear33sNrjmubSpSoLmH1s",
+        "legs": 1,
+        "byHandPct": 0.009926,
+        "enginePct": 0.009926,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S12",
+        "label": "Orca STONK/USDC, buy $9.99",
+        "txHash": "5xZX9se8avMCpEHj12jEGiswPZ7kqH9vTPBBDKZiFebXJzhLhsTuwDbPW2MqjZVc3pei2paZJWDsVBBHwRZgkzDd",
+        "legs": 1,
+        "byHandPct": -0.090788,
+        "enginePct": -0.090788,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S13",
+        "label": "Orca STONK/USDC, buy $4.91",
+        "txHash": "3qrhn19zeHYhDDhoQaNYhRun3JBnwks9eSVQFSUBDsppXjEcHmWwGnnQyMH3LJLTtwkkVtCQwjf8buGefUgpMT6G",
+        "legs": 1,
+        "byHandPct": 0.083831,
+        "enginePct": 0.083831,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S14",
+        "label": "Orca cbBTC/USDC, buy $707",
+        "txHash": "o5KJ95vZjCWs3JGKGGeRkEV7463PdVvTkrz797NoB9aMaedKoKeLZeEAVjJWXn1DaZRCHEF2rHWS6vCtcLKzvFy",
+        "legs": 1,
+        "byHandPct": 0.053315,
+        "enginePct": 0.053315,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S15",
+        "label": "Orca cbBTC/USDC, buy $373",
+        "txHash": "4t82Yfy9GAyUW6WmnY31h9v3Sc83RaZ4bhbhUA1zRwzrJEibndR6ZRNUAWi7uMfrioqNtUj8MmvDxean6BbH6HbB",
+        "legs": 1,
+        "byHandPct": 0.048182,
+        "enginePct": 0.048182,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "S16",
+        "label": "Orca memecoin pool (0.25%), buy $1.45 on 20 Nov",
+        "txHash": "ubwDJCAhQLgvGNWtYxgUkZHJkGv4W9HXo1KkziDgS4U7LjTmuoy5yVERwUaN8J891UCEGGAjEyJ7YH4BhXr91qL",
+        "legs": 1,
+        "byHandPct": 0.324323,
+        "enginePct": 0.324323,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "A1",
+        "label": "Raydium AMM v4 SOL/USDC, buy $104",
+        "txHash": "8TcNxaJkL2aFaKZvPbr7YcgwbymE1rgmez64is4s68rwfnL4GgEXJjib6Su42GjuYcuPwxyQnDeAVoNL3qDEC44",
+        "legs": 1,
+        "byHandPct": 0.252881,
+        "enginePct": 0.252881,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "A2",
+        "label": "Raydium AMM v4 TSUKI/SOL, buy $30",
+        "txHash": "2HmRQqTL41rCSxE6HRRQpRQFpJNvRU5m8ERcXoVz9mUrBTNk8grekgAzkxY5nKSBTatbXPgAmvcXCe9kccmxMWH3",
+        "legs": 1,
+        "byHandPct": null,
+        "enginePct": null,
+        "judged": false,
+        "match": true
+      },
+      {
+        "id": "M1",
+        "label": "Meteora DLMM SOL/USDC, buy $526",
+        "txHash": "3kybxpteaxCg8XKN94dWy98YdELA9HPMhQGE9ZKnjamYgVCHYmJAJyzSWfGs3K2XibjXi9Fgw67MPi2wMT19ePEv",
+        "legs": 1,
+        "byHandPct": 0.100024,
+        "enginePct": 0.100024,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "M2",
+        "label": "Meteora DLMM GLDx/SOL, buy $121",
+        "txHash": "44oJ3oPmtxznQEpqMabKfwcJAmkXZpj2u4VG4UCRaPu4iR3xpohEsE6UYC4DZy4ejvWhR5uGrX4426QK3wYK1Ca9",
+        "legs": 1,
+        "byHandPct": 1.196219,
+        "enginePct": 1.196219,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "M3",
+        "label": "Meteora DAMM v2 EXEN/USDC, buy $18",
+        "txHash": "3B15jFnR6672DgpGbuP6XQ2eoa9QhxUaDbhKS73KFxR12LWbD2sLmC75LCtLdvBNsXApDeBWCjnWPJVWHLaxAmMT",
+        "legs": 1,
+        "byHandPct": 1.377142,
+        "enginePct": 1.377142,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "P1",
+        "label": "PumpSwap PIXIE / SOL, buy",
+        "txHash": "3WMcQkS6mAfaEAaYWmyRRk69aSi6mHR2tCsPkxjcqetjxdob4J4rLNwyaw3h6wa3QxYh6q3W81dTZRyZEm3b6w4M",
+        "legs": 1,
+        "byHandPct": -0.852989,
+        "enginePct": -0.852989,
+        "judged": true,
+        "match": true
+      },
+      {
+        "id": "P2",
+        "label": "PumpSwap QEPE / SOL, sell",
+        "txHash": "2p5sxRJntNv2vCwSJzVvJZyWQu7e7ySmkLJ69KPfBRbyyqfV44eJR6S9kQetmWneAe7SHUSQ583GRYNgc3Qyzqx5",
+        "legs": 1,
+        "byHandPct": -0.553746,
+        "enginePct": -0.553746,
+        "judged": true,
+        "match": true
+      }
+    ]
+  },
+  "properties": [
+    {
+      "key": "fee_in_deep_pools",
+      "name": "Median total cost in deep pools is close to the pool fee",
+      "pass": true,
+      "detail": "8 of 8 deep pools (tier 1, exact fee, 100+ trades under $100) have a median within 0.05 pp of the fee",
+      "note": null
+    },
+    {
+      "key": "unexplained_near_zero",
+      "name": "Median unexplained cost across all trades is near zero",
+      "pass": true,
+      "detail": "median -0.000000 pp over 786,339 trades (criterion: within 0.01 pp)",
+      "note": null
+    },
+    {
+      "key": "cost_rises_with_size",
+      "name": "Cost rises with size within a pool",
+      "pass": false,
+      "detail": "50 of 81 pools show a positive rank correlation between size and cost (criterion: 90%)",
+      "note": "Investigated: in the 31 pools without a positive correlation, cost hardly moves with size (median spread between size-band medians 0.0006 pp): most are stablecoin or deep pools where every size pays the fee and nothing measurable on top, so the sign of the correlation is noise. Where cost moves by more than 0.01 pp across bands (38 pools), it rises with size in 36."
+    },
+    {
+      "key": "buys_sells_similar",
+      "name": "Buys and sells in a pool have similar median cost",
+      "pass": true,
+      "detail": "59 of 61 pools have buy and sell medians within 0.05 pp (criterion: 90%)",
+      "note": null
+    },
+    {
+      "key": "split_is_identity",
+      "name": "Fee + impact + unexplained equals total, for every swap",
+      "pass": true,
+      "detail": "largest difference 1e-15 pp over 623 judged audited legs",
+      "note": null
+    }
+  ],
+  "crossCheck": {
+    "legs": 200,
+    "withCandle": 185,
+    "agree": 111,
+    "agreeRate": 0.6,
+    "tolerancePct": 0.1,
+    "byFee": [
+      {
+        "label": "fee under 0.1%",
+        "legs": 109,
+        "agree": 108,
+        "rate": 0.9908256880733946
+      },
+      {
+        "label": "fee 0.1% and over",
+        "legs": 76,
+        "agree": 3,
+        "rate": 0.039473684210526314
+      }
+    ]
+  },
+  "confidence": {
+    "trades": 915195,
+    "high": 0.5698228246439283,
+    "medium": 0.2893809516004786,
+    "low": 0.14079622375559306,
+    "auditedLegs": 1138,
+    "auditedHigh": 0.3268892794376098,
+    "auditedMedium": 0.22056239015817222,
+    "auditedLow": 0.45254833040421794
+  }
+}

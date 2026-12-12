@@ -346,8 +346,17 @@ export const ValidationResults = z.object({
     tolerancePp: z.number(),
     rows: z.array(z.object({ id: z.string(), label: z.string(), txHash: z.string(), legs: z.number().int(), byHandPct: pct.nullable(), enginePct: pct.nullable(), judged: z.boolean(), match: z.boolean() })),
   }),
-  properties: z.array(z.object({ key: z.string(), name: z.string(), pass: z.boolean(), detail: z.string() })),
-  crossCheck: z.object({ legs: z.number().int(), withCandle: z.number().int(), agree: z.number().int(), agreeRate: z.number().nullable(), tolerancePct: z.number() }),
+  /** `note`: what the investigation of a failed property found (SPEC 10.2), else null. */
+  properties: z.array(z.object({ key: z.string(), name: z.string(), pass: z.boolean(), detail: z.string(), note: z.string().nullable() })),
+  crossCheck: z.object({
+    legs: z.number().int(),
+    withCandle: z.number().int(),
+    agree: z.number().int(),
+    agreeRate: z.number().nullable(),
+    tolerancePct: z.number(),
+    /** Agreement split by the pool's fee (a candle's close includes the fee; the prior-trade reference does not). */
+    byFee: z.array(z.object({ label: z.string(), legs: z.number().int(), agree: z.number().int(), rate: z.number().nullable() })),
+  }),
   confidence: z.object({ trades: z.number().int(), high: z.number(), medium: z.number(), low: z.number(), auditedLegs: z.number().int(), auditedHigh: z.number(), auditedMedium: z.number(), auditedLow: z.number() }),
 });
 export type ValidationResults = z.infer<typeof ValidationResults>;

@@ -10,7 +10,7 @@
     "lint": "eslint . && tsc --noEmit",
     "db:push": "tsx --env-file=.env.local scripts/db-push.ts",
     "collect": "tsx --env-file=.env.local scripts/collect.ts",
-    "checks": "tsx scripts/checks.ts",
+    "checks": "tsx --env-file=.env.local scripts/phase5.ts",
     "prepare": "husky",
     "db:generate": "drizzle-kit generate"
   },
