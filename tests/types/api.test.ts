@@ -50,8 +50,8 @@ describe("AuditedLeg contract", () => {
 });
 
 describe("feature flags", () => {
-  it("lists the five Phase 9 extras in the agreed order, each a plain boolean", () => {
-    expect(Object.keys(FEATURES)).toEqual(["jupiterHandoff", "sandwichFlag", "csvExport", "bestPool", "blink"]);
+  it("lists the five Phase 9 extras in the agreed order, then the owner's any-token pre-trade (12 Dec 2026), each a plain boolean", () => {
+    expect(Object.keys(FEATURES)).toEqual(["jupiterHandoff", "sandwichFlag", "csvExport", "bestPool", "blink", "anyTokenPretrade"]);
     for (const v of Object.values(FEATURES)) expect(typeof v).toBe("boolean");
   });
 });
