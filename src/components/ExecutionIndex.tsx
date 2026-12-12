@@ -2,6 +2,7 @@ import type { IndexResponse } from "@/types/api";
 import { fmtCount, fmtDay } from "./format";
 import { allRow, fmtBp, fmtShare, groupCount, groupItems, type IndexGroup, latestDate, NOT_RECORDED, type Tail, tailOf, tokenItems, totalTrades } from "./index-data";
 import { TokenTable } from "./TokenTable";
+import { ValidationCard } from "./ValidationCard";
 
 const unix = (date: string) => Date.parse(`${date}T00:00:00Z`) / 1000;
 const day = (date: string) => fmtDay(unix(date)).replace(/ \d{4}$/, "");
@@ -62,7 +63,7 @@ function GroupCard({ index, date, type, title, note, no }: { index: IndexRespons
  * the latest day's median total cost in bp over every tracked pool, with the unexplained part's median,
  * 90th percentile and share graded C or worse beside it; trades, pools and the high-confidence share; then
  * by DEX, liquidity tier and trade size, and the tracked tokens, each with the trades behind it. Daily
- * medians are never combined across days. The validation block waits for Phase 5 (no placeholder).
+ * medians are never combined across days. Last, the published validation counts and the way to 15.
  */
 export function ExecutionIndex({ index }: { index: IndexResponse }) {
   const date = latestDate(index);
@@ -152,6 +153,8 @@ export function ExecutionIndex({ index }: { index: IndexResponse }) {
       </div>
 
       <TokenTable tokens={tokenItems(index, date)} date={date} />
+
+      <ValidationCard />
     </main>
   );
 }
