@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AuditResponse } from "@/types/api";
 import { type AuditView, isSettled, viewFromJob, viewFromStart } from "./audit-flow";
 import { AuditEmpty } from "./AuditEmpty";
 import { AuditLimited } from "./AuditLimited";
@@ -27,28 +28,46 @@ async function getJson(url: string, signal: AbortSignal): Promise<{ status: numb
 /**
  * The wallet page (`/wallet/[address]`): starts the audit, or opens the saved one; polls the job for
  * screen 04's live count; then shows the report (05), no swaps (16), data unavailable (17) or too many
- * requests (18). Try again on 17 and 18 restarts it in place.
+ * requests (18). Try again on 17 and 18 restarts it in place. On 17 the wallet's last saved audit is read
+ * from `GET /api/audit/latest` (which never starts an audit) and shown with the time it was saved; its
+ * full report opens at `/r/[address]`.
  */
 export function WalletAudit({ wallet }: { wallet: string }) {
   const [view, setView] = useState<AuditView>({ kind: "starting" });
   const [run, setRun] = useState(0);
+  const [saved, setSaved] = useState<AuditResponse | null>(null);
 
   useEffect(() => {
     const ctrl = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let misses = 0;
+    let savedAsked = false;
+
+    // Screen 17 with the last saved audit, when there is one; a failed read leaves the notice alone.
+    const unavailable = () => {
+      setView({ kind: "unavailable" });
+      if (savedAsked) return;
+      savedAsked = true;
+      fetch(`/api/audit/latest?address=${encodeURIComponent(wallet)}`, { cache: "no-store", signal: ctrl.signal })
+        .then(async (res) => {
+          const parsed = AuditResponse.safeParse(res.ok ? await res.json() : null);
+          if (parsed.success) setSaved(parsed.data);
+        })
+        .catch(() => {});
+    };
+    const show = (next: AuditView) => (next.kind === "unavailable" ? unavailable() : setView(next));
 
     const poll = async (jobId: string) => {
       try {
         const res = await getJson(`/api/audit/jobs/${encodeURIComponent(jobId)}`, ctrl.signal);
         misses = 0;
         const next: AuditView = res.status === 200 ? viewFromJob(res.body) : { kind: "unavailable" };
-        setView(next);
+        show(next);
         if (!isSettled(next)) timer = setTimeout(() => poll(jobId), POLL_MS);
       } catch {
         if (ctrl.signal.aborted) return;
         misses += 1;
-        if (misses >= MAX_MISSES) setView({ kind: "unavailable" });
+        if (misses >= MAX_MISSES) unavailable();
         else timer = setTimeout(() => poll(jobId), POLL_MS * 2);
       }
     };
@@ -57,10 +76,10 @@ export function WalletAudit({ wallet }: { wallet: string }) {
       try {
         const res = await getJson(`/api/audit?address=${encodeURIComponent(wallet)}`, ctrl.signal);
         const { view: first, jobId } = viewFromStart(res.status, res.body);
-        setView(first);
+        show(first);
         if (jobId) await poll(jobId);
       } catch {
-        if (!ctrl.signal.aborted) setView({ kind: "unavailable" });
+        if (!ctrl.signal.aborted) unavailable();
       }
     })();
 
@@ -87,6 +106,6 @@ export function WalletAudit({ wallet }: { wallet: string }) {
     case "limited":
       return <AuditLimited retryAfter={view.retryAfter} onRetry={retry} />;
     case "unavailable":
-      return <AuditUnavailable wallet={wallet} saved={null} onRetry={retry} />;
+      return <AuditUnavailable wallet={wallet} saved={saved} savedHref={`/r/${wallet}`} onRetry={retry} />;
   }
 }
