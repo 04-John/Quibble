@@ -8,8 +8,8 @@ import { walletGradeNote } from "./leads";
 
 /**
  * 01's hero card (M1 too): a sample wallet's saved audit, with its total extra cost and wallet grade, the cost bar
- * from the fee, impact and unexplained USD summed over judged legs, its peer rank, its swap count and
- * period, and the way to its report. The sticker says every figure links to its trades: every swap's
+ * from the fee, impact and unexplained USD summed over judged legs, its swap count and period, and the way
+ * to its report. No peer rank (owner, 12 Dec 2026, late night); it stays in the report. The sticker says every figure links to its trades: every swap's
  * evidence page links its transaction on Solscan (`SwapEvidence`), confirmed 12 Dec 2026.
  */
 export function SampleHeroCard({ audit, label }: { audit: AuditResponse; label: string }) {
@@ -40,10 +40,7 @@ export function SampleHeroCard({ audit, label }: { audit: AuditResponse; label: 
           )}
         </span>
         {f.bar && <CostBar {...f.bar} onHero />}
-        <span className="row between cap">
-          {f.bar && <span className="ink2">Fee, expected impact, extra cost</span>}
-          <span className="font-semibold desk-only">{f.rank}</span>
-        </span>
+        {f.bar && <span className="cap ink2">Fee, expected impact, extra cost</span>}
         <span className="btn pri full desk-only">Open the report</span>
       </Link>
       <div className="relative self-start -mt-3.5 -ml-3 desk-only">
