@@ -230,7 +230,7 @@ function verdict(leg: AuditedLeg, noun = "swap"): string {
   const peers =
     leg.peers.rank === null
       ? ""
-      : ` ${fmtRank(leg.peers.rank)}% of ${fmtCount(leg.peers.count)} similar trades in the same ${leg.peers.windowMinutes} minutes did better.`;
+      : ` ${fmtRank(leg.peers.rank)}% of ${fmtCount(leg.peers.count)} similar trades in the same ${leg.peers.windowMinutes} minutes did better on total cost.`;
   return first + peers;
 }
 

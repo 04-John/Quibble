@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { AuditPeersResponse, type AuditedLeg } from "@/types/api";
 import { fmtCount, fmtPct, fmtRank, fmtSignedPct, fmtUsd, shortAddress } from "./format";
 import { Skel } from "./Skel";
-import { PEER_BAND_TEXT, PEERS_AROUND, PEERS_STEP, peerTable, rowsAround } from "./swap-evidence";
+import { PEER_BAND_TEXT, peerCountsNote, PEERS_AROUND, PEERS_STEP, peerTable, rowsAround } from "./swap-evidence";
 
 type State = { kind: "loading" } | { kind: "table"; data: AuditPeersResponse } | { kind: "none" };
 /** "14:32:07", UTC. */
@@ -89,7 +89,7 @@ export function PeerGroup({ leg, wallet, createdAt }: { leg: AuditedLeg; wallet:
       <div className="head row between g3">
         <h2 className="h2">Peer group</h2>
         <span className="sm ink2">
-          {fmtCount(data.peers.length)} {side} in this pool within {data.windowMinutes} minutes
+          {fmtCount(data.peers.length)} {side} compared for the verdict, within {data.windowMinutes} minutes
           {sizes.length > 0 && `, ${fmtUsd(Math.min(...sizes))} to ${fmtUsd(Math.max(...sizes))}`}
         </span>
       </div>
@@ -124,6 +124,7 @@ export function PeerGroup({ leg, wallet, createdAt }: { leg: AuditedLeg; wallet:
         </div>
       </div>
       <div className="head stack g1 border-t border-line !border-b-0">
+        <p className="cap ink2">{peerCountsNote({ rankPeers: leg.peers.count, rankWindow: leg.peers.windowMinutes, rank: leg.peers.rank, verdictPeers: data.peers.length, verdictWindow: data.windowMinutes })}</p>
         {hidden > 0 && (
           <span className="row between g3">
             <button type="button" className="link" onClick={() => setAround((a) => a + PEERS_STEP)}>
