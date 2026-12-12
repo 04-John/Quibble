@@ -8,6 +8,7 @@
 import { confidence } from "./confidence";
 import { D, dec, median, type DecimalInput } from "./decimal";
 import type { PoolFee } from "./fee";
+import { legGrade, type Grade } from "./grade";
 import { unexplained } from "./impact";
 import { fitHourFor, HOUR_SECONDS } from "./poolfit";
 import type { EngineTrade } from "./reference";
@@ -34,8 +35,12 @@ export interface IndexTrade {
   id: string;
   timestamp: number;
   sizeUsd: D;
+  /** SPEC 4.3 total cost against its stored reference. */
+  totalPct: D;
   unexplainedPct: D;
   level: "high" | "medium";
+  /** SPEC 4.7 grade on the unexplained cost. */
+  grade: Grade;
 }
 
 /** "Fewer than 5 trades in the pool in the 60 minutes before" (SPEC 4.6), over the same edges as `recentTradeCount`. */
@@ -78,25 +83,85 @@ export function indexTrades(a: { trades: EngineTrade[]; from: number; to: number
       const conf = confidence({ reference: { kind: "prior_trade", ageSeconds: c.ageSeconds }, fee: a.fee, impact: { source: "fit", confidenceCap: null }, recentTrades });
       if (conf.level === "low") continue;
       const u = unexplained({ totalCostPct: c.cost, feePct, impactPct, sizeUsd: t.sizeUsd });
-      out.push({ id, timestamp: t.timestamp, sizeUsd: dec(t.sizeUsd), unexplainedPct: u.pct!, level: conf.level });
+      out.push({ id, timestamp: t.timestamp, sizeUsd: dec(t.sizeUsd), totalPct: c.cost, unexplainedPct: u.pct!, level: conf.level, grade: legGrade({ unexplainedPct: u.pct, confidence: conf.level })! });
     }
   }
   return out.sort((x, y) => x.timestamp - y.timestamp);
 }
 
-/** SPEC 4.9 groups: overall, by DEX, by liquidity tier (the tracked list's volume tiers) and by size band, each with its trade count. */
-export function indexGroups(rows: { dex: string; tier: number | null; sizeUsd: DecimalInput; unexplainedPct: D }[]): { groupType: "all" | "dex" | "tier" | "size"; groupValue: string; medianUnexplainedPct: D | null; tradeCount: number }[] {
-  const groups = new Map<string, { groupType: "all" | "dex" | "tier" | "size"; groupValue: string; values: D[] }>();
-  const add = (groupType: "all" | "dex" | "tier" | "size", groupValue: string, v: D) => {
+/** One collected trade for the groups: its pool, DEX, tier, token and size, and its index figures when it entered (medium or high). */
+export interface IndexRowInput {
+  pool: string;
+  dex: string;
+  tier: number | null;
+  /** The pool's base token. */
+  token: { mint: string; symbol: string | null };
+  sizeUsd: DecimalInput;
+  judged: { totalPct: D; unexplainedPct: D; level: "high" | "medium"; grade: Grade } | null;
+}
+
+/** The figures of one group (owner, 11 Dec 2026): led by the median total cost; the unexplained part as median, 90th percentile and share graded C or worse. */
+export interface IndexFigures {
+  /** Trades in the index (medium or high). */
+  tradeCount: number;
+  medianTotalPct: D | null;
+  medianUnexplainedPct: D | null;
+  /** Nearest rank: the ⌈0.9 × n⌉-th smallest unexplained cost. */
+  p90UnexplainedPct: D | null;
+  /** Share (0 to 1) of index trades graded C, D or F (unexplained above 0.50%, SPEC 4.7). */
+  shareCOrWorse: D | null;
+  /** Share (0 to 1) of every collected trade, judged or not, that is high confidence. */
+  highShare: D | null;
+  /** Tracked pools with a collected trade in the group. */
+  pools: number;
+}
+
+/** The 90th percentile by nearest rank: the ⌈0.9 × n⌉-th smallest value. Null when empty. */
+export function p90(values: D[]): D | null {
+  if (values.length === 0) return null;
+  const v = [...values].sort((a, b) => a.comparedTo(b));
+  return v[Math.ceil(0.9 * v.length) - 1];
+}
+
+function figures(rows: IndexRowInput[]): IndexFigures {
+  const judged = rows.filter((r) => r.judged !== null).map((r) => r.judged!);
+  const n = judged.length;
+  return {
+    tradeCount: n,
+    medianTotalPct: median(judged.map((j) => j.totalPct)),
+    medianUnexplainedPct: median(judged.map((j) => j.unexplainedPct)),
+    p90UnexplainedPct: p90(judged.map((j) => j.unexplainedPct)),
+    shareCOrWorse: n ? new D(judged.filter((j) => j.grade === "C" || j.grade === "D" || j.grade === "F").length).div(n) : null,
+    highShare: rows.length ? new D(judged.filter((j) => j.level === "high").length).div(rows.length) : null,
+    pools: new Set(rows.map((r) => r.pool)).size,
+  };
+}
+
+/** SPEC 4.9 groups: overall, by DEX, by liquidity tier (the tracked list's volume tiers) and by size band, from every collected trade. */
+export function indexGroups(rows: IndexRowInput[]): ({ groupType: "all" | "dex" | "tier" | "size"; groupValue: string } & IndexFigures)[] {
+  const groups = new Map<string, { groupType: "all" | "dex" | "tier" | "size"; groupValue: string; rows: IndexRowInput[] }>();
+  const add = (groupType: "all" | "dex" | "tier" | "size", groupValue: string, r: IndexRowInput) => {
     const key = `${groupType}|${groupValue}`;
-    if (!groups.has(key)) groups.set(key, { groupType, groupValue, values: [] });
-    groups.get(key)!.values.push(v);
+    if (!groups.has(key)) groups.set(key, { groupType, groupValue, rows: [] });
+    groups.get(key)!.rows.push(r);
   };
   for (const r of rows) {
-    add("all", "all", r.unexplainedPct);
-    add("dex", r.dex, r.unexplainedPct);
-    if (r.tier !== null) add("tier", String(r.tier), r.unexplainedPct);
-    add("size", sizeBand(r.sizeUsd), r.unexplainedPct);
+    add("all", "all", r);
+    add("dex", r.dex, r);
+    if (r.tier !== null) add("tier", String(r.tier), r);
+    add("size", sizeBand(r.sizeUsd), r);
   }
-  return [...groups.values()].map((g) => ({ groupType: g.groupType, groupValue: g.groupValue, medianUnexplainedPct: median(g.values), tradeCount: g.values.length }));
+  return [...groups.values()].map((g) => ({ groupType: g.groupType, groupValue: g.groupValue, ...figures(g.rows) }));
+}
+
+/** The tracked-tokens table (owner, 11 Dec 2026): per base token, its main DEX (the most index trades, ties by name) and the same figures. */
+export function indexTokens(rows: IndexRowInput[]): ({ mint: string; symbol: string | null; mainDex: string | null } & IndexFigures)[] {
+  const byMint = new Map<string, IndexRowInput[]>();
+  for (const r of rows) byMint.set(r.token.mint, [...(byMint.get(r.token.mint) ?? []), r]);
+  return [...byMint.entries()].map(([mint, rs]) => {
+    const perDex = new Map<string, number>();
+    for (const r of rs) if (r.judged) perDex.set(r.dex, (perDex.get(r.dex) ?? 0) + 1);
+    const mainDex = [...perDex.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]?.[0] ?? null;
+    return { mint, symbol: rs[0].token.symbol, mainDex, ...figures(rs) };
+  });
 }

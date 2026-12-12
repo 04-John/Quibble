@@ -193,8 +193,38 @@ export const indexDaily = pgTable(
     groupValue: text("group_value").notNull(),
     medianUnexplainedPct: numeric("median_unexplained_pct"),
     tradeCount: integer("trade_count").notNull(),
+    /** Owner, 11 Dec 2026: the lead figure, median total cost (SPEC 4.3) of the index trades. */
+    medianTotalPct: numeric("median_total_pct"),
+    /** Nearest-rank 90th percentile of the unexplained cost. */
+    p90UnexplainedPct: numeric("p90_unexplained_pct"),
+    /** Share (0 to 1) of index trades graded C or worse. */
+    shareCOrWorse: numeric("share_c_or_worse"),
+    /** Share (0 to 1) of every collected trade that is high confidence. */
+    highShare: numeric("high_share"),
+    /** Tracked pools with a collected trade in the group. */
+    pools: integer("pools"),
   },
   (t) => [primaryKey({ columns: [t.date, t.groupType, t.groupValue] })],
+);
+
+/** The tracked-tokens table of the index (owner, 11 Dec 2026): per UTC day and base token, as `index_daily`'s figures. */
+export const indexTokens = pgTable(
+  "index_tokens",
+  {
+    date: date("date").notNull(),
+    mint: text("mint").notNull(),
+    symbol: text("symbol"),
+    /** The DEX with the most index trades for the token that day. */
+    mainDex: text("main_dex"),
+    pools: integer("pools").notNull(),
+    tradeCount: integer("trade_count").notNull(),
+    medianTotalPct: numeric("median_total_pct"),
+    medianUnexplainedPct: numeric("median_unexplained_pct"),
+    p90UnexplainedPct: numeric("p90_unexplained_pct"),
+    shareCOrWorse: numeric("share_c_or_worse"),
+    highShare: numeric("high_share"),
+  },
+  (t) => [primaryKey({ columns: [t.date, t.mint] })],
 );
 
 export const collectorState = pgTable(

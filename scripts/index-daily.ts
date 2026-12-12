@@ -31,7 +31,7 @@ import { storedFee } from "../src/data/audit";
 import { closeDb, db, schema, withDbTimeout } from "../src/data/db";
 import { engineTradesInPool, refreshPoolFits } from "../src/data/fits";
 import { D } from "../src/engine/decimal";
-import { indexGroups, indexTrades, type IndexHourFit } from "../src/engine/indexday";
+import { indexGroups, indexTokens, indexTrades, type IndexHourFit, type IndexRowInput } from "../src/engine/indexday";
 import { MAX_AGE_SECONDS, WINDOW_SECONDS } from "../src/engine/reference";
 import { tradeCostCache } from "../src/engine/tradecost";
 
@@ -56,12 +56,14 @@ async function indexDay(start: number): Promise<void> {
   const s = schema.collectorState;
   const pools = await withDbTimeout("tracked pools", () =>
     db()
-      .select({ id: p.id, address: p.address, dex: p.dex, name: p.name, tier: p.tier, feePct: p.feePct, feeSource: p.feeSource, feeIsLowerBound: p.feeIsLowerBound, position: s.lastTimestamp })
+      .select({ id: p.id, address: p.address, dex: p.dex, name: p.name, tier: p.tier, baseMint: p.baseMint, symbol: schema.tokens.symbol, feePct: p.feePct, feeSource: p.feeSource, feeIsLowerBound: p.feeIsLowerBound, position: s.lastTimestamp })
       .from(p)
       .innerJoin(s, eq(s.poolAddress, p.address))
+      .leftJoin(schema.tokens, eq(schema.tokens.mint, p.baseMint))
       .where(eq(p.tracked, true)),
   );
-  const rows: { dex: string; tier: number | null; sizeUsd: D; unexplainedPct: D }[] = [];
+  // Every collected trade of the day, with its index figures when it entered (medium or high).
+  const rows: IndexRowInput[] = [];
   const skipped: string[] = [];
   let trades = 0;
   for (const pool of pools) {
@@ -77,20 +79,36 @@ async function indexDay(start: number): Promise<void> {
     const stored = await engineTradesInPool({ poolId: pool.id, from: start - WINDOW_SECONDS - MAX_AGE_SECONDS, to: end, timeoutMs: 300_000 });
     trades += stored.filter((t) => t.timestamp >= start).length;
     const fee = storedFee({ dex: pool.dex, name: pool.name, feePct: pool.feePct, feeSource: pool.feeSource, feeIsLowerBound: pool.feeIsLowerBound });
-    for (const x of indexTrades({ trades: stored, from: start, to: end, fee, fits, cache: tradeCostCache() })) rows.push({ dex: pool.dex, tier: pool.tier, sizeUsd: x.sizeUsd, unexplainedPct: x.unexplainedPct });
+    const judged = new Map(indexTrades({ trades: stored, from: start, to: end, fee, fits, cache: tradeCostCache() }).map((x) => [x.id, x]));
+    for (const t of stored) {
+      if (t.timestamp < start) continue;
+      const j = judged.get(t.id);
+      rows.push({ pool: pool.address, dex: pool.dex, tier: pool.tier, token: { mint: pool.baseMint, symbol: pool.symbol }, sizeUsd: t.sizeUsd, judged: j ? { totalPct: j.totalPct, unexplainedPct: j.unexplainedPct, level: j.level, grade: j.grade } : null });
+    }
   }
   const groups = indexGroups(rows);
+  const tokens = indexTokens(rows);
   const date = isoOf(start);
   const d = schema.indexDaily;
+  const it = schema.indexTokens;
+  const num = (x: D | null) => x?.toFixed() ?? null;
   await withDbTimeout("write index", () =>
     db().transaction(async (tx) => {
       await tx.delete(d).where(eq(d.date, date));
-      if (groups.length) await tx.insert(d).values(groups.map((g) => ({ date, groupType: g.groupType, groupValue: g.groupValue, medianUnexplainedPct: g.medianUnexplainedPct?.toFixed() ?? null, tradeCount: g.tradeCount })));
+      await tx.delete(it).where(eq(it.date, date));
+      if (groups.length)
+        await tx.insert(d).values(
+          groups.map((g) => ({ date, groupType: g.groupType, groupValue: g.groupValue, tradeCount: g.tradeCount, medianTotalPct: num(g.medianTotalPct), medianUnexplainedPct: num(g.medianUnexplainedPct), p90UnexplainedPct: num(g.p90UnexplainedPct), shareCOrWorse: num(g.shareCOrWorse), highShare: num(g.highShare), pools: g.pools })),
+        );
+      for (let i = 0; i < tokens.length; i += 200)
+        await tx.insert(it).values(
+          tokens.slice(i, i + 200).map((k) => ({ date, mint: k.mint, symbol: k.symbol, mainDex: k.mainDex, pools: k.pools, tradeCount: k.tradeCount, medianTotalPct: num(k.medianTotalPct), medianUnexplainedPct: num(k.medianUnexplainedPct), p90UnexplainedPct: num(k.p90UnexplainedPct), shareCOrWorse: num(k.shareCOrWorse), highShare: num(k.highShare) })),
+        );
     }),
   );
   const all = groups.find((g) => g.groupType === "all");
   console.log(
-    `${date}: ${pools.length - skipped.length} pools, ${trades} trades collected, ${rows.length} in the index (medium or high), median unexplained ${all?.medianUnexplainedPct?.toFixed(4) ?? "-"}%, ${groups.length} groups; fit rows written for ${fitted.length} pools; ${Math.round((Date.now() - t0) / 1000)} s`,
+    `${date}: ${pools.length - skipped.length} pools, ${trades} trades collected, ${all?.tradeCount ?? 0} in the index (medium or high), median total ${all?.medianTotalPct?.toFixed(4) ?? "-"}%, median unexplained ${all?.medianUnexplainedPct?.toFixed(6) ?? "-"}%, p90 unexplained ${all?.p90UnexplainedPct?.toFixed(4) ?? "-"}%, graded C or worse ${all?.shareCOrWorse?.toFixed(4) ?? "-"}, high share ${all?.highShare?.toFixed(4) ?? "-"}, ${groups.length} groups, ${tokens.length} tokens; fit rows for ${fitted.length} pools; ${Math.round((Date.now() - t0) / 1000)} s`,
   );
   if (skipped.length) console.log(`  left out (collector not past the day's end): ${skipped.join("; ")}`);
 }
