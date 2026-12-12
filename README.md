@@ -119,6 +119,12 @@ You need Node.js 20, a Postgres database, a CoinGecko API key on a plan that inc
    npm run collect
    ```
 
+   For a quick first try, collect just two quiet pools for two minutes instead of the full pass:
+
+   ```bash
+   npm run collect -- --backfill --only AT2TVoJHLrT2N8c7bvEPp1km8tpjNdtSmeXZPPLBVSGQ,BqCfmajD8Z67KrVE8i4XN43vyPS9hppFAt5dPZFFaMfu --budget-minutes 2
+   ```
+
 5. Start the app and open <http://localhost:3000>:
 
    ```bash
