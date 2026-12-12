@@ -6,6 +6,7 @@ import { sql } from "drizzle-orm";
 import { closeDb, db } from "../src/data/db";
 
 const gb = (b: number) => (b / 1e9).toFixed(3);
+const iso = (day: number) => new Date(day * 86_400_000).toISOString().slice(0, 10);
 
 async function main() {
   const [size] = await db().execute<{ bytes: string }>(sql`select pg_database_size(current_database())::text as bytes`);
@@ -22,19 +23,19 @@ async function main() {
     from trades t join pools p on p.id = t.pool_id`);
   const total = Number(n.tracked) + Number(n.untracked);
   console.log(`trades: ${total} (tracked pools ${n.tracked}, untracked ${n.untracked}); ${(Number(trades.total) / total).toFixed(0)} bytes a row with indexes`);
-  const daily = await db().execute<{ day: string; n: string }>(sql`
-    select to_char(to_timestamp(t.timestamp) at time zone 'UTC', 'YYYY-MM-DD') day, count(*)::text n
-    from trades t join pools p on p.id = t.pool_id where p.tracked group by 1 order by 1`);
-  console.log("tracked-pool trades by trade day: " + daily.map((r) => `${r.day} ${r.n}`).join(", "));
-  const fetched = await db().execute<{ day: string; ranges: string; pools: string; n: string }>(sql`
-    select to_char(to_timestamp(r.fetched_at) at time zone 'UTC', 'YYYY-MM-DD') day, count(*)::text ranges, count(distinct r.pool_id)::text pools,
+  const daily = await db().execute<{ day: number; n: string }>(sql`
+    select (t.timestamp / 86400)::int day, count(*)::text n
+    from trades t where t.pool_id in (select id from pools where tracked) group by 1 order by 1`);
+  console.log("tracked-pool trades by trade day: " + daily.map((r) => `${iso(r.day)} ${r.n}`).join(", "));
+  const fetched = await db().execute<{ day: number; ranges: string; pools: string; n: string }>(sql`
+    select (r.fetched_at / 86400)::int day, count(*)::text ranges, count(distinct r.pool_id)::text pools,
       sum((select count(*) from trades t where t.pool_id = r.pool_id and t.timestamp between r.from_ts and r.to_ts))::text n
     from pool_ranges r join pools p on p.id = r.pool_id where not p.tracked group by 1 order by 1`);
-  console.log("untracked-pool trades by fetch day (ranges, pools, trades): " + fetched.map((r) => `${r.day} ${r.ranges}/${r.pools}/${r.n}`).join(", "));
-  const jobs = await db().execute<{ day: string; jobs: string; wallets: string }>(sql`
-    select to_char(to_timestamp(started_at) at time zone 'UTC', 'YYYY-MM-DD') day, count(*)::text jobs, count(distinct wallet)::text wallets
+  console.log("untracked-pool trades by fetch day (ranges, pools, trades): " + fetched.map((r) => `${iso(r.day)} ${r.ranges}/${r.pools}/${r.n}`).join(", "));
+  const jobs = await db().execute<{ day: number; jobs: string; wallets: string }>(sql`
+    select (started_at / 86400)::int day, count(*)::text jobs, count(distinct wallet)::text wallets
     from audit_jobs group by 1 order by 1`);
-  console.log("audit jobs by start day (jobs, wallets): " + jobs.map((r) => `${r.day} ${r.jobs}/${r.wallets}`).join(", "));
+  console.log("audit jobs by start day (jobs, wallets): " + jobs.map((r) => `${iso(r.day)} ${r.jobs}/${r.wallets}`).join(", "));
   const [old] = await db().execute<{ n21: string; n14: string; u: string }>(sql`
     select count(*) filter (where t.timestamp < extract(epoch from now())::int - 21 * 86400)::text n21,
       count(*) filter (where t.timestamp < extract(epoch from now())::int - 14 * 86400)::text n14,
@@ -44,6 +45,8 @@ async function main() {
   await closeDb();
 }
 main().catch((e) => {
-  console.error(e instanceof Error ? e.message.slice(0, 300) : e);
+  // The query and its cause (never the connection string).
+  const cause = e instanceof Error && e.cause instanceof Error ? e.cause.message : "";
+  console.error(e instanceof Error ? e.message.slice(0, 300) : e, cause.slice(0, 300));
   process.exit(1);
 });
