@@ -333,6 +333,25 @@ export const PretradeResponse = z.object({
 });
 export type PretradeBand = z.infer<typeof PretradeBand>;
 
+/**
+ * Phase 5 validation (SPEC 10.5; screen 15): `src/data/published/validation.json`, written by
+ * `scripts/validation-publish.ts` from the phase5 workflow's results. Shares are 0 to 1.
+ */
+export const ValidationResults = z.object({
+  computedAt: z.string(),
+  days: z.object({ from: z.string(), to: z.string() }),
+  handChecked: z.object({
+    swaps: z.number().int(),
+    matched: z.number().int(),
+    tolerancePp: z.number(),
+    rows: z.array(z.object({ id: z.string(), label: z.string(), txHash: z.string(), legs: z.number().int(), byHandPct: pct.nullable(), enginePct: pct.nullable(), judged: z.boolean(), match: z.boolean() })),
+  }),
+  properties: z.array(z.object({ key: z.string(), name: z.string(), pass: z.boolean(), detail: z.string() })),
+  crossCheck: z.object({ legs: z.number().int(), withCandle: z.number().int(), agree: z.number().int(), agreeRate: z.number().nullable(), tolerancePct: z.number() }),
+  confidence: z.object({ trades: z.number().int(), high: z.number(), medium: z.number(), low: z.number(), auditedLegs: z.number().int(), auditedHigh: z.number(), auditedMedium: z.number(), auditedLow: z.number() }),
+});
+export type ValidationResults = z.infer<typeof ValidationResults>;
+
 /** GET /api/swap-fees (SPEC 4.10, decided 7 Dec 2026): shown apart from the cost split. */
 export const SwapFeesResponse = z.object({
   txHash: z.string(),

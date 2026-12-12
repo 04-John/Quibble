@@ -1,0 +1,144 @@
+// Publishes the Phase 5 validation (SPEC 10.5): reads the phase5 workflow's results file and the hand-checked
+// set (tests/fixtures/handcheck, through the same harness as the unit tests) and writes docs/VALIDATION.md and
+// src/data/published/validation.json (screen 15's data, `ValidationResults` in src/types/api.ts).
+//   tsx scripts/validation-publish.ts <phase5.json>
+//
+// The pass criteria below were fixed and committed on 12 Dec 2026 before the first full Phase 5 run was read.
+// SPEC 10.2 states each property but no tolerance; these are lane A's, open to the owner's change.
+
+import { readFileSync, writeFileSync } from "node:fs";
+import { basename, resolve } from "node:path";
+import { dec } from "../src/engine/decimal";
+import { ValidationResults } from "../src/types/api";
+import { ppDiff, runHandcheck, runRoutedHandcheck, TOLERANCE_PP } from "../tests/engine/handcheck-harness";
+
+export const CRITERIA = {
+  /** P1: deep pools = tier 1, exact fee, 100 or more index trades under $100; median of those within this of the fee. */
+  deepPoolFeePp: 0.05,
+  deepPoolMinSmallTrades: 100,
+  /** P2: the overall median unexplained cost within this of zero. */
+  medianUnexplainedPp: 0.01,
+  /** P3: share of pools (100 or more index trades) where cost rank-correlates positively with size. */
+  sizeRiseShare: 0.9,
+  minPoolTrades: 100,
+  /** P4: share of pools (100 or more buys and sells) whose buy and sell medians are within this. */
+  buySellPp: 0.05,
+  buySellShare: 0.9,
+  /** P5: the largest |total − fee − impact − unexplained| over judged legs. */
+  identityPp: 1e-9,
+  /** 10.3: agreement means the two references within this percent of each other. */
+  crossAgreePct: 0.1,
+};
+
+type Phase5 = {
+  computedAt: string;
+  days: { from: string; to: string };
+  trades: { collected: number; levels: { high: number; medium: number; low: number } };
+  auditedLegs: { wallets: number; legs: number; levels: { high: number; medium: number; low: number } };
+  identity: { legs: number; maxResidualPct: string };
+  overallMedianUnexplainedPct: number | null;
+  gradeStudy: { indexTrades: { quantiles: Record<string, number | null>; shares: Record<string, number> }; auditedLegs: { quantiles: Record<string, number | null>; shares: Record<string, number> } };
+  medianWindow: { sampled: number; sameReference: number; differentBothPriced: number; referenceKinds: Record<string, number>; costDiffPct: Record<string, number | null> };
+  feeCancel: { verdicts: number; sameBand: number; noVerdict: number; maxAbsGapDiffPct: string; gapDiffPct: Record<string, number | null> };
+  crossCheck: { legs: number; withCandle: number; agreeWithin01: number; noCandle: number; failed: number; diffPct: Record<string, number | null>; byPool: { pool: string; name: string | null; dex: string; fee: number | null; n: number; agree: number }[] };
+  pools: {
+    pool: string;
+    name: string | null;
+    dex: string;
+    tier: number | null;
+    feePct: number | null;
+    feeExact: boolean;
+    collected: number;
+    judged: number;
+    medianSmallTotal: number | null;
+    smallTrades: number;
+    smallMinusFee: number | null;
+    medianUnexplained: number | null;
+    spearmanSizeCost: number | null;
+    bandsRise: boolean | null;
+    medianBuy: number | null;
+    medianSell: number | null;
+    buys: number;
+    sells: number;
+    buySellGap: number | null;
+    convention: { blocks: number; medianRawGap: number | null; expectedFromFee: number | null; medianAfterFee: number | null } | null;
+  }[];
+};
+
+const file = process.argv[2];
+if (!file || !file.endsWith(".json")) throw new Error("usage: validation-publish.ts <phase5.json>");
+const r = JSON.parse(readFileSync(resolve(process.cwd(), basename(file)), "utf8")) as Phase5;
+const C = CRITERIA;
+const pct = (x: number, dp = 1) => `${(x * 100).toFixed(dp)}%`;
+const pp = (x: number | null | undefined, dp = 4) => (x === null || x === undefined ? "–" : `${x.toFixed(dp)} pp`);
+
+// 1. Hand-checked set: each swap, by hand against the engine (a routed swap by its swap cost).
+const legs = runHandcheck();
+const routed = runRoutedHandcheck(legs);
+const spec = JSON.parse(readFileSync("tests/fixtures/handcheck/swaps.json", "utf8")) as { swaps: { id: string; label: string; tx_hash: string; legs: unknown[] }[] };
+const hand = spec.swaps.map((sw) => {
+  const rt = routed.find((x) => x.id === sw.id);
+  const leg = legs.find((l) => l.id === sw.id);
+  const exp = rt ? dec(rt.expected.swap_cost_pct) : leg?.expected.total_cost_pct != null ? dec(leg.expected.total_cost_pct) : null;
+  const act = rt ? rt.totalCostPct : (leg?.totalCost ?? null);
+  const d = ppDiff(act, exp === null ? null : exp.toFixed());
+  const judged = exp !== null || act !== null;
+  const match = exp === null ? act === null : d !== null && d.lte(TOLERANCE_PP);
+  return { id: sw.id, label: sw.label, txHash: sw.tx_hash, legs: sw.legs.length, byHandPct: exp === null ? null : Number(exp.toFixed(6)), enginePct: act === null ? null : Number(act.toFixed(6)), judged, match };
+});
+
+// 2. Properties.
+const deep = r.pools.filter((p) => p.tier === 1 && p.feeExact && p.smallTrades >= C.deepPoolMinSmallTrades && p.smallMinusFee !== null);
+const deepOk = deep.filter((p) => Math.abs(p.smallMinusFee!) <= C.deepPoolFeePp);
+const sized = r.pools.filter((p) => p.judged >= C.minPoolTrades && p.spearmanSizeCost !== null);
+const rising = sized.filter((p) => p.spearmanSizeCost! > 0);
+const sided = r.pools.filter((p) => p.buys >= C.minPoolTrades && p.sells >= C.minPoolTrades && p.buySellGap !== null);
+const close = sided.filter((p) => Math.abs(p.buySellGap!) <= C.buySellPp);
+const properties = [
+  { key: "fee_in_deep_pools", name: "Median total cost in deep pools is close to the pool fee", pass: deep.length > 0 && deepOk.length === deep.length, detail: `${deepOk.length} of ${deep.length} deep pools (tier 1, exact fee, ${C.deepPoolMinSmallTrades}+ trades under $100) have a median within ${C.deepPoolFeePp} pp of the fee` },
+  { key: "unexplained_near_zero", name: "Median unexplained cost across all trades is near zero", pass: r.overallMedianUnexplainedPct !== null && Math.abs(r.overallMedianUnexplainedPct) <= C.medianUnexplainedPp, detail: `median ${pp(r.overallMedianUnexplainedPct, 6)} over ${(r.trades.levels.high + r.trades.levels.medium).toLocaleString("en-US")} trades (criterion: within ${C.medianUnexplainedPp} pp)` },
+  { key: "cost_rises_with_size", name: "Cost rises with size within a pool", pass: sized.length > 0 && rising.length / sized.length >= C.sizeRiseShare, detail: `${rising.length} of ${sized.length} pools show a positive rank correlation between size and cost (criterion: ${pct(C.sizeRiseShare, 0)})` },
+  { key: "buys_sells_similar", name: "Buys and sells in a pool have similar median cost", pass: sided.length > 0 && close.length / sided.length >= C.buySellShare, detail: `${close.length} of ${sided.length} pools have buy and sell medians within ${C.buySellPp} pp (criterion: ${pct(C.buySellShare, 0)})` },
+  { key: "split_is_identity", name: "Fee + impact + unexplained equals total, for every swap", pass: dec(r.identity.maxResidualPct).lte(C.identityPp), detail: `largest difference ${r.identity.maxResidualPct} pp over ${r.identity.legs} judged audited legs` },
+];
+
+// 3. Cross-check (10.3).
+const agreeRate = r.crossCheck.withCandle ? r.crossCheck.agreeWithin01 / r.crossCheck.withCandle : null;
+const lv = r.trades.levels;
+const total = lv.high + lv.medium + lv.low;
+
+const out = ValidationResults.parse({
+  computedAt: r.computedAt,
+  days: r.days,
+  handChecked: { swaps: hand.length, matched: hand.filter((h) => h.match).length, tolerancePp: Number(TOLERANCE_PP), rows: hand },
+  properties,
+  crossCheck: { legs: r.crossCheck.legs, withCandle: r.crossCheck.withCandle, agree: r.crossCheck.agreeWithin01, agreeRate, tolerancePct: C.crossAgreePct },
+  confidence: { trades: total, high: lv.high / total, medium: lv.medium / total, low: lv.low / total, auditedLegs: r.auditedLegs.legs, auditedHigh: r.auditedLegs.levels.high / r.auditedLegs.legs, auditedMedium: r.auditedLegs.levels.medium / r.auditedLegs.legs, auditedLow: r.auditedLegs.levels.low / r.auditedLegs.legs },
+});
+writeFileSync("src/data/published/validation.json", JSON.stringify(out, null, 2) + "\n");
+
+// docs/VALIDATION.md
+const md: string[] = [];
+const link = (tx: string) => `[${tx.slice(0, 4)}…${tx.slice(-4)}](https://solscan.io/tx/${tx})`;
+md.push(`# Validation results`, ``, `Computed ${r.computedAt.slice(0, 16).replace("T", " ")} UTC by \`.github/workflows/phase5.yml\` (\`scripts/phase5.ts\`, read-only), over every trade collected in the ${r.pools.length} tracked pools from ${r.days.from} to ${r.days.to} (UTC), costed by the index rules of SPEC 4.9, and the latest saved audit of ${r.auditedLegs.wallets} wallets. Published by \`scripts/validation-publish.ts\`. Pass criteria were fixed before the results were read; SPEC 10.2 states the properties without tolerances, so these are lane A's and open to the owner.`, ``);
+md.push(`## 1. Hand-checked swaps (SPEC 10.1)`, ``, `${hand.filter((h) => h.match).length} of ${hand.length} reproduced within ${TOLERANCE_PP} percentage points (worked by hand in \`notebooks/\`, from the raw trade records). A routed swap is compared on its swap cost.`, ``, `| Swap | Transaction | Legs | By hand | Engine | Result |`, `| --- | --- | --- | --- | --- | --- |`);
+for (const h of hand) md.push(`| ${h.id}: ${h.label} | ${link(h.txHash)} | ${h.legs} | ${h.byHandPct === null ? "Not judged" : `${h.byHandPct.toFixed(4)}%`} | ${h.enginePct === null ? "Not judged" : `${h.enginePct.toFixed(4)}%`} | ${h.match ? "Match" : "DIFFERS"} |`);
+md.push(``, `## 2. Property checks (SPEC 10.2)`, ``, `| Property | Result | Detail |`, `| --- | --- | --- |`);
+for (const p of properties) md.push(`| ${p.name} | ${p.pass ? "Pass" : "**Fail**"} | ${p.detail} |`);
+md.push(``, `## 3. Second method: prior trade against the 1-second candle (SPEC 10.3)`, ``, `${r.crossCheck.legs} audited legs with a prior-trade reference, at most 10 a pool, seeded sample. ${r.crossCheck.withCandle} had a 1-second candle ending within 60 seconds before the swap; ${r.crossCheck.agreeWithin01} of them (${agreeRate === null ? "–" : pct(agreeRate)}) agree within ${C.crossAgreePct}%. ${r.crossCheck.noCandle} had no such candle; ${r.crossCheck.failed} lookups failed. Difference, percent: median ${r.crossCheck.diffPct.p50 ?? "–"}, 90th percentile ${r.crossCheck.diffPct.p90 ?? "–"}. A candle closes on a trade's fill, fee included, while a prior-trade reference has the fee removed, so pools with a fee near or above 0.1% differ by about their fee even when both are right.`, ``, `| Pool | DEX | Fee % | Legs with a candle | Agree |`, `| --- | --- | --- | --- | --- |`);
+for (const b of [...r.crossCheck.byPool].sort((x, y) => y.n - x.n)) md.push(`| ${b.name ?? b.pool} | ${b.dex} | ${b.fee ?? "–"} | ${b.n} | ${b.agree} |`);
+md.push(``, `## 4. Confidence (SPEC 10.5)`, ``, `| | Trades collected | Audited legs |`, `| --- | --- | --- |`, `| High | ${pct(lv.high / total)} | ${pct(r.auditedLegs.levels.high / r.auditedLegs.legs)} |`, `| Medium | ${pct(lv.medium / total)} | ${pct(r.auditedLegs.levels.medium / r.auditedLegs.legs)} |`, `| Low, not judged | ${pct(lv.low / total)} | ${pct(r.auditedLegs.levels.low / r.auditedLegs.legs)} |`, `| Count | ${total.toLocaleString("en-US")} | ${r.auditedLegs.legs.toLocaleString("en-US")} |`, ``);
+const conv = r.pools.filter((p) => p.convention && p.convention.blocks >= 50);
+md.push(`## 5. Fee convention (SPEC 4.2, \`notebooks/fee_convention_check.py\`'s method)`, ``, `Every pool with an exact fee and at least 50 blocks holding a small buy and a small sell (at or under the pool-day median size): ${conv.length} pools. Removing the fee as 4.2 does should close the buy/sell gap to about zero.`, ``, `| Pool | DEX | Fee % | Blocks | Raw gap | Expected from fee | After removing the fee |`, `| --- | --- | --- | --- | --- | --- | --- |`);
+for (const p of conv.sort((x, y) => y.convention!.blocks - x.convention!.blocks)) md.push(`| ${p.name ?? p.pool} | ${p.dex} | ${p.feePct} | ${p.convention!.blocks} | ${pp(p.convention!.medianRawGap)} | ${pp(p.convention!.expectedFromFee)} | ${pp(p.convention!.medianAfterFee)} |`);
+const mw = r.medianWindow;
+md.push(``, `## 6. Oversize median over 1 hour against 6 hours (SPEC 4.5, fee-unknown rule)`, ``, `On ${mw.sampled.toLocaleString("en-US")} fee-known trades (seeded, up to 8 per pool and day), the reference chosen with the hour's median size matched the one chosen with the 6-hour median ${mw.sameReference.toLocaleString("en-US")} times (${pct(mw.sameReference / mw.sampled)}). Where they differed and both gave a price (${mw.differentBothPriced}), the total cost moved by a median of ${pp(mw.costDiffPct.p50)} (90th percentile ${pp(mw.costDiffPct.p90)}, largest 1% above ${pp(mw.costDiffPct.p99)}).`, ``);
+const fc = r.feeCancel;
+md.push(`## 7. Peer gap: exact total costs against fee-cancelled ratios (SPEC 4.5)`, ``, `On the same sample, each fee-known trade with a peer group got its peer gap twice: from exact total costs (fee known) and from raw-fill ratios (fee treated as unknown), with the same reference trade and peers. ${fc.verdicts.toLocaleString("en-US")} trades had a verdict both ways; the largest gap difference was ${fc.maxAbsGapDiffPct} pp, and ${fc.sameBand.toLocaleString("en-US")} (${pct(fc.verdicts ? fc.sameBand / fc.verdicts : 0)}) got the same band. ${fc.noVerdict} had no peer group of 10.`, ``);
+const g = r.gradeStudy;
+md.push(`## 8. Grade cut-offs against the real distribution (SPEC 4.7, for the owner)`, ``, `Unexplained cost, percent, nearest rank:`, ``, `| | n | 1% | 5% | 25% | 50% | 75% | 90% | 95% | 99% |`, `| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |`);
+for (const [name, x] of [["Index trades", g.indexTrades], ["Audited legs (medium, high)", g.auditedLegs]] as const) md.push(`| ${name} | ${x.quantiles.n} | ${x.quantiles.p01} | ${x.quantiles.p05} | ${x.quantiles.p25} | ${x.quantiles.p50} | ${x.quantiles.p75} | ${x.quantiles.p90} | ${x.quantiles.p95} | ${x.quantiles.p99} |`);
+md.push(``, `Share in each current grade band: index trades ${Object.entries(g.indexTrades.shares).map(([k, v]) => `${k} ${pct(v)}`).join(", ")}; audited legs ${Object.entries(g.auditedLegs.shares).map(([k, v]) => `${k} ${pct(v)}`).join(", ")}. SPEC 4.7 says to reset the cut-offs to the quartiles of the real distribution; the owner decides the new bands.`, ``);
+writeFileSync("docs/VALIDATION.md", md.join("\n") + "\n");
+console.log(`hand ${out.handChecked.matched}/${out.handChecked.swaps}; properties ${properties.filter((p) => p.pass).length}/5; cross ${r.crossCheck.agreeWithin01}/${r.crossCheck.withCandle}`);
+for (const p of properties) console.log(`${p.pass ? "PASS" : "FAIL"} ${p.name}: ${p.detail}`);
