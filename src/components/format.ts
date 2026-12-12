@@ -1,3 +1,4 @@
+import Decimal from "decimal.js";
 // Display formats (DESIGN.md, Voice): percentages to two decimals; USD to the cent below $100 and to
 // the dollar above; addresses as the first four and last four characters. Formatting only: the
 // figures arrive already computed by the engine.
@@ -84,4 +85,12 @@ export function fmtUsdShort(usd: number): string {
 /** A USD amount with a true minus sign, never "-$0.00": -0.12 -> "−$0.12", 0.004 -> "$0.00". */
 export function fmtUsdSigned(usd: number): string {
   return usd < 0 && fmtUsd(-usd) !== "$0.00" ? `−${fmtUsd(-usd)}` : fmtUsd(Math.abs(usd) < 0.005 ? 0 : usd);
+}
+
+/** Percent units in, basis points out: 0.237 -> "23.7 bp"; never "−0.0 bp"; a true minus sign. Null when not recorded. */
+export function fmtBp(pct: number | null): string | null {
+  if (pct === null) return null;
+  const text = new Decimal(pct).times(100).toFixed(1);
+  if (text === "-0.0") return "0.0 bp";
+  return text.startsWith("-") ? `−${text.slice(1)} bp` : `${text} bp`;
 }

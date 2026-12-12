@@ -70,7 +70,7 @@ export function AuditLimited({
         </div>
         <div className="row g2 desk-only">
           {audit}
-          <Link className="btn quiet" href="/index">
+          <Link className="btn quiet" href="/costs">
             Browse the index meanwhile
           </Link>
         </div>
@@ -78,7 +78,7 @@ export function AuditLimited({
       </section>
       <div className="stack g2 phone-only">
         {audit}
-        <Link className="btn m full" href="/index">
+        <Link className="btn m full" href="/costs">
           Browse the index meanwhile
         </Link>
         <p className="cap ink3 c pt-1">Reports you have already opened still load at once.</p>

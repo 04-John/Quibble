@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 const ROUTES: [string, string][] = [
   ["src/app/wallet/[address]/loading.tsx", "ReportSkeleton"],
   ["src/app/wallet/[address]/swap/[signature]/loading.tsx", "SwapSkeleton"],
-  ["src/app/index/loading.tsx", "IndexSkeleton"],
+  ["src/app/costs/loading.tsx", "IndexSkeleton"],
   ["src/app/check/[mint]/loading.tsx", "CheckSkeleton"],
 ];
 

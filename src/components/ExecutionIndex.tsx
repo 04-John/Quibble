@@ -6,6 +6,10 @@ import { TokenTable } from "./TokenTable";
 const unix = (date: string) => Date.parse(`${date}T00:00:00Z`) / 1000;
 const day = (date: string) => fmtDay(unix(date)).replace(/ \d{4}$/, "");
 
+/** The index's title and subtitle (owner, 12 Dec 2026). */
+const TITLE = "What swaps on Solana's long tail really cost";
+const SUBTITLE = "Total cost per trade, and the part that fees and trade size don't explain.";
+
 const GROUPS: { type: IndexGroup; title: string; note: string }[] = [
   { type: "dex", title: "By DEX", note: "Each DEX's tracked pools, medium- and high-confidence trades only." },
   { type: "tier", title: "By liquidity tier", note: "The tracked pools in three activity tiers, chosen by trades and volume, not by reserve." },
@@ -83,7 +87,8 @@ export function ExecutionIndex({ index }: { index: IndexResponse }) {
     <main className="wrap stack g10 pt16 pb16 enter max-sm:gap-4 max-sm:pt-2">
       <div className="stack g3 desk-only">
         <span className="label">Execution index · {fmtDay(unix(date))} · updated daily</span>
-        <h1 className="title max-w-[760px]">What long-tail swaps on Solana cost beyond fees and size</h1>
+        <h1 className="title max-w-[760px]">{TITLE}</h1>
+        <p className="ink2 max-w-[760px]">{SUBTITLE}</p>
       </div>
 
       <section className="split g6 end desk-only" aria-label="Headline">
@@ -117,7 +122,9 @@ export function ExecutionIndex({ index }: { index: IndexResponse }) {
       <div className="stack g2 phone-only">
         <span className="label">Median total cost, {day(date)}</span>
         <span className="num-xl !text-[64px] !leading-[68px]">{headline}</span>
-        <p className="ink2">{across}</p>
+        <h1 className="h2">{TITLE}</h1>
+        <p className="ink2">{SUBTITLE}</p>
+        <p className="sm ink2">{across}</p>
         {tail && <TailLine tail={tail} />}
       </div>
       <div className="card stack px-4 py-1 phone-only">

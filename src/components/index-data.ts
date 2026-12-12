@@ -1,6 +1,9 @@
 import Decimal from "decimal.js";
 import type { IndexResponse, IndexRow, IndexToken } from "@/types/api";
 import { dexName } from "./dex-names";
+import { fmtBp } from "./format";
+
+export { fmtBp };
 
 /**
  * Screen 10 Execution index (SPEC 4.9) from `GET /api/index`: one set of figures per UTC day and group,
@@ -23,14 +26,6 @@ export const NO_TRADES = "No trades that day";
 export function groupLabel(type: IndexGroup, value: string): string {
   if (type === "dex") return dexName(value);
   return (type === "tier" ? TIER_LABEL : SIZE_LABEL)[value] ?? value;
-}
-
-/** Percent units in, basis points out: 0.237 -> "23.7 bp"; never "−0.0 bp"; a true minus sign. Null when not recorded. */
-export function fmtBp(pct: number | null): string | null {
-  if (pct === null) return null;
-  const text = new Decimal(pct).times(100).toFixed(1);
-  if (text === "-0.0") return "0.0 bp";
-  return text.startsWith("-") ? `−${text.slice(1)} bp` : `${text} bp`;
 }
 
 /** A 0 to 1 share as a percent with one decimal: 0.593 -> "59.3%"; above zero but under 0.05% reads "under 0.1%". */

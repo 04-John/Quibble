@@ -317,7 +317,7 @@ Every screen and where each control leads. Routes are suggestions for the Next.j
 | 07 | Probable sandwich | same route, flagged swap | As 06, plus a Solscan link on each of the three trades |
 | 08 | Share report (dialog) | over 05 | Copy link → button reads "Copied". Open the shared view → 09. Download as an image → file. Close → 05 |
 | 09 | Shared report card | `/r/[address]` | Audit your own wallet → 01. How this is calculated → 14 |
-| 10 | Execution index | `/index` | A token row → 12. See the validation → 15 |
+| 10 | Execution index | `/costs` | A token row → 12. See the validation → 15 |
 | 11 | Pre-trade check, pick a token | `/check` | Check, or a token card → 12. See every tracked token → 10 |
 | 12 | Pre-trade check, result | `/check/[mint]` | Side, size and presets update in place. Trade on Jupiter → 13. All tokens → 11. Audit a wallet → 01 |
 | 13 | Leaving for Jupiter (dialog) | over 12 | Continue to Jupiter → new tab. Stay here, or Close → 12 |
@@ -329,7 +329,7 @@ Every screen and where each control leads. Routes are suggestions for the Next.j
 | 19 | Page not found | any unknown route | Audit a wallet → 01. Open the index → 10. Check a trade → 11 |
 | 20 | Wallet report, loading | `/wallet/[address]` (loading) | Menu only; becomes 05 |
 | 21 | Swap evidence, loading | `/wallet/[address]/swap/[signature]` (loading) | Menu only; becomes 06 |
-| 22 | Execution index, loading | `/index` (loading) | Menu only; becomes 10 |
+| 22 | Execution index, loading | `/costs` (loading) | Menu only; becomes 10 |
 | 23 | Pre-trade check, loading | `/check/[mint]` (loading) | Menu only; becomes 12 |
 
 The menu on every desktop screen (top bar on public pages, side menu on app pages): logo → 01, Audit → 01 or 05, Index → 10, Pre-trade check → 11, Method → 14, Connect wallet → 03.

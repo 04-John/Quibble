@@ -21,7 +21,7 @@ export default function NotFound() {
               <Link className="btn pri" href="/">
                 Audit a wallet
               </Link>
-              <Link className="btn" href="/index">
+              <Link className="btn" href="/costs">
                 Open the index
               </Link>
               <Link className="btn quiet" href="/check">
