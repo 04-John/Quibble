@@ -17,17 +17,17 @@ describe("share card text", () => {
   });
 });
 
-describe("08 share card on the real Costlier swaps sample (saved 12 Dec 2026)", () => {
-  it("shows a negative total in green, as the report, the shared view and the image do", async () => {
+describe("08 share card on lane A's real samples", () => {
+  it("shows a negative total in green and a positive one not, as the report, the shared view and the image do", async () => {
     const { readFileSync: read } = await import("node:fs");
     const { createElement: h } = await import("react");
     const { renderToStaticMarkup: html } = await import("react-dom/server");
     const { ShareCard: Card } = await import("@/components/ShareCard");
     const { AuditResponse: A } = await import("@/types/api");
-    const poor = A.parse((JSON.parse(read("tests/fixtures/ui/sample-poor.json", "utf8")) as { body: unknown }).body);
-    expect(poor.summary.totalUnexplainedUsd!).toBeLessThan(-0.005);
-    expect(html(h(Card, { audit: poor }))).toMatch(/class="num-xl[^"]*!text-on-hero-green"/);
-    const good = A.parse((JSON.parse(read("tests/fixtures/ui/sample-good.json", "utf8")) as { body: unknown }).body);
-    expect(html(h(Card, { audit: good }))).not.toContain("!text-on-hero-green");
+    const all = ["good", "average", "poor"].map((n) => A.parse((JSON.parse(read(`tests/fixtures/ui/sample-${n}.json`, "utf8")) as { body: unknown }).body));
+    const neg = all.find((a) => a.summary.totalUnexplainedUsd! <= -0.005)!;
+    const pos = all.find((a) => a.summary.totalUnexplainedUsd! >= 0.005)!;
+    expect(html(h(Card, { audit: neg }))).toMatch(/class="num-xl[^"]*!text-on-hero-green"/);
+    expect(html(h(Card, { audit: pos }))).not.toContain("!text-on-hero-green");
   });
 });
