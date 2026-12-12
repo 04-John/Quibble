@@ -6,9 +6,8 @@ import { SkelHeader } from "./SkelHeader";
 import { SkelList } from "./SkelList";
 
 /** Screen 23 Pre-trade check, loading: the pool table, with the estimate card and a note beside it. */
-export function CheckSkeleton() {
-  return (
-    <AppShell>
+export function CheckSkeleton({ bare = false }: { bare?: boolean }) {
+  const page = (
       <LoadingPage label="Loading the pre-trade check">
         <SkelHeader label="Checking pools" />
         <div className="split g6">
@@ -26,6 +25,6 @@ export function CheckSkeleton() {
           </aside>
         </div>
       </LoadingPage>
-    </AppShell>
   );
+  return bare ? page : <AppShell>{page}</AppShell>;
 }

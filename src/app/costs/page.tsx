@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PRODUCT_NAME } from "@/lib/brand";
 import { AppShell } from "@/components/AppShell";
 import { ExecutionIndex } from "@/components/ExecutionIndex";
 import { IndexSkeleton } from "@/components/IndexSkeleton";
 import { PageTransition } from "@/components/PageTransition";
 import { readIndexPage } from "./index-read";
 
-export const metadata: Metadata = { title: "Execution index" };
+/** The browser tab (owner, 12 Dec 2026). */
+export const metadata: Metadata = { title: `What swaps really cost · ${PRODUCT_NAME}` };
 
 async function Index() {
   const index = await readIndexPage();
