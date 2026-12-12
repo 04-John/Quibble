@@ -125,7 +125,7 @@ You need Node.js 20, a Postgres database, a CoinGecko API key on a plan that inc
    npm run dev
    ```
 
-   An audit fetches its own data, so the wallet report works straight away. The index fills once the collector has run over a full day and the daily job has built it (`scripts/index-daily.ts`).
+   An audit fetches its own data, so the wallet report works straight away. A collector pass stops after 10 minutes; on an empty database it backfills the last 14 days pool by pool, so run `npm run collect` again (or every 15 minutes, as the live site does) until every pool has caught up. `GET /api/health` lists the pools still behind. The index fills once a full day has been collected and the daily job has built it (`scripts/index-daily.ts`).
 
 Other commands: `npm test` (unit tests), `npm run lint` (lint and type-check), `npm run checks` (the validation run over the database).
 
