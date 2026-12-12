@@ -102,6 +102,19 @@ export const PEERS_AROUND = 2;
 export const PEERS_STEP = 25;
 
 /** The rows shown: up to `around` on each side of the swap, filled from the other side at an end. */
+/**
+ * What each peer count on screen 06 counts (owner, 12 Dec 2026, late night: the FAUCAT swap showed 29, 18
+ * and 19 with nothing to tell them apart). The rank counts every similar trade with a known cost (SPEC 4.5,
+ * "Counting peers"); the verdict compares only those priced from a reference trade on the same side as this
+ * swap's, so the pool fee cancels ("Same reference side"); the table's positions count this swap too.
+ */
+export function peerCountsNote(a: { rankPeers: number; rankWindow: number; rank: number | null; verdictPeers: number; verdictWindow: number }): string {
+  // The two groups can have different windows: each widens to 2 hours on its own count (SPEC 4.5).
+  const rank = a.rank === null ? "" : `The peer rank counts the ${a.rankPeers} similar trades with a known cost within ${a.rankWindow} minutes. `;
+  const verdict = `The verdict compares the ${a.verdictPeers} within ${a.verdictWindow} minutes priced from a reference trade on the same side as this swap's, so the pool fee cancels. `;
+  return `${rank}${verdict}Positions include this swap.`;
+}
+
 export function rowsAround(rows: PeerTableRow[], around = PEERS_AROUND): PeerTableRow[] {
   const i = rows.findIndex((r) => r.you);
   const from = Math.max(0, Math.min(i - around, rows.length - (2 * around + 1)));

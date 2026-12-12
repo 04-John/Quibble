@@ -30,6 +30,14 @@ export const MIN_GAP_BP = 1;
 /** A dollar-weighted percent as displayed: basis points rounded to one decimal. */
 const shownBp = (pct: number) => new Decimal(pct).times(100).toDecimalPlaces(1, Decimal.ROUND_HALF_UP);
 const bp = (pct: number) => fmtBp(pct) as string;
+/**
+ * A group's extra cost in words (owner, 12 Dec 2026, late night): "25.0 bp less than expected" when it is
+ * below zero, never "cost −25.0 bp extra"; otherwise "3.0 bp extra".
+ */
+export const extraPhrase = (pct: number): string => {
+  const t = bp(pct);
+  return t.startsWith("\u2212") ? `${t.slice(1)} less than expected` : `${t} extra`;
+};
 /** True when two groups' displayed figures differ by at least MIN_GAP_BP. */
 export const gapHolds = (a: number, b: number) => shownBp(a).minus(shownBp(b)).abs().gte(MIN_GAP_BP);
 
@@ -120,7 +128,7 @@ export function sizeFinding(audit: Audit): Finding | null {
   if (over.length < SIZE_MIN_EACH || under.length < SIZE_MIN_EACH) return null;
   const [p, q] = [weightedPct(over), weightedPct(under)];
   if (!gapHolds(p, q)) return null;
-  return { kind: "size", mark: "$", text: `Swaps over ${fmtUsd(cut)} cost ${bp(p)} extra on average; smaller ones ${bp(q)}.` };
+  return { kind: "size", mark: "$", text: `Swaps over ${fmtUsd(cut)} cost ${extraPhrase(p)} on average; smaller ones ${extraPhrase(q)}.` };
 }
 
 /** Routing: at least 3 graded routed transactions and 3 graded direct ones, weighted by input USD, 1.0 bp apart or more. */
@@ -133,7 +141,7 @@ export function routingFinding(audit: Audit): Finding | null {
   if (routed.length < ROUTING_MIN_EACH || direct.length < ROUTING_MIN_EACH) return null;
   const [p, q] = [weightedPct(routed), weightedPct(direct)];
   if (!gapHolds(p, q)) return null;
-  return { kind: "routing", mark: "2+", text: `Routed swaps cost ${bp(p)} extra on average; direct swaps ${bp(q)}.` };
+  return { kind: "routing", mark: "2+", text: `Routed swaps cost ${extraPhrase(p)} on average; direct swaps ${extraPhrase(q)}.` };
 }
 
 /** Clean result: at least 70% of judged legs graded A or B. */

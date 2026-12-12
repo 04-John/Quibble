@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ageText, fmtPrice, legsOf, partUsd, PEERS_STEP, peerTable, rowsAround, swapNav } from "@/components/swap-evidence";
+import { ageText, fmtPrice, legsOf, partUsd, peerCountsNote, PEERS_STEP, peerTable, rowsAround, swapNav } from "@/components/swap-evidence";
 import { AuditPeersResponse } from "@/types/api";
 import { AuditResponse } from "@/types/api";
 
@@ -112,5 +112,33 @@ describe("swap evidence (06)", () => {
         expect(shown).toHaveLength(rows.length);
       });
     }
+  });
+});
+
+describe("peer counts say what they count (owner, 12 Dec 2026, late night)", () => {
+  type Leg = { txHash: string; poolName: string; peers: { count: number; rank: number | null; windowMinutes: number }; peerVerdict: { peers: number; windowMinutes: number } | null };
+  const legsOfFixture = (f: string) => (JSON.parse(readFileSync(f, "utf8")) as { body: { legs: Leg[] } }).body.legs;
+  const note = (l: Leg) =>
+    peerCountsNote({ rankPeers: l.peers.count, rankWindow: l.peers.windowMinutes, rank: l.peers.rank, verdictPeers: l.peerVerdict!.peers, verdictWindow: l.peerVerdict!.windowMinutes });
+
+  it("tells the rank's group from the verdict's, as on 812AJc…'s FAUCAT / SOL buy (29, 18 and 19)", () => {
+    const leg = legsOfFixture("tests/fixtures/ui/sample-poor.json").find((l) => l.txHash.startsWith("4XkShxAX") && l.poolName === "FAUCAT / SOL")!;
+    expect([leg.peers.count, leg.peerVerdict!.peers]).toEqual([29, 18]);
+    expect(note(leg)).toBe(
+      "The peer rank counts the 29 similar trades with a known cost within 30 minutes. The verdict compares the 18 within 30 minutes priced from a reference trade on the same side as this swap's, so the pool fee cancels. Positions include this swap.",
+    );
+  });
+
+  it("names each group's own window when only the verdict widened to 2 hours", () => {
+    const leg = legsOfFixture("tests/fixtures/ui/sample-poor.json").find((l) => l.txHash.startsWith("4j9HNdUD"))!;
+    expect([leg.peers.windowMinutes, leg.peerVerdict!.windowMinutes]).toEqual([30, 120]);
+    expect(note(leg)).toContain(`counts the ${leg.peers.count} similar trades with a known cost within 30 minutes`);
+    expect(note(leg)).toContain(`compares the ${leg.peerVerdict!.peers} within 120 minutes`);
+  });
+
+  it("drops the rank's count when there is no rank", () => {
+    expect(peerCountsNote({ rankPeers: 0, rankWindow: 30, rank: null, verdictPeers: 47, verdictWindow: 30 })).toBe(
+      "The verdict compares the 47 within 30 minutes priced from a reference trade on the same side as this swap's, so the pool fee cancels. Positions include this swap.",
+    );
   });
 });

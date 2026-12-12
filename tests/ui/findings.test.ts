@@ -1,20 +1,7 @@
 import { readFileSync } from "node:fs";
 import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
-import {
-  cleanFinding,
-  coverageLine,
-  driverFinding,
-  feesFinding,
-  findings,
-  gapHolds,
-  medianSize,
-  MIN_GAP_BP,
-  peersFinding,
-  routingFinding,
-  sizeFinding,
-  weightedPct,
-} from "@/components/findings";
+import { cleanFinding, coverageLine, driverFinding, extraPhrase, feesFinding, findings, gapHolds, medianSize, MIN_GAP_BP, peersFinding, routingFinding, sizeFinding, weightedPct } from "@/components/findings";
 import { pairOf } from "@/components/costliest";
 import { dexName } from "@/components/dex-names";
 import { fmtBp, fmtUsd } from "@/components/format";
@@ -161,8 +148,9 @@ describe("findings (owner, 11 Dec 2026)", () => {
       const [p, q] = [weightedPct(big), weightedPct(small)];
       expect(gapHolds(p, q)).toBe(true);
       const f = sizeFinding({ ...audit, legs });
-      expect(f?.text).toBe(`Swaps over ${fmtUsd(medianSize(legs))} cost ${fmtBp(p)} extra on average; smaller ones ${fmtBp(q)}.`);
-      expect(f?.text).toMatch(/[−\d.]+ bp extra on average; smaller ones [−\d.]+ bp\.$/);
+      expect(f?.text).toBe(`Swaps over ${fmtUsd(medianSize(legs))} cost ${extraPhrase(p)} on average; smaller ones ${extraPhrase(q)}.`);
+      expect(f?.text).toMatch(/[\d.]+ bp (extra|less than expected) on average; smaller ones [\d.]+ bp (extra|less than expected)\.$/);
+      expect(f?.text).not.toMatch(/−[\d.]+ bp extra/);
     });
 
     it("routing: shows in bp when real transactions are 1.0 bp apart or more, hides when not", () => {
@@ -173,7 +161,7 @@ describe("findings (owner, 11 Dec 2026)", () => {
       const w = (xs: typeof graded) => weightedPct(xs.map((s) => ({ unexplainedUsd: s.unexplainedUsd!, sizeUsd: s.inputUsd! })));
       const apart = { ...audit, swaps: [...routed.slice(0, 3), ...direct.slice(-3)] };
       expect(gapHolds(w(routed.slice(0, 3)), w(direct.slice(-3)))).toBe(true);
-      expect(routingFinding(apart)?.text).toBe(`Routed swaps cost ${fmtBp(w(routed.slice(0, 3)))} extra on average; direct swaps ${fmtBp(w(direct.slice(-3)))}.`);
+      expect(routingFinding(apart)?.text).toBe(`Routed swaps cost ${extraPhrase(w(routed.slice(0, 3)))} on average; direct swaps ${extraPhrase(w(direct.slice(-3)))}.`);
       expect(gapHolds(w(routed), w(direct))).toBe(false);
       expect(routingFinding({ ...audit, swaps: [...routed, ...direct] })).toBeNull();
     });
@@ -188,5 +176,14 @@ describe("findings (owner, 11 Dec 2026)", () => {
         }
       }
     });
+  });
+});
+
+describe("extra cost in words (owner, 12 Dec 2026, late night)", () => {
+  it("says less than expected for a negative figure, never a negative extra", () => {
+    expect(extraPhrase(-0.25)).toBe("25.0 bp less than expected");
+    expect(extraPhrase(0.03)).toBe("3.0 bp extra");
+    expect(extraPhrase(0)).toBe("0.0 bp extra");
+    expect(extraPhrase(-0.0004)).toBe("0.0 bp extra");
   });
 });

@@ -1,7 +1,8 @@
 /**
  * The three sample wallets (SPEC "Sample wallets", 3; owner, 12 Dec 2026, night): real wallets, chosen by
  * what the report measures on their method-version-2 saved audits, among every wallet with a saved audit:
- * - "Mostly low-cost swaps": the lowest unexplained USD relative to the judged legs' volume;
+ * - "Mostly low-cost swaps": the owner's choice (12 Dec 2026, late night) of 82ureU…, every swap judged and graded A;
+ *   the rule's pick (the lowest unexplained USD relative to judged volume) was Hv6fAz…, a −$95 gain from 22 of 98 swaps judged;
  * - "Costlier swaps": a clearly positive unexplained total and the highest share of graded swaps at C or worse
  *   (at least 2 such swaps);
  * - "Mixed costs": in between, the middle of the wallets with judged swaps ranked by unexplained USD over judged
@@ -21,7 +22,7 @@ export interface SampleWallet {
 }
 
 export const SAMPLE_WALLETS: readonly SampleWallet[] = [
-  { address: "Hv6fAzEffrKYSzsMhy1xtb3MiBjb5TTaGfH7tZAkbuzk", label: "Mostly low-cost swaps" },
+  { address: "82ureU556176nygQECrGexr1xd8HmChjRjKR4JxPXTYS", label: "Mostly low-cost swaps" },
   { address: "CGMeSHY3DK3pHXkeYNd9L28sWrFo72siak9fz6WR4D33", label: "Mixed costs" },
   { address: "812AJccFiXH1hefhaiSLWfKNfeE79i8w6xpa16s3W9nC", label: "Costlier swaps" },
 ];
