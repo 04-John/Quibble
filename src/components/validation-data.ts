@@ -15,6 +15,21 @@ export const VALIDATION = ValidationResults.parse(published);
 export const VALIDATION_DOC_URL = "https://github.com/04-John/Quibble/blob/main/docs/VALIDATION.md";
 
 /** A share (0 to 1) as the write-up shows it: 0.5698 -> "57.0%". */
+/** A published tiny number such as "2.2e-47" as "2.2 × 10⁻⁴⁷"; any other text as it is. */
+export function fmtTiny(text: string): string {
+  const m = /^(-?\d+(?:\.\d+)?)e(-?\d+)$/i.exec(text.trim());
+  if (!m) return text;
+  const sup: Record<string, string> = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  return `${m[1]} × 10${[...m[2]].map((c) => sup[c]).join("")}`;
+}
+
+/** The low ("Not judged") audited legs as a count, and how many of them got a peer verdict, by band. */
+export function lowWithVerdict(c: ValidationResults["confidence"]): { low: number; legs: number; cheaper: number; inLine: number; costlier: number } | null {
+  const v = c.auditedLowWithPeerVerdict;
+  if (!v) return null;
+  return { low: new Decimal(c.auditedLow).times(c.auditedLegs).toDecimalPlaces(0).toNumber(), ...v };
+}
+
 export const fmtShare1 = (x: number) => `${new Decimal(x).times(100).toFixed(1)}%`;
 
 /** A percent as the write-up shows it, four decimals: 0.254118 -> "0.2541%". */

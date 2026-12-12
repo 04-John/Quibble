@@ -1,9 +1,13 @@
 import type { ValidationResults } from "@/types/api";
 import { fmtCount } from "./format";
-import { fmtShare1 } from "./validation-data";
+import { fmtShare1, lowWithVerdict } from "./validation-data";
 
-/** Screen 15's confidence shares (SPEC 10.5): every collected trade, and the audited legs, at each level. */
+/**
+ * Screen 15's confidence shares (SPEC 10.5): every collected trade, and the audited legs, at each level;
+ * under Low, how many of those legs were judged against peers instead (owner, 12 Dec 2026).
+ */
 export function ConfidenceShares({ c }: { c: ValidationResults["confidence"] }) {
+  const peers = lowWithVerdict(c);
   const levels = [
     { cls: "conf", name: "High", trades: c.high, legs: c.auditedHigh, sig: true },
     { cls: "conf med", name: "Medium", trades: c.medium, legs: c.auditedMedium, sig: false },
@@ -28,6 +32,12 @@ export function ConfidenceShares({ c }: { c: ValidationResults["confidence"] }) 
               <i className={l.sig ? "sig" : undefined} style={{ width: `${l.trades * 100}%` }} />
             </span>
             <span className="cap ink2">Audited legs: {fmtShare1(l.legs)}</span>
+            {l.name === "Low, not judged" && peers && (
+              <span className="cap ink2">
+                {fmtCount(peers.legs)} of these {fmtCount(peers.low)} legs were judged against peers: {fmtCount(peers.cheaper)} cheaper,{" "}
+                {fmtCount(peers.inLine)} in line, {fmtCount(peers.costlier)} costlier than most peers.
+              </span>
+            )}
           </div>
         ))}
       </div>
