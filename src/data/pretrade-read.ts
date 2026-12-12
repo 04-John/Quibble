@@ -11,6 +11,7 @@ import type { Side } from "@/engine/reference";
 import { storedFee } from "./audit";
 import { db, withDbTimeout } from "./db";
 import { engineTradesInPool } from "./fits";
+import { transferFeeMints } from "./transfer-fees";
 import * as schema from "./schema";
 
 const DAY = 86_400;
@@ -22,17 +23,18 @@ export async function readPretrade(a: { mint: string; sizeUsd: number; side: Sid
   const p = schema.pools;
   const rows = await withDbTimeout("pretrade pools", () =>
     db()
-      .select({ id: p.id, address: p.address, dex: p.dex, name: p.name, feePct: p.feePct, feeSource: p.feeSource, feeIsLowerBound: p.feeIsLowerBound, reserveUsd: p.reserveUsd, updatedAt: p.updatedAt, symbol: schema.tokens.symbol })
+      .select({ id: p.id, address: p.address, dex: p.dex, name: p.name, quoteMint: p.quoteMint, feePct: p.feePct, feeSource: p.feeSource, feeIsLowerBound: p.feeIsLowerBound, reserveUsd: p.reserveUsd, updatedAt: p.updatedAt, symbol: schema.tokens.symbol })
       .from(p)
       .leftJoin(schema.tokens, eq(schema.tokens.mint, p.baseMint))
       .where(and(eq(p.tracked, true), eq(p.baseMint, a.mint))),
   );
   if (rows.length === 0) return null;
+  const withTransferFee = await transferFeeMints();
   const pools: PretradePool[] = await Promise.all(
     rows.map(async (r) => {
       // The 24-hour window, each trade's reference before it, and the 6-hour median's window inside it.
       const trades = await engineTradesInPool({ poolId: r.id, from: a.now - Math.max(WIDE_WINDOW_SECONDS, WINDOW_SECONDS) - Math.max(LOOKBACK_SECONDS, MAX_AGE_SECONDS), to: a.now, timeoutMs: 20_000 });
-      const fee = storedFee({ dex: r.dex, name: r.name, feePct: r.feePct, feeSource: r.feeSource, feeIsLowerBound: r.feeIsLowerBound });
+      const fee = storedFee({ dex: r.dex, name: r.name, feePct: r.feePct, feeSource: r.feeSource, feeIsLowerBound: r.feeIsLowerBound }, withTransferFee.has(a.mint) || withTransferFee.has(r.quoteMint));
       const e = pretradePool({ trades, now: a.now, fee, sizeUsd: String(a.sizeUsd), cache: tradeCostCache() });
       const reserve = r.reserveUsd === null ? null : Number(r.reserveUsd);
       return {

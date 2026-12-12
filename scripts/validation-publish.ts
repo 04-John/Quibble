@@ -62,7 +62,19 @@ type Phase5 = {
     buys: number;
     sells: number;
     buySellGap: number | null;
-    convention: { blocks: number; medianRawGap: number | null; expectedFromFee: number | null; medianAfterFee: number | null } | null;
+    /** Owner, 12 Dec 2026: a Token-2022 transfer fee on either token (absent in runs before it was read). */
+    transferFee?: boolean;
+    transferFeeBps?: number;
+    convention: {
+      blocks: number;
+      medianRawGap: number | null;
+      expectedFromFee: number | null;
+      medianAfterFee: number | null;
+      /** Blocks where the pool's only trades are one small buy and one small sell (owner, 12 Dec 2026). */
+      isolatedBlocks?: number;
+      isolatedRawGap?: number | null;
+      isolatedAfterFee?: number | null;
+    } | null;
   }[];
 };
 
@@ -150,14 +162,44 @@ md.push(``, `## 3. Second method: prior trade against the 1-second candle (SPEC 
 for (const b of [...r.crossCheck.byPool].sort((x, y) => y.n - x.n)) md.push(`| ${b.name ?? b.pool} | ${b.dex} | ${b.fee ?? "–"} | ${b.n} | ${b.agree} |`);
 md.push(``, `## 4. Confidence (SPEC 10.5)`, ``, `| | Trades collected | Audited legs |`, `| --- | --- | --- |`, `| High | ${pct(lv.high / total)} | ${pct(r.auditedLegs.levels.high / r.auditedLegs.legs)} |`, `| Medium | ${pct(lv.medium / total)} | ${pct(r.auditedLegs.levels.medium / r.auditedLegs.legs)} |`, `| Low, not judged | ${pct(lv.low / total)} | ${pct(r.auditedLegs.levels.low / r.auditedLegs.legs)} |`, `| Count | ${total.toLocaleString("en-US")} | ${r.auditedLegs.legs.toLocaleString("en-US")} |`, ``);
 const conv = r.pools.filter((p) => p.convention && p.convention.blocks >= 50);
-md.push(`## 5. Fee convention (SPEC 4.2, \`notebooks/fee_convention_check.py\`'s method)`, ``, `Every pool with an exact fee and at least 50 blocks holding a small buy and a small sell (at or under the pool-day median size): ${conv.length} pools. Removing the fee as 4.2 does should close the buy/sell gap to about zero.`, ``, `| Pool | DEX | Fee % | Blocks | Raw gap | Expected from fee | After removing the fee |`, `| --- | --- | --- | --- | --- | --- | --- |`);
-const convOpen = conv.filter((p) => p.convention!.expectedFromFee !== null && p.convention!.medianAfterFee !== null && Math.abs(p.convention!.medianAfterFee!) > 0.1 * p.convention!.expectedFromFee!);
-for (const p of conv.sort((x, y) => y.convention!.blocks - x.convention!.blocks)) md.push(`| ${p.name ?? p.pool} | ${p.dex} | ${p.feePct} | ${p.convention!.blocks} | ${pp(p.convention!.medianRawGap)} | ${pp(p.convention!.expectedFromFee)} | ${pp(p.convention!.medianAfterFee)} |`);
-if (convOpen.length)
+// The rule (fixed before the first run): removing the fee leaves under 10% of the gap the fee alone explains.
+// Isolated blocks (rule fixed 12 Dec 2026 before that run was read): the same, over at least 20 blocks.
+const ISOLATED_MIN_BLOCKS = 20;
+const closes = (after: number | null | undefined, expected: number | null) => after !== null && after !== undefined && expected !== null && Math.abs(after) <= 0.1 * expected;
+const isolatedVerdict = (c: NonNullable<Phase5["pools"][number]["convention"]>) =>
+  c.isolatedBlocks === undefined ? "not run" : c.isolatedBlocks < ISOLATED_MIN_BLOCKS ? "inconclusive" : closes(c.isolatedAfterFee, c.expectedFromFee) ? "pass" : "fail";
+// A transfer fee charged once a round trip, shown beside the pool fee (not part of the rule).
+const afterBoth = (raw: number | null | undefined, feePct: number | string | null, bps: number) =>
+  raw === null || raw === undefined || feePct === null ? null : dec(1).plus(dec(raw).div(100)).mul(dec(1).minus(dec(feePct).div(100)).pow(2)).mul(dec(1).minus(dec(bps).div(10000))).minus(1).mul(100).toNumber();
+const anyIsolated = conv.some((p) => p.convention!.isolatedBlocks !== undefined);
+const anyTransfer = conv.some((p) => (p.transferFeeBps ?? 0) > 0);
+md.push(
+  `## 5. Fee convention (SPEC 4.2, \`notebooks/fee_convention_check.py\`'s method)`,
+  ``,
+  `Every pool with an exact fee and at least 50 blocks holding a small buy and a small sell (at or under the pool-day median size): ${conv.length} pools. Removing the fee as 4.2 does should close the buy/sell gap to about zero; a pool passes when what is left is under 10% of the gap the fee alone explains.${anyIsolated ? ` The check was run again on isolated blocks only, where the pool's only trades in the block are one small buy and one small sell, so no other trade can move the price between them; that rule, fixed before the run was read, is the same over at least ${ISOLATED_MIN_BLOCKS} isolated blocks (inconclusive under ${ISOLATED_MIN_BLOCKS}).` : ""}`,
+  ``,
+  `| Pool | DEX | Fee % | Blocks | Raw gap | Expected from fee | After removing the fee | Result |${anyIsolated ? " Isolated blocks | Raw gap | After removing the fee | Result |" : ""}${anyTransfer ? " Transfer fee | After pool and transfer fee (all / isolated) |" : ""}`,
+  `| --- | --- | --- | --- | --- | --- | --- | --- |${anyIsolated ? " --- | --- | --- | --- |" : ""}${anyTransfer ? " --- | --- |" : ""}`,
+);
+for (const p of conv.sort((x, y) => y.convention!.blocks - x.convention!.blocks)) {
+  const c = p.convention!;
+  const bps = p.transferFeeBps ?? 0;
+  const row = [p.name ?? p.pool, p.dex, p.feePct, c.blocks, pp(c.medianRawGap), pp(c.expectedFromFee), pp(c.medianAfterFee), closes(c.medianAfterFee, c.expectedFromFee) ? "pass" : "fail"];
+  if (anyIsolated) row.push(c.isolatedBlocks ?? "–", pp(c.isolatedRawGap ?? null), pp(c.isolatedAfterFee ?? null), isolatedVerdict(c));
+  if (anyTransfer) row.push(bps ? `${pct(bps / 10000, 2)}` : "none", bps ? `${pp(afterBoth(c.medianRawGap, p.feePct, bps))} / ${pp(afterBoth(c.isolatedRawGap, p.feePct, bps))}` : "–");
+  md.push(`| ${row.join(" | ")} |`);
+}
+const convOpen = conv.filter((p) => !closes(p.convention!.medianAfterFee, p.convention!.expectedFromFee));
+for (const p of convOpen) {
+  const c = p.convention!;
+  const bps = p.transferFeeBps ?? 0;
   md.push(
     ``,
-    `**Open, reported to the owner:** ${convOpen.map((p) => `${p.name ?? p.pool} (${p.dex}, fee ${p.feePct}%, ${p.collected.toLocaleString("en-US")} trades in the period)`).join("; ")}: removing the fee leaves ${convOpen.map((p) => pp(p.convention!.medianAfterFee)).join(", ")} of gap, so the check does not pass there. Its buy and sell medians and its median unexplained cost are consistent with the fee read on chain; the likely cause, other trades in the same block moving a thin pool's price between the small buy and sell, is not yet shown.`,
+    bps
+      ? `**${p.name ?? p.pool} fails the check, all blocks and isolated (${isolatedVerdict(c)}), and the cause is found:** one of its tokens is a Token-2022 token with a ${pct(bps / 10000, 2)} transfer fee, which the pool fee read on chain (${p.feePct}%) leaves out. Removing the pool fee and one transfer fee a round trip leaves ${pp(afterBoth(c.medianRawGap, p.feePct, bps))} over all blocks and ${pp(afterBoth(c.isolatedRawGap, p.feePct, bps))} over isolated ones. The method does not model transfer fees, so since 12 Dec 2026 (owner) a pool with a transfer-fee token on either side has its fee unverified: its swaps are "Not judged: pool fee unverified" and get a peer verdict only, and it is left out of the index and of the properties above (its trades are counted as low).`
+      : `**Open, reported to the owner:** ${p.name ?? p.pool} (${p.dex}, fee ${p.feePct}%, ${p.collected.toLocaleString("en-US")} trades in the period): removing the fee leaves ${pp(c.medianAfterFee)} of gap over all blocks${c.isolatedBlocks !== undefined ? ` and ${pp(c.isolatedAfterFee ?? null)} over ${c.isolatedBlocks} isolated blocks (${isolatedVerdict(c)})` : ""}, so the check does not pass there. No cause is shown yet.`,
   );
+}
 const mw = r.medianWindow;
 md.push(``, `## 6. Oversize median over 1 hour against 6 hours (SPEC 4.5, fee-unknown rule)`, ``, `On ${mw.sampled.toLocaleString("en-US")} fee-known trades (seeded, up to 8 per pool and day), the reference chosen with the hour's median size matched the one chosen with the 6-hour median ${mw.sameReference.toLocaleString("en-US")} times (${pct(mw.sameReference / mw.sampled)}). Where they differed and both gave a price (${mw.differentBothPriced}), the total cost moved by a median of ${pp(mw.costDiffPct.p50)} (90th percentile ${pp(mw.costDiffPct.p90)}, largest 1% above ${pp(mw.costDiffPct.p99)}).`, ``);
 const fc = r.feeCancel;

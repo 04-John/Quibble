@@ -9,6 +9,7 @@ type Reason = AuditedLeg["confidenceReasons"][number];
 export const REASON_TEXT: Record<Reason, string> = {
   no_recent_price: "No recent price",
   fee_unknown: "Pool fee unknown",
+  fee_unverified: "Pool fee unverified",
   no_impact: "No impact estimate",
   minute_candle: "Price from a minute candle",
   candle_fee_over_030: "Candle price in a pool with a fee above 0.30%",
@@ -25,7 +26,7 @@ export const REASON_TEXT: Record<Reason, string> = {
 };
 
 // The reasons that make a leg low ("Not judged"), most fundamental first (SPEC 4.6 table, Low row).
-const LOW_ORDER: Reason[] = ["no_recent_price", "fee_unknown", "no_impact", "minute_candle", "candle_fee_over_030", "thin_recent_trading"];
+const LOW_ORDER: Reason[] = ["no_recent_price", "fee_unverified", "fee_unknown", "no_impact", "minute_candle", "candle_fee_over_030", "thin_recent_trading"];
 
 /**
  * Why a leg was not judged, as one short phrase for a table cell: the most fundamental low reason it

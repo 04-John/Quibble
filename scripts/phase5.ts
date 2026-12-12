@@ -24,7 +24,8 @@
 import { writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { and, eq, gte, lt, sql } from "drizzle-orm";
-import { storedFee } from "../src/data/audit";
+import { readFee, storedFee } from "../src/data/audit";
+import { transferFeeMints } from "../src/data/transfer-fees";
 import { coingecko } from "../src/data/coingecko";
 import { closeDb, db, withDbTimeout } from "../src/data/db";
 import { engineTradesInPool } from "../src/data/fits";
@@ -117,6 +118,9 @@ const gradeShares = (v: D[]) => {
 
 interface PoolAcc {
   address: string;
+  /** A Token-2022 transfer fee on either token (owner, 12 Dec 2026), and the larger one in basis points. */
+  transferFee: boolean;
+  transferFeeBps: number;
   name: string | null;
   dex: string;
   tier: number | null;
@@ -147,11 +151,12 @@ async function main() {
   const c = schema.collectorState;
   const pools = await withDbTimeout("tracked pools", () =>
     db()
-      .select({ id: p.id, address: p.address, dex: p.dex, name: p.name, tier: p.tier, feePct: p.feePct, feeSource: p.feeSource, feeIsLowerBound: p.feeIsLowerBound, position: c.lastTimestamp })
+      .select({ id: p.id, address: p.address, dex: p.dex, name: p.name, tier: p.tier, baseMint: p.baseMint, quoteMint: p.quoteMint, feePct: p.feePct, feeSource: p.feeSource, feeIsLowerBound: p.feeIsLowerBound, position: c.lastTimestamp })
       .from(p)
       .innerJoin(c, eq(c.poolAddress, p.address))
       .where(eq(p.tracked, true)),
   );
+  const withTransferFee = await transferFeeMints();
   const acc = new Map<string, PoolAcc>();
   const levels = { high: 0, medium: 0, low: 0 };
   const allUnexplained: D[] = [];
@@ -163,10 +168,16 @@ async function main() {
     let dayTrades = 0;
     for (const pool of pools) {
       if (pool.position === null || pool.position < end) continue;
-      const fee = storedFee({ dex: pool.dex, name: pool.name, feePct: pool.feePct, feeSource: pool.feeSource, feeIsLowerBound: pool.feeIsLowerBound });
+      const row = { dex: pool.dex, name: pool.name, feePct: pool.feePct, feeSource: pool.feeSource, feeIsLowerBound: pool.feeIsLowerBound };
+      const transferFeeBps = Math.max(withTransferFee.get(pool.baseMint) ?? 0, withTransferFee.get(pool.quoteMint) ?? 0);
+      const transferFee = transferFeeBps > 0;
+      // Judged with the fee unverified when a token carries a transfer fee (owner, 12 Dec 2026); the fee
+      // convention check tests the pool fee as read, with the transfer fee shown beside it.
+      const fee = storedFee(row, transferFee);
+      const read = readFee(row);
       const a: PoolAcc =
         acc.get(pool.address) ??
-        ({ address: pool.address, name: pool.name, dex: pool.dex, tier: pool.tier, feePct: fee.feePct, feeExact: fee.feePct !== null && !fee.feeIsLowerBound && fee.confidenceCap === null, collected: 0, buys: [], sells: [], small: [], bands: new Map(), pairs: [], unexplained: [], convRaw: [], convAdj: [], isoRaw: [], isoAdj: [] });
+        ({ address: pool.address, name: pool.name, dex: pool.dex, tier: pool.tier, transferFee, transferFeeBps, feePct: read.feePct, feeExact: read.feePct !== null && !read.feeIsLowerBound && read.confidenceCap === null, collected: 0, buys: [], sells: [], small: [], bands: new Map(), pairs: [], unexplained: [], convRaw: [], convAdj: [], isoRaw: [], isoAdj: [] });
       acc.set(pool.address, a);
       const f = schema.poolFits;
       const fitRows = await withDbTimeout("day fits", () => db().select().from(f).where(and(eq(f.poolAddress, pool.address), gte(f.hour, start), lt(f.hour, end))));
@@ -334,6 +345,8 @@ async function main() {
         name: a.name,
         dex: a.dex,
         tier: a.tier,
+        transferFee: a.transferFee,
+        transferFeeBps: a.transferFeeBps,
         feePct: s(a.feePct),
         feeExact: a.feeExact,
         collected: a.collected,

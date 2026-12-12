@@ -30,6 +30,7 @@ import { and, eq, gte, lt } from "drizzle-orm";
 import { storedFee } from "../src/data/audit";
 import { closeDb, db, schema, withDbTimeout } from "../src/data/db";
 import { engineTradesInPool, refreshPoolFits } from "../src/data/fits";
+import { transferFeeMints } from "../src/data/transfer-fees";
 import { D } from "../src/engine/decimal";
 import { indexGroups, indexTokenBands, indexTokens, indexTrades, type IndexHourFit, type IndexRowInput } from "../src/engine/indexday";
 import { MAX_AGE_SECONDS, WINDOW_SECONDS } from "../src/engine/reference";
@@ -56,12 +57,13 @@ async function indexDay(start: number): Promise<void> {
   const s = schema.collectorState;
   const pools = await withDbTimeout("tracked pools", () =>
     db()
-      .select({ id: p.id, address: p.address, dex: p.dex, name: p.name, tier: p.tier, baseMint: p.baseMint, symbol: schema.tokens.symbol, feePct: p.feePct, feeSource: p.feeSource, feeIsLowerBound: p.feeIsLowerBound, position: s.lastTimestamp })
+      .select({ id: p.id, address: p.address, dex: p.dex, name: p.name, tier: p.tier, baseMint: p.baseMint, quoteMint: p.quoteMint, symbol: schema.tokens.symbol, feePct: p.feePct, feeSource: p.feeSource, feeIsLowerBound: p.feeIsLowerBound, position: s.lastTimestamp })
       .from(p)
       .innerJoin(s, eq(s.poolAddress, p.address))
       .leftJoin(schema.tokens, eq(schema.tokens.mint, p.baseMint))
       .where(eq(p.tracked, true)),
   );
+  const withTransferFee = await transferFeeMints();
   // Every collected trade of the day, with its index figures when it entered (medium or high).
   const rows: IndexRowInput[] = [];
   const skipped: string[] = [];
@@ -78,7 +80,8 @@ async function indexDay(start: number): Promise<void> {
     const fits = new Map<number, IndexHourFit>(fitRows.map((r) => [r.hour, { slopeK: r.slopeK === null ? null : new D(r.slopeK), medianTradeSizeUsd: r.medianTradeSizeUsd === null ? null : new D(r.medianTradeSizeUsd) }]));
     const stored = await engineTradesInPool({ poolId: pool.id, from: start - WINDOW_SECONDS - MAX_AGE_SECONDS, to: end, timeoutMs: 300_000 });
     trades += stored.filter((t) => t.timestamp >= start).length;
-    const fee = storedFee({ dex: pool.dex, name: pool.name, feePct: pool.feePct, feeSource: pool.feeSource, feeIsLowerBound: pool.feeIsLowerBound });
+    // A transfer-fee token on either side: fee unverified, so none of the pool's trades enter (owner, 12 Dec 2026).
+    const fee = storedFee({ dex: pool.dex, name: pool.name, feePct: pool.feePct, feeSource: pool.feeSource, feeIsLowerBound: pool.feeIsLowerBound }, withTransferFee.has(pool.baseMint) || withTransferFee.has(pool.quoteMint));
     const judged = new Map(indexTrades({ trades: stored, from: start, to: end, fee, fits, cache: tradeCostCache() }).map((x) => [x.id, x]));
     for (const t of stored) {
       if (t.timestamp < start) continue;

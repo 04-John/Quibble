@@ -234,6 +234,7 @@ c_{total} = f + i_{expected} + u
 - Fee read from CoinGecko, the pool name or the chain (sources 1 to 3): no effect on confidence.
 - A DEX with a truly fixed fee, using the default (source 4): the leg is **medium at most**, shown as "fee estimated".
 - A DEX where the fee varies per pool (Orca, Raydium CLMM, Meteora) and no fee could be read: the leg is **low confidence**, shown as "Not judged: pool fee unknown". A default is never applied there.
+- **A transfer-fee token in the pool (owner, 12 Dec 2026).** A pool where either token is a Token-2022 mint with a `TransferFeeConfig` extension (non-zero basis points, older or newer) charges more than its pool fee, and the method does not model transfer fees. Its fee is **unverified**: not used, so the pool takes the fee-unknown path (peer verdict only, no fit), and each leg is **low confidence**, reason `fee_unverified`, shown as "Not judged: pool fee unverified". The pool stays out of the index and the pre-trade estimate. Audits read the mints on chain each run (if that fails, the values recorded in `tokens.transfer_fee_bps`); the index and Phase 5 jobs read them first with `scripts/transfer-fees.ts`. Found by the Phase 5 fee convention check: GP / GLDx (Raydium CPMM, pool fee 1.25% read on chain, GP with a 3% transfer fee) left 3.09 pp of the same-block buy/sell gap after the pool fee, over all blocks and over isolated ones; one 3% transfer a round trip accounts for it (`docs/VALIDATION.md`, section 5).
 
 **Meteora dynamic-fee pools** use the pool's base fee, read on chain. The real fee can only be higher, so it is shown as "at least" that value, and the leg's confidence is capped at medium.
 
@@ -302,7 +303,7 @@ Require at least 10 peers. If there are fewer, widen the window to **2 hours bef
 
 **Decided 7 Dec 2026.** A block median within 0.05% (4.2, no RPC call) counts as a prior-trade reference and is judged by its age: High at 15 seconds or less, Medium up to 60. Only the median used after a failed block-order lookup is capped at Medium. The "fewer than 5 trades" rule counts every stored trade in the pool, any side or size, in blocks before the swap's block with a timestamp at or after `T − 3600`: the same edges as the 6-hour window (4.2).
 
-Caps: a Meteora or Orca adaptive base fee ("at least"), a per-DEX default fee ("fee estimated"), the constant-product fallback and the 24-hour fit ("impact fitted over 24 hours") each cap a leg at medium. A pool whose fee varies per pool and could not be read is low ("Not judged: pool fee unknown"); see "Effect of the fee source on confidence" in 4.4.
+Caps: a Meteora or Orca adaptive base fee ("at least"), a per-DEX default fee ("fee estimated"), the constant-product fallback and the 24-hour fit ("impact fitted over 24 hours") each cap a leg at medium. A pool whose fee varies per pool and could not be read is low ("Not judged: pool fee unknown"), and so is a pool with a transfer-fee token ("Not judged: pool fee unverified", 12 Dec 2026); see "Effect of the fee source on confidence" in 4.4.
 
 ### 4.7 Grade
 

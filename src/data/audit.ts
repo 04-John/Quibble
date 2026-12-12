@@ -11,7 +11,7 @@
 
 import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { auditLeg, auditWallet, type AuditLegInput, type LegAudit } from "../engine/audit";
-import { poolFee, type PoolFee } from "../engine/fee";
+import { poolFee, unverifiedFee, type PoolFee } from "../engine/fee";
 import { D } from "../engine/decimal";
 import type { Candle, EngineTrade } from "../engine/reference";
 import { tradeCostCache, type TradeCostCache } from "../engine/tradecost";
@@ -50,6 +50,7 @@ import { decodePoolFee, feeConfigAddress } from "./onchain-fee";
 import { feeFromName } from "./refresh";
 import { pumpSwapEventFee, pumpSwapFeeModel, pumpSwapTradeFees, type PumpSwapFeeModel } from "./pumpswap-audit";
 import { getAccounts, getBlockSignatures } from "./rpc";
+import { readTransferFees, transferFeeMints } from "./transfer-fees";
 
 /** CoinGecko requests in flight at once; the shared limiter (420 a minute, SPEC 7.6) still sets the rate. */
 export const API_CONCURRENCY = 12;
@@ -193,7 +194,14 @@ interface PoolState {
 const nowMs = () => performance.now();
 
 /** SPEC 4.4: the stored fee as `poolFee` would give it, so the leg gets the same caps and label. */
-export function storedFee(row: Pick<PoolRow, "dex" | "name" | "feePct" | "feeSource" | "feeIsLowerBound">): PoolFee {
+export function storedFee(row: Pick<PoolRow, "dex" | "name" | "feePct" | "feeSource" | "feeIsLowerBound">, transferFee = false): PoolFee {
+  const fee = readFee(row);
+  // Owner, 12 Dec 2026: a transfer-fee token on either side leaves the pool fee unverified (SPEC 4.4).
+  return transferFee ? unverifiedFee(fee) : fee;
+}
+
+/** The fee as read for the pool, before any transfer-fee check. */
+export function readFee(row: Pick<PoolRow, "dex" | "name" | "feePct" | "feeSource" | "feeIsLowerBound">): PoolFee {
   const onchain =
     (row.feeSource === "onchain" || row.feeSource === "program-fixed") && row.feePct !== null
       ? { feePct: row.feePct, isLowerBound: row.feeIsLowerBound, source: row.feeSource as "onchain" | "program-fixed" }
@@ -645,6 +653,25 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
       }),
   );
   const mints = [...new Set(rows.flatMap((r) => [r.baseMint, r.quoteMint]))];
+  // Token-2022 transfer fees (owner, 12 Dec 2026): a pool with a transfer-fee token on either side has its fee
+  // unverified, "Not judged: pool fee unverified" (SPEC 4.4), and takes the fee-unknown path (peer verdict
+  // only). Read on chain once a run; if that fails, the transfer fees recorded earlier.
+  {
+    const f = nowMs();
+    let withFee: Set<string>;
+    try {
+      const read = await readTransferFees(mints, a.now);
+      withFee = new Set([...read].filter(([, bps]) => (bps ?? 0) > 0).map(([m]) => m));
+    } catch {
+      withFee = new Set((await transferFeeMints().catch(() => new Map<string, number>())).keys());
+    }
+    t.rpcSumMs += nowMs() - f;
+    for (const pool of pools.values()) {
+      if (!withFee.has(pool.row.baseMint) && !withFee.has(pool.row.quoteMint)) continue;
+      pool.fee = unverifiedFee(pool.fee);
+      pool.pump = null;
+    }
+  }
   const symbols = new Map(
     (mints.length ? await withDbTimeout("token symbols", () => db().select({ mint: schema.tokens.mint, symbol: schema.tokens.symbol }).from(schema.tokens).where(inArray(schema.tokens.mint, mints))) : []).map((r) => [r.mint, r.symbol]),
   );

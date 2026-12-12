@@ -40,6 +40,8 @@ export const ConfidenceReason = z.enum([
   "fee_lower_bound",
   "fee_estimated",
   "fee_unknown",
+  /** Owner, 12 Dec 2026: a Token-2022 transfer fee on either token; "Not judged: pool fee unverified". */
+  "fee_unverified",
   "impact_fallback",
   /** Medium: the impact was fitted over 24 hours, as the 6-hour window had too few trades (owner, 9 Dec 2026). */
   "impact_fit_24h",

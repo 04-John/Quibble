@@ -149,3 +149,33 @@ export function decodePoolFee(a: { owner: string; data: Uint8Array; config?: Uin
       return fail(`unsupported program ${a.owner}`);
   }
 }
+
+export const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+export const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+
+/**
+ * A mint's Token-2022 transfer fee in basis points (owner, 12 Dec 2026): the larger of the older and newer
+ * fees of its TransferFeeConfig extension (whichever is in force, the trade may have paid either), 0 for a
+ * classic SPL mint or a Token-2022 mint without the extension, null for an account of neither program.
+ * Layout: the 82-byte base mint, padding to 165, the account type at 165, then TLV entries (u16 type, u16
+ * length) from 166. TransferFeeConfig (type 1): two authorities (64), withheld amount (8), then the older and
+ * newer fees, each epoch u64, maximum fee u64, basis points u16.
+ */
+export function transferFeeBps(a: { owner: string; data: Uint8Array }): number | null {
+  if (a.owner === TOKEN_PROGRAM) return 0;
+  if (a.owner !== TOKEN_2022_PROGRAM) return null;
+  const d = a.data;
+  if (d.length <= 166) return 0;
+  const v = new DataView(d.buffer, d.byteOffset, d.byteLength);
+  for (let o = 166; o + 4 <= d.length; ) {
+    const type = v.getUint16(o, true);
+    const len = v.getUint16(o + 2, true);
+    if (type === 0 && len === 0) break;
+    if (type === 1 && len >= 108 && o + 4 + 108 <= d.length) {
+      const x = o + 4;
+      return Math.max(v.getUint16(x + 72 + 16, true), v.getUint16(x + 90 + 16, true));
+    }
+    o += 4 + len;
+  }
+  return 0;
+}

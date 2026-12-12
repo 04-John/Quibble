@@ -71,6 +71,10 @@ export const tokens = pgTable("tokens", {
   name: text("name"),
   image: text("image"),
   decimals: smallint("decimals"),
+  /** Token-2022 transfer fee in basis points read on chain (owner, 12 Dec 2026); 0 none; null not read. */
+  transferFeeBps: smallint("transfer_fee_bps"),
+  /** When the mint account was last read (UNIX seconds). */
+  mintReadAt: integer("mint_read_at"),
 });
 
 export const trades = pgTable(

@@ -73,6 +73,13 @@ jobs:
       - name: Apply migrations
         run: node node_modules/tsx/dist/cli.mjs scripts/db-push.ts
 
+      # Token-2022 transfer fees of every stored pool's mints (owner, 12 Dec 2026), from Solana's public RPC
+      # unless a SOLANA_RPC_URL secret is set: a pool with one has its fee unverified.
+      - name: Read transfer fees
+        run: node node_modules/tsx/dist/cli.mjs scripts/transfer-fees.ts
+        env:
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com' }}
+
       - name: Index
         run: |
           if [ -n "$FROM" ]; then

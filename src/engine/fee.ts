@@ -22,7 +22,18 @@ export interface PoolFee {
   feeIsLowerBound: boolean;
   confidenceCap: ConfidenceCap;
   /** What the interface shows beside the fee, if anything. */
-  label: "at least" | "fee estimated" | "Not judged: pool fee unknown" | null;
+  label: "at least" | "fee estimated" | "Not judged: pool fee unknown" | "Not judged: pool fee unverified" | null;
+  /** Set when a fee was read but cannot be trusted as the trade's whole fee (owner, 12 Dec 2026). */
+  unverified?: "transfer_fee";
+}
+
+/**
+ * Owner, 12 Dec 2026 (Phase 5, SPEC 4.4): a pool with a Token-2022 transfer fee on either token charges more
+ * than its pool fee, which the method does not model, so its fee is unverified: not used, and the leg is low,
+ * "Not judged: pool fee unverified". Where the fee was read from is kept.
+ */
+export function unverifiedFee(fee: PoolFee): PoolFee {
+  return { feePct: null, feeSource: fee.feeSource, feeIsLowerBound: false, confidenceCap: "low", label: "Not judged: pool fee unverified", unverified: "transfer_fee" };
 }
 
 /**

@@ -29,6 +29,8 @@ export type ConfidenceReason =
   | "fee_lower_bound"
   | "fee_estimated"
   | "fee_unknown"
+  /** Owner, 12 Dec 2026: a transfer-fee token in the pool; the fee is not used. */
+  | "fee_unverified"
   | "impact_fallback"
   | "impact_fit_24h"
   | "no_impact"
@@ -45,7 +47,7 @@ export type ReferenceForConfidence =
 
 export interface ConfidenceInput {
   reference: ReferenceForConfidence;
-  fee: { feePct: DecimalInput | null; confidenceCap: ConfidenceCap; feeIsLowerBound?: boolean };
+  fee: { feePct: DecimalInput | null; confidenceCap: ConfidenceCap; feeIsLowerBound?: boolean; unverified?: string };
   impact: { source: "fit" | "fit_24h" | "constant_product" | "none"; confidenceCap: ConfidenceCap };
   /** From `recentTradeCount`. */
   recentTrades: number;
@@ -94,7 +96,8 @@ export function confidence(a: ConfidenceInput): ConfidenceResult {
       throw new Error(`confidence: the reference still needs data (${r.kind})`);
   }
 
-  if (a.fee.confidenceCap === "low" || a.fee.feePct === null) add("low", "fee_unknown");
+  if (a.fee.unverified) add("low", "fee_unverified");
+  else if (a.fee.confidenceCap === "low" || a.fee.feePct === null) add("low", "fee_unknown");
   if (a.feeTierBoundary) add("medium", "fee_tier_boundary");
   else if (a.fee.confidenceCap === "medium") add("medium", a.fee.feeIsLowerBound ? "fee_lower_bound" : "fee_estimated");
 
