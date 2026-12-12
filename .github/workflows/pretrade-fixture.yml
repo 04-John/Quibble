@@ -1,0 +1,78 @@
+name: pretrade-fixture
+
+# Real fixtures for the any-token pre-trade (owner, 12 Dec 2026, late night): fetches each token's pools and last
+# 24 hours of trades the way /api/pretrade does for a token quibble does not track (CoinGecko and RPC calls, counted
+# as "pretrade-fixture"), and keeps each as an artifact to commit under tests/fixtures/api/. Started by hand. The repo
+# is public: the database host, user and password and the RPC URL are masked; only token mints and figures print.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tokens:
+        description: "name=mint pairs, space-separated (names: lowercase letters, digits, dashes)"
+        required: true
+      size:
+        description: "Size in USD"
+        required: true
+        default: "1000"
+      side:
+        description: "buy or sell"
+        required: true
+        default: "buy"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pretrade-fixture
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+      SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com' }}
+      # Inputs reach the script through the environment, never pasted into the shell line.
+      TOKENS: ${{ inputs.tokens }}
+      SIZE: ${{ inputs.size }}
+      SIDE: ${{ inputs.side }}
+    steps:
+      - name: Check secrets are set
+        run: |
+          for v in COINGECKO_API_KEY DATABASE_URL; do
+            if [ -z "${!v}" ]; then echo "Secret $v is not set"; exit 1; fi
+          done
+
+      - name: Mask database host, user and password, and the RPC URL
+        run: |
+          node -e '
+            const u = new URL(process.env.DATABASE_URL);
+            const parts = [u.hostname, u.hostname.replace("-pooler.", "."), u.hostname.split(".")[0].replace(/-pooler$/, ""), decodeURIComponent(u.username), decodeURIComponent(u.password), process.env.SOLANA_RPC_URL];
+            const r = new URL(process.env.SOLANA_RPC_URL);
+            parts.push(r.search.slice(1), r.pathname.slice(1));
+            for (const p of parts) if (p && p.length >= 6) console.log("::add-mask::" + p);
+          '
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund --loglevel=error
+        env:
+          HUSKY: "0"
+
+      - name: Fetch
+        run: node node_modules/tsx/dist/cli.mjs scripts/pretrade-fixture.ts fixtures "$SIZE" "$SIDE" $TOKENS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pretrade-fixtures
+          path: fixtures/
+          if-no-files-found: error

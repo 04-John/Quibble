@@ -56,6 +56,14 @@ describe("pre-trade estimate per pool (SPEC 4.9)", () => {
     expect(estimateOf(p)).toEqual({ kind: "none", reason: "Not estimated: few trades this size in the last 24 hours" });
   });
 
+  it("on a real response at $4,000: the pool with few trades this size says so, the other two are estimated", () => {
+    const r = load("busy-sol-4k-buy");
+    const ne = r.pools.filter((p) => p.notEstimated === "few_trades_this_size");
+    expect(ne.map((p) => p.poolAddress.slice(0, 8))).toEqual(["BVRbyLjj"]);
+    expect(estimateOf(ne[0])).toEqual({ kind: "none", reason: "Not estimated: few trades this size in the last 24 hours" });
+    for (const p of r.pools.filter((x) => x.notEstimated === null)) expect(estimateOf(p).kind).not.toBe("none");
+  });
+
   it("has no figure without a fee or a fit (the real pool with that field missing)", () => {
     const p = sol.pools[0];
     expect(estimateOf({ ...p, feePct: null }).kind).toBe("none");
