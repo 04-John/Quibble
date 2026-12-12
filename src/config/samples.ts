@@ -2,8 +2,9 @@
  * The three sample wallets (SPEC "Sample wallets", 3; owner, 12 Dec 2026): real wallets from the collected
  * data, chosen by the wallet peer rank (SPEC 4.5: the share of comparable trades that executed better; lower
  * is better) of their saved audits of 12 Dec 2026, among the 12 benchmark wallets whose rank covers at least
- * 30 legs. Their latest saved audit is always served, whatever its age, so a sample opens at once with its
- * saved time; a sample is re-audited by hand (the benchmark workflow), never on request.
+ * 30 legs. Their latest saved audit is served whatever its age, so a sample opens at once with its saved
+ * time; only an audit from an earlier method version is re-run, and the benchmark workflow does that
+ * right after a version change.
  *
  * Labels describe the swaps, never the person (owner, 12 Dec 2026). Show the figures from the saved audit itself.
  */

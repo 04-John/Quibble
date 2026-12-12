@@ -58,7 +58,7 @@ describe("GET /api/audit starts a background job", () => {
 
   it("serves a sample wallet's latest saved audit whatever its age, starting nothing (owner, 12 Dec 2026)", async () => {
     const sample = SAMPLE_WALLETS[0].address;
-    savedAudit.mockImplementation(async (_w: string, _now: number, maxAge?: number | null) => (maxAge === null ? { ...SAVED, wallet: sample } : null));
+    savedAudit.mockImplementation(async (_w: string, _now: number, maxAge?: number | null) => (maxAge === null ? { ...SAVED, wallet: sample, methodVersion: METHOD_VERSION } : null));
     const res = await get(sample);
     expect(res.status).toBe(200);
     const body = await res.json();
@@ -94,12 +94,13 @@ describe("GET /api/audit starts a background job", () => {
     expect(startOrJoin).not.toHaveBeenCalled();
   });
 
-  it("serves a sample's saved audit even from an earlier method (re-run by hand)", async () => {
+  it("re-runs a sample's saved audit made with an earlier method too", async () => {
     const sample = SAMPLE_WALLETS[0].address;
     savedAudit.mockResolvedValue({ ...SAVED, wallet: sample, methodVersion: METHOD_VERSION - 1 });
+    startOrJoin.mockResolvedValue({ jobId: JOB, created: false });
     const res = await get(sample);
-    expect((await res.json()).kind).toBe("saved");
-    expect(startOrJoin).not.toHaveBeenCalled();
+    expect(res.status).toBe(202);
+    expect(startOrJoin).toHaveBeenCalled();
   });
 
   it("keeps the 10-minute rule for any other wallet", async () => {

@@ -22,13 +22,12 @@ export async function GET(request: Request) {
   if (!SOLANA_ADDRESS.test(address)) return error(400, { error: "invalid_input", message: "That is not a Solana wallet address." });
   try {
     const now = Math.floor(Date.now() / 1000);
-    // A sample wallet always opens its latest saved audit, whatever its age (owner, 12 Dec 2026); its audit
-    // is re-run by hand (the benchmark workflow) when the method version changes.
-    const sample = isSampleWallet(address);
-    const saved = await savedAudit(address, now, sample ? null : undefined);
-    // A saved audit made with an earlier method is re-run when a new audit may start (owner, 12 Dec 2026),
-    // and otherwise served as it is: the page says "Made with an earlier version of the method".
-    if (saved && (sample || !isEarlierMethod(saved))) return NextResponse.json(AuditStartResponse.parse({ kind: "saved", audit: saved }));
+    // A sample wallet opens its latest saved audit, whatever its age (owner, 12 Dec 2026).
+    const saved = await savedAudit(address, now, isSampleWallet(address) ? null : undefined);
+    // A saved audit made with an earlier method is re-run when a new audit may start, samples included
+    // (owner, 12 Dec 2026), and otherwise served as it is: the page says "Made with an earlier version of
+    // the method". After a version change the benchmark workflow renews the samples at once.
+    if (saved && !isEarlierMethod(saved)) return NextResponse.json(AuditStartResponse.parse({ kind: "saved", audit: saved }));
     // SPEC 11: past the day's call threshold no audit starts; the wallet's last saved audit is served with a notice.
     if (await savedOnlyMode(now)) {
       const last = await savedAudit(address, now, null);
