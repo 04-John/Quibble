@@ -322,6 +322,19 @@ export const PretradePool = z.object({
   typicalUnexplained: z.object({ p25: pct, p75: pct, trades: z.number().int() }).nullable(),
   /** Trades in the last 24 hours. */
   tradeCount: z.number().int(),
+  /**
+   * SPEC 4.9 (owner, 12 Dec 2026, late night): "few_trades_this_size" when the pool has a fee and a 24-hour fit but
+   * fewer than 5 of the fit's trades were at least half the size asked for; `expectedImpactPct` and
+   * `typicalUnexplained` are then null. Show "Not estimated: few trades this size in the last 24 hours".
+   */
+  notEstimated: z.enum(["few_trades_this_size"]).nullable().default(null),
+  /**
+   * Why `feePct` is null (SPEC 4.4): "fee_unknown" (no source gave one; show "Fee unknown: not estimated") or
+   * "fee_unverified" (a token in the pool charges a transfer fee). Null when the fee is known.
+   */
+  feeUnknownReason: z.enum(["fee_unknown", "fee_unverified"]).nullable().default(null),
+  /** False only for a fetched token's pool whose 24 hours of trades were more than the pages fetched (SPEC 4.9 "Any token"). */
+  tradesComplete: z.boolean().default(true),
   /** The pool's liquidity (CoinGecko `reserve_in_usd`) from its latest snapshot, its time and age in seconds. */
   reserveUsd: usd.nullable(),
   reserveAt: unix.nullable(),
@@ -339,6 +352,10 @@ export const PretradeResponse = z.object({
   sizeUsd: usd,
   side: Side,
   asOf: unix,
+  /** "tracked": from the database; "fetched": a token quibble does not track, fetched on request (SPEC 4.9 "Any token", behind `anyTokenPretrade`). */
+  source: z.enum(["tracked", "fetched"]).default("tracked"),
+  /** When a fetched token's pools and trades were fetched (kept 15 minutes); null when tracked. */
+  fetchedAt: unix.nullable().default(null),
   /** Sum of `reserve_in_usd` over the token's tracked pools with a snapshot; `snapshotAt` is the oldest of those snapshots. Null when none has one. */
   liquidity: z.object({ reserveUsd: usd, snapshotAt: unix, pools: z.number().int() }).nullable(),
   /** The token's tracked pools, most liquid first. */

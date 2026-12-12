@@ -51,6 +51,11 @@ describe("pre-trade estimate per pool (SPEC 4.9)", () => {
     }
   });
 
+  it("says why when there are few trades this size (SPEC 4.9, owner 12 Dec 2026, late night)", () => {
+    const p = { ...sol.pools[0], expectedImpactPct: null, typicalUnexplained: null, impactSource: "none" as const, notEstimated: "few_trades_this_size" as const };
+    expect(estimateOf(p)).toEqual({ kind: "none", reason: "Not estimated: few trades this size in the last 24 hours" });
+  });
+
   it("has no figure without a fee or a fit (the real pool with that field missing)", () => {
     const p = sol.pools[0];
     expect(estimateOf({ ...p, feePct: null }).kind).toBe("none");

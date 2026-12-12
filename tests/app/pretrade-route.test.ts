@@ -5,6 +5,12 @@ import { PretradeResponse } from "@/types/api";
 vi.mock("next/server", async (orig) => ({ ...(await orig<typeof import("next/server")>()), connection: async () => undefined }));
 const readPretrade = vi.fn();
 vi.mock("@/data/pretrade-read", () => ({ readPretrade: (...a: unknown[]) => readPretrade(...a) }));
+// SPEC 4.9 "Any token" (owner, 12 Dec 2026, late night): behind `anyTokenPretrade`.
+let flagOn = false;
+vi.mock("@/config/features", () => ({ isOn: (f: string) => f === "anyTokenPretrade" && flagOn }));
+const fetchedPretrade = vi.fn();
+vi.mock("@/data/pretrade-fetch", () => ({ fetchedPretrade: (...a: unknown[]) => fetchedPretrade(...a) }));
+vi.mock("@/data/coingecko", () => ({ coingecko: () => ({ client: true }) }));
 const { GET } = await import("@/app/api/pretrade/route");
 const MINT = "So11111111111111111111111111111111111111112";
 const get = (qs: string) => GET(new Request(`http://localhost/api/pretrade${qs}`));
@@ -15,8 +21,10 @@ const body: PretradeResponse = {
   sizeUsd: 500,
   side: "buy",
   asOf: 1_797_000_000,
+  source: "tracked",
+  fetchedAt: null,
   liquidity: { reserveUsd: 1_000_000, snapshotAt: 1_796_999_000, pools: 1 },
-  pools: [{ poolAddress: "P", poolName: "SOL / USDC", dex: "orca", feePct: 0.04, feeIsLowerBound: false, expectedImpactPct: 0.01, impactSource: "fit_24h", fitTrades: 900, typicalUnexplained: { p25: -0.01, p75: 0.02, trades: 300 }, tradeCount: 1000, reserveUsd: 1_000_000, reserveAt: 1_796_999_000, reserveAgeSeconds: 1000 }],
+  pools: [{ poolAddress: "P", poolName: "SOL / USDC", dex: "orca", feePct: 0.04, feeIsLowerBound: false, expectedImpactPct: 0.01, impactSource: "fit_24h", fitTrades: 900, notEstimated: null, feeUnknownReason: null, tradesComplete: true, typicalUnexplained: { p25: -0.01, p75: 0.02, trades: 300 }, tradeCount: 1000, reserveUsd: 1_000_000, reserveAt: 1_796_999_000, reserveAgeSeconds: 1000 }],
   bands: [{ date: "2026-12-11", band: "100to1k", tradeCount: 40, medianTotalPct: 0.06 }],
 };
 
@@ -41,5 +49,47 @@ describe("GET /api/pretrade", () => {
   it("answers 400 for a bad mint, size or side, reading nothing", async () => {
     for (const qs of [`?mint=abc&sizeUsd=500&side=buy`, `?mint=${MINT}&sizeUsd=0&side=buy`, `?mint=${MINT}&sizeUsd=-5&side=buy`, `?mint=${MINT}&sizeUsd=x&side=buy`, `?mint=${MINT}&sizeUsd=500&side=hold`, `?mint=${MINT}&side=buy`]) expect((await get(qs)).status).toBe(400);
     expect(readPretrade).not.toHaveBeenCalled();
+  });
+
+  describe("a token quibble does not track (flag anyTokenPretrade)", () => {
+    beforeEach(() => {
+      readPretrade.mockResolvedValue(null);
+      fetchedPretrade.mockReset();
+    });
+
+    it("flag off: 404 as before, and nothing is fetched", async () => {
+      flagOn = false;
+      expect((await get(`?mint=${MINT}&sizeUsd=500&side=buy`)).status).toBe(404);
+      expect(fetchedPretrade).not.toHaveBeenCalled();
+    });
+
+    it("flag on: fetched with the token, size, side and the connection's key; same contract; cached 15 minutes", async () => {
+      flagOn = true;
+      const fetched = { ...body, source: "fetched" as const, fetchedAt: 1_797_000_000, bands: [] };
+      fetchedPretrade.mockResolvedValue({ body: fetched });
+      const res = await get(`?mint=${MINT}&sizeUsd=500&side=buy`);
+      expect(res.status).toBe(200);
+      expect(fetchedPretrade).toHaveBeenCalledWith({ client: { client: true }, mint: MINT, sizeUsd: 500, side: "buy", now: expect.any(Number), clientKey: expect.stringMatching(/^[0-9a-f]{32}$/) });
+      expect(res.headers.get("cache-control")).toContain("s-maxage=900");
+      expect(PretradeResponse.parse(await res.json())).toEqual(fetched);
+    });
+
+    it("flag on: 404 with no pool, 429 with Retry-After over the limit, 503 past the daily threshold", async () => {
+      flagOn = true;
+      fetchedPretrade.mockResolvedValueOnce({ notFound: true });
+      expect((await get(`?mint=${MINT}&sizeUsd=500&side=buy`)).status).toBe(404);
+      fetchedPretrade.mockResolvedValueOnce({ retryAfter: 42 });
+      const limited = await get(`?mint=${MINT}&sizeUsd=500&side=buy`);
+      expect([limited.status, limited.headers.get("retry-after"), (await limited.json()).error]).toEqual([429, "42", "rate_limited"]);
+      fetchedPretrade.mockResolvedValueOnce({ savedOnly: true });
+      expect((await get(`?mint=${MINT}&sizeUsd=500&side=buy`)).status).toBe(503);
+    });
+
+    it("flag on: a tracked token is still read from the database, never fetched", async () => {
+      flagOn = true;
+      readPretrade.mockResolvedValue(body);
+      expect((await get(`?mint=${MINT}&sizeUsd=500&side=buy`)).status).toBe(200);
+      expect(fetchedPretrade).not.toHaveBeenCalled();
+    });
   });
 });

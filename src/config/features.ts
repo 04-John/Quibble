@@ -15,6 +15,11 @@ export const FEATURES = {
   bestPool: false,
   /** 5. Report-card Blink (SPEC 9), or a share image. */
   blink: false,
+  /**
+   * Pre-trade for any Solana token (owner, 12 Dec 2026, late night; SPEC 4.9 "Any token"): an untracked mint's pools
+   * and last 24 hours of trades are fetched on request. Off unless solid by 13 Dec 18:00.
+   */
+  anyTokenPretrade: false,
 } as const;
 
 export type Feature = keyof typeof FEATURES;
