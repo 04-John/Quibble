@@ -15,6 +15,8 @@ import {
   sizeFinding,
   weightedPct,
 } from "@/components/findings";
+import { pairOf } from "@/components/costliest";
+import { dexName } from "@/components/dex-names";
 import { fmtBp, fmtUsd } from "@/components/format";
 import { AuditResponse, type AuditedLeg } from "@/types/api";
 
@@ -34,20 +36,32 @@ describe("findings (owner, 11 Dec 2026)", () => {
     for (const f of list) expect(f.text).not.toMatch(ADVICE);
   });
 
-  it("main driver: shown when one pool carries at least 40% of the unexplained USD", () => {
+  it("main driver: shown when one pool carries at least 40% of the extra cost (unexplained USD above zero)", () => {
+    const extra = judged.filter((l) => l.unexplainedUsd > 0);
+    const totalExtra = extra.reduce((a, l) => a.plus(l.unexplainedUsd), new Decimal(0));
     const byPool = new Map<string, Decimal>();
-    for (const l of judged) byPool.set(l.poolAddress, (byPool.get(l.poolAddress) ?? new Decimal(0)).plus(l.unexplainedUsd));
-    const top = [...byPool.values()].reduce((a, b) => (b.gt(a) ? b : a));
-    expect(driverFinding(audit) !== null).toBe(total.gt(0) && top.div(total).gte(0.4));
-    // One pool's legs made to carry all the unexplained cost: the condition holds.
+    for (const l of extra) byPool.set(l.poolAddress, (byPool.get(l.poolAddress) ?? new Decimal(0)).plus(l.unexplainedUsd));
+    const top = [...byPool.values()].reduce((a, b) => (b.gt(a) ? b : a), new Decimal(0));
+    expect(driverFinding(audit) !== null).toBe(totalExtra.gt(0) && top.div(totalExtra).gte(0.4) && top.gte(0.01));
+    // One pool's legs made to carry all the extra cost: the condition holds when they cost extra.
     const pool = judged[0].poolAddress;
     const only = { ...audit, legs: audit.legs.map((l) => (l.unexplainedUsd !== null && l.poolAddress !== pool ? { ...l, unexplainedUsd: 0 } : l)) };
-    const poolUsd = judged.filter((l) => l.poolAddress === pool).reduce((a, l) => a + l.unexplainedUsd, 0);
-    expect(driverFinding(only) !== null).toBe(poolUsd > 0);
+    const poolExtra = judged.filter((l) => l.poolAddress === pool && l.unexplainedUsd > 0).reduce((a, l) => a + l.unexplainedUsd, 0);
+    expect(driverFinding(only) !== null).toBe(poolExtra >= 0.01);
     // Spread evenly across pools of equal weight below 40%: it does not.
     const pools = [...new Set(judged.map((l) => l.poolAddress))].slice(0, 3);
     const even = { ...audit, legs: judged.filter((l) => pools.includes(l.poolAddress)).map((l) => ({ ...l, unexplainedUsd: 1 / judged.filter((m) => m.poolAddress === l.poolAddress).length })) };
     expect(pools.length === 3 ? driverFinding(even) : null).toBeNull();
+  });
+
+  it("main driver: negative unexplained cost elsewhere does not change the share, and the sentence says extra cost", () => {
+    const pool = judged[0].poolAddress;
+    // The first pool's legs all cost $1 extra; every other leg cost less than expected.
+    const mixed = { ...audit, legs: judged.map((l) => ({ ...l, unexplainedUsd: l.poolAddress === pool ? 1 : -5 })) };
+    const f = driverFinding(mixed)!;
+    const n = judged.filter((l) => l.poolAddress === pool).length;
+    const name = `${pairOf(judged[0])} on ${dexName(judged[0].dex)}`;
+    expect(f.text).toBe(`Most of your extra cost came from ${name}: ${n} swap${n === 1 ? "" : "s"}, ${fmtUsd(n)} of the extra cost.`);
   });
 
   it("main driver: not shown when the pool's amount is under $0.01", () => {
