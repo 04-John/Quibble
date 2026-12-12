@@ -305,6 +305,30 @@ Require at least 10 peers. If there are fewer, widen the window to **2 hours bef
 
 Caps: a Meteora or Orca adaptive base fee ("at least"), a per-DEX default fee ("fee estimated"), the constant-product fallback and the 24-hour fit ("impact fitted over 24 hours") each cap a leg at medium. A pool whose fee varies per pool and could not be read is low ("Not judged: pool fee unknown"), and so is a pool with a transfer-fee token ("Not judged: pool fee unverified", 12 Dec 2026); see "Effect of the fee source on confidence" in 4.4.
 
+
+**"Not judged": the full list of reasons (owner, 12 Dec 2026).** A low-confidence leg is shown as "Not judged" with the most fundamental of its reasons, in this order (`LOW_ORDER` in `src/components/confidence-reasons.ts`; the wording is `REASON_TEXT` there). Each reason's condition and where it is defined:
+
+| Reason | Shown as | Condition | Section |
+| --- | --- | --- | --- |
+| `no_recent_price` | No recent price | No prior trade within 60 seconds, no 1-second candle with a trade within 60 seconds, and no prior trade within 5 minutes (rule 2b) | 4.2 |
+| `fee_unverified` | Pool fee unverified | Either token is a Token-2022 mint with a transfer fee, which the method does not model | 4.4 |
+| `fee_unknown` | Pool fee unknown | The DEX's fee varies by pool and no fee could be read from CoinGecko, the pool name or the chain | 4.4 |
+| `no_impact` | No impact estimate | Neither the 6-hour nor the 24-hour window has 20 usable trades, and the constant-product fallback does not apply | 4.4 |
+| `minute_candle` | Price from a minute candle | The reference is a minute candle | 4.2 |
+| `candle_high_fee` | Reference from a candle in a high-fee pool | The reference is a 1-second candle and the pool fee is `CANDLE_HIGH_FEE_PCT` (0.1%) or more | 4.2, 10.3 |
+| `candle_fee_over_030` | Candle price in a pool with a fee above 0.30% | The same rule before 12 Dec 2026 (method version 1); only older saved audits carry it | 4.2 |
+| `thin_recent_trading` | Fewer than 5 trades in the hour before | Fewer than 5 trades in the pool in the 60 minutes before the swap | 4.6 |
+
+A low leg keeps its total cost and fee where they are known, and has no expected impact, unexplained cost or grade. It is left out of every total. If it has a peer verdict, it is "Judged against peers" (next paragraph).
+
+**Judged against peers (owner, 10, 11 and 12 Dec 2026).** A swap that is not fully judged can still be compared with the trades around it. Every swap with a reference trade and a peer group gets a peer verdict (4.5), whether or not its pool fee is known. When the swap is low confidence (above), the verdict is all it gets:
+
+- **What it says.** One of "Cheaper than most peers", "In line with peers", "Costlier than most peers", with the gap to the peers' median in percent, the number of peers and the window (30 minutes, or 2 hours when fewer than 10 peers). "Fee may vary" is added for an "at least" fee or a PumpSwap pool (4.5).
+- **What it does not say.** No unexplained cost, no grade, no dollars, and it enters no total and no wallet peer rank. It is medium confidence at most.
+- **How it counts.** The report's judged share is fully judged + judged against peers, shown as both parts and their sum. The wallet's median peer gap is taken over every swap with a verdict.
+- **Why it holds without the fee.** With the reference trade on the same side as the peers' reference trades, the pool fee divides out of the gap exactly (4.5, `tests/engine/peergap.test.ts`). Phase 5 checks this on fee-known swaps: the gap from exact total costs and from fee-cancelled ratios are identical (1,810 of 1,810 in the same band, run 48985080056). For fee-unknown swaps the oversize rule uses the hour's median size, not 6 hours; Phase 5 found the same reference chosen on 96.0% of 3,682 fee-known swaps.
+- **How many.** Phase 5 publishes, for the latest saved audits, the number of low-confidence legs that got a peer verdict, by band (`validation.json`, `confidence.auditedLowWithPeerVerdict`).
+
 ### 4.7 Grade
 
 Grades are set on the unexplained remainder, so a large trade in a thin pool is not punished for costs it could not avoid.

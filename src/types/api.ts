@@ -389,7 +389,34 @@ export const ValidationResults = z.object({
     tolerancePct: z.number(),
     /** Agreement split by the pool's fee (a candle's close includes the fee; the prior-trade reference does not). */
     byFee: z.array(z.object({ label: z.string(), legs: z.number().int(), agree: z.number().int(), rate: z.number().nullable() })),
+    /** The fee that splits `byFee`: `CANDLE_HIGH_FEE_PCT`, also the candle rule's threshold (SPEC 4.2; owner, 12 Dec 2026). */
+    highFeePct: z.number().optional(),
   }),
+  /** Grade bands and the share of trades in each (SPEC 4.7; owner, 12 Dec 2026: the fixed bands are kept). */
+  grades: z
+    .object({
+      /** Each band's upper bound on unexplained cost, percent; null for the last (F). */
+      bands: z.array(z.object({ grade: z.string(), upToPct: z.number().nullable() })),
+      decision: z.string(),
+      indexTrades: z.object({ n: z.number().int(), shares: z.record(z.string(), z.number()) }),
+      auditedLegs: z.object({ n: z.number().int(), shares: z.record(z.string(), z.number()) }),
+    })
+    .optional(),
+  /** The peer gap from exact total costs against fee-cancelled ratios, on fee-known swaps (SPEC 4.5). */
+  peerGapCheck: z
+    .object({ verdicts: z.number().int(), sameBand: z.number().int(), noPeerGroup: z.number().int(), maxAbsGapDiffPct: z.string() })
+    .optional(),
+  /** The oversize median over 1 hour against 6 hours, on fee-known swaps (SPEC 4.5, fee-unknown rule). */
+  referenceWindowCheck: z
+    .object({
+      sampled: z.number().int(),
+      sameReference: z.number().int(),
+      sameShare: z.number(),
+      differentBothPriced: z.number().int(),
+      costDiffMedianPp: z.number().nullable(),
+      costDiffP90Pp: z.number().nullable(),
+    })
+    .optional(),
   /**
    * The fee convention check (SPEC 4.2; section 5 of docs/VALIDATION.md), from runs since 12 Dec 2026:
    * all blocks and isolated blocks, the transfer fee where a token has one, and each failing pool's note
@@ -405,7 +432,20 @@ export const ValidationResults = z.object({
       transferFeePools: z.array(z.object({ pool: z.string(), name: z.string().nullable(), transferFeeBps: z.number().int(), trades: z.number().int() })),
     })
     .optional(),
-  confidence: z.object({ trades: z.number().int(), high: z.number(), medium: z.number(), low: z.number(), auditedLegs: z.number().int(), auditedHigh: z.number(), auditedMedium: z.number(), auditedLow: z.number() }),
+  confidence: z.object({
+    trades: z.number().int(),
+    high: z.number(),
+    medium: z.number(),
+    low: z.number(),
+    auditedLegs: z.number().int(),
+    auditedHigh: z.number(),
+    auditedMedium: z.number(),
+    auditedLow: z.number(),
+    /** Low audited legs ("Not judged") that got a peer verdict, by band: "Judged against peers" (SPEC 4.6). */
+    auditedLowWithPeerVerdict: z.object({ legs: z.number().int(), cheaper: z.number().int(), inLine: z.number().int(), costlier: z.number().int() }).optional(),
+    /** How many low audited legs carry each reason (a leg may carry several). */
+    auditedLowReasons: z.record(z.string(), z.number().int()).optional(),
+  }),
 });
 export type ValidationResults = z.infer<typeof ValidationResults>;
 

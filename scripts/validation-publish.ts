@@ -9,6 +9,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { dec } from "../src/engine/decimal";
+import { CANDLE_HIGH_FEE_PCT } from "../src/engine/confidence";
+import { GRADE_BANDS } from "../src/engine/grade";
 import { ValidationResults, type FeeConventionRow } from "../src/types/api";
 import { ppDiff, runHandcheck, runRoutedHandcheck, TOLERANCE_PP } from "../tests/engine/handcheck-harness";
 
@@ -34,7 +36,15 @@ type Phase5 = {
   computedAt: string;
   days: { from: string; to: string };
   trades: { collected: number; levels: { high: number; medium: number; low: number } };
-  auditedLegs: { wallets: number; legs: number; levels: { high: number; medium: number; low: number } };
+  auditedLegs: {
+    wallets: number;
+    legs: number;
+    levels: { high: number; medium: number; low: number };
+    /** From runs since 12 Dec 2026 (evening). */
+    lowWithPeerVerdict?: { legs: number; cheaper: number; in_line: number; costlier: number };
+    lowReasons?: Record<string, number>;
+    methodVersions?: Record<string, number>;
+  };
   identity: { legs: number; maxResidualPct: string };
   overallMedianUnexplainedPct: number | null;
   gradeStudy: { indexTrades: { quantiles: Record<string, number | null>; shares: Record<string, number> }; auditedLegs: { quantiles: Record<string, number | null>; shares: Record<string, number> } };
@@ -81,6 +91,8 @@ type Phase5 = {
 const file = process.argv[2];
 if (!file || !file.endsWith(".json")) throw new Error("usage: validation-publish.ts <phase5.json>");
 const r = JSON.parse(readFileSync(resolve(process.cwd(), basename(file)), "utf8")) as Phase5;
+/** The owner's decision on the grade bands (12 Dec 2026), as the write-up and screen 15 state it. */
+const GRADE_DECISION = "The owner kept the fixed bands (12 Dec 2026): A up to 0.10%, B up to 0.50%, C up to 1.00%, D up to 2.50%, F above.";
 const C = CRITERIA;
 const pct = (x: number, dp = 1) => `${(x * 100).toFixed(dp)}%`;
 const pp = (x: number | null | undefined, dp = 4) => (x === null || x === undefined ? "–" : `${x.toFixed(dp)} pp`);
@@ -128,9 +140,11 @@ const properties = [
 
 // 3. Cross-check (10.3), split by the pool's fee: a candle closes on a fill, fee included; the prior-trade reference has it removed.
 const agreeRate = r.crossCheck.withCandle ? r.crossCheck.agreeWithin01 / r.crossCheck.withCandle : null;
+// The split is the candle rule's threshold, one shared constant (SPEC 4.2; owner, 12 Dec 2026).
+const HIGH_FEE = CANDLE_HIGH_FEE_PCT.toNumber();
 const byFee = [
-  { label: "fee under 0.1%", test: (f: number | null) => f !== null && f < 0.1 },
-  { label: "fee 0.1% and over", test: (f: number | null) => f !== null && f >= 0.1 },
+  { label: `fee under ${HIGH_FEE}%`, test: (f: number | null) => f !== null && f < HIGH_FEE },
+  { label: `fee ${HIGH_FEE}% and over`, test: (f: number | null) => f !== null && f >= HIGH_FEE },
 ].map((g) => {
   const b = r.crossCheck.byPool.filter((x) => g.test(x.fee));
   const legs = b.reduce((n, x) => n + x.n, 0);
@@ -152,6 +166,12 @@ for (const p of properties) md.push(`| ${p.name} | ${p.pass ? "Pass" : "**Fail**
 md.push(``, `## 3. Second method: prior trade against the 1-second candle (SPEC 10.3)`, ``, `${r.crossCheck.legs} audited legs with a prior-trade reference, at most 10 a pool, seeded sample. ${r.crossCheck.withCandle} had a 1-second candle ending within 60 seconds before the swap; ${r.crossCheck.agreeWithin01} of them (${agreeRate === null ? "–" : pct(agreeRate)}) agree within ${C.crossAgreePct}%. ${r.crossCheck.noCandle} had no such candle; ${r.crossCheck.failed} lookups failed. Difference, percent: median ${r.crossCheck.diffPct.p50 ?? "–"}, 90th percentile ${r.crossCheck.diffPct.p90 ?? "–"}. A candle closes on a trade's fill, fee included, while a prior-trade reference has the fee removed, so pools with a fee near or above 0.1% differ by about their fee even when both are right. By fee: ${byFee.map((g) => `${g.label}, ${g.agree} of ${g.legs} agree (${g.rate === null ? "–" : pct(g.rate)})`).join("; ")}.`, ``, `| Pool | DEX | Fee % | Legs with a candle | Agree |`, `| --- | --- | --- | --- | --- |`);
 for (const b of [...r.crossCheck.byPool].sort((x, y) => y.n - x.n)) md.push(`| ${b.name ?? b.pool} | ${b.dex} | ${b.fee ?? "–"} | ${b.n} | ${b.agree} |`);
 md.push(``, `## 4. Confidence (SPEC 10.5)`, ``, `| | Trades collected | Audited legs |`, `| --- | --- | --- |`, `| High | ${pct(lv.high / total)} | ${pct(r.auditedLegs.levels.high / r.auditedLegs.legs)} |`, `| Medium | ${pct(lv.medium / total)} | ${pct(r.auditedLegs.levels.medium / r.auditedLegs.legs)} |`, `| Low, not judged | ${pct(lv.low / total)} | ${pct(r.auditedLegs.levels.low / r.auditedLegs.legs)} |`, `| Count | ${total.toLocaleString("en-US")} | ${r.auditedLegs.legs.toLocaleString("en-US")} |`, ``);
+const lowPeer = r.auditedLegs.lowWithPeerVerdict;
+if (lowPeer)
+  md.push(
+    `Of the ${r.auditedLegs.levels.low.toLocaleString("en-US")} low-confidence audited legs ("Not judged"), ${lowPeer.legs.toLocaleString("en-US")} got a peer verdict and are "Judged against peers" (SPEC 4.6): ${lowPeer.cheaper} cheaper than most peers, ${lowPeer.in_line} in line, ${lowPeer.costlier} costlier. Reasons a leg is low (a leg may have several): ${Object.entries(r.auditedLegs.lowReasons ?? {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ")}.${r.auditedLegs.methodVersions ? ` Method versions of these audits: ${Object.entries(r.auditedLegs.methodVersions).map(([k, v]) => `version ${k}, ${v} wallets`).join("; ")}.` : ""}`,
+    ``,
+  );
 const conv = r.pools.filter((p) => p.convention && p.convention.blocks >= 50);
 // The rule (fixed before the first run): removing the fee leaves under 10% of the gap the fee alone explains.
 // Isolated blocks (rule fixed 12 Dec 2026 before that run was read): the same, over at least 20 blocks.
@@ -229,15 +249,32 @@ md.push(`## 7. Peer gap: exact total costs against fee-cancelled ratios (SPEC 4.
 const g = r.gradeStudy;
 md.push(`## 8. Grade cut-offs against the real distribution (SPEC 4.7, for the owner)`, ``, `Unexplained cost, percent, nearest rank:`, ``, `| | n | 1% | 5% | 25% | 50% | 75% | 90% | 95% | 99% |`, `| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |`);
 for (const [name, x] of [["Index trades", g.indexTrades], ["Audited legs (medium, high)", g.auditedLegs]] as const) md.push(`| ${name} | ${x.quantiles.n} | ${x.quantiles.p01} | ${x.quantiles.p05} | ${x.quantiles.p25} | ${x.quantiles.p50} | ${x.quantiles.p75} | ${x.quantiles.p90} | ${x.quantiles.p95} | ${x.quantiles.p99} |`);
-md.push(``, `Share in each current grade band: index trades ${Object.entries(g.indexTrades.shares).map(([k, v]) => `${k} ${pct(v)}`).join(", ")}; audited legs ${Object.entries(g.auditedLegs.shares).map(([k, v]) => `${k} ${pct(v)}`).join(", ")}. SPEC 4.7 says to reset the cut-offs to the quartiles of the real distribution; the owner decides the new bands.`, ``);
+md.push(``, `Share in each current grade band: index trades ${Object.entries(g.indexTrades.shares).map(([k, v]) => `${k} ${pct(v)}`).join(", ")}; audited legs ${Object.entries(g.auditedLegs.shares).map(([k, v]) => `${k} ${pct(v)}`).join(", ")}. SPEC 4.7 says to reset the cut-offs to the quartiles of the real distribution. ${GRADE_DECISION}`, ``);
 const out = ValidationResults.parse({
   computedAt: r.computedAt,
   days: r.days,
   handChecked: { swaps: hand.length, matched: hand.filter((h) => h.match).length, tolerancePp: Number(TOLERANCE_PP), rows: hand },
   properties,
-  crossCheck: { legs: r.crossCheck.legs, withCandle: r.crossCheck.withCandle, agree: r.crossCheck.agreeWithin01, agreeRate, tolerancePct: C.crossAgreePct, byFee },
+  crossCheck: { legs: r.crossCheck.legs, withCandle: r.crossCheck.withCandle, agree: r.crossCheck.agreeWithin01, agreeRate, tolerancePct: C.crossAgreePct, byFee, highFeePct: HIGH_FEE },
+  grades: {
+    bands: GRADE_BANDS.map((b) => ({ grade: b.grade, upToPct: b.upTo === null ? null : b.upTo.toNumber() })),
+    decision: GRADE_DECISION,
+    indexTrades: { n: g.indexTrades.quantiles.n ?? 0, shares: g.indexTrades.shares },
+    auditedLegs: { n: g.auditedLegs.quantiles.n ?? 0, shares: g.auditedLegs.shares },
+  },
+  peerGapCheck: { verdicts: fc.verdicts, sameBand: fc.sameBand, noPeerGroup: fc.noVerdict, maxAbsGapDiffPct: fc.maxAbsGapDiffPct },
+  referenceWindowCheck: {
+    sampled: mw.sampled,
+    sameReference: mw.sameReference,
+    sameShare: mw.sampled ? mw.sameReference / mw.sampled : 0,
+    differentBothPriced: mw.differentBothPriced,
+    costDiffMedianPp: mw.costDiffPct.p50 ?? null,
+    costDiffP90Pp: mw.costDiffPct.p90 ?? null,
+  },
   feeConvention,
-  confidence: { trades: total, high: lv.high / total, medium: lv.medium / total, low: lv.low / total, auditedLegs: r.auditedLegs.legs, auditedHigh: r.auditedLegs.levels.high / r.auditedLegs.legs, auditedMedium: r.auditedLegs.levels.medium / r.auditedLegs.legs, auditedLow: r.auditedLegs.levels.low / r.auditedLegs.legs },
+  confidence: { trades: total, high: lv.high / total, medium: lv.medium / total, low: lv.low / total, auditedLegs: r.auditedLegs.legs, auditedHigh: r.auditedLegs.levels.high / r.auditedLegs.legs, auditedMedium: r.auditedLegs.levels.medium / r.auditedLegs.legs, auditedLow: r.auditedLegs.levels.low / r.auditedLegs.legs,
+    ...(lowPeer ? { auditedLowWithPeerVerdict: { legs: lowPeer.legs, cheaper: lowPeer.cheaper, inLine: lowPeer.in_line, costlier: lowPeer.costlier }, auditedLowReasons: r.auditedLegs.lowReasons ?? {} } : {}),
+  },
 });
 writeFileSync("src/data/published/validation.json", JSON.stringify(out, null, 2) + "\n");
 writeFileSync("docs/VALIDATION.md", md.join("\n") + "\n");
