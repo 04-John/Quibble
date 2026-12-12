@@ -58,6 +58,15 @@ jobs:
       - name: Sample-wallet figures, every latest saved audit (read-only, address prefixes only)
         run: node node_modules/tsx/dist/cli.mjs scripts/sample-stats.ts
 
+      - name: Study for the submission (read-only, docs/STUDY.md; no wallet named)
+        run: node node_modules/tsx/dist/cli.mjs scripts/study.ts study.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study
+          path: study.md
+          if-no-files-found: ignore
+
       - name: Audit job failures for one wallet (read-only)
         if: ${{ inputs.wallet != '' }}
         run: |
