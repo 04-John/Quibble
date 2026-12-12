@@ -296,6 +296,12 @@ export default function MethodPage() {
                   more than {Math.round(pools.rules.dexShare * 100)}% of a tier. {pools.additions.pools} more
                   were added on {dayOf(pools.additions.approved_at)}.
                 </p>
+                <p className="ink2">
+                  The index leads with what trades cost in total. The unexplained part is close to zero at the median by
+                  design, because expected impact is fitted to each pool&apos;s typical trade, so the index shows how far
+                  the costly tail reaches instead: the 90th percentile of unexplained cost and the share of trades graded C
+                  or worse.
+                </p>
                 <div className="row g2">
                   {pools.byDex.map(([dex, n]) => (
                     <span key={dex} className="tag">
