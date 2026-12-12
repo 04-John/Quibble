@@ -90,7 +90,7 @@ async function main() {
     `## The sample`,
     ``,
     `- **Wallets:** every wallet with a saved audit, ${audits.length} in all; ${withSwaps.length} had swaps in their window and ${audits.length - withSwaps.length} had none. They are the wallets audited on the live site so far (benchmark wallets chosen from active traders in the tracked pools, the samples, and visitors' audits), not a random sample of Solana wallets.`,
-    `- **Method version:** ${versions.join(", ")}. **Audits made:** ${day(Math.min(...created))} to ${day(Math.max(...created))} UTC, each covering up to the 100 most recent swaps in the 30 days before it (swaps from ${day(windowStart)} to ${day(windowEnd)}).`,
+    `- **Method version:** ${versions.join(", ")}. **Audits made:** ${day(Math.min(...created)) === day(Math.max(...created)) ? `on ${day(Math.min(...created))}` : `${day(Math.min(...created))} to ${day(Math.max(...created))}`} UTC, each covering up to the 100 most recent swaps in the 30 days before it (swaps from ${day(windowStart)} to ${day(windowEnd)}).`,
     `- **Index:** the tracked pools' daily index for ${days[0] ?? from} to ${days[days.length - 1] ?? to} (UTC), as published on /costs.`,
     ``,
     `## Wallet audits`,
@@ -114,7 +114,7 @@ async function main() {
   );
   if (worst && worst.unexplainedUsd! > 0)
     md.push(
-      `**The costliest single swap** beyond fees and impact: a ${worst.side} of ${usd(worst.sizeUsd)} in ${worst.poolName ?? "an unnamed pool"} (${worst.dex}) on ${day(worst.timestamp)}, ${usd(worst.unexplainedUsd!)} unexplained (${pct(worst.unexplainedPct! / 100, 2)} of its size; fee ${worst.feePct === null ? "unknown" : pct(worst.feePct / 100, 2)}, expected impact ${worst.expectedImpactPct === null ? "–" : pct(worst.expectedImpactPct / 100, 2)}), graded ${worst.grade}.`,
+      `**The costliest single swap** beyond fees and impact: a ${worst.side} of ${usd(worst.sizeUsd)} in ${worst.poolName ?? "an unnamed pool"} (${worst.dex}) on ${day(worst.timestamp)}, ${usd(worst.unexplainedUsd!)} unexplained (${pct(worst.unexplainedPct! / 100, 2)} of its size; fee ${worst.feePct === null ? "unknown" : pct(worst.feePct / 100, 2)}, expected impact ${worst.expectedImpactPct === null ? "–" : pct(worst.expectedImpactPct / 100, 2)}), graded ${worst.grade}, transaction \`${worst.txHash.slice(0, 8)}…\`.`,
       ``,
     );
   md.push(
