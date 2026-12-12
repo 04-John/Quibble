@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fmtClock } from "./format";
+import { SampleReportButton } from "./SampleReportButton";
 
 /**
  * Screen 18 Too many requests (and its phone version): the audit route answered `rate_limited` with
  * `retryAfter` seconds (SPEC 7.4). The timer counts down from when this screen mounted; "Audit wallet"
  * stays disabled until it reaches zero, then starts the audit at `retryHref`. Saved reports are not
  * limited (lane A, confirmed live 10 Dec 2026), and the screen says so. "Open a sample report"
- * joins once real saved sample audits exist (hard rule 2).
+ * opens the "Costlier swaps" sample's saved report, which loads without starting an audit.
  */
 export function AuditLimited({
   retryAfter,
@@ -70,6 +71,7 @@ export function AuditLimited({
         </div>
         <div className="row g2 desk-only">
           {audit}
+          <SampleReportButton label="Open a sample report" className="btn" />
           <Link className="btn quiet" href="/costs">
             Browse the index meanwhile
           </Link>
@@ -78,6 +80,7 @@ export function AuditLimited({
       </section>
       <div className="stack g2 phone-only">
         {audit}
+        <SampleReportButton label="Open a sample report" className="btn m full" />
         <Link className="btn m full" href="/costs">
           Browse the index meanwhile
         </Link>

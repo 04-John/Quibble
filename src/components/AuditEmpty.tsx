@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { fmtDay } from "./format";
+import { SampleReportButton } from "./SampleReportButton";
 import { WalletHeader } from "./WalletHeader";
 
 /**
  * Screen 16 No swaps found (M13 at phone width): the audit finished with no legs. `since` is the start
- * of the audited window (AuditResponse.window.start). "Open a sample report" joins once real saved
- * sample audits exist (hard rule 2); the pre-trade link is desktop only, as drawn.
+ * of the audited window (AuditResponse.window.start). "Open a sample report" opens the "Costlier
+ * swaps" sample's saved report; the pre-trade link is desktop only, as drawn.
  */
 export function AuditEmpty({ wallet, since }: { wallet: string; since: number }) {
   return (
@@ -24,6 +25,7 @@ export function AuditEmpty({ wallet, since }: { wallet: string; since: number })
           <Link className="btn pri" href="/">
             Try another wallet
           </Link>
+          <SampleReportButton label="Open a sample report" className="btn" />
           <Link className="btn quiet" href="/check">
             Check a trade before making it
           </Link>
@@ -33,6 +35,7 @@ export function AuditEmpty({ wallet, since }: { wallet: string; since: number })
         <Link className="btn pri m full" href="/">
           Try another wallet
         </Link>
+        <SampleReportButton label="Open a sample report" className="btn m full" />
       </div>
     </main>
   );
