@@ -40,15 +40,16 @@ export function heroFigures(audit: AuditResponse) {
 }
 
 /**
- * A sample card in "Open a sample report" (owner, 12 Dec 2026): the unexplained cost in $ over the judged
- * legs and the peer rank, as the report's hero shows them; green at −$0.005 or below, as there.
+ * A sample card in "Open a sample report": the extra cost in $ over the judged legs, as the report's hero
+ * shows it, green at −$0.005 or below, as there; the card adds the wallet grade. No peer rank (owner,
+ * 12 Dec 2026, late night): side by side, "Typical swaps" ranked worse than "Costlier swaps".
  */
 export function sampleCardFigures(audit: AuditResponse) {
   const s = audit.summary;
   return {
     total: s.totalUnexplainedUsd === null ? "Not judged" : fmtUsdSigned(s.totalUnexplainedUsd),
     better: s.totalUnexplainedUsd !== null && s.totalUnexplainedUsd <= -0.005,
-    caption: `extra cost · rank ${rankText(s.peerRank)}`,
+    caption: "extra cost",
   };
 }
 

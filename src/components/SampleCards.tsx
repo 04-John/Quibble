@@ -10,7 +10,7 @@ export type LoadedSample = { sample: SampleWallet; audit: AuditResponse };
 
 /**
  * 01's "Open a sample report": one card per sample wallet whose saved audit could be read, with lane A's
- * label, its wallet grade, and the extra cost in $ and peer rank its report shows (owner, 12 Dec 2026). The grade is
+ * label, its wallet grade and the extra cost in $ its report shows; no peer rank (owner, 12 Dec 2026). The grade is
  * left out when no swap of the sample is graded. Nothing at all when no sample could be read.
  */
 export function SampleCards({ samples }: { samples: LoadedSample[] }) {

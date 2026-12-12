@@ -234,6 +234,8 @@ describe("wallet grade (SPEC 4.7; owner, 12 Dec 2026, night)", () => {
     expect(loaded.every((l) => l.sample)).toBe(true);
     const cards = html(createElement(SampleCards, { samples: loaded }));
     for (const { audit } of loaded) expect(cards).toContain(`aria-label="Wallet grade ${audit.summary.walletGrade}"`);
+    // Grade and extra cost only: no peer rank on the cards (owner, 12 Dec 2026, late night).
+    expect(cards).not.toMatch(/rank/i);
     const hero = loaded.find((l) => l.sample.label === "Costlier swaps")!;
     expect(html(createElement(SampleHeroCard, { audit: hero.audit, label: hero.sample.label }))).toContain(`aria-label="Wallet grade ${hero.audit.summary.walletGrade}"`);
   });
