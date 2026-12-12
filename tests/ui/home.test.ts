@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { fmtCount, fmtPct, fmtRank, fmtUsdSigned } from "@/components/format";
+import { fmtCount, fmtRank, fmtUsdSigned } from "@/components/format";
 import { heroFigures, HERO_LABEL, indexBand, sampleCardFigures, sampleHref, savedText } from "@/components/home-data";
 import { HomeIndexBand } from "@/components/HomeIndexBand";
 import { allRow, fmtBp, latestDate, totalTrades } from "@/components/index-data";
@@ -98,14 +98,21 @@ describe("01 index band", () => {
 });
 
 describe("01 sample reports", () => {
-  it("shows each sample's label, median unexplained and peer rank as its report does, and no grade", () => {
+  it("shows each sample's label, unexplained cost in $ and peer rank as its report does, and no grade", () => {
     const samples = [{ sample: SAMPLE_WALLETS[0], audit }];
     const html = render(createElement(SampleCards, { samples }));
     expect(html).toContain(SAMPLE_WALLETS[0].label);
-    expect(html).toContain(fmtPct(audit.summary.medianUnexplainedPct!));
-    expect(sampleCardFigures(audit).caption).toBe(`median unexplained · rank ${fmtRank(audit.summary.peerRank!)} / 100`);
+    expect(html).toContain(fmtUsdSigned(audit.summary.totalUnexplainedUsd!));
+    expect(sampleCardFigures(audit).caption).toBe(`unexplained cost · rank ${fmtRank(audit.summary.peerRank!)} / 100`);
     expect(html).not.toContain('class="grade');
     expect(html).toContain(`href="/wallet/${SAMPLE_WALLETS[0].address}"`);
+  });
+
+  it("colours a negative cost green, as the report does", () => {
+    const poor = AuditResponse.parse(body("tests/fixtures/ui/sample-poor.json"));
+    const f = sampleCardFigures(poor);
+    expect(f.better).toBe(poor.summary.totalUnexplainedUsd! <= -0.005);
+    expect(f.total).toBe(fmtUsdSigned(poor.summary.totalUnexplainedUsd!));
   });
 
   it("is hidden when no sample can be read", () => {

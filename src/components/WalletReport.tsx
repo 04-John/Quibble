@@ -13,6 +13,7 @@ import { dexName } from "./dex-names";
 import { reportNotices } from "./report-notices";
 import { fmtCount, fmtDay, fmtPct, fmtRank, fmtShortTime, fmtSignedPct, fmtUsd, shortAddress } from "./format";
 import { Findings } from "./Findings";
+import { driverCard } from "./findings";
 import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
 import { JudgedShare } from "./JudgedShare";
@@ -123,8 +124,18 @@ function Hero({ audit, onShare, onSwaps, onExport }: { audit: AuditResponse; onS
           <QuickAction icon="list" label="Swaps" onClick={onSwaps} />
         </span>
         <QuickAction icon="share" label="Share" onClick={onShare} />
-        {onExport && <QuickAction icon="download" label="Export" onClick={onExport} />}
-        <QuickAction icon="check" label="Pre-trade" href="/check" />
+        {/* As drawn: Share, Export, Pre-trade, Method on 05; Swaps, Share, Check, Method on M4. */}
+        {onExport && (
+          <span className="desk-only">
+            <QuickAction icon="download" label="Export" onClick={onExport} />
+          </span>
+        )}
+        <span className="desk-only">
+          <QuickAction icon="check" label="Pre-trade" href="/check" />
+        </span>
+        <span className="phone-only">
+          <QuickAction icon="check" label="Check" href="/check" />
+        </span>
         <QuickAction icon="method" label="Method" href="/method" />
       </div>
     </section>
@@ -382,6 +393,7 @@ export function WalletReport({ audit, csvExport = false }: { audit: AuditRespons
   const [phoneList, setPhoneList] = useState(false);
   const symbols = [...new Set(audit.legs.map((l) => l.baseSymbol ?? "?"))];
   const s = audit.summary;
+  const driver = driverCard(audit);
   const openList = () => {
     setPhoneList(true);
     window.scrollTo({ top: 0 });
@@ -413,6 +425,9 @@ export function WalletReport({ audit, csvExport = false }: { audit: AuditRespons
             <IconButton icon="audit" label="Audit another wallet" href="/" />
           </span>
           <IconButton icon="share" label="Share report" onClick={() => setSharing(true)} />
+          <span className="avatar flex-none text-[14px]" aria-hidden="true">
+            {audit.wallet.slice(0, 2)}
+          </span>
         </div>
 
         <Notices audit={audit} />
@@ -423,10 +438,19 @@ export function WalletReport({ audit, csvExport = false }: { audit: AuditRespons
             <JudgedShare summary={s} />
           </div>
           <div className="card stack g2 grow basis-0">
-            <span className="num-md">
-              {fmtCount(s.coverage.highTransactions)} of {fmtCount(s.coverage.transactions)}
-            </span>
-            <span className="sm ink2">Audited at high confidence</span>
+            {driver ? (
+              <>
+                <span className="num-md">{driver.share}</span>
+                <span className="sm ink2">{driver.text}</span>
+              </>
+            ) : (
+              <>
+                <span className="num-md">
+                  {fmtCount(s.coverage.highTransactions)} of {fmtCount(s.coverage.transactions)}
+                </span>
+                <span className="sm ink2">Audited at high confidence</span>
+              </>
+            )}
           </div>
         </div>
         <div className="phone-only stack">

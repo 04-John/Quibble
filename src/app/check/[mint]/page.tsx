@@ -27,7 +27,7 @@ async function Check({ params, searchParams }: Props) {
 /** `/check/[mint]?size=…&side=…`: screen 12 Pre-trade check, result (M10), from `GET /api/pretrade`. */
 export default function CheckResultPage(props: Props) {
   return (
-    <AppShell>
+    <AppShell tabs={false}>
       <Suspense fallback={<CheckSkeleton bare />}>
         <Check {...props} />
       </Suspense>

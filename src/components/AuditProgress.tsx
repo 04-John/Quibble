@@ -74,7 +74,7 @@ export function AuditProgress({ wallet, job }: { wallet: string; job: AuditJob |
       <div className="prog" role="progressbar" aria-label="Audit in progress">
         <i />
       </div>
-      <main className="wrap stack g10 pt16 pb16 enter max-sm:gap-5 max-sm:pt-3">
+      <main className="wrap stack g10 pt16 pb16 enter no-tabs max-sm:gap-5 max-sm:pt-3">
         <div className="row between g4 items-end flex-nowrap">
           <div className="stack g2 max-sm:gap-0">
             <span className="label">

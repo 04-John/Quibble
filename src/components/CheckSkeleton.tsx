@@ -26,5 +26,5 @@ export function CheckSkeleton({ bare = false }: { bare?: boolean }) {
         </div>
       </LoadingPage>
   );
-  return bare ? page : <AppShell>{page}</AppShell>;
+  return bare ? page : <AppShell tabs={false}>{page}</AppShell>;
 }
