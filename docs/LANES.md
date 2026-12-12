@@ -83,6 +83,7 @@ Kept current so nothing is lost between sessions. Owner's decisions are dated in
   - `AuditResponse.notices`: `cappedAt` and `legsFound` are gone. `legCap` (100) and `moreSwaps` replace them: when `moreSwaps` is true, say the report covers the 100 most recent swaps. The cap counts legs and never splits a transaction.
   - Fixtures of both shapes land under `tests/fixtures/api/` from the deployed host.
 
+- **12 Dec 2026, late night: lane-b 041f106 merged.** The GeckoTerminal credit under the main data block is live: main 27df3c9 deployed. On the merged tree, lint, 1,025 tests (75 files), next build and gitleaks passed, each gated on its own exit code; there were no conflicts. lane-a is synced with main. (Sent as a message too; delivery timed out.)
 - **12 Dec 2026, night: samples re-picked by what the report measures (owner).** The previous "Costlier swaps" sample totalled −$0.03. Rule (SPEC "Sample wallets"): "Mostly low-cost swaps" = lowest unexplained USD over judged volume; "Costlier swaps" = clearly positive unexplained total, at least 2 swaps graded C or worse, highest share of graded swaps at C or worse; "Mixed costs" = the middle of the wallets with judged swaps by unexplained USD over judged volume (tie: more judged legs). Over all 19 latest saved audits (method version 2; `scripts/sample-stats.ts` in `db-report.yml`, run 49011628460):
 
   | Wallet | Judged / legs | Judged volume | Unexplained | bp of volume | Graded swaps C or worse |
