@@ -1,8 +1,41 @@
-import type { AuditedLeg, DexBreakdownRow } from "@/types/api";
+import type { AuditedLeg, AuditResponse, DexBreakdownRow } from "@/types/api";
 import { AVATAR_ROTATION, type AvatarTone } from "./Avatar";
 
-/** The swap list's filters (05, M5): newest first, worst first, or high confidence only. */
-export type LegFilter = "all" | "worst" | "high";
+/** The swap list's filters (05, M5): newest first, worst first, high confidence only, or judged against peers only. */
+export type LegFilter = "all" | "worst" | "high" | "peers";
+
+/**
+ * Judged against peers only (SPEC 4.5): no unexplained cost, but a peer verdict. Such legs count in
+ * neither the grade counts nor the unexplained totals (owner, 11 Dec 2026).
+ */
+export const peerOnly = (leg: AuditedLeg): boolean => leg.unexplainedPct === null && leg.peerVerdict !== null;
+
+/**
+ * The judged share (05, M4; owner, 11 Dec 2026): fully judged legs, legs judged against peers only, and
+ * their total out of every leg. `peers` is null for audits saved before peer verdicts existed.
+ */
+export function judgedShare(summary: AuditResponse["summary"]): { full: number; peers: number | null; total: number; of: number } {
+  const peers = summary.peerJudgedLegs;
+  return { full: summary.judgedLegs, peers, total: summary.judgedLegs + (peers ?? 0), of: summary.totalLegs };
+}
+
+/** The list's filters: "Judged against peers" only when some leg was judged that way. */
+export function legFilters(legs: AuditedLeg[]): { value: LegFilter; label: string }[] {
+  const base: { value: LegFilter; label: string }[] = [
+    { value: "all", label: "All" },
+    { value: "worst", label: "Worst first" },
+    { value: "high", label: "High confidence" },
+  ];
+  return legs.some(peerOnly) ? [...base, { value: "peers", label: "Judged against peers" }] : base;
+}
+
+/** What an empty filtered list says. */
+export const EMPTY_FILTER_TEXT: Record<LegFilter, string> = {
+  all: "No swaps were audited.",
+  worst: "No swaps were audited.",
+  high: "No swap was audited at high confidence.",
+  peers: "No swap was judged against peers only.",
+};
 
 const newestFirst = (a: AuditedLeg, b: AuditedLeg) => b.timestamp - a.timestamp || a.order - b.order;
 
@@ -13,6 +46,7 @@ const newestFirst = (a: AuditedLeg, b: AuditedLeg) => b.timestamp - a.timestamp 
 export function filterLegs(legs: AuditedLeg[], filter: LegFilter): AuditedLeg[] {
   const list = [...legs].sort(newestFirst);
   if (filter === "high") return list.filter((l) => l.confidence === "high");
+  if (filter === "peers") return list.filter(peerOnly);
   if (filter === "worst") {
     return list.sort((a, b) => {
       if (a.unexplainedPct === null || b.unexplainedPct === null) return (a.unexplainedPct === null ? 1 : 0) - (b.unexplainedPct === null ? 1 : 0);

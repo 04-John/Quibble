@@ -1,6 +1,7 @@
 import type { IndexResponse } from "@/types/api";
-import { fmtCount, fmtDay, fmtSignedPct } from "./format";
-import { allRow, groupItems, type IndexGroup, latestDate, totalTrades } from "./index-data";
+import { fmtCount, fmtDay } from "./format";
+import { allRow, fmtBp, fmtShare, groupCount, groupItems, type IndexGroup, latestDate, NOT_RECORDED, type Tail, tailOf, tokenItems, totalTrades } from "./index-data";
+import { TokenTable } from "./TokenTable";
 
 const unix = (date: string) => Date.parse(`${date}T00:00:00Z`) / 1000;
 const day = (date: string) => fmtDay(unix(date)).replace(/ \d{4}$/, "");
@@ -10,6 +11,15 @@ const GROUPS: { type: IndexGroup; title: string; note: string }[] = [
   { type: "tier", title: "By liquidity tier", note: "The tracked pools in three activity tiers, chosen by trades and volume, not by reserve." },
   { type: "size", title: "By trade size", note: "By the trade's size in USD, lower edge included." },
 ];
+
+/** The unexplained part beside a median total: its median, 90th percentile and share graded C or worse. */
+function TailLine({ tail }: { tail: Tail }) {
+  return (
+    <span className="cap ink2">
+      Unexplained: median {tail.median} · p90 {tail.p90} · {tail.cOrWorse} graded C or worse
+    </span>
+  );
+}
 
 function GroupCard({ index, date, type, title, note, no }: { index: IndexResponse; date: string; type: IndexGroup; title: string; note: string; no: string }) {
   const items = groupItems(index, type, date);
@@ -22,28 +32,33 @@ function GroupCard({ index, date, type, title, note, no }: { index: IndexRespons
       <div className="stack g4">
         {items.map((i) => (
           <div key={i.value} className="stack g2">
-            <div className="row between">
+            <div className="row between g2">
               <span>
                 {i.label} <span className="cap ink3">· {fmtCount(i.trades)} trades</span>
               </span>
-              <span className="mono">{i.text}</span>
+              <span className="mono font-bold">{i.total}</span>
             </div>
-            <span className="bar">
-              <i style={{ width: `${i.width}%` }} />
-            </span>
+            {i.trades > 0 && (
+              <span className="bar">
+                <i style={{ width: `${i.width}%` }} />
+              </span>
+            )}
+            {i.tail && <TailLine tail={i.tail} />}
           </div>
         ))}
         {items.length === 0 && <p className="sm ink2">No trades in this group that day.</p>}
       </div>
-      <p className="sm ink2">{note}</p>
+      <p className="sm ink2">Median total cost per group. {note}</p>
     </section>
   );
 }
 
 /**
- * Screen 10 Execution index (M8 at phone width) from `GET /api/index` (SPEC 4.9): the latest day's
- * median unexplained cost over every tracked pool, then by DEX, liquidity tier and trade size, each
- * with the number of trades behind it. Daily medians are never combined across days.
+ * Screen 10 Execution index (M8 at phone width) from `GET /api/index` (SPEC 4.9; owner, 11 Dec 2026):
+ * the latest day's median total cost in bp over every tracked pool, with the unexplained part's median,
+ * 90th percentile and share graded C or worse beside it; trades, pools and the high-confidence share; then
+ * by DEX, liquidity tier and trade size, and the tracked tokens, each with the trades behind it. Daily
+ * medians are never combined across days. The validation block waits for Phase 5 (no placeholder).
  */
 export function ExecutionIndex({ index }: { index: IndexResponse }) {
   const date = latestDate(index);
@@ -56,9 +71,14 @@ export function ExecutionIndex({ index }: { index: IndexResponse }) {
     );
   }
   const all = allRow(index, date);
-  const median = all?.medianUnexplainedPct ?? null;
-  const headline = median === null ? "Not enough trades" : fmtSignedPct(median);
+  const headline = fmtBp(all?.medianTotalPct ?? null) ?? NOT_RECORDED;
+  const tail = all ? tailOf(all) : null;
+  const pools = all?.pools ?? null;
+  const high = fmtShare(all?.highShare ?? null) ?? NOT_RECORDED;
   const range = `${day(index.range.from)} to ${day(index.range.to)}`;
+  const dexes = groupCount(index, "dex", date);
+  const tiers = groupCount(index, "tier", date);
+  const across = `Fee, impact and anything beyond, across ${fmtCount(all?.tradeCount ?? 0)} trades in every tracked pool on ${day(date)}.`;
   return (
     <main className="wrap stack g10 pt16 pb16 enter max-sm:gap-4 max-sm:pt-2">
       <div className="stack g3 desk-only">
@@ -68,49 +88,63 @@ export function ExecutionIndex({ index }: { index: IndexResponse }) {
 
       <section className="split g6 end desk-only" aria-label="Headline">
         <div className="side stack g2">
-          <span className="label">01 / Median unexplained cost</span>
+          <span className="label">01 / Median total cost</span>
           <span className="num-xl !text-[88px] !leading-[88px]">{headline}</span>
-          <p className="ink2">
-            Across {fmtCount(all?.tradeCount ?? 0)} trades in every tracked pool on {day(date)}.
-          </p>
+          <p className="ink2">{across}</p>
+          {tail && <TailLine tail={tail} />}
         </div>
-        <div className="main card flush grid2">
+        <div className="main card flush grid3">
           <div className="stat stack g2">
             <span className="label">02 / Trades</span>
             <span className="num-lg">{fmtCount(totalTrades(index))}</span>
             <span className="sm ink2">Analysed from {range}</span>
           </div>
           <div className="stat stack g2">
-            <span className="label">03 / Days</span>
-            <span className="num-lg">{fmtCount(index.rows.filter((r) => r.groupType === "all").length)}</span>
-            <span className="sm ink2">Each figure is one UTC day&apos;s median</span>
+            <span className="label">03 / Pools</span>
+            <span className="num-lg">{pools === null ? NOT_RECORDED : fmtCount(pools)}</span>
+            <span className="sm ink2">
+              With trades on {day(date)}: {dexes} DEXes, {tiers} liquidity tiers
+            </span>
+          </div>
+          <div className="stat stack g2">
+            <span className="label">04 / High confidence</span>
+            <span className="num-lg">{high}</span>
+            <span className="sm ink2">Of every trade collected on {day(date)}</span>
           </div>
         </div>
       </section>
 
       <div className="stack g2 phone-only">
-        <span className="label">Median unexplained cost, {day(date)}</span>
+        <span className="label">Median total cost, {day(date)}</span>
         <span className="num-xl !text-[64px] !leading-[68px]">{headline}</span>
-        <p className="ink2">What long-tail swaps on Solana cost beyond fees and size.</p>
+        <p className="ink2">{across}</p>
+        {tail && <TailLine tail={tail} />}
       </div>
       <div className="card stack px-4 py-1 phone-only">
-        <div className="kv">
-          <span>Trades on {day(date)}</span>
-          <i />
-          <span>{fmtCount(all?.tradeCount ?? 0)}</span>
-        </div>
         <div className="kv">
           <span>Trades, {range}</span>
           <i />
           <span>{fmtCount(totalTrades(index))}</span>
         </div>
+        <div className="kv">
+          <span>Pools tracked</span>
+          <i />
+          <span>{pools === null ? NOT_RECORDED : fmtCount(pools)}</span>
+        </div>
+        <div className="kv">
+          <span>High confidence</span>
+          <i />
+          <span>{high}</span>
+        </div>
       </div>
 
       <div className="grid3 g6 max-sm:gap-3">
         {GROUPS.map((g, i) => (
-          <GroupCard key={g.type} index={index} date={date} {...g} no={`0${i + 4} / ${day(date)}`} />
+          <GroupCard key={g.type} index={index} date={date} {...g} no={`0${i + 5} / ${day(date)}`} />
         ))}
       </div>
+
+      <TokenTable tokens={tokenItems(index, date)} date={date} />
     </main>
   );
 }
