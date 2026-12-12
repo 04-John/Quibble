@@ -18,6 +18,7 @@
 // Usage: tsx scripts/phase5.ts --from 2026-12-05 --to 2026-12-11 --out phase5.json [--candles 200] [--sample 8]
 
 import { writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { and, eq, gte, lt, sql } from "drizzle-orm";
 import { storedFee } from "../src/data/audit";
 import { coingecko } from "../src/data/coingecko";
@@ -40,7 +41,12 @@ const dayStart = (iso: string) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.s
 const isoOf = (unix: number) => new Date(unix * 1000).toISOString().slice(0, 10);
 const FROM = dayStart(arg("from", "2026-12-05")!);
 const TO = dayStart(arg("to", "2026-12-11")!);
-const OUT = arg("out", "phase5.json")!;
+// The results file: a plain .json file name, written in the working directory (never a path).
+const OUT = (() => {
+  const name = arg("out", "phase5.json")!;
+  if (!/^[A-Za-z0-9._-]+\.json$/.test(name) || name.startsWith(".")) throw new Error("--out must be a plain .json file name");
+  return join(process.cwd(), basename(name));
+})();
 const CANDLE_LEGS = Number(arg("candles", "200"));
 const SAMPLE = Number(arg("sample", "8"));
 
