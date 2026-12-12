@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { AppShell } from "@/components/AppShell";
 import { Confidence } from "@/components/Confidence";
@@ -123,6 +124,9 @@ export default function MethodPage() {
                   <span>{num(i)}</span>
                 </a>
               ))}
+              <Link href="/method/validation" className="btn full mt-4">
+                See the validation
+              </Link>
             </nav>
 
             <div className="main stack g10 max-w-[760px] max-sm:gap-8">
@@ -352,6 +356,9 @@ export default function MethodPage() {
                   </li>
                 </ul>
               </Section>
+              <Link href="/method/validation" className="btn self-start phone-only">
+                See the validation
+              </Link>
             </div>
           </div>
         </main>
