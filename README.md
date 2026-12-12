@@ -98,7 +98,7 @@ You need Node.js 20, a Postgres database, a CoinGecko API key on a plan that inc
 2. Start a database if you don't have one, for example with Docker:
 
    ```bash
-   docker run -d --name quibble-db -e POSTGRES_PASSWORD=quibble -p 5432:5432 postgres:18
+   docker run -d --name quibble-db -e POSTGRES_PASSWORD=quibble -p 5433:5432 postgres:18
    ```
 
 3. Copy `.env.example` to `.env.local` and fill it in. `.env.local` is never committed.
@@ -106,7 +106,7 @@ You need Node.js 20, a Postgres database, a CoinGecko API key on a plan that inc
    | Variable | What to put |
    | --- | --- |
    | `COINGECKO_API_KEY` | Your CoinGecko API key (server only) |
-   | `DATABASE_URL` | Your Postgres URL, e.g. `postgres://postgres:quibble@localhost:5432/postgres` for the container above |
+   | `DATABASE_URL` | Your Postgres URL, e.g. `postgres://postgres:quibble@localhost:5433/postgres` for the container above |
    | `SOLANA_RPC_URL` | A Solana mainnet RPC URL; `https://api.mainnet-beta.solana.com` works for light use |
    | `COLLECT_SECRET` | Any long random string; it guards the collector and audit continuation routes |
    | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` |

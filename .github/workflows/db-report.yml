@@ -55,6 +55,9 @@ jobs:
       - name: Storage report (read-only)
         run: node node_modules/tsx/dist/cli.mjs scripts/storage-report.ts
 
+      - name: Sample-wallet figures, every latest saved audit (read-only, address prefixes only)
+        run: node node_modules/tsx/dist/cli.mjs scripts/sample-stats.ts
+
       - name: Audit job failures for one wallet (read-only)
         if: ${{ inputs.wallet != '' }}
         run: |
