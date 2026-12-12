@@ -28,9 +28,17 @@ export type PoolEstimate =
   | { kind: "expected"; expectedPct: number }
   | { kind: "none"; reason: string };
 
+/** A fetched token's pool whose last 24 hours held more trades than were fetched: the estimate rests on the latest ones. */
+export const PARTIAL_TRADES = "From its most recent trades only: the last 24 hours held more than were fetched.";
+/** A pool whose fee no source gave (SPEC 4.4 `fee_unknown`). */
+export const FEE_UNKNOWN = "Fee unknown: not estimated";
+/** A pool with a transfer-fee token, whose fee the method cannot verify (SPEC 4.4 `fee_unverified`). */
+export const FEE_UNVERIFIED = "Fee unverified: not estimated";
+
 /** What a pool can be estimated at: a full range, fee + impact only, or nothing, with the reason. */
 export function estimateOf(pool: PretradePool): PoolEstimate {
-  if (pool.feePct === null) return { kind: "none", reason: "Pool fee unknown" };
+  // Said plainly where the estimate would be (owner, 12 Dec 2026, late night): never a figure without a fee.
+  if (pool.feePct === null) return { kind: "none", reason: pool.feeUnknownReason === "fee_unverified" ? FEE_UNVERIFIED : FEE_UNKNOWN };
   // SPEC 4.9 "Few trades this size" (owner, 12 Dec 2026, late night).
   if (pool.notEstimated === "few_trades_this_size") return { kind: "none", reason: "Not estimated: few trades this size in the last 24 hours" };
   if (pool.expectedImpactPct === null) return { kind: "none", reason: "Under 20 usable trades in 24 hours to fit the impact" };
@@ -138,8 +146,12 @@ export type PoolRow = {
   impact: string | null;
   /** "0.09–0.18%", or the single fee + impact figure when there is no range; null when not estimated. */
   range: string | null;
-  /** Why the range is missing or partial; null for a full range. */
+  /** Why the range is partial (fee and impact only); null otherwise. */
   note: string | null;
+  /** Why there is no estimate at all, shown in the estimate's place; null when there is one. */
+  reason: string | null;
+  /** A fetched token's pool whose 24 hours of trades ran past what was fetched (SPEC 4.9 "Any token"). */
+  partialTrades: boolean;
   /** The bar's left edge and width in percent of the scale; a thin mark for fee + impact alone. */
   bar: { left: number; width: number } | null;
   trades: number;
@@ -161,6 +173,7 @@ export function poolRows(pools: PretradePool[]): PoolRow[] {
     if (p === deepest && pools.length > 1) tags.push("Deepest pool");
     let range: string | null = null;
     let note: string | null = null;
+    let reason: string | null = null;
     let bar: PoolRow["bar"] = null;
     if (e.kind === "range") {
       range = fmtRange(e.lowPct, e.highPct);
@@ -171,7 +184,7 @@ export function poolRows(pools: PretradePool[]): PoolRow[] {
       note = "Fee and impact only: under 20 similar trades in 24 hours";
       bar = { left: Math.max(0, at(e.expectedPct) - 1), width: 2 };
     } else {
-      note = e.reason;
+      reason = e.reason;
     }
     return {
       address: p.poolAddress,
@@ -184,6 +197,8 @@ export function poolRows(pools: PretradePool[]): PoolRow[] {
       impact: p.expectedImpactPct === null ? null : fmtPoolPct(p.expectedImpactPct),
       range,
       note,
+      reason,
+      partialTrades: !p.tradesComplete,
       bar,
       trades: p.tradeCount,
       cheapest: p === cheapest,

@@ -1,5 +1,5 @@
 import { fmtCount } from "./format";
-import type { PoolRow } from "./pretrade-data";
+import { PARTIAL_TRADES, type PoolRow } from "./pretrade-data";
 import { TableRow } from "./TableRow";
 
 const COLUMNS = "minmax(210px,1.5fr) 96px 76px 68px minmax(160px,1.5fr) 104px 72px";
@@ -53,6 +53,7 @@ export function PoolTable({ rows, scale, asOf }: { rows: PoolRow[]; scale: numbe
                   </span>
                 )}
                 {r.note && <span className="cap ink2">{r.note}</span>}
+                {r.partialTrades && <span className="cap ink2">{PARTIAL_TRADES}</span>}
               </span>
               <Cell text={r.liquidity} sub={r.age} />
               <Cell text={r.fee} sub={r.feeAtLeast ? "at least" : null} />
@@ -62,7 +63,7 @@ export function PoolTable({ rows, scale, asOf }: { rows: PoolRow[]; scale: numbe
                   <i className={r.cheapest ? "sig" : undefined} style={{ left: `${r.bar.left}%`, width: `${r.bar.width}%` }} />
                 </span>
               ) : (
-                <span className="cap ink3">No estimate</span>
+                <span className="sm ink2" data-reason="">{r.reason}</span>
               )}
               <span className="mono sm r">{r.range ?? "–"}</span>
               <span className="mono sm r ink2">{fmtCount(r.trades)}</span>
