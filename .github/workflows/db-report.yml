@@ -67,6 +67,9 @@ jobs:
           path: study.md
           if-no-files-found: ignore
 
+      - name: Pre-trade history of the 0.20% Meteora SOL/USDC pool, 12 Dec hourly (read-only)
+        run: node node_modules/tsx/dist/cli.mjs scripts/pretrade-history.ts So11111111111111111111111111111111111111112 BVRbyLjj 1000 1797033600 1797116400 3600
+
       - name: Audit job failures for one wallet (read-only)
         if: ${{ inputs.wallet != '' }}
         run: |
