@@ -1,0 +1,120 @@
+name: fresh-clone
+
+# The fresh-clone test on a clean machine (owner, 12 Dec 2026): a new ubuntu runner follows README.md's
+# "Run it locally" steps as written. Clone, install, Postgres on 5433, .env.local from .env.example with
+# values from the repository's secrets (never printed), migrations, tracked pools, one small collector pass
+# (two pools, two minutes), the tests, next build, then the app and /api/health. Started by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch to test (the README clones the default branch)"
+        required: true
+        default: "main"
+
+permissions:
+  contents: read
+
+jobs:
+  fresh-clone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      # README step 2's database: postgres:18, password "quibble", on port 5433.
+      quibble-db:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: quibble
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      REF: ${{ inputs.ref }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Check inputs and secrets
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+        run: |
+          printf '%s' "$REF" | grep -Eq '^[A-Za-z0-9._/-]{1,100}$' || { echo "Not a branch name"; exit 1; }
+          if [ -z "$COINGECKO_API_KEY" ]; then echo "Secret COINGECKO_API_KEY is not set"; exit 1; fi
+
+      # The README's only prerequisite this runner lacks in the right version: Node.js 20.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: "README step 1: clone and install"
+        run: |
+          git clone https://github.com/${{ github.repository }}.git quibble
+          cd quibble
+          git checkout "$REF"
+          git log --oneline -1
+          npm ci
+
+      - name: "README step 3: .env.local from .env.example (values never printed)"
+        working-directory: quibble
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          SOLANA_RPC_URL: ${{ secrets.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com' }}
+        run: |
+          cp .env.example .env.local
+          node -e '
+            const fs = require("fs"), crypto = require("crypto");
+            const secret = crypto.randomBytes(24).toString("hex");
+            console.log("::add-mask::" + secret);
+            const vals = {
+              COINGECKO_API_KEY: process.env.COINGECKO_API_KEY,
+              DATABASE_URL: "postgres://postgres:quibble@localhost:5433/postgres",
+              SOLANA_RPC_URL: process.env.SOLANA_RPC_URL,
+              COLLECT_SECRET: secret,
+              NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+            };
+            let s = fs.readFileSync(".env.local", "utf8");
+            for (const [k, v] of Object.entries(vals)) {
+              if (!new RegExp("^" + k + "=", "m").test(s)) throw new Error(k + " is not in .env.example");
+              s = s.replace(new RegExp("^" + k + "=.*$", "m"), () => k + "=" + v);
+            }
+            fs.writeFileSync(".env.local", s);
+            console.log(Object.keys(vals).map((k) => k + ": " + (new RegExp("^" + k + "=.+$", "m").test(s) ? "set" : "EMPTY")).join(", "));
+          '
+          git status --short --ignored .env.local
+
+      - name: "README step 4: tables, tracked pools, a small collector pass"
+        working-directory: quibble
+        run: |
+          npm run db:push
+          npm run db:pools
+          npm run collect -- --backfill --only AT2TVoJHLrT2N8c7bvEPp1km8tpjNdtSmeXZPPLBVSGQ,BqCfmajD8Z67KrVE8i4XN43vyPS9hppFAt5dPZFFaMfu --budget-minutes 2
+
+      - name: "Other commands: tests and lint"
+        working-directory: quibble
+        run: |
+          npm test
+          npm run lint
+
+      - name: Production build
+        working-directory: quibble
+        run: npm run build
+
+      - name: "README step 5: start the app and request /api/health"
+        working-directory: quibble
+        run: |
+          npm run dev > dev.log 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://localhost:3000/api/health && break; sleep 3; done
+          code=$(curl -s -o health.json -w '%{http_code}' --max-time 120 http://localhost:3000/api/health)
+          echo "GET /api/health: HTTP $code"
+          node -e 'const h = JSON.parse(require("fs").readFileSync("health.json", "utf8")); console.log(JSON.stringify({ ok: h.ok, warnings: h.warnings, collector: h.collector }, null, 2));'
+          test "$code" = "200"
+          for p in / /costs /check /method /method/validation; do
+            c=$(curl -s -o page.html -w '%{http_code}' --max-time 180 "http://localhost:3000$p")
+            gt=$(grep -c "On-chain data provided by GeckoTerminal" page.html || true)
+            cg=$(grep -c "Powered by CoinGecko API" page.html || true)
+            echo "$p HTTP $c, attribution GeckoTerminal $gt, CoinGecko $cg"
+            test "$c" = "200" && test "$gt" -gt 0 && test "$cg" -gt 0
+          done
