@@ -63,6 +63,8 @@ Kept current so nothing is lost between sessions. Owner's decisions are dated in
 
 **Next steps (12 Dec, evening):** phone-width check done (every screen at 390 and 360 px); 17 now shows the last saved audit. Left for lane B before the freeze: see the owner's list in the session; the checklist notes each item.
 
+**12 Dec, late evening:** CSV export built and on (`csvExport`). The swap transition never ran before tonight: the view-transition boundary sat inside the shells' `<div>`; now outermost in `AppShell`/`PublicShell`, confirmed in Playwright on the production build (desktop and phone, normal and reduced motion). Reduced motion now stops the loading loops and fades the route change in 140ms. Jupiter hand-off not built: no documented prefill link; owner to decide. Note for both lanes: run `npx next build` before pushing a new route (efae818 broke Vercel deploys until 58a2c94).
+
 **Working notes:** this machine cannot reach the database or the deployed site (connection time-outs), so screens are checked through development-only pages fed by saved fixtures (`/dev/index`), and report pages only with `/api/audit*` answered from a saved audit. Never open `/wallet/<address>` unmocked on the dev server: it starts a live audit.
 
 ## The contract between the lanes

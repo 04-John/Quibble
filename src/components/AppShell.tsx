@@ -1,6 +1,7 @@
 import { Footer } from "./Footer";
 import { SideMenu } from "./SideMenu";
 import { TabBar } from "./TabBar";
+import { PageTransition } from "./PageTransition";
 
 /**
  * Layout for app pages (report, swap, index, pre-trade, method, states): the side menu, content on grey
@@ -10,11 +11,13 @@ import { TabBar } from "./TabBar";
  */
 export function AppShell({ children, tabs = true }: { children: React.ReactNode; tabs?: boolean }) {
   return (
-    <div className={`page shell ${tabs ? "has-tabs" : ""}`}>
-      <SideMenu />
-      {children}
-      <Footer wide />
-      {tabs && <TabBar />}
-    </div>
+    <PageTransition>
+      <div className={`page shell ${tabs ? "has-tabs" : ""}`}>
+        <SideMenu />
+        {children}
+        <Footer wide />
+        {tabs && <TabBar />}
+      </div>
+    </PageTransition>
   );
 }

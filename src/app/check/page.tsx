@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { readIndexPage } from "@/app/costs/index-read";
 import { AppShell } from "@/components/AppShell";
-import { PageTransition } from "@/components/PageTransition";
 import { tokenCards } from "@/components/pretrade-data";
 import { TokenPicker } from "@/components/TokenPicker";
 import { TokensSkeleton } from "@/components/TokensSkeleton";
@@ -18,11 +17,9 @@ async function Picker() {
 export default function CheckPage() {
   return (
     <AppShell>
-      <PageTransition>
-        <Suspense fallback={<TokensSkeleton bare />}>
-          <Picker />
-        </Suspense>
-      </PageTransition>
+      <Suspense fallback={<TokensSkeleton bare />}>
+        <Picker />
+      </Suspense>
     </AppShell>
   );
 }

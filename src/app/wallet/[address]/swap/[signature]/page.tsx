@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { isSolanaAddress } from "@/components/address";
 import { AppShell } from "@/components/AppShell";
-import { PageTransition } from "@/components/PageTransition";
 import { SwapEvidence } from "@/components/SwapEvidence";
 import { SwapSkeleton } from "@/components/SwapSkeleton";
 
@@ -20,11 +19,9 @@ async function Evidence({ params }: { params: Promise<{ address: string; signatu
 export default function SwapPage(props: { params: Promise<{ address: string; signature: string }> }) {
   return (
     <AppShell>
-      <PageTransition>
-        <Suspense fallback={<SwapSkeleton bare />}>
-          <Evidence params={props.params} />
-        </Suspense>
-      </PageTransition>
+      <Suspense fallback={<SwapSkeleton bare />}>
+        <Evidence params={props.params} />
+      </Suspense>
     </AppShell>
   );
 }

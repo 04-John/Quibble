@@ -4,7 +4,6 @@ import { PRODUCT_NAME } from "@/lib/brand";
 import { AppShell } from "@/components/AppShell";
 import { ExecutionIndex } from "@/components/ExecutionIndex";
 import { IndexSkeleton } from "@/components/IndexSkeleton";
-import { PageTransition } from "@/components/PageTransition";
 import { readIndexPage } from "./index-read";
 
 /** The browser tab (owner, 12 Dec 2026). */
@@ -32,11 +31,9 @@ async function Index() {
 export default function IndexPage() {
   return (
     <AppShell>
-      <PageTransition>
-        <Suspense fallback={<IndexSkeleton bare />}>
-          <Index />
-        </Suspense>
-      </PageTransition>
+      <Suspense fallback={<IndexSkeleton bare />}>
+        <Index />
+      </Suspense>
     </AppShell>
   );
 }

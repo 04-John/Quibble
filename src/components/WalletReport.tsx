@@ -22,6 +22,8 @@ import { QuickAction } from "./QuickAction";
 import { avatarFor, dexBars, EMPTY_FILTER_TEXT, feeIsLowerBound, filterLegs, type LegFilter, legFilters, swapColumns } from "./report-data";
 import { Segmented } from "./Segmented";
 import { ShareDialog } from "./ShareDialog";
+import { useToast } from "./ToastProvider";
+import { auditCsv, csvFileName } from "./audit-csv";
 import { swapCountText } from "./ShareCard";
 import { TableRow } from "./TableRow";
 
@@ -83,7 +85,7 @@ function CostParts({ audit }: { audit: AuditResponse }) {
   );
 }
 
-function Hero({ audit, onShare, onSwaps }: { audit: AuditResponse; onShare: () => void; onSwaps: () => void }) {
+function Hero({ audit, onShare, onSwaps, onExport }: { audit: AuditResponse; onShare: () => void; onSwaps: () => void; onExport?: () => void }) {
   const s = audit.summary;
   const bar = { feePct: s.totalFeeUsd, impactPct: s.totalImpactUsd, unexplainedPct: s.totalUnexplainedUsd };
   const hasBar = bar.feePct !== null && bar.impactPct !== null && bar.unexplainedPct !== null;
@@ -123,11 +125,12 @@ function Hero({ audit, onShare, onSwaps }: { audit: AuditResponse; onShare: () =
           {fmtCount(s.coverage.highTransactions)} of {fmtCount(s.coverage.transactions)} at high confidence
         </Chip>
       </div>
-      <div className="row gap-3.5 max-sm:justify-between">
+      <div className="row gap-3.5 max-sm:justify-between max-sm:flex-nowrap max-sm:gap-1">
         <span className="phone-only">
           <QuickAction icon="list" label="Swaps" onClick={onSwaps} />
         </span>
         <QuickAction icon="share" label="Share" onClick={onShare} />
+        {onExport && <QuickAction icon="download" label="Export" onClick={onExport} />}
         <QuickAction icon="check" label="Pre-trade" href="/check" />
         <QuickAction icon="method" label="Method" href="/method" />
       </div>
@@ -367,8 +370,22 @@ function PhoneCostliest({ audit, symbols, onAll }: { audit: AuditResponse; symbo
  * swap list with its filters. Plain-language findings, CSV export and the sandwich flag join with
  * their own items.
  */
-export function WalletReport({ audit }: { audit: AuditResponse }) {
+export function WalletReport({ audit, csvExport = false }: { audit: AuditResponse; csvExport?: boolean }) {
   const [sharing, setSharing] = useState(false);
+  const toast = useToast();
+  // Export CSV (extra 3, behind `csvExport`): the file is built here from the audit; nothing is fetched.
+  const onExport = csvExport
+    ? () => {
+        const name = csvFileName(audit.wallet);
+        const url = URL.createObjectURL(new Blob([auditCsv(audit)], { type: "text/csv;charset=utf-8" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast(`Saved ${name}`);
+      }
+    : undefined;
   const [phoneList, setPhoneList] = useState(false);
   const symbols = [...new Set(audit.legs.map((l) => l.baseSymbol ?? "?"))];
   const s = audit.summary;
@@ -406,7 +423,7 @@ export function WalletReport({ audit }: { audit: AuditResponse }) {
         </div>
 
         <Notices audit={audit} />
-        <Hero audit={audit} onShare={() => setSharing(true)} onSwaps={openList} />
+        <Hero audit={audit} onShare={() => setSharing(true)} onSwaps={openList} onExport={onExport} />
 
         <div className="row g3 flex-nowrap items-stretch phone-only">
           <div className="card stack g2 grow basis-0">
