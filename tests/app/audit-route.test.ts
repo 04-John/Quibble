@@ -16,6 +16,7 @@ const savedOnlyMode = vi.fn();
 vi.mock("@/data/jobs", () => ({ startOrJoin: (...a: unknown[]) => startOrJoin(...a), runJob: (...a: unknown[]) => runJob(...a), savedOnlyMode: (...a: unknown[]) => savedOnlyMode(...a) }));
 
 const { GET } = await import("@/app/api/audit/route");
+const { SAMPLE_WALLETS } = await import("@/config/samples");
 
 // A real wallet (audited on 9 Dec 2026); the route only checks its form here.
 const WALLET = "9HkpNL3dN6qkApF6wpzmVwzAZQpHppgCukahuy1g8VD1";
@@ -52,6 +53,25 @@ describe("GET /api/audit starts a background job", () => {
     expect(res.status).toBe(202);
     expect(await res.json()).toEqual({ kind: "job", jobId: JOB });
     expect(after).not.toHaveBeenCalled();
+  });
+
+  it("serves a sample wallet's latest saved audit whatever its age, starting nothing (owner, 12 Dec 2026)", async () => {
+    const sample = SAMPLE_WALLETS[0].address;
+    savedAudit.mockImplementation(async (_w: string, _now: number, maxAge?: number | null) => (maxAge === null ? { ...SAVED, wallet: sample } : null));
+    const res = await get(sample);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.kind).toBe("saved");
+    expect(body.audit.wallet).toBe(sample);
+    expect(savedAudit).toHaveBeenCalledWith(sample, expect.any(Number), null);
+    expect(startOrJoin).not.toHaveBeenCalled();
+  });
+
+  it("keeps the 10-minute rule for any other wallet", async () => {
+    startOrJoin.mockResolvedValue({ jobId: JOB, created: false });
+    await get(WALLET);
+    expect(savedAudit.mock.calls[0][2]).toBeUndefined();
+    expect(SAMPLE_WALLETS.map((s) => s.execution)).toEqual(["good", "average", "poor"]);
   });
 
   it("rejects an address that is not a Solana wallet, starting nothing", async () => {

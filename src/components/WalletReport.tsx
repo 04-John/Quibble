@@ -10,7 +10,8 @@ import { notJudgedReason } from "./confidence-reasons";
 import { costliestSwaps, pairOf } from "./costliest";
 import { CostBar } from "./CostBar";
 import { dexName } from "./dex-names";
-import { fmtCount, fmtDay, fmtDayTime, fmtPct, fmtRank, fmtShortTime, fmtSignedPct, fmtUsd, shortAddress } from "./format";
+import { reportNotices } from "./report-notices";
+import { fmtCount, fmtDay, fmtPct, fmtRank, fmtShortTime, fmtSignedPct, fmtUsd, shortAddress } from "./format";
 import { Findings } from "./Findings";
 import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
@@ -42,26 +43,18 @@ function rankNote(audit: AuditResponse): string {
   return `${fmtRank(peerRank)}% of ${fmtCount(peerRankTrades)} comparable trades did better, across ${fmtCount(peerRankLegs)} ${peerRankLegs === 1 ? "swap" : "swaps"}`;
 }
 
-/** The notices the report must state (SPEC 8 "Some legs failed"; SPEC 11 saved-only mode). */
+/** The notices the report must state (`reportNotices`: saved-only mode, saved time, the 100-swap cap, failed legs). */
 function Notices({ audit }: { audit: AuditResponse }) {
-  const { legsFailed, savedOnly } = audit.notices;
-  if (!legsFailed && !savedOnly) return null;
+  const notices = reportNotices(audit);
+  if (notices.length === 0) return null;
   return (
     <div className="card stack g2 py-4" role="note">
-      {savedOnly && (
-        <p className="row g2 flex-nowrap items-start sm">
-          <Icon name="info" size={16} />
-          <span>New audits are paused for today to stay within the data allowance. This is the report saved on {fmtDayTime(audit.createdAt)}.</span>
+      {notices.map((n) => (
+        <p key={n.key} className="row g2 flex-nowrap items-start sm">
+          <Icon name={n.icon} size={16} />
+          <span>{n.text}</span>
         </p>
-      )}
-      {legsFailed > 0 && (
-        <p className="row g2 flex-nowrap items-start sm">
-          <Icon name="warning" size={16} />
-          <span>
-            {fmtCount(legsFailed)} {legsFailed === 1 ? "swap" : "swaps"} could not be fetched or finished in time, so the report is built from the rest.
-          </span>
-        </p>
-      )}
+      ))}
     </div>
   );
 }
