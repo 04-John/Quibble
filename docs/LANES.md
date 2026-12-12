@@ -53,17 +53,15 @@ Kept current so nothing is lost between sessions. Owner's decisions are dated in
 - 10 and M8 at **`/costs`** (moved from `/index`, which Next.js serves as the home route): figures in bp led by median total cost, the unexplained median, p90 and share graded C or worse, pools, high-confidence share, the tracked-tokens table; the owner's title and subtitle, and the Method page's index sentence. Tab title "What swaps really cost · quibble" (on lane-b, next push).
 - CI fix on main (12 Dec): the index test counts groups with trades from the fixture; a zero-trade group is covered by lane A's real 10 Dec rows (`tests/fixtures/ui/index-zero-trade-group.json`).
 
-**Done since (on lane-b):** 11, 12, M9 and M10 at `/check` and `/check/[mint]`, to the owner's 12 Dec answers, now recorded in SPEC 4.9 ("Screen 12 display"); the index's token rows open their check.
+**Done since (on lane-b):** 15 at `/method/validation` from the published Phase 5 run (fails shown as published), linked from 10, M8 and 14; `/sitemap.xml` and `/robots.txt` (owner, 12 Dec; wallet reports, `/api/` and `/dev/` kept out of crawling). 11, 12, M9 and M10 at `/check` and `/check/[mint]`, to the owner's 12 Dec answers, now recorded in SPEC 4.9 ("Screen 12 display"); the index's token rows open their check.
 
 **Open questions and waiting:**
 
-- 15 Validation waits for Phase 5 to publish; then "See the validation" on 10 and 14.
-- 10 and M8 stay unticked until the validation link to 15 exists (token rows now open 12).
-- No sitemap exists; the owner asked to update one when moving the index. Ask whether to add one.
+- 15 reads the fee-convention check from `docs/validation/phase5-2026-12-12.json` (not in `validation.json`): if Phase 5 is rerun under a new file name, point `src/components/validation-data.ts` at it, or add the check to `validation.json`.
 - Screen 11's drawing says untracked tokens can still be checked; the route answers 404 for them, so the screen will say only tracked tokens can be checked.
 - The Jupiter hand-off flag is off, so 12 shows no "Trade on Jupiter" buttons until 13 is built and the flag is on.
 
-**Next steps:** 15 when Phase 5 publishes, then tick 10 and M8; then the phone-width check of every screen.
+**Next steps:** the phone-width check of every screen.
 
 **Working notes:** this machine cannot reach the database or the deployed site (connection time-outs), so screens are checked through development-only pages fed by saved fixtures (`/dev/index`), and report pages only with `/api/audit*` answered from a saved audit. Never open `/wallet/<address>` unmocked on the dev server: it starts a live audit.
 

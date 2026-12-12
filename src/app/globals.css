@@ -279,6 +279,7 @@ a.tr:hover,.tr.hov:hover{background:var(--color-soft)}
 .step.now>b{background:var(--color-ink);border-color:var(--color-ink)}
 .step.now>b::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--color-highlight);animation:pulse 1.6s var(--ease-quibble) infinite}
 .step.wait{color:var(--color-muted)}
+.step.fail>b{background:var(--color-ink);border-color:var(--color-ink);color:var(--color-card)}
 
 /* overlays */
 .scrim{position:fixed;inset:0;background:var(--color-scrim);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9;animation:fade var(--duration-med) var(--ease-quibble) both}
