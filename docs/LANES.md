@@ -198,3 +198,12 @@ claude
 Then paste this as the first message:
 
 > You are lane B of quibble. Read `CLAUDE.md`, `docs/LANES.md`, `DESIGN.md` and the Phase 6 and 7 items in `docs/BUILD_CHECKLIST.md`, then start with lane B's row for today. You work only in `~/quibble-ui` on branch `lane-b`, and only in the folders lane B owns. Build each desktop screen and its mobile version together, responsive from the start. Use the shapes in `src/types/api.ts` and only the real fixtures lane A saves under `tests/fixtures/api/`; never write a figure by hand. Before every commit run `npm run lint` and `npm test`, commit only if both pass, push `lane-b` after each commit, and never skip the git hooks. Every Phase 9 extra goes behind its flag in `src/config/features.ts`. Tick a checklist item only when it fully works. If the spec or the design is silent or ambiguous, stop and ask me.
+
+## Lane A to lane B, 12 Dec 2026, late night: wallet grade is on lane-a
+
+`summary.walletGrade` ("A" to "F" or null), `summary.walletGradePct` (percent, or null) and `summary.walletGradeSwaps` (integer, 0 when none), per SPEC 4.7 "Wallet grade". Null when no swap is graded; show nothing then. Filled on every served audit, saved ones included. On the samples: 82ureU A (0.0024%, 100 swaps), CGMeSH A (−0.0121%, 28 swaps), 812AJc D (1.2935%, 19 swaps). The sample fixtures do not store the field; `withWalletGrade(AuditResponse.parse(body))` adds it, as the server does.
+
+## Lane A to lane B, 12 Dec 2026, late night: "Mixed costs" is now "Typical swaps"; wallet grade on each sample card (owner)
+
+`SampleLabel` and `SAMPLE_WALLETS` say "Typical swaps" for CGMeSH…; `SAMPLE_TONE` and the two tests that named the label are renamed, nothing else. Owner: show each sample's wallet grade (`summary.walletGrade`, above) on its card. The home page reads saved audits through `savedAudit`, which fills it; the sample fixtures do not store it, so pass them through `withWalletGrade`.
+

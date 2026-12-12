@@ -99,3 +99,30 @@ export function groupSwaps(a: { legs: SwapLeg[] }): SwapSummary[] {
   for (const l of a.legs) byTx.set(l.txHash, [...(byTx.get(l.txHash) ?? []), l]);
   return [...byTx.values()].map((legs) => swapSummary({ legs }));
 }
+
+/**
+ * SPEC 4.7 "Wallet grade" (owner, 12 Dec 2026): the grade bands applied to Σ unexplained USD ÷ Σ input USD over
+ * the wallet's graded swaps (every leg judged), the rule a routed swap's grade already uses. Partly judged swaps
+ * and swaps without an input value are left out. Null grade and percent when no swap is graded.
+ */
+export function walletGrade(a: { swaps: Pick<SwapSummaryInput, "status" | "inputUsd" | "unexplainedUsd">[] }): { grade: Grade | null; pct: D | null; swaps: number } {
+  const graded = a.swaps.filter((s) => s.status === "graded");
+  let input = new D(0);
+  let unexplainedUsd = new D(0);
+  for (const s of graded) {
+    if (s.inputUsd === null || s.unexplainedUsd === null) throw new Error("walletGrade: a graded swap has no input or unexplained cost");
+    input = input.plus(dec(s.inputUsd));
+    unexplainedUsd = unexplainedUsd.plus(dec(s.unexplainedUsd));
+  }
+  if (graded.length === 0 || input.lte(0)) return { grade: null, pct: null, swaps: 0 };
+  const pct = unexplainedUsd.div(input).mul(100);
+  return { grade: legGrade({ unexplainedPct: pct, confidence: "high" }), pct, swaps: graded.length };
+}
+
+/** A swap as `walletGrade` reads it: the engine's figures, or the audit response's numbers. */
+export interface SwapSummaryInput {
+  status: SwapSummary["status"];
+  inputUsd: DecimalInput | null;
+  unexplainedUsd: DecimalInput | null;
+}
+

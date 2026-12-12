@@ -17,6 +17,9 @@
   "peerRankTrades": 2076,
   "peerJudgedLegs": 0,
   "medianPeerGapPct": -0.002063700527790707,
+  "walletGrade": "A",
+  "walletGradePct": 0.051170173953423825,
+  "walletGradeSwaps": 6,
   "judgedLegs": 7,
   "totalLegs": 8,
   "coverage": {

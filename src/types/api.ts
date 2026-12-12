@@ -168,6 +168,14 @@ export const AuditSummary = z.object({
   peerJudgedLegs: z.number().int().nullable().default(null),
   /** Median peer gap (percent) over every leg with a peer verdict. Null when none has one, and before 11 Dec. */
   medianPeerGapPct: pct.nullable().default(null),
+  /**
+   * SPEC 4.7 "Wallet grade" (owner, 12 Dec 2026): the grade bands applied to `walletGradePct`, Σ unexplained USD ÷
+   * Σ input USD (percent) over the graded swaps (every leg judged), `walletGradeSwaps` of them. Null when no swap
+   * is graded. Worked out from the swaps whenever an audit is served, saved ones included.
+   */
+  walletGrade: Grade.nullable().default(null),
+  walletGradePct: pct.nullable().default(null),
+  walletGradeSwaps: z.number().int().default(0),
   judgedLegs: z.number().int(),
   totalLegs: z.number().int(),
   /** Transactions whose every leg is high, out of all transactions found. */
