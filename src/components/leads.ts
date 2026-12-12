@@ -9,23 +9,27 @@ import { cheapestPool, headline, poolLabel } from "./pretrade-data";
  * fields; a figure that cannot be judged is never guessed.
  */
 
-/** "Your last 100 swaps" / "Your last swap", counted as the report's hero counts them. */
-function lastSwaps(n: number): string {
-  return n === 1 ? "Your last swap" : `Your last ${fmtCount(n)} swaps`;
-}
-
 /**
- * The wallet report's first line: the extra cost beyond fees and price impact over the judged swaps
- * (`summary.totalUnexplainedUsd`), and the main driver's pool when the "Most of your extra cost" finding
- * holds and the total is extra. "Less than expected" when the total is negative (the report's green,
- * at or below −$0.005); "what fees and price impact explain" when it rounds to $0.00, as the swap page
- * says for a single swap.
+ * The wallet report's first line (owner, 12 Dec 2026, night), exact about what the figure covers:
+ * "Of your last {n} swaps, the {k} we could fully measure cost {$x} extra beyond fees and price
+ * impact." {n} is the report's swap count (`totalLegs`), {k} the fully judged swaps (`judgedLegs`) that
+ * `totalUnexplainedUsd` is summed over. "Most of it came from {pool}." follows only when the Main
+ * driver finding holds and the total is extra. "Less than expected" at or below −$0.005 (the report's
+ * green); "what fees and price impact explain" when it rounds to $0.00; when every swap was measured,
+ * "Your last {n} swaps cost …", which is then exact; when none was, it says so.
  */
 export function reportLead(audit: Pick<AuditResponse, "legs" | "swaps" | "summary">): string {
   const s = audit.summary;
-  const who = lastSwaps(s.totalLegs);
+  const n = s.totalLegs;
+  const k = s.judgedLegs;
   const total = s.totalUnexplainedUsd;
-  if (total === null) return `${who} could not be judged, so there is no extra cost to show.`;
+  const last = n === 1 ? "your last swap" : `your last ${fmtCount(n)} swaps`;
+  if (total === null || k === 0) {
+    return n === 1
+      ? "Your last swap could not be fully measured, so there is no extra cost to show."
+      : `None of ${last} could be fully measured, so there is no extra cost to show.`;
+  }
+  const who = k >= n ? `Y${last.slice(1)}` : `Of ${last}, the ${k === 1 ? "one" : fmtCount(k)} we could fully measure`;
   const amount = fmtUsd(Math.abs(total));
   if (total <= -0.005) return `${who} cost ${amount} less than expected.`;
   if (amount === "$0.00") return `${who} cost what fees and price impact explain.`;

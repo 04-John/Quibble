@@ -30,12 +30,16 @@ const pretrade = (name: string) => PretradeResponse.parse((JSON.parse(readFileSy
 const samples = ["good", "average", "poor"].map((n) => audit(`tests/fixtures/ui/sample-${n}.json`));
 const all = [...samples, audit("tests/fixtures/ui/handcheck-audit.json")];
 
-describe("the report's first line (owner, 12 Dec 2026, night)", () => {
-  it("says the extra cost in $ over the report's swap count, and the main driver only when its finding holds", () => {
+describe("the report's first line (owner, 12 Dec 2026, night): exact about what the figure covers", () => {
+  const whoOf = (a: AuditResponse) => {
+    const { totalLegs: n, judgedLegs: k } = a.summary;
+    return k >= n ? `Your last ${fmtCount(n)} swaps` : `Of your last ${fmtCount(n)} swaps, the ${k === 1 ? "one" : fmtCount(k)} we could fully measure`;
+  };
+
+  it("says the fully measured swaps' extra cost in $, and the main driver only when its finding holds", () => {
     for (const a of all) {
       const total = a.summary.totalUnexplainedUsd!;
-      const n = a.summary.totalLegs;
-      const who = n === 1 ? "Your last swap" : `Your last ${fmtCount(n)} swaps`;
+      const who = whoOf(a);
       const lead = reportLead(a);
       if (total <= -0.005) {
         expect(lead).toBe(`${who} cost ${fmtUsd(-total)} less than expected.`);
@@ -49,24 +53,28 @@ describe("the report's first line (owner, 12 Dec 2026, night)", () => {
     }
   });
 
-  it("covers both signs on the real samples, and names the Costlier swaps sample's driver pool", () => {
-    const poor = samples[2];
-    expect(poor.summary.totalUnexplainedUsd!).toBeGreaterThan(0);
-    expect(driverFinding(poor)).not.toBeNull();
-    expect(reportLead(poor)).toMatch(/ extra beyond fees and price impact\. Most of it came from .+ on .+\.$/);
-    expect(samples.some((a) => reportLead(a).endsWith("less than expected."))).toBe(true);
-    // Mostly low-cost swaps (82ureU…) nets $0.00003 over 100 judged swaps.
-    expect(samples.some((a) => reportLead(a).endsWith(" cost what fees and price impact explain."))).toBe(true);
+  it("on the real samples: Costlier swaps names the measured count and its driver; Mixed costs is less than expected; Mostly low-cost swaps measured every swap", () => {
+    const [good, average, poor] = samples;
+    expect(poor.summary.judgedLegs).toBeLessThan(poor.summary.totalLegs);
+    expect(reportLead(poor)).toBe(
+      `Of your last ${fmtCount(poor.summary.totalLegs)} swaps, the ${fmtCount(poor.summary.judgedLegs)} we could fully measure cost ${fmtUsd(poor.summary.totalUnexplainedUsd!)} extra beyond fees and price impact. Most of it came from ${driverFinding(poor)!.text.match(/^Most of your extra cost came from (.+?): /)![1]}.`,
+    );
+    expect(reportLead(average)).toMatch(/^Of your last \d+ swaps, the \d+ we could fully measure cost \$[\d.]+ less than expected\.$/);
+    // 82ureU…: every swap fully judged, so the sentence needs no "of".
+    expect(good.summary.judgedLegs).toBe(good.summary.totalLegs);
+    expect(reportLead(good)).toMatch(/^Your last \d+ swaps cost /);
   });
 
-  it("never guesses: nothing judged says so; a total that rounds to $0.00 says the fees and impact explain it", () => {
+  it("never guesses: nothing fully measured says so; a total that rounds to $0.00 says fees and price impact explain it", () => {
     const a = samples[2];
-    expect(reportLead({ ...a, summary: { ...a.summary, totalUnexplainedUsd: null } })).toBe(
-      `Your last ${fmtCount(a.summary.totalLegs)} swaps could not be judged, so there is no extra cost to show.`,
+    const n = fmtCount(a.summary.totalLegs);
+    expect(reportLead({ ...a, summary: { ...a.summary, totalUnexplainedUsd: null, judgedLegs: 0 } })).toBe(
+      `None of your last ${n} swaps could be fully measured, so there is no extra cost to show.`,
     );
     expect(reportLead({ ...a, summary: { ...a.summary, totalUnexplainedUsd: 0.004 } })).toBe(
-      `Your last ${fmtCount(a.summary.totalLegs)} swaps cost what fees and price impact explain.`,
+      `Of your last ${n} swaps, the ${fmtCount(a.summary.judgedLegs)} we could fully measure cost what fees and price impact explain.`,
     );
+    expect(reportLead({ ...a, summary: { ...a.summary, judgedLegs: 1 } })).toMatch(new RegExp(`^Of your last ${n} swaps, the one we could fully measure cost `));
   });
 
   it("opens the report: under the title, before the notices and the summary card", () => {
