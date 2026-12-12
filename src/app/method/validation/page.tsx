@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/AppShell";
-import { conventionOpenText, conventionRows, VALIDATION } from "@/components/validation-data";
+import { conventionNotes, conventionRows, VALIDATION } from "@/components/validation-data";
 import { ValidationView } from "@/components/ValidationView";
 
 export const metadata: Metadata = { title: "Validation results" };
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Validation results" };
 export default function ValidationPage() {
   return (
     <AppShell>
-      <ValidationView v={VALIDATION} convention={conventionRows()} open={conventionOpenText()} />
+      <ValidationView v={VALIDATION} convention={conventionRows()} notes={conventionNotes()} />
     </AppShell>
   );
 }

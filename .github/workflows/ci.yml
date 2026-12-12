@@ -33,3 +33,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      # The production build (owner, 12 Dec 2026): Vercel deploys main whatever CI says, and a route that
+      # broke `next build` (efae818) left every deploy failing while lint and tests passed.
+      - run: npx next build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
