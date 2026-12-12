@@ -21,7 +21,6 @@ const load = (f: string) => {
   return AuditResponse.parse(j.body ?? j);
 };
 const poor = load("tests/fixtures/ui/sample-poor.json");
-const average = load("tests/fixtures/ui/sample-average.json");
 const hand = load("tests/fixtures/ui/handcheck-audit.json");
 const html = (el: React.ReactElement) => renderToStaticMarkup(el).replace(/&#x27;/g, "'");
 

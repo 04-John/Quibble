@@ -4,6 +4,7 @@ import { Icon } from "./Icon";
 import { SummaryStats } from "./SummaryStats";
 import { WalletHeader } from "./WalletHeader";
 import { fmtDayTime, fmtUsd } from "./format";
+import { EXTRA_COST } from "./terms";
 
 /**
  * Screen 17 Data unavailable (and its phone version): the data provider could not be reached (audit
@@ -57,7 +58,7 @@ export function AuditUnavailable({
             <span className="num-xl">
               {saved.summary.totalUnexplainedUsd === null ? "Not judged" : fmtUsd(saved.summary.totalUnexplainedUsd)}
             </span>
-            <p className="ink2">Unexplained cost at the time it was saved. Swaps made since then are not included.</p>
+            <p className="ink2">{EXTRA_COST} at the time it was saved. Swaps made since then are not included.</p>
           </div>
           <div className="main">
             <SummaryStats summary={saved.summary} />

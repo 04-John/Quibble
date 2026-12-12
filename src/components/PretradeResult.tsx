@@ -9,6 +9,8 @@ import { PretradeForm } from "./PretradeForm";
 import { PretradeHeadline } from "./PretradeHeadline";
 import { bandBars, fmtLiquidity, poolRows, readLines, scaleMax } from "./pretrade-data";
 import { DataCredit } from "./DataCredit";
+import { LeadLine } from "./LeadLine";
+import { pretradeLead } from "./leads";
 
 /**
  * Screen 12 Pre-trade check, result (M10 at phone width), from `GET /api/pretrade` (SPEC 4.9; owner,
@@ -23,6 +25,7 @@ export function PretradeResult({ res }: { res: PretradeResponse }) {
   const lines = readLines(res.pools);
   const liq = res.liquidity;
   const pools = `${fmtCount(res.pools.length)} tracked ${res.pools.length === 1 ? "pool" : "pools"}`;
+  const lead = pretradeLead(res, name);
   const read = lines.length > 0 && (
     <section className="main card stack g3" aria-label="How to read this">
       <span className="label">How to read this</span>
@@ -45,6 +48,7 @@ export function PretradeResult({ res }: { res: PretradeResponse }) {
             <PretradeForm key={res.sizeUsd} mint={res.mint} sizeUsd={res.sizeUsd} side={res.side} />
           </div>
         </div>
+        {lead && <LeadLine className="pt-1">{lead}</LeadLine>}
         <span className="sm ink2">
           {pools}
           {liq && ` · ${fmtLiquidity(liq.reserveUsd)} liquidity at ${fmtDayTime(liq.snapshotAt)}`}

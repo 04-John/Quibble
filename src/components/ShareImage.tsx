@@ -2,6 +2,7 @@ import type { AuditResponse } from "@/types/api";
 import { fmtRank, fmtUsdSigned, shortAddress } from "./format";
 import { swapCountText, windowDays } from "./ShareCard";
 import { SHARE_IMAGE_SIZE, SHARE_IMAGE_TOKENS as T } from "./share-image-tokens";
+import { EXTRA_COST } from "./terms";
 
 /**
  * The 1200 by 630 share image (08 "Download as an image", owner, 10 Dec 2026): the report card from
@@ -38,7 +39,7 @@ export function ShareImage({ audit, logo }: { audit: AuditResponse; logo: string
           {total === null ? "Not judged" : fmtUsdSigned(total)}
         </span>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 36, color: T["--color-on-hero-muted"] }}>
-          <span>Unexplained cost, {swapCountText(audit)}</span>
+          <span>{EXTRA_COST}, {swapCountText(audit)}</span>
           <span style={{ color: T["--color-on-hero"], fontWeight: 700 }}>{peerRank === null ? "No peer rank" : `Peer rank ${fmtRank(peerRank)} / 100`}</span>
         </div>
       </div>

@@ -28,7 +28,7 @@ describe("01 hero card (owner, 12 Dec 2026)", () => {
   it("shows the report's own figures: total unexplained, swap count, period, peer rank", () => {
     expect(f.total).toBe(fmtUsdSigned(s.totalUnexplainedUsd!));
     expect(f.wallet).toContain(swapCountText(audit));
-    expect(f.period).toBe("unexplained cost, 30 days to 11 Dec 2026");
+    expect(f.period).toBe("extra cost, 30 days to 11 Dec 2026");
     expect(f.rank).toBe(`Peer rank ${fmtRank(s.peerRank!)} / 100`);
   });
 
@@ -108,12 +108,12 @@ describe("01 index band", () => {
 });
 
 describe("01 sample reports", () => {
-  it("shows each sample's label, unexplained cost in $ and peer rank as its report does, and no grade", () => {
+  it("shows each sample's label, extra cost in $ and peer rank as its report does, and no grade", () => {
     const samples = [{ sample: SAMPLE_WALLETS[0], audit }];
     const html = render(createElement(SampleCards, { samples }));
     expect(html).toContain(SAMPLE_WALLETS[0].label);
     expect(html).toContain(fmtUsdSigned(audit.summary.totalUnexplainedUsd!));
-    expect(sampleCardFigures(audit).caption).toBe(`unexplained cost · rank ${fmtRank(audit.summary.peerRank!)} / 100`);
+    expect(sampleCardFigures(audit).caption).toBe(`extra cost · rank ${fmtRank(audit.summary.peerRank!)} / 100`);
     expect(html).not.toContain('class="grade');
     expect(html).toContain(`href="/wallet/${SAMPLE_WALLETS[0].address}"`);
   });

@@ -1,10 +1,15 @@
 import Link from "next/link";
+import { PRODUCT_NAME } from "@/lib/brand";
 import { AddressForm } from "./AddressForm";
 import { ConnectButton } from "./ConnectButton";
 import { Icon } from "./Icon";
 import { PublicShell } from "./PublicShell";
 import { SampleHeroSkeleton } from "./SampleHeroCard";
 import { SampleReportButton } from "./SampleReportButton";
+
+/** Home hero copy (owner, 12 Dec 2026, night). The name comes from its one constant. */
+export const HOME_HEADLINE = "Every swap comes with a receipt you never get.";
+export const HOME_SUBLINE = `Paste a Solana wallet. ${PRODUCT_NAME} shows what each swap really cost: the fee, the price impact, and the extra you paid that neither explains.`;
 
 const STEPS = [
   {
@@ -13,7 +18,7 @@ const STEPS = [
   },
   {
     title: "Take out what you could not avoid",
-    text: "The pool fee and the price impact of your size come out. What is left is the unexplained cost.",
+    text: "The pool fee and the price impact of your size come out. What is left is the extra cost.",
   },
   {
     title: "Rank you against your peers",
@@ -36,13 +41,9 @@ export function HomeLanding({ hero = <SampleHeroSkeleton />, after = null }: { h
           <div className="stack enter gap-4 grow basis-[440px] max-w-[520px] max-sm:gap-5">
             <span className="tag self-start max-sm:hidden">Solana execution audit</span>
             <h1 className="display max-sm:text-[27px] max-sm:leading-[1.15] max-sm:tracking-[-0.02em]">
-              See what your swaps really cost.
+              {HOME_HEADLINE}
             </h1>
-            <p className="lg ink2 max-w-[440px] max-sm:hidden">
-              Paste a Solana wallet. We measure every swap against the trade just before it, take out the fee and your
-              size, and show what is left.
-            </p>
-            <p className="ink2 sm:hidden">Paste a Solana wallet. We take out the fee and your size, and show what is left.</p>
+            <p className="lg ink2 max-w-[460px] max-sm:text-[15px]">{HOME_SUBLINE}</p>
             <div className="stack gap-4 pt-1 max-sm:gap-2.5 max-sm:pt-0">
               <AddressForm />
               <ConnectButton className="full phone-only" />

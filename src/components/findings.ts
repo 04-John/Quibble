@@ -81,16 +81,26 @@ export function driverOf(audit: Audit): { legs: AuditedLeg[]; usd: Decimal; shar
 
 const driverMark = (leg: AuditedLeg) => (leg.baseSymbol ?? "?").replace(/[^A-Za-z0-9$]/g, "").slice(0, 3).toUpperCase() || "?";
 
-/** Main driver finding: the driver carries at least 40% of the extra cost, and at least $0.01 (the costliest swaps' floor). */
-export function driverFinding(audit: Audit): Finding | null {
+/**
+ * The main driver when it holds: at least 40% of the extra cost, and at least $0.01 (the costliest
+ * swaps' floor), with its pool named as "{pair} on {DEX}". The finding and the report's lead sentence
+ * both read this, so "Most of it came from …" is said only when the finding is.
+ */
+export function mainDriver(audit: Audit): { pool: string; legs: AuditedLeg[]; usd: Decimal } | null {
   const d = driverOf(audit);
   if (!d || d.share.lt(DRIVER_SHARE) || d.usd.lt(MIN_COSTLY_USD)) return null;
   const first = d.legs[0];
-  const pool = `${pairOf(first)} on ${dexName(first.dex)}`;
+  return { pool: `${pairOf(first)} on ${dexName(first.dex)}`, legs: d.legs, usd: d.usd };
+}
+
+/** Main driver finding (SPEC "What stands out"). */
+export function driverFinding(audit: Audit): Finding | null {
+  const d = mainDriver(audit);
+  if (!d) return null;
   return {
     kind: "driver",
-    mark: driverMark(first),
-    text: `Most of your extra cost came from ${pool}: ${swaps(d.legs.length)}, ${fmtUsd(d.usd.toNumber())} of the extra cost.`,
+    mark: driverMark(d.legs[0]),
+    text: `Most of your extra cost came from ${d.pool}: ${swaps(d.legs.length)}, ${fmtUsd(d.usd.toNumber())} of the extra cost.`,
   };
 }
 

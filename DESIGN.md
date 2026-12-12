@@ -293,6 +293,10 @@ Formats: percentages to two decimals; USD to the cent below $100 and to the doll
 - Don't hide low-confidence rows; fade them and explain them.
 - Don't use CoinGecko's logo or mascot as part of the brand, or write that they partner with or endorse the product.
 
+## Lead lines and wording
+
+Each data page opens with one plain sentence that answers its question (20px semibold, 17px on phone; `LeadLine`), then the details (owner, 12 Dec 2026). Headlines and hero figures say "Extra cost"; the term "unexplained cost" appears on the Method page and in the label's tooltip. Home: "Every swap comes with a receipt you never get." Footer tagline: "quibble. Because small costs add up."
+
 ## Attribution
 
 Required on every screen that shows data, as linked text in the footer (on mobile, at the foot of the Method screen and on any shared image):

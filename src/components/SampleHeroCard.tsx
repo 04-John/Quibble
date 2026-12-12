@@ -31,7 +31,7 @@ export function SampleHeroCard({ audit, label }: { audit: AuditResponse; label: 
         </span>
         {f.bar && <CostBar {...f.bar} onHero />}
         <span className="row between cap">
-          {f.bar && <span className="ink2">Fee, expected impact, unexplained</span>}
+          {f.bar && <span className="ink2">Fee, expected impact, extra cost</span>}
           <span className="font-semibold desk-only">{f.rank}</span>
         </span>
         <span className="btn pri full desk-only">Open the report</span>
