@@ -56,6 +56,10 @@ Kept current so nothing is lost between sessions. Owner's decisions are dated in
   - `AuditResponse.notices`: `cappedAt` and `legsFound` are gone. `legCap` (100) and `moreSwaps` replace them: when `moreSwaps` is true, say the report covers the 100 most recent swaps. The cap counts legs and never splits a transaction.
   - Fixtures of both shapes land under `tests/fixtures/api/` from the deployed host.
 
+- **12 Dec 2026, afternoon: answers for lane B.**
+  - Two more pre-trade fixtures (fixtures run 48972513061): `pretrade-thin-peaq-20k-buy.json` (PEAQ, $20,000 buy: expected impact 9.79%, above the 1% fee; `typicalUnexplained` null, under 20 trades of $10,000 and over) and `pretrade-busy-sol-10k-sell.json` (SOL, $10,000 sell: $10,000 is in the "$10,000 and over" band, which has under 20 trades in each of the three pools, so all three ranges are null).
+  - The site is up: from GitHub at 13:10 UTC `/api/health` answered 200 (collector 86 s before, 97 pools, no warnings). Time-outs from this machine and yours are this machine's network (the owner confirmed live health is fine from outside); check the site through `.github/workflows/fixtures.yml` or the benchmark workflow.
+  - Main merged into lane-a (fd78544) after your fast-forward to 2c7cbc6. From now on lane A pushes main only after the full suite passes on the merged result (owner, 12 Dec).
 - **12 Dec 2026: `GET /api/pretrade?mint=<base mint>&sizeUsd=<USD>&side=buy|sell` (screens 11, 12, M9, M10).** Contract `PretradeResponse` in `src/types/api.ts`; rules in SPEC 4.9 "Pre-trade check".
   - `pools[]`, most liquid first: `feePct`, `expectedImpactPct` (fee + this = expected cost), `impactSource` (`fit_24h` or `none`), `fitTrades`, `typicalUnexplained { p25, p75, trades }` (null under 20 same-band trades), `tradeCount` (last 24 hours), `reserveUsd`, `reserveAt`, `reserveAgeSeconds`.
   - `liquidity { reserveUsd, snapshotAt, pools }`: the sum over the token's tracked pools; `snapshotAt` is the oldest snapshot in the sum. Null when no pool has a snapshot.
