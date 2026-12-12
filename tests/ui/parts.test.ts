@@ -85,7 +85,7 @@ describe("activeNav", () => {
   it("marks the section a path belongs to", () => {
     expect(activeNav("/")).toBe("/");
     expect(activeNav("/wallet/abc/swap/def")).toBe("/");
-    expect(activeNav("/index")).toBe("/index");
+    expect(activeNav("/costs")).toBe("/costs");
     expect(activeNav("/check/So11111111111111111111111111111111111111112")).toBe("/check");
     expect(activeNav("/method/validation")).toBe("/method");
     expect(activeNav("/r/abc")).toBeNull();

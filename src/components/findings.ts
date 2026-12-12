@@ -3,7 +3,7 @@ import type { AuditedLeg, AuditResponse } from "@/types/api";
 import { notJudgedReason } from "./confidence-reasons";
 import { MIN_COSTLY_USD, pairOf } from "./costliest";
 import { dexName } from "./dex-names";
-import { fmtCount, fmtPct, fmtUsd, fmtUsdSigned } from "./format";
+import { fmtBp, fmtCount, fmtUsd, fmtUsdSigned } from "./format";
 
 /**
  * Plain-language findings for screen 05 and M4 (SPEC 3, "Plain-language findings"; templates and
@@ -24,6 +24,14 @@ export const DRIVER_SHARE = 0.4;
 export const SIZE_MIN_EACH = 5;
 export const ROUTING_MIN_EACH = 3;
 export const CLEAN_SHARE = 0.7;
+/** Size and routing hide when their two groups, as displayed in bp, differ by less than this (owner, 12 Dec 2026). */
+export const MIN_GAP_BP = 1;
+
+/** A dollar-weighted percent as displayed: basis points rounded to one decimal. */
+const shownBp = (pct: number) => new Decimal(pct).times(100).toDecimalPlaces(1, Decimal.ROUND_HALF_UP);
+const bp = (pct: number) => fmtBp(pct) as string;
+/** True when two groups' displayed figures differ by at least MIN_GAP_BP. */
+export const gapHolds = (a: number, b: number) => shownBp(a).minus(shownBp(b)).abs().gte(MIN_GAP_BP);
 
 type Audit = Pick<AuditResponse, "legs" | "swaps" | "summary">;
 type JudgedLeg = AuditedLeg & { unexplainedUsd: number; unexplainedPct: number };
@@ -68,7 +76,7 @@ export function driverFinding(audit: Audit): Finding | null {
   };
 }
 
-/** Size: at least 5 judged legs above the median size and at least 5 at or below it. */
+/** Size: at least 5 judged legs above the median size and at least 5 at or below it, 1.0 bp apart or more. */
 export function sizeFinding(audit: Audit): Finding | null {
   const legs = judged(audit.legs);
   if (legs.length === 0) return null;
@@ -76,14 +84,12 @@ export function sizeFinding(audit: Audit): Finding | null {
   const over = legs.filter((l) => l.sizeUsd > cut);
   const under = legs.filter((l) => l.sizeUsd <= cut);
   if (over.length < SIZE_MIN_EACH || under.length < SIZE_MIN_EACH) return null;
-  return {
-    kind: "size",
-    mark: "$",
-    text: `Swaps over ${fmtUsd(cut)} cost ${fmtPct(weightedPct(over))} extra on average; smaller ones ${fmtPct(weightedPct(under))}.`,
-  };
+  const [p, q] = [weightedPct(over), weightedPct(under)];
+  if (!gapHolds(p, q)) return null;
+  return { kind: "size", mark: "$", text: `Swaps over ${fmtUsd(cut)} cost ${bp(p)} extra on average; smaller ones ${bp(q)}.` };
 }
 
-/** Routing: at least 3 graded routed transactions and 3 graded direct ones, each weighted by its input USD. */
+/** Routing: at least 3 graded routed transactions and 3 graded direct ones, weighted by input USD, 1.0 bp apart or more. */
 export function routingFinding(audit: Audit): Finding | null {
   const graded = audit.swaps
     .filter((s) => s.status === "graded" && s.unexplainedUsd !== null && s.inputUsd !== null && s.inputUsd > 0)
@@ -91,11 +97,9 @@ export function routingFinding(audit: Audit): Finding | null {
   const routed = graded.filter((s) => s.legCount > 1);
   const direct = graded.filter((s) => s.legCount === 1);
   if (routed.length < ROUTING_MIN_EACH || direct.length < ROUTING_MIN_EACH) return null;
-  return {
-    kind: "routing",
-    mark: "2+",
-    text: `Routed swaps cost ${fmtPct(weightedPct(routed))} extra on average; direct swaps ${fmtPct(weightedPct(direct))}.`,
-  };
+  const [p, q] = [weightedPct(routed), weightedPct(direct)];
+  if (!gapHolds(p, q)) return null;
+  return { kind: "routing", mark: "2+", text: `Routed swaps cost ${bp(p)} extra on average; direct swaps ${bp(q)}.` };
 }
 
 /** Clean result: at least 70% of judged legs graded A or B. */

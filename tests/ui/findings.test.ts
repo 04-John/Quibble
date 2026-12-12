@@ -5,15 +5,17 @@ import {
   cleanFinding,
   coverageLine,
   driverFinding,
-  peersFinding,
   feesFinding,
   findings,
+  gapHolds,
   medianSize,
+  MIN_GAP_BP,
+  peersFinding,
   routingFinding,
   sizeFinding,
   weightedPct,
 } from "@/components/findings";
-import { fmtPct } from "@/components/format";
+import { fmtBp, fmtUsd } from "@/components/format";
 import { AuditResponse, type AuditedLeg } from "@/types/api";
 
 const load = (name: string) =>
@@ -76,8 +78,8 @@ describe("findings (owner, 11 Dec 2026)", () => {
     const over = judged.filter((l) => l.sizeUsd > cut);
     const under = judged.filter((l) => l.sizeUsd <= cut);
     const f = sizeFinding(audit);
-    expect(f !== null).toBe(over.length >= 5 && under.length >= 5);
-    if (f) expect(f.text).toContain(`cost ${fmtPct(weightedPct(over))} extra`);
+    expect(f !== null).toBe(over.length >= 5 && under.length >= 5 && gapHolds(weightedPct(over), weightedPct(under)));
+    if (f) expect(f.text).toContain(`cost ${fmtBp(weightedPct(over))} extra`);
     const few = { ...audit, legs: judged.slice(0, 9) };
     expect(sizeFinding(few)).toBeNull();
   });
@@ -86,9 +88,9 @@ describe("findings (owner, 11 Dec 2026)", () => {
     const graded = audit.swaps.filter((s) => s.status === "graded" && s.inputUsd);
     const routed = graded.filter((s) => s.legCount > 1);
     const direct = graded.filter((s) => s.legCount === 1);
-    expect(routingFinding(audit) !== null).toBe(routed.length >= 3 && direct.length >= 3);
+    const w = (xs: typeof graded) => weightedPct(xs.map((s) => ({ unexplainedUsd: s.unexplainedUsd!, sizeUsd: s.inputUsd! })));
+    expect(routingFinding(audit) !== null).toBe(routed.length >= 3 && direct.length >= 3 && gapHolds(w(routed), w(direct)));
     expect(routingFinding({ ...audit, swaps: [...routed.slice(0, 3), ...direct.slice(0, 2)] })).toBeNull();
-    if (routed.length >= 3 && direct.length >= 3) expect(routingFinding({ ...audit, swaps: [...routed.slice(0, 3), ...direct.slice(0, 3)] })).not.toBeNull();
   });
 
   it("clean result: shown when at least 70% of judged swaps are graded A or B", () => {
@@ -122,5 +124,55 @@ describe("findings (owner, 11 Dec 2026)", () => {
 
   it("weights a group's extra cost by dollars, not by swap", () => {
     expect(weightedPct([{ unexplainedUsd: 1, sizeUsd: 100 }, { unexplainedUsd: 0, sizeUsd: 900 }])).toBe(0.1);
+  });
+
+  describe("size and routing in basis points, hidden under a 1.0 bp gap (owner, 12 Dec 2026)", () => {
+    const rate = (l: { unexplainedUsd: number | null; sizeUsd: number }) => l.unexplainedUsd! / l.sizeUsd;
+
+    it("hides both on the saved 100-leg audit, whose groups sit under 1.0 bp apart", () => {
+      const cut = medianSize(judged);
+      const p = weightedPct(judged.filter((l) => l.sizeUsd > cut));
+      const q = weightedPct(judged.filter((l) => l.sizeUsd <= cut));
+      expect(gapHolds(p, q)).toBe(false);
+      expect(sizeFinding(audit)).toBeNull();
+      expect(routingFinding(audit)).toBeNull();
+    });
+
+    it("size: shows in bp with one decimal when real legs' groups are 1.0 bp apart or more", () => {
+      const bySize = [...judged].sort((a, b) => a.sizeUsd - b.sizeUsd);
+      const half = Math.floor(bySize.length / 2);
+      const big = [...bySize.slice(half)].sort((a, b) => rate(b) - rate(a)).slice(0, 5);
+      const small = [...bySize.slice(0, half)].sort((a, b) => rate(a) - rate(b)).slice(0, 5);
+      const legs = [...big, ...small];
+      const [p, q] = [weightedPct(big), weightedPct(small)];
+      expect(gapHolds(p, q)).toBe(true);
+      const f = sizeFinding({ ...audit, legs });
+      expect(f?.text).toBe(`Swaps over ${fmtUsd(medianSize(legs))} cost ${fmtBp(p)} extra on average; smaller ones ${fmtBp(q)}.`);
+      expect(f?.text).toMatch(/[−\d.]+ bp extra on average; smaller ones [−\d.]+ bp\.$/);
+    });
+
+    it("routing: shows in bp when real transactions are 1.0 bp apart or more, hides when not", () => {
+      const graded = audit.swaps.filter((s) => s.status === "graded" && s.unexplainedUsd !== null && s.inputUsd);
+      const r = (s: (typeof graded)[number]) => s.unexplainedUsd! / s.inputUsd!;
+      const routed = graded.filter((s) => s.legCount > 1).sort((a, b) => r(a) - r(b));
+      const direct = graded.filter((s) => s.legCount === 1).sort((a, b) => r(a) - r(b));
+      const w = (xs: typeof graded) => weightedPct(xs.map((s) => ({ unexplainedUsd: s.unexplainedUsd!, sizeUsd: s.inputUsd! })));
+      const apart = { ...audit, swaps: [...routed.slice(0, 3), ...direct.slice(-3)] };
+      expect(gapHolds(w(routed.slice(0, 3)), w(direct.slice(-3)))).toBe(true);
+      expect(routingFinding(apart)?.text).toBe(`Routed swaps cost ${fmtBp(w(routed.slice(0, 3)))} extra on average; direct swaps ${fmtBp(w(direct.slice(-3)))}.`);
+      expect(gapHolds(w(routed), w(direct))).toBe(false);
+      expect(routingFinding({ ...audit, swaps: [...routed, ...direct] })).toBeNull();
+    });
+
+    it("compares the figures as displayed: a 1.0 bp shown gap holds, 0.9 does not", () => {
+      // Pairs of real weighted figures from the saved audit's legs, compared after rounding to 0.1 bp.
+      const real = judged.map((l) => (l.unexplainedUsd / l.sizeUsd) * 100);
+      for (const a of real.slice(0, 20)) {
+        for (const b of real.slice(0, 20)) {
+          const shown = Math.abs(Number(fmtBp(a)!.replace("\u2212", "-").replace(" bp", "")) - Number(fmtBp(b)!.replace("\u2212", "-").replace(" bp", "")));
+          expect(gapHolds(a, b)).toBe(Math.round(shown * 10) >= MIN_GAP_BP * 10);
+        }
+      }
+    });
   });
 });

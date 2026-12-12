@@ -1,0 +1,87 @@
+{
+ "_meta": {
+  "source": "tests/fixtures/api/index-all-7d.json at commit 9789afd (lane A, saved from the deployed site), the 2026-12-10 rows for all and dex only",
+  "note": "Kept because that day has a DEX group with no trades (meteora-damm-v2, tradeCount 0, figures null); the refreshed fixture has none. Covers the \"No trades that day\" display."
+ },
+ "body": {
+  "range": {
+   "from": "2026-12-10",
+   "to": "2026-12-10"
+  },
+  "rows": [
+   {
+    "date": "2026-12-10",
+    "groupType": "all",
+    "groupValue": "all",
+    "tradeCount": 104636,
+    "medianTotalPct": 0.2373706312812766,
+    "medianUnexplainedPct": 1.0120384929874061e-07,
+    "p90UnexplainedPct": 0.00796972106942679,
+    "shareCOrWorse": 0.003861003861003861,
+    "highShare": 0.5928615241789759,
+    "pools": 94
+   },
+   {
+    "date": "2026-12-10",
+    "groupType": "dex",
+    "groupValue": "meteora",
+    "tradeCount": 19244,
+    "medianTotalPct": 0.051247598170285534,
+    "medianUnexplainedPct": -8.426191828025671e-06,
+    "p90UnexplainedPct": 0.02391042361315191,
+    "shareCOrWorse": 0.008574101018499272,
+    "highShare": 0,
+    "pools": 45
+   },
+   {
+    "date": "2026-12-10",
+    "groupType": "dex",
+    "groupValue": "meteora-damm-v2",
+    "tradeCount": 0,
+    "medianTotalPct": null,
+    "medianUnexplainedPct": null,
+    "p90UnexplainedPct": null,
+    "shareCOrWorse": null,
+    "highShare": 0,
+    "pools": 2
+   },
+   {
+    "date": "2026-12-10",
+    "groupType": "dex",
+    "groupValue": "orca",
+    "tradeCount": 25523,
+    "medianTotalPct": 0.012813588552810763,
+    "medianUnexplainedPct": 6.748060261854194e-07,
+    "p90UnexplainedPct": 0.0063804256456805875,
+    "shareCOrWorse": 0.006621478666300983,
+    "highShare": 0.5414253086624077,
+    "pools": 23
+   },
+   {
+    "date": "2026-12-10",
+    "groupType": "dex",
+    "groupValue": "raydium",
+    "tradeCount": 42139,
+    "medianTotalPct": 0.2509616305489653,
+    "medianUnexplainedPct": -5.158581108039432e-07,
+    "p90UnexplainedPct": 0.00508390455735188,
+    "shareCOrWorse": 0.0013526661762262987,
+    "highShare": 0.9578603530556457,
+    "pools": 9
+   },
+   {
+    "date": "2026-12-10",
+    "groupType": "dex",
+    "groupValue": "raydium-clmm",
+    "tradeCount": 17730,
+    "medianTotalPct": 0.010071201726705191,
+    "medianUnexplainedPct": 7.479762127193436e-07,
+    "p90UnexplainedPct": 0.004225224242110608,
+    "shareCOrWorse": 0.0007332205301748449,
+    "highShare": 0.6744095256685536,
+    "pools": 15
+   }
+  ],
+  "tokens": []
+ }
+}

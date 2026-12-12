@@ -23,7 +23,10 @@ async function Index() {
   return <ExecutionIndex index={index} />;
 }
 
-/** `/index`: screen 10 Execution index (M8). */
+/**
+ * `/costs`: screen 10 Execution index (M8). Not `/index`: Next.js serves `/index` as the home route, so
+ * a page there is never reached in production (seen on the deployed site, 12 Dec 2026).
+ */
 export default function IndexPage() {
   return (
     <AppShell>

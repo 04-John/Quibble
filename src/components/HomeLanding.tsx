@@ -45,7 +45,7 @@ export function HomeLanding() {
               <ConnectButton className="full phone-only" />
               <div className="row g3 max-sm:justify-center">
                 <span className="cap ink2">Read-only. Nothing is signed.</span>
-                <Link className="link min-h-0 text-[12px] max-sm:hidden" href="/index">
+                <Link className="link min-h-0 text-[12px] max-sm:hidden" href="/costs">
                   See the index
                 </Link>
               </div>

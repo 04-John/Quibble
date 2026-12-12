@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { allRow, groupItems, groupLabel, latestDate, totalTrades } from "@/components/index-data";
+import Decimal from "decimal.js";
+import { allRow, fmtBp, fmtShare, groupCount, groupItems, groupLabel, latestDate, tokenItems, totalTrades } from "@/components/index-data";
 import { IndexResponse } from "@/types/api";
 
 const index = IndexResponse.parse((JSON.parse(readFileSync("tests/fixtures/api/index-all-7d.json", "utf8")) as { body: unknown }).body);
@@ -26,7 +27,13 @@ describe("execution index (10, SPEC 4.9)", () => {
       for (const i of items) {
         expect(i.width).toBeGreaterThanOrEqual(0);
         expect(i.width).toBeLessThanOrEqual(100);
-        expect(i.text).not.toMatch(/-0\.00%|−0\.00%/);
+        if (i.trades === 0) {
+          expect(i.total).toBe("No trades that day");
+          expect(i.tail).toBeNull();
+          continue;
+        }
+        expect(i.total).toMatch(/^\d+\.\d bp$/);
+        for (const t of [i.tail!.median, i.tail!.p90]) expect(t).not.toMatch(/^[-−]0\.0 bp$/);
       }
     }
   });
@@ -42,8 +49,80 @@ describe("execution index (10, SPEC 4.9)", () => {
     expect(groupLabel("dex", "raydium-clmm")).toBe("Raydium CLMM");
   });
 
-  it("draws no bar when every displayed median is zero", () => {
-    const zero = { ...index, rows: index.rows.map((r) => ({ ...r, medianUnexplainedPct: 0 })) };
+  it("draws no bar when every displayed median total is zero", () => {
+    const zero = { ...index, rows: index.rows.map((r) => ({ ...r, medianTotalPct: 0 })) };
     expect(groupItems(zero, "dex", day).every((i) => i.width === 0)).toBe(true);
+  });
+
+  it("leads with the median total cost in basis points, one decimal (owner, 11 Dec 2026)", () => {
+    const all = allRow(index, day)!;
+    expect(fmtBp(all.medianTotalPct)).toBe(`${new Decimal(all.medianTotalPct!).times(100).toFixed(1)} bp`);
+    expect(fmtBp(null)).toBeNull();
+  });
+
+  it("bars scale to the largest displayed median total; DEXes from the highest down", () => {
+    for (const type of ["dex", "tier", "size"] as const) expect(Math.max(...groupItems(index, type, day).map((i) => i.width))).toBe(100);
+    const dex = groupItems(index, "dex", day).filter((i) => i.trades > 0).map((i) => parseFloat(i.total));
+    expect(dex.every((v, i) => i === 0 || v <= dex[i - 1])).toBe(true);
+  });
+
+  it("near-zero unexplained medians read 0.0 bp, never with a minus sign", () => {
+    const tiny = [...index.rows, ...index.tokens].map((r) => r.medianUnexplainedPct).filter((p): p is number => p !== null && p < 0 && p > -0.0005);
+    expect(tiny.length).toBeGreaterThan(0);
+    for (const p of tiny) expect(fmtBp(p)).toBe("0.0 bp");
+    const negative = [...index.rows, ...index.tokens].map((r) => r.medianUnexplainedPct).find((p): p is number => p !== null && p <= -0.0005);
+    if (negative !== undefined) expect(fmtBp(negative)).toMatch(/^−\d+\.\d bp$/);
+  });
+
+  it("shows shares with one decimal, and a share above zero that rounds away as under 0.1%", () => {
+    const all = allRow(index, day)!;
+    expect(fmtShare(all.highShare)).toBe(`${new Decimal(all.highShare!).times(100).toFixed(1)}%`);
+    const small = index.tokens.map((t) => t.shareCOrWorse).find((v): v is number => v !== null && v > 0 && v < 0.0005);
+    expect(small).toBeDefined();
+    expect(fmtShare(small!)).toBe("under 0.1%");
+  });
+
+  it("lists every tracked token, busiest first as the route gives it, each with its trades", () => {
+    const items = tokenItems(index, day);
+    expect(items).toHaveLength(index.tokens.length);
+    expect(items.map((t) => t.mint)).toEqual(index.tokens.map((t) => t.mint));
+    expect(items.map((t) => t.trades)).toEqual(index.tokens.map((t) => t.tradeCount));
+    for (const [i, t] of items.entries()) {
+      expect(t.name.length).toBeGreaterThan(0);
+      expect(t.date).toBe(index.tokens[i].date === day ? null : index.tokens[i].date);
+    }
+  });
+
+  it("counts only the groups with trades that day", () => {
+    for (const type of ["dex", "tier", "size"] as const) {
+      expect(groupCount(index, type, day)).toBe(index.rows.filter((r) => r.groupType === type && r.date === day && r.tradeCount > 0).length);
+    }
+  });
+});
+
+// Lane A's 10 Dec index rows (all and DEX) from the fixture as saved at 9789afd: that day one DEX group,
+// Meteora DAMM v2, had no trades, which the refreshed fixture no longer has.
+const zero = IndexResponse.parse((JSON.parse(readFileSync("tests/fixtures/ui/index-zero-trade-group.json", "utf8")) as { body: unknown }).body);
+
+describe("execution index, a group with no trades that day", () => {
+  const day = latestDate(zero)!;
+  const empty = zero.rows.filter((r) => r.groupType === "dex" && r.date === day && r.tradeCount === 0);
+
+  it("the saved day has exactly one DEX group with no trades and no figures", () => {
+    expect(empty).toHaveLength(1);
+    expect(empty[0].medianTotalPct).toBeNull();
+  });
+
+  it("shows it as No trades that day, with no bar and no unexplained line", () => {
+    const item = groupItems(zero, "dex", day).find((i) => i.value === empty[0].groupValue)!;
+    expect(item.total).toBe("No trades that day");
+    expect(item.width).toBe(0);
+    expect(item.tail).toBeNull();
+    expect(item.trades).toBe(0);
+  });
+
+  it("leaves it out of the DEX count in the pools line", () => {
+    const all = zero.rows.filter((r) => r.groupType === "dex" && r.date === day);
+    expect(groupCount(zero, "dex", day)).toBe(all.length - 1);
   });
 });

@@ -14,23 +14,20 @@ import { fmtCount, fmtDay, fmtDayTime, fmtPct, fmtRank, fmtShortTime, fmtSignedP
 import { Findings } from "./Findings";
 import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
+import { JudgedShare } from "./JudgedShare";
 import { LegGrade } from "./LegGrade";
+import { LegVerdict } from "./LegVerdict";
 import { PhoneLegRow } from "./PhoneLegRow";
 import { QuickAction } from "./QuickAction";
-import { avatarFor, dexBars, feeIsLowerBound, filterLegs, type LegFilter, swapColumns } from "./report-data";
+import { avatarFor, dexBars, EMPTY_FILTER_TEXT, feeIsLowerBound, filterLegs, type LegFilter, legFilters, swapColumns } from "./report-data";
 import { Segmented } from "./Segmented";
 import { ShareDialog } from "./ShareDialog";
 import { swapCountText } from "./ShareCard";
 import { TableRow } from "./TableRow";
 
-const FILTERS: { value: LegFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "worst", label: "Worst first" },
-  { value: "high", label: "High confidence" },
-];
 /** Rows shown before "Show all swaps". */
 const FIRST_ROWS = 20;
-const ROW_COLUMNS = "44px minmax(190px,1.5fr) 84px 72px 110px 80px 100px 92px";
+const ROW_COLUMNS = "44px minmax(190px,1.5fr) 84px 72px 110px 80px 100px 176px";
 
 const swapHref = (wallet: string, leg: AuditedLeg) => `/wallet/${wallet}/swap/${leg.txHash}`;
 const sideText = (leg: AuditedLeg) => (leg.side === "buy" ? "Buy" : "Sell");
@@ -103,6 +100,9 @@ function Hero({ audit, onShare, onSwaps }: { audit: AuditResponse; onShare: () =
             {s.totalUnexplainedUsd === null ? "Not judged" : signedUsd(s.totalUnexplainedUsd)}
           </span>
         </div>
+        <div className="desk-only">
+          <JudgedShare summary={s} />
+        </div>
         <div className="stack gap-0.5 desk-only">
           <span className="sm ink2">Peer rank</span>
           <span className="num-lg hi">{s.peerRank === null ? "No peer group" : `${fmtRank(s.peerRank)} / 100`}</span>
@@ -119,9 +119,6 @@ function Hero({ audit, onShare, onSwaps }: { audit: AuditResponse; onShare: () =
         <span className="grow" />
         <Chip tone="green">{median}</Chip>
         <Chip className="bg-white/10 text-white phone-only">{s.peerRank === null ? "No peer rank" : `Rank ${fmtRank(s.peerRank)} / 100`}</Chip>
-        <Chip className="bg-white/10 text-white desk-only">
-          {fmtCount(s.judgedLegs)} of {fmtCount(s.totalLegs)} judged
-        </Chip>
         <Chip className="bg-white/10 text-white desk-only">
           {fmtCount(s.coverage.highTransactions)} of {fmtCount(s.coverage.transactions)} at high confidence
         </Chip>
@@ -240,12 +237,12 @@ function SwapTable({ audit, symbols }: { audit: AuditResponse; symbols: string[]
     <section className="stack g4 desk-only" aria-label="Swaps">
       <div className="row g3">
         <h2 className="h1 grow">Your swaps</h2>
-        <Segmented options={FILTERS} value={filter} onChange={setFilter} label="Order and filter the swaps" />
+        <Segmented options={legFilters(audit.legs)} value={filter} onChange={setFilter} label="Order and filter the swaps" />
       </div>
       <div className="card flush">
         <div className="scroll">
-          <div className="rows min-w-[900px]">
-            {shown.length === 0 && <p className="pad sm ink2">No swap was audited at high confidence.</p>}
+          <div className="rows min-w-[984px]">
+            {shown.length === 0 && <p className="pad sm ink2">{EMPTY_FILTER_TEXT[filter]}</p>}
             {shown.map((leg) => {
               const av = avatarFor(leg.baseSymbol, symbols);
               return (
@@ -278,7 +275,7 @@ function SwapTable({ audit, symbols }: { audit: AuditResponse; symbols: string[]
                     <span className="cap ink2">peer rank</span>
                   </span>
                   <Confidence level={leg.confidence} label={{ high: "High", medium: "Medium", low: "Low" }[leg.confidence]} />
-                  <LegGrade grade={leg.grade} />
+                  <LegVerdict leg={leg} />
                 </TableRow>
               );
             })}
@@ -314,9 +311,9 @@ function PhoneLegs({ audit, onBack }: { audit: AuditResponse; onBack: () => void
         </div>
         <span className="sm ink2">{fmtCount(audit.legs.length)}</span>
       </div>
-      <Segmented options={FILTERS} value={filter} onChange={setFilter} label="Order and filter the swaps" />
+      <Segmented options={legFilters(audit.legs)} value={filter} onChange={setFilter} label="Order and filter the swaps" />
       <div className="rows">
-        {legs.length === 0 && <p className="sm ink2">No swap was audited at high confidence.</p>}
+        {legs.length === 0 && <p className="sm ink2">{EMPTY_FILTER_TEXT[filter]}</p>}
         {legs.map((leg) => (
           <PhoneLegRow key={`${leg.txHash}:${leg.order}`} leg={leg} href={swapHref(audit.wallet, leg)} />
         ))}
@@ -413,10 +410,7 @@ export function WalletReport({ audit }: { audit: AuditResponse }) {
 
         <div className="row g3 flex-nowrap items-stretch phone-only">
           <div className="card stack g2 grow basis-0">
-            <span className="num-md">
-              {fmtCount(s.judgedLegs)} of {fmtCount(s.totalLegs)}
-            </span>
-            <span className="sm ink2">Swaps that could be judged</span>
+            <JudgedShare summary={s} />
           </div>
           <div className="card stack g2 grow basis-0">
             <span className="num-md">
