@@ -17,7 +17,6 @@ const load = (f: string) => {
   return AuditResponse.parse(j.body ?? j);
 };
 const poor = load("tests/fixtures/ui/sample-poor.json");
-const average = load("tests/fixtures/ui/sample-average.json");
 const hand = load("tests/fixtures/ui/handcheck-audit.json");
 const html = (el: React.ReactElement) => renderToStaticMarkup(el).replace(/&#x27;/g, "'");
 
@@ -33,8 +32,9 @@ describe("17 and 09 coverage: the report's could-be-judged count (owner, 12 Dec 
 
 describe("M4's second card: the main driver's share, when the findings give one", () => {
   it("is not shown when other pools' negative cost puts the share above 100% (real samples)", () => {
-    expect(driverOf(average)!.share.gt(1)).toBe(true);
-    expect(driverCard(average)).toBeNull();
+    // Samples re-picked 12 Dec 2026, night: the "Costlier swaps" sample now has the share above 100%.
+    expect(driverOf(poor)!.share.gt(1)).toBe(true);
+    expect(driverCard(poor)).toBeNull();
     expect(driverOf(hand)!.share.gt(1)).toBe(true);
     expect(driverCard(hand)).toBeNull();
   });
@@ -55,7 +55,7 @@ describe("05/M4 header and quick actions, as drawn", () => {
   const out = html(createElement(WalletReport, { audit: poor, csvExport: true }));
 
   it("has the wallet avatar after the share button", () => {
-    expect(out).toMatch(/aria-label="Share report"[\s\S]*?<span class="avatar[^"]*" aria-hidden="true">CG<\/span>/);
+    expect(out).toMatch(new RegExp(String.raw`aria-label="Share report"[\s\S]*?<span class="avatar[^"]*" aria-hidden="true">${poor.wallet.slice(0, 2)}<\/span>`));
   });
 
   it("shows Share, Export, Pre-trade, Method on desktop and Swaps, Share, Check, Method on the phone", () => {
