@@ -1,7 +1,9 @@
-import { readFileSync } from "node:fs";
-import { fixed2 } from "./format";
-import { join } from "node:path";
 import Decimal from "decimal.js";
+import candidatesFile from "../../data/pool-selection/candidates.json";
+import handcheckFile from "../../tests/fixtures/handcheck/expected.json";
+import fitCoverageFile from "@/data/published/fit-coverage.json";
+import trackedPoolsFile from "@/data/tracked-pools.json";
+import { fixed2 } from "./format";
 
 // Figures for screen 14 Method, read from the repo's own records so none is typed by hand (hard
 // rule 2): the judged share by tier from src/data/published/fit-coverage.json, the tracked pool list
@@ -142,15 +144,13 @@ export function workedExample(file: HandcheckFile, id: string): WorkedExample {
 /** The hand-checked swap shown as the worked example: a Meteora DLMM buy with all three parts. */
 export const WORKED_EXAMPLE_ID = "M2";
 
-const read = <T,>(path: string): T => JSON.parse(readFileSync(join(process.cwd(), path), "utf8")) as T;
-
-/** Everything the Method page shows, from the files above. Server only, at build time. */
+/** Everything the Method page shows, from the files above, imported at build time (no file read at run time). */
 export function methodData() {
-  const tracked = read<TrackedPoolsFile>("src/data/tracked-pools.json");
-  const bands = read<{ _meta: { filters: { bands: Band[] } } }>("data/pool-selection/candidates.json")._meta.filters.bands;
+  const tracked = trackedPoolsFile as unknown as TrackedPoolsFile;
+  const bands = (candidatesFile as unknown as { _meta: { filters: { bands: Band[] } } })._meta.filters.bands;
   return {
-    coverage: coverageByTier({ coverage: read<FitCoverageFile>("src/data/published/fit-coverage.json"), bands, tracked }),
+    coverage: coverageByTier({ coverage: fitCoverageFile as unknown as FitCoverageFile, bands, tracked }),
     pools: poolSelection(tracked),
-    example: workedExample(read<HandcheckFile>("tests/fixtures/handcheck/expected.json"), WORKED_EXAMPLE_ID),
+    example: workedExample(handcheckFile as unknown as HandcheckFile, WORKED_EXAMPLE_ID),
   };
 }
