@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "request": "/api/pretrade?mint=EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm&sizeUsd=500&side=buy",
+    "status": 404,
+    "savedAt": "2026-12-12T07:05:18Z",
+    "note": "Saved from the deployed site by .github/workflows/fixtures.yml."
+  },
+  "body": {
+    "error": "not_found",
+    "message": "quibble does not track a pool for this token."
+  }
+}

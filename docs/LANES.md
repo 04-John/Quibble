@@ -35,6 +35,11 @@ Kept current so nothing is lost between sessions. Owner's decisions are dated in
 
 **Open decisions (owner):** none for lane A at the moment. Recorded earlier and still open on the lane B side: liquidity on screen 11's token list and screen 12's pool rows, and screen 12's "unexplained cost by size" chart, are answered by the 12 Dec pre-trade spec above.
 
+**Parked until the Phase 5 results are published (owner, 12 Dec 2026):**
+- Lane B's accidental GW9u audit (job a885fbc9, started from a dev server on 11 Dec): **done**, 4 runs, last update 11 Dec 19:37 UTC (db-report run 48947886181). Its call count is not yet broken out.
+- Nine audit jobs from 10 and 11 Dec, from before the memory fix, are still marked running (7af45d99, 0066d327, 0de8902d, dbf55a8d, 82a89734, c2018225, 422530ca, ded4f854, e9cb662d). They use nothing unless a page polls them, which would resume them; to be closed or left.
+- Lane B saw `/api/index` without 11 Dec at 07:01 UTC. The 12 Dec backfill (index run 48943872905, about 08:00 UTC) wrote 5 to 11 Dec, so 11 Dec is there now; whether the 01:30 scheduled run started is still to check.
+
 **Known issues:** the collector still depends on the owner's PC cron (cron-job.org not yet running, Phase 2 item unticked); this PC often cannot reach the site or the database, so fixtures may be saved through a route's own read function (each file's `_meta.note` says so).
 
 ## The contract between the lanes
