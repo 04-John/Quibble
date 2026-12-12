@@ -259,6 +259,11 @@ a.tr:hover,.tr.hov:hover{background:var(--color-soft)}
 .grade{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--color-soft-strong);font-size:12px;font-weight:700;flex:none}
 .grade.good{background:var(--color-primary-wash);color:var(--color-primary-ink)}
 .grade.bad{background:var(--color-ink);color:var(--color-card)}
+/* D and F inverted on dark surfaces too (the hero and dark cards redefine ink as white). */
+.hero .grade.bad,.card.dots .grade.bad{background:var(--color-on-hero);color:var(--color-hero)}
+/* The wallet grade at the top of the report (owner, 12 Dec 2026, night): the same circle, large. */
+.grade.xl{width:64px;height:64px;font-family:var(--font-head);font-size:32px;font-weight:800;letter-spacing:-.02em}
+@media (max-width:639px){.grade.xl{width:52px;height:52px;font-size:26px}}
 .conf{display:inline-flex;align-items:center;gap:5px;color:var(--color-muted);font-size:12.5px;font-weight:500}
 .conf::before{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid var(--color-muted);background:var(--color-muted)}
 .conf.med::before{background:linear-gradient(90deg,var(--color-muted) 50%,transparent 50%)}

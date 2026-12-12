@@ -5,6 +5,7 @@ import { HomeLanding } from "@/components/HomeLanding";
 import { SampleCards } from "@/components/SampleCards";
 import { SampleHeroCard } from "@/components/SampleHeroCard";
 import { SAMPLE_WALLETS } from "@/config/samples";
+import { withWalletGrade } from "@/data/audit-plan";
 import { AuditResponse, IndexResponse } from "@/types/api";
 import indexAll7d from "../../../../tests/fixtures/api/index-all-7d.json";
 import auditPeersJudged from "../../../../tests/fixtures/ui/audit-peers-judged.json";
@@ -25,7 +26,8 @@ const FILES = {
 } as const;
 const tryAudit = (file: { body?: unknown }) => {
   const r = AuditResponse.safeParse(file.body);
-  return r.success ? r.data : null;
+  // Graded as the API serves every audit (SPEC 4.7 "Wallet grade"): the saved files predate the field.
+  return r.success ? withWalletGrade(r.data) : null;
 };
 
 type Search = { searchParams: Promise<Record<string, string | undefined>> };

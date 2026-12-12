@@ -15,8 +15,9 @@ import { fmtCount, fmtDay, fmtPct, fmtRank, fmtShortTime, fmtSignedPct, fmtUsd, 
 import { Findings } from "./Findings";
 import { driverCard } from "./findings";
 import { DataCredit } from "./DataCredit";
+import { Grade } from "./Grade";
 import { LeadLine } from "./LeadLine";
-import { reportLead } from "./leads";
+import { reportLead, walletGradeNote } from "./leads";
 import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
 import { JudgedShare } from "./JudgedShare";
@@ -434,7 +435,16 @@ export function WalletReport({ audit, csvExport = false }: { audit: AuditRespons
           </span>
         </div>
 
-        <LeadLine>{reportLead(audit)}</LeadLine>
+        {/* The answer first (owner, 12 Dec 2026, night): the wallet grade, when any swap is graded, and one plain sentence. */}
+        <div className="row g5 flex-nowrap items-center max-sm:gap-3.5">
+          {s.walletGrade !== null && (
+            <span className="stack g1 items-center flex-none">
+              <Grade grade={s.walletGrade} size="xl" label="Wallet grade" title={walletGradeNote(s) ?? undefined} />
+              <span className="cap ink2 whitespace-nowrap">Wallet grade</span>
+            </span>
+          )}
+          <LeadLine>{reportLead(audit)}</LeadLine>
+        </div>
         <Notices audit={audit} />
         <Hero audit={audit} onShare={() => setSharing(true)} onSwaps={openList} onExport={onExport} />
         <DataCredit />

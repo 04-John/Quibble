@@ -1,6 +1,6 @@
 import type { AuditResponse, PretradeResponse } from "@/types/api";
 import { mainDriver } from "./findings";
-import { fmtCount, fmtUsd } from "./format";
+import { fmtCount, fmtPct, fmtUsd } from "./format";
 import { cheapestPool, headline, poolLabel } from "./pretrade-data";
 
 /**
@@ -47,4 +47,17 @@ export function pretradeLead(res: PretradeResponse, name: string): string | null
   if (h.kind === "none" || !pool) return null;
   const likely = h.kind === "range" ? `${h.low}–${h.high}` : h.value;
   return `Cheapest place to ${res.side} $${fmtCount(res.sizeUsd)} of ${name} right now: ${poolLabel(pool, res.pools)}, likely ${likely}${h.atLeast ? " or more" : ""}.`;
+}
+
+/**
+ * What the wallet grade is set on (SPEC 4.7 "Wallet grade"), for its tooltip: the graded swaps (every
+ * leg fully measured) and their extra cost over what went in. Null when there is no grade.
+ */
+export function walletGradeNote(s: AuditResponse["summary"]): string | null {
+  if (s.walletGrade === null || s.walletGradePct === null) return null;
+  const k = s.walletGradeSwaps;
+  const swaps = k === 1 ? "the one swap" : `the ${fmtCount(k)} swaps`;
+  const pct = fmtPct(Math.abs(s.walletGradePct));
+  const cost = pct === "0.00%" ? "cost what fees and price impact explain" : s.walletGradePct > 0 ? `cost ${pct} extra over what went in` : `cost ${pct} less than expected over what went in`;
+  return `Wallet grade ${s.walletGrade}: ${swaps} whose every leg could be fully measured ${cost}. The same bands as each swap's grade.`;
 }

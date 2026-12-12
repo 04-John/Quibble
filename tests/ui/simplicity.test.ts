@@ -18,6 +18,12 @@ const { SharedReport } = await import("@/components/SharedReport");
 const { HomeLanding, HOME_HEADLINE, HOME_SUBLINE } = await import("@/components/HomeLanding");
 const { Footer, FOOTER_TAGLINE } = await import("@/components/Footer");
 const { EXTRA_COST_TIP } = await import("@/components/terms");
+const { walletGradeNote } = await import("@/components/leads");
+const { SampleCards } = await import("@/components/SampleCards");
+const { SampleHeroCard } = await import("@/components/SampleHeroCard");
+const { withWalletGrade } = await import("@/data/audit-plan");
+const { SAMPLE_WALLETS } = await import("@/config/samples");
+const { fmtPct } = await import("@/components/format");
 
 const html = (el: Parameters<typeof renderToStaticMarkup>[0]) =>
   renderToStaticMarkup(el).replace(/<!-- -->/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"');
@@ -187,5 +193,48 @@ describe("home hero copy and footer tagline (owner, 12 Dec 2026, night)", () => 
     expect(out).toContain("Estimates from public onchain trades. Not financial advice.");
     expect(out).toContain('href="https://www.geckoterminal.com"');
     expect(out).toContain('href="https://www.coingecko.com/en/api/"');
+  });
+});
+
+describe("wallet grade (SPEC 4.7; owner, 12 Dec 2026, night)", () => {
+  // As served: lane A's withWalletGrade on each sample's saved audit.
+  const graded = samples.map((a) => withWalletGrade(a));
+
+  it("every sample is graded as served, and the grade is on the report, large, beside the first line", () => {
+    for (const a of graded) {
+      expect(a.summary.walletGrade).not.toBeNull();
+      const out = html(createElement(WalletReport, { audit: a, csvExport: false }));
+      const grade = out.indexOf(`aria-label="Wallet grade ${a.summary.walletGrade}"`);
+      expect(grade).toBeGreaterThan(out.indexOf("Wallet report</span></h1>"));
+      expect(grade).toBeLessThan(out.indexOf("data-lead"));
+      expect(out).toMatch(new RegExp(`class="grade (good|bad)? ?xl" aria-label="Wallet grade ${a.summary.walletGrade}"`));
+    }
+  });
+
+  it("its tooltip says what it is set on, from the summary's own fields", () => {
+    for (const a of graded) {
+      const s = a.summary;
+      const note = walletGradeNote(s)!;
+      const k = s.walletGradeSwaps;
+      expect(note.startsWith(`Wallet grade ${s.walletGrade}: the ${k === 1 ? "one swap" : `${fmtCount(k)} swaps`} whose every leg could be fully measured `)).toBe(true);
+      const pct = fmtPct(Math.abs(s.walletGradePct!));
+      if (pct !== "0.00%") expect(note).toContain(`${pct} ${s.walletGradePct! > 0 ? "extra" : "less than expected"} over what went in`);
+    }
+  });
+
+  it("no grade when no swap is graded: nothing is shown, never a placeholder", () => {
+    const a = { ...graded[2], summary: { ...graded[2].summary, walletGrade: null, walletGradePct: null, walletGradeSwaps: 0 } };
+    expect(walletGradeNote(a.summary)).toBeNull();
+    const out = html(createElement(WalletReport, { audit: a, csvExport: false }));
+    expect(out).not.toContain("Wallet grade");
+  });
+
+  it("is on each home sample card and on the hero card", () => {
+    const loaded = graded.map((audit) => ({ sample: SAMPLE_WALLETS.find((w) => w.address === audit.wallet)!, audit }));
+    expect(loaded.every((l) => l.sample)).toBe(true);
+    const cards = html(createElement(SampleCards, { samples: loaded }));
+    for (const { audit } of loaded) expect(cards).toContain(`aria-label="Wallet grade ${audit.summary.walletGrade}"`);
+    const hero = loaded.find((l) => l.sample.label === "Costlier swaps")!;
+    expect(html(createElement(SampleHeroCard, { audit: hero.audit, label: hero.sample.label }))).toContain(`aria-label="Wallet grade ${hero.audit.summary.walletGrade}"`);
   });
 });

@@ -108,12 +108,13 @@ describe("01 index band", () => {
 });
 
 describe("01 sample reports", () => {
-  it("shows each sample's label, extra cost in $ and peer rank as its report does, and no grade", () => {
+  it("shows each sample's label, extra cost in $ and peer rank as its report does, and no grade when the audit has none", () => {
     const samples = [{ sample: SAMPLE_WALLETS[0], audit }];
     const html = render(createElement(SampleCards, { samples }));
     expect(html).toContain(SAMPLE_WALLETS[0].label);
     expect(html).toContain(fmtUsdSigned(audit.summary.totalUnexplainedUsd!));
     expect(sampleCardFigures(audit).caption).toBe(`extra cost · rank ${fmtRank(audit.summary.peerRank!)} / 100`);
+    expect(audit.summary.walletGrade).toBeNull();
     expect(html).not.toContain('class="grade');
     expect(html).toContain(`href="/wallet/${SAMPLE_WALLETS[0].address}"`);
   });

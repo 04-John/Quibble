@@ -2,10 +2,12 @@ import Link from "next/link";
 import type { AuditResponse } from "@/types/api";
 import { CostBar } from "./CostBar";
 import { heroFigures, sampleHref } from "./home-data";
+import { Grade } from "./Grade";
 import { Icon } from "./Icon";
+import { walletGradeNote } from "./leads";
 
 /**
- * 01's hero card (M1 too): a sample wallet's saved audit, with its total unexplained cost, the cost bar
+ * 01's hero card (M1 too): a sample wallet's saved audit, with its total extra cost and wallet grade, the cost bar
  * from the fee, impact and unexplained USD summed over judged legs, its peer rank, its swap count and
  * period, and the way to its report. The sticker says every figure links to its trades: every swap's
  * evidence page links its transaction on Solscan (`SwapEvidence`), confirmed 12 Dec 2026.
@@ -25,9 +27,17 @@ export function SampleHeroCard({ audit, label }: { audit: AuditResponse; label: 
           </span>
           <span className="tag sig whitespace-nowrap">Sample wallet</span>
         </span>
-        <span className="stack g1">
-          <span className={`num-xl ${f.better ? "sig" : "hi"}`}>{f.total}</span>
-          <span className="sm ink2">{f.period}</span>
+        <span className="row between end g3 flex-nowrap">
+          <span className="stack g1">
+            <span className={`num-xl ${f.better ? "sig" : "hi"}`}>{f.total}</span>
+            <span className="sm ink2">{f.period}</span>
+          </span>
+          {audit.summary.walletGrade !== null && (
+            <span className="stack g1 items-center flex-none">
+              <Grade grade={audit.summary.walletGrade} label="Wallet grade" title={walletGradeNote(audit.summary) ?? undefined} />
+              <span className="cap ink2">Grade</span>
+            </span>
+          )}
         </span>
         {f.bar && <CostBar {...f.bar} onHero />}
         <span className="row between cap">
