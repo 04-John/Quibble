@@ -24,16 +24,16 @@ async function main() {
   const total = Number(n.tracked) + Number(n.untracked);
   console.log(`trades: ${total} (tracked pools ${n.tracked}, untracked ${n.untracked}); ${(Number(trades.total) / total).toFixed(0)} bytes a row with indexes`);
   const daily = await db().execute<{ day: number; n: string }>(sql`
-    select (t.timestamp / 86400)::int day, count(*)::text n
+    select (t.timestamp / 86400)::int as day, count(*)::text n
     from trades t where t.pool_id in (select id from pools where tracked) group by 1 order by 1`);
   console.log("tracked-pool trades by trade day: " + daily.map((r) => `${iso(r.day)} ${r.n}`).join(", "));
   const fetched = await db().execute<{ day: number; ranges: string; pools: string; n: string }>(sql`
-    select (r.fetched_at / 86400)::int day, count(*)::text ranges, count(distinct r.pool_id)::text pools,
+    select (r.fetched_at / 86400)::int as day, count(*)::text ranges, count(distinct r.pool_id)::text pools,
       sum((select count(*) from trades t where t.pool_id = r.pool_id and t.timestamp between r.from_ts and r.to_ts))::text n
     from pool_ranges r join pools p on p.id = r.pool_id where not p.tracked group by 1 order by 1`);
   console.log("untracked-pool trades by fetch day (ranges, pools, trades): " + fetched.map((r) => `${iso(r.day)} ${r.ranges}/${r.pools}/${r.n}`).join(", "));
   const jobs = await db().execute<{ day: number; jobs: string; wallets: string }>(sql`
-    select (started_at / 86400)::int day, count(*)::text jobs, count(distinct wallet)::text wallets
+    select (started_at / 86400)::int as day, count(*)::text jobs, count(distinct wallet)::text wallets
     from audit_jobs group by 1 order by 1`);
   console.log("audit jobs by start day (jobs, wallets): " + jobs.map((r) => `${iso(r.day)} ${r.jobs}/${r.wallets}`).join(", "));
   const [old] = await db().execute<{ n21: string; n14: string; u: string }>(sql`
