@@ -61,7 +61,7 @@ Kept current so nothing is lost between sessions. Owner's decisions are dated in
 - Screen 11's drawing says untracked tokens can still be checked; the route answers 404 for them, so the screen will say only tracked tokens can be checked.
 - The Jupiter hand-off flag is off, so 12 shows no "Trade on Jupiter" buttons until 13 is built and the flag is on.
 
-**Next steps:** the phone-width check of every screen.
+**Next steps (12 Dec, evening):** phone-width check done (every screen at 390 and 360 px); 17 now shows the last saved audit. Left for lane B before the freeze: see the owner's list in the session; the checklist notes each item.
 
 **Working notes:** this machine cannot reach the database or the deployed site (connection time-outs), so screens are checked through development-only pages fed by saved fixtures (`/dev/index`), and report pages only with `/api/audit*` answered from a saved audit. Never open `/wallet/<address>` unmocked on the dev server: it starts a live audit.
 
