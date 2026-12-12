@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
+import { PRODUCT_NAME } from "@/lib/brand";
 import { isSolanaAddress } from "./address";
 import { CheckSkeleton } from "./CheckSkeleton";
 import { fmtCount, fmtShortTime } from "./format";
@@ -19,7 +20,11 @@ const FIRST_CARDS = 10;
  * page arrives, screen 23's skeleton replaces the list (the list stays mounted, hidden, so its links can
  * report when the navigation ends).
  */
-export function TokenPicker({ cards }: { cards: TokenCard[] | null }) {
+/** Screen 11's note, as drawn, restored when any-token pre-trade is on (owner, 12 Dec 2026, late night). */
+export const UNTRACKED_NOTE =
+  "A token that is not tracked can still be checked. The first check takes longer, because its recent trades are fetched on request.";
+
+export function TokenPicker({ cards, anyToken = false }: { cards: TokenCard[] | null; anyToken?: boolean }) {
   const router = useRouter();
   const id = useId();
   const [query, setQuery] = useState("");
@@ -27,7 +32,13 @@ export function TokenPicker({ cards }: { cards: TokenCard[] | null }) {
   const [linkPending, setLinkPending] = useState(false);
   const [pushing, startPush] = useTransition();
   const going = linkPending || pushing;
-  const open = (mint: string) => startPush(() => router.push(checkHref(mint)));
+  const [pendingMint, setPendingMint] = useState<string | null>(null);
+  const open = (mint: string) => {
+    setPendingMint(mint);
+    startPush(() => router.push(checkHref(mint)));
+  };
+  // A pasted mint missing from the tracked list (and the list read): its first check fetches its trades.
+  const fetching = anyToken && pushing && pendingMint !== null && cards !== null && !cards.some((c) => c.mint === pendingMint);
   const matches = cards ? searchTokens(cards, query) : [];
   const searching = query.trim() !== "";
   const shown = all || searching ? matches : matches.slice(0, FIRST_CARDS);
@@ -42,7 +53,7 @@ export function TokenPicker({ cards }: { cards: TokenCard[] | null }) {
 
   return (
     <>
-      {going && <CheckSkeleton bare />}
+      {going && <CheckSkeleton bare fetching={fetching} />}
       <main
         className={`wrap stack g10 pt24 pb16 enter max-sm:gap-4 max-sm:pt-2 ${going ? "hidden" : ""}`}
       >
@@ -181,8 +192,9 @@ export function TokenPicker({ cards }: { cards: TokenCard[] | null }) {
         </section>
 
         <p className="card ink2">
-          Only tracked tokens can be checked: the estimate comes from the trades
-          quibble collects in each token&apos;s pools.
+          {anyToken
+            ? UNTRACKED_NOTE
+            : `Only tracked tokens can be checked: the estimate comes from the trades ${PRODUCT_NAME} collects in each token's pools.`}
         </p>
       </main>
     </>

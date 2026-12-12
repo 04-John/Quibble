@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { readIndexPage } from "@/app/costs/index-read";
 import { AppShell } from "@/components/AppShell";
+import { isOn } from "@/config/features";
 import { tokenCards } from "@/components/pretrade-data";
 import { TokenPicker } from "@/components/TokenPicker";
 import { TokensSkeleton } from "@/components/TokensSkeleton";
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Pre-trade check" };
 
 async function Picker() {
   const index = await readIndexPage();
-  return <TokenPicker cards={index ? tokenCards(index.tokens) : null} />;
+  return <TokenPicker cards={index ? tokenCards(index.tokens) : null} anyToken={isOn("anyTokenPretrade")} />;
 }
 
 /** `/check`: screen 11 Pick a token (M9), from `GET /api/index`'s tracked tokens with their liquidity. */

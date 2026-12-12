@@ -24,7 +24,12 @@ export function PretradeResult({ res }: { res: PretradeResponse }) {
   const scale = scaleMax(res.pools);
   const lines = readLines(res.pools);
   const liq = res.liquidity;
-  const pools = `${fmtCount(res.pools.length)} tracked ${res.pools.length === 1 ? "pool" : "pools"}`;
+  const fetched = res.source === "fetched";
+  const word = res.pools.length === 1 ? "pool" : "pools";
+  // A token quibble does not track (any-token pre-trade): its pools and trades were fetched on request.
+  const pools = fetched
+    ? `Not tracked: ${fmtCount(res.pools.length)} ${word} and their last 24 hours of trades fetched${res.fetchedAt === null ? "" : ` at ${fmtDayTime(res.fetchedAt)}`}`
+    : `${fmtCount(res.pools.length)} tracked ${word}`;
   const lead = pretradeLead(res, name);
   const read = lines.length > 0 && (
     <section className="main card stack g3" aria-label="How to read this">
@@ -71,7 +76,8 @@ export function PretradeResult({ res }: { res: PretradeResponse }) {
       <DataCredit />
 
       <div className="split g6">
-        <BandChart bars={bandBars(res.bands)} name={name} />
+        {/* A fetched token has no 7-day index history, so no chart rather than "Not enough similar trades". */}
+        {fetched ? <span className="main" /> : <BandChart bars={bandBars(res.bands)} name={name} />}
         <aside className="side card stack g3 self-start">
           <span className="label">After you trade</span>
           <p className="ink2">

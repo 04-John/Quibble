@@ -37,7 +37,7 @@ describe("screen 12 and M10 (SPEC 4.9; owner, 12 Dec 2026)", () => {
   });
 
   it("the untracked token's state says only tracked tokens can be checked", () => {
-    const page = renderToStaticMarkup(createElement(PretradeMissing, { mint: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", kind: "not_found" }));
+    const page = renderToStaticMarkup(createElement(PretradeMissing, { mint: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", read: { kind: "not_found", message: null } }));
     expect(page).toContain("quibble does not track a pool for this token.");
     expect(page).not.toMatch(/fetched on request|can still be checked/);
   });

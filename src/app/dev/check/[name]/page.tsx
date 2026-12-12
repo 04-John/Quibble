@@ -1,15 +1,27 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/AppShell";
 import { PretradeMissing } from "@/components/PretradeMissing";
 import { PretradeResult } from "@/components/PretradeResult";
 import { PretradeResponse } from "@/types/api";
+import busySol from "../../../../../tests/fixtures/api/pretrade-busy-sol.json";
+import busySol10kSell from "../../../../../tests/fixtures/api/pretrade-busy-sol-10k-sell.json";
+import busySol4kBuy from "../../../../../tests/fixtures/api/pretrade-busy-sol-4k-buy.json";
+import thinPeaq from "../../../../../tests/fixtures/api/pretrade-thin-peaq.json";
+import thinPeaq20kBuy from "../../../../../tests/fixtures/api/pretrade-thin-peaq-20k-buy.json";
+import untracked from "../../../../../tests/fixtures/api/pretrade-untracked.json";
 
-// Development only: 12 Pre-trade check against lane A's saved responses (tests/fixtures/api/pretrade-<name>.json):
-// busy-sol, thin-peaq, thin-peaq-20k-buy, busy-sol-10k-sell, untracked. 404 in production.
-const NAMES = ["busy-sol", "thin-peaq", "thin-peaq-20k-buy", "busy-sol-10k-sell", "untracked"];
+// Development only: 12 Pre-trade check against lane A's saved responses (tests/fixtures/api/pretrade-<name>.json).
+// Imported at build time: no file is read at run time. 404 in production.
+type Saved = { _meta: { request: string; status: number }; body: unknown };
+const FILES: Record<string, Saved> = {
+  "busy-sol": busySol,
+  "busy-sol-4k-buy": busySol4kBuy,
+  "busy-sol-10k-sell": busySol10kSell,
+  "thin-peaq": thinPeaq,
+  "thin-peaq-20k-buy": thinPeaq20kBuy,
+  untracked,
+};
 
 // The production check comes before params are read, and the rest is in Suspense, as /dev/skeletons/[name]
 // does: reading params outside Suspense failed the production build (Vercel, from efae818).
@@ -24,13 +36,13 @@ export default function CheckResultPreview(props: { params: Promise<{ name: stri
 
 async function Preview({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
-  if (!NAMES.includes(name)) notFound();
-  const saved = JSON.parse(readFileSync(join(process.cwd(), `tests/fixtures/api/pretrade-${name}.json`), "utf8")) as { _meta: { request: string; status: number }; body: unknown };
+  const saved = Object.hasOwn(FILES, name) ? FILES[name] : null;
+  if (!saved) notFound();
   if (saved._meta.status === 404) {
     const mint = new URL(`http://x${saved._meta.request}`).searchParams.get("mint")!;
     return (
       <AppShell>
-        <PretradeMissing mint={mint} kind="not_found" />
+        <PretradeMissing mint={mint} read={{ kind: "not_found", message: null }} />
       </AppShell>
     );
   }
