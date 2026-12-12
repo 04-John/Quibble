@@ -63,12 +63,12 @@ Order matters: finish each phase before starting the next.
 ## Phase 4: API (SPEC 7.4, 7.5)
 
 - [ ] `GET /api/audit` returning summary, DEX breakdown and legs in the SPEC 7.5 shape (10 Dec: works on the deployed site as a background job; at least 17 live audits so far, five saved as `tests/fixtures/api/` and parsed against the contract in `tests/fixtures.test.ts`. Not ticked: the optional `days` parameter of SPEC 7.4 is not read yet)
-- [ ] Saved audits reused for 10 minutes; index and pre-trade responses cached 5 minutes (SPEC 7.7) (11 Dec: audits reused for 10 minutes and `/api/index` cached 5 minutes, both live; ticked with `/api/pretrade`)
+- [x] Saved audits reused for 10 minutes; index and pre-trade responses cached 5 minutes (SPEC 7.7) (11 Dec: audits reused for 10 minutes and `/api/index` cached 5 minutes, both live; ticked with `/api/pretrade`) 12 Dec: `/api/pretrade` live with `s-maxage=300` (route test), main 022685e deployed. Sample wallets are served from their saved audit at any age (owner, 12 Dec).
 - [x] `GET /api/index` with groups by DEX, liquidity tier and trade size (11 Dec: live, `?group=` and `?days=`, cached 5 minutes; `tests/app/index-route.test.ts`; real responses in `tests/fixtures/api/index-*-7d.json`)
 - [ ] `GET /api/pretrade` with fee, expected impact, typical range and trade count per pool (12 Dec: first today, owner's spec: per-token liquidity, each pool's reserve with snapshot age, a 7-day series by size band)
 - [x] `GET /api/health` reporting the collector's last successful run (10 Dec: live at https://quibble-rho.vercel.app/api/health: last run, freshness per tier, database size, calls and the saved-only state; `src/app/api/health/route.ts`, `tests/data/freshness.test.ts`)
 - [ ] Every route validates input and returns a typed error (11 Dec: every route so far validates with Zod and answers a typed error, each with a test in `tests/app/`; ticked once `/api/pretrade` and `/api/swap-fees` exist)
-- [ ] Rate limit on `/api/audit` per IP; 100-leg cap with a visible notice (10 Dec, API side done and checked live: 3 new audits a minute per connection, the 4th got 429 with Retry-After 33, a saved audit still loaded; cap with `notices.moreSwaps`; `tests/app/audit-route.test.ts`, `tests/data/start-limit.test.ts`. Ticked once the page shows the notice and screen 18, lane B)
+- [x] Rate limit on `/api/audit` per IP; 100-leg cap with a visible notice (10 Dec, API side done and checked live: 3 new audits a minute per connection, the 4th got 429 with Retry-After 33, a saved audit still loaded; cap with `notices.moreSwaps`; `tests/app/audit-route.test.ts`, `tests/data/start-limit.test.ts`. Ticked once the page shows the notice and screen 18, lane B) 12 Dec: screen 18 shows the 429 (lane B); the report now states the cap ("… covers the 100 most recent swaps") and a saved report's saved time (`report-notices.ts`, tests), deployed in 022685e.
 - [ ] Saved-audits-only mode when the daily call threshold is passed (10 Dec, API side built: 25,000 calls in the UTC day, `notices.savedOnly`, 503 with nothing saved, shown in `/api/health`; route tests only, as the threshold has not been passed live. Ticked once the page shows the notice, lane B)
 
 ## Phase 5: validation (SPEC 10)
@@ -143,7 +143,7 @@ Order matters: finish each phase before starting the next.
 - [ ] The five variables in `.env.example` set locally and on the host; only `NEXT_PUBLIC_SITE_URL` reaches the browser (moved from Phase 0 by the owner, 4 Dec)
 - [ ] Database on a hosted Postgres; row rate measured and within the tier (11 Dec: Neon, 1.7 GB of the 5 GB ceiling, about 4.3 million trades; the row rate since 4 Dec is in `/api/health`; ticked once the rate is written down against the ceiling)
 - [ ] Collector schedule confirmed running in production
-- [ ] Three real sample wallets chosen from collected data, their audits saved
+- [x] Three real sample wallets chosen from collected data, their audits saved 12 Dec: `src/config/samples.ts`, by wallet peer rank on the 12 Dec saved audits: good 82ureU… (43.9 over 100 legs), average 3v7PzD… (54.0 over 80), poor 812AJc… (76.9 over 48). Checked live after 022685e: `/api/audit` answers each with `kind: "saved"` and its 12 Dec audit. The "Open a sample report" links are lane B's.
 - [ ] Index headline figures computed from real data and shown on Home and Index
 - [ ] No placeholder such as `[X.XX]` or "Illustrative" left on the live site (12 Dec: none left in the app code outside the development-only pages; confirm on the live site after the last merge)
 
