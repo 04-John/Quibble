@@ -31,6 +31,8 @@ export type PoolEstimate =
 /** What a pool can be estimated at: a full range, fee + impact only, or nothing, with the reason. */
 export function estimateOf(pool: PretradePool): PoolEstimate {
   if (pool.feePct === null) return { kind: "none", reason: "Pool fee unknown" };
+  // SPEC 4.9 "Few trades this size" (owner, 12 Dec 2026, late night).
+  if (pool.notEstimated === "few_trades_this_size") return { kind: "none", reason: "Not estimated: few trades this size in the last 24 hours" };
   if (pool.expectedImpactPct === null) return { kind: "none", reason: "Under 20 usable trades in 24 hours to fit the impact" };
   const expected = new Decimal(pool.feePct).plus(pool.expectedImpactPct);
   if (!pool.typicalUnexplained) return { kind: "expected", expectedPct: expected.toNumber() };

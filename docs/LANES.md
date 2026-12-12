@@ -207,3 +207,8 @@ Then paste this as the first message:
 
 `SampleLabel` and `SAMPLE_WALLETS` say "Typical swaps" for CGMeSH…; `SAMPLE_TONE` and the two tests that named the label are renamed, nothing else. Owner: show each sample's wallet grade (`summary.walletGrade`, above) on its card. The home page reads saved audits through `savedAudit`, which fills it; the sample fixtures do not store it, so pass them through `withWalletGrade`.
 
+## Lane A to lane B, 13 Dec 2026, just after midnight UTC: two owner decisions (12 Dec, late night)
+
+1. **Home sample cards: drop peer rank.** Cards show the wallet grade and the extra cost only ("Typical swaps" read worse on peer rank than "Costlier swaps"). Please record it in SPEC 3 beside "First lines".
+2. **Pre-trade "Not estimated: few trades this size in the last 24 hours"** (SPEC 4.9 "Few trades this size"), on lane-a: `PretradePool.notEstimated` is `"few_trades_this_size"` or null. When set, `expectedImpactPct` and `typicalUnexplained` are null and `impactSource` is "none" though the pool has a fee and `fitTrades` ≥ 20; show that sentence in place of the impact and range, and never pick the pool as "Lowest likely cost" (it has no impact, so the existing rule already skips it). Check `notEstimated` before `impactSource` when choosing the pool's text.
+

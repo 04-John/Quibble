@@ -58,10 +58,12 @@ describe("pretradePool", () => {
 
   it("fewer than 20 same-band trades: no range; fewer than 20 usable trades: no impact and no range", () => {
     const thin = pool(25, () => 0).filter((_, i) => i % 50 < 2);
-    // No trade in the last 24 hours is $10,000 or over.
-    const r = pretradePool({ trades: thin, now: NOW, fee, sizeUsd: "20000" });
+    // Fewer than 20 of the thin pool's $50 trades in the under-$100 band. (Until 12 Dec this used $20,000, above every
+    // trade in the pool; the owner's rule below now leaves such a size not estimated, checked here too.)
+    const r = pretradePool({ trades: thin, now: NOW, fee, sizeUsd: "60" });
     expect(r.expectedImpactPct).not.toBeNull();
     expect(r.typicalUnexplained).toBeNull();
+    expect(pretradePool({ trades: thin, now: NOW, fee, sizeUsd: "20000" }).notEstimated).toBe("few_trades_this_size");
     const r2 = pretradePool({ trades: pool(25, () => 0).slice(-15), now: NOW, fee, sizeUsd: "300" });
     expect([r2.expectedImpactPct, r2.impactSource, r2.typicalUnexplained]).toEqual([null, "none", null]);
   });
@@ -95,5 +97,55 @@ describe("indexTokenBands (owner, 12 Dec 2026)", () => {
       ["BONK", "gte10k", 25, "0.3"],
       ["SOL", "lt100", 20, "0.195"],
     ]);
+  });
+});
+
+// SPEC 4.9 (owner, 12 Dec 2026, late night): on 12 Dec at 20:00 and 21:00 UTC the 0.20% Meteora SOL/USDC pool's
+// 24-hour fit was led by trades under $10 (35 of 56), and its median slope read 2.50% and 4.35% at $1,000, where
+// its trades over $500 had paid 0.0003% to 0.20% above the fee. A pool shows an impact only when at least 5 of the
+// fit's trades were at least half the size asked for.
+describe("pretradePool: not estimated with few trades this size", () => {
+  const swap = { block: Number.MAX_SAFE_INTEGER, timestamp: NOW };
+  const atLeast = (trades: EngineTrade[], usd: number) =>
+    fitPoints({ swap, feePct: "0.25", trades, medianSizeUsd: medianSizeUsd({ swap, trades }), spanSeconds: 86_400 }).filter((p) => p.sizeUsd.gte(usd)).length;
+  // The pool above without its largest trades, then `n` of them back, so exactly `n` usable fit trades are $2,450.
+  const withLargest = (n: number): EngineTrade[] => {
+    const all = pool(25, () => 0);
+    const small = all.filter((t) => Number(t.sizeUsd) < 2450);
+    const large = all.filter((t) => Number(t.sizeUsd) === 2450);
+    for (let k = 0; k <= large.length; k++) {
+      const kept = [...small, ...large.slice(0, k)].sort((x, y) => x.timestamp - y.timestamp);
+      if (atLeast(kept, 2450) === n) return kept;
+    }
+    throw new Error(`no subset with ${n} usable $2,450 trades`);
+  };
+
+  it("4 fit trades at half the size or more: no impact, no range, and the reason", () => {
+    const trades = withLargest(4);
+    const r = pretradePool({ trades, now: NOW, fee, sizeUsd: "4900" });
+    expect(r.notEstimated).toBe("few_trades_this_size");
+    expect(r.expectedImpactPct).toBeNull();
+    expect(r.typicalUnexplained).toBeNull();
+    expect(r.impactSource).toBe("none");
+    expect(r.feePct!.toString()).toBe("0.25");
+    expect(r.fitTrades).toBeGreaterThanOrEqual(20);
+  });
+
+  it("5 of them: estimated as before", () => {
+    const r = pretradePool({ trades: withLargest(5), now: NOW, fee, sizeUsd: "4900" });
+    expect(r.notEstimated).toBeNull();
+    expect(r.impactSource).toBe("fit_24h");
+    expect(r.expectedImpactPct).not.toBeNull();
+  });
+
+  it("half the size counts: a trade of exactly half is near enough", () => {
+    expect(pretradePool({ trades: withLargest(5), now: NOW, fee, sizeUsd: "4900" }).notEstimated).toBeNull();
+    expect(pretradePool({ trades: withLargest(5), now: NOW, fee, sizeUsd: "4900.02" }).notEstimated).toBe("few_trades_this_size");
+  });
+
+  it("a size far above every trade in the pool is not estimated; small sizes are unaffected", () => {
+    const trades = pool(25, () => 0);
+    expect(pretradePool({ trades, now: NOW, fee, sizeUsd: "10000" }).notEstimated).toBe("few_trades_this_size");
+    expect(pretradePool({ trades, now: NOW, fee, sizeUsd: "300" }).notEstimated).toBeNull();
   });
 });
