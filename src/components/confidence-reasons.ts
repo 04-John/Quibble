@@ -30,6 +30,12 @@ export const REASON_TEXT: Record<Reason, string> = {
 const LOW_ORDER: Reason[] = ["no_recent_price", "fee_unverified", "fee_unknown", "no_impact", "minute_candle", "candle_high_fee", "candle_fee_over_030", "thin_recent_trading"];
 
 /**
+ * The reasons the current method gives for "Not judged", in LOW_ORDER: `candle_fee_over_030` (a candle in a
+ * pool with a fee above 0.30%) appears only in audits from method version 1, before `candle_high_fee`.
+ */
+export const NOT_JUDGED_REASONS: Reason[] = LOW_ORDER.filter((r) => r !== "candle_fee_over_030");
+
+/**
  * Why a leg was not judged, as one short phrase for a table cell: the most fundamental low reason it
  * carries. Falls back to "Low confidence" when the list names no low reason, so a cell is never blank.
  */

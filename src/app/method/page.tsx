@@ -7,10 +7,14 @@ import { Grade } from "@/components/Grade";
 import { dexName } from "@/components/dex-names";
 import { fmtCount, fmtDay, fmtPct, fmtUsd, fmtUsdShort } from "@/components/format";
 import { methodData } from "@/components/method-data";
+import { NOT_JUDGED_REASONS, REASON_TEXT } from "@/components/confidence-reasons";
+import { PEER_BAND_TEXT } from "@/components/swap-evidence";
+import { TIER_BOUNDARY_MARGIN } from "@/data/pumpswap-audit";
 import { CANDLE_HIGH_FEE_PCT, HIGH_MAX_AGE_SECONDS, MIN_RECENT_TRADES, RECENT_WINDOW_SECONDS } from "@/engine/confidence";
 import { GRADE_BANDS } from "@/engine/grade";
 import { MIN_FIT_TRADES, WIDE_WINDOW_SECONDS } from "@/engine/impact";
 import { MIN_PEERS, PEER_WINDOW_SECONDS, WIDE_PEER_WINDOW_SECONDS } from "@/engine/peers";
+import { PEER_GAP_FLOOR_PCT } from "@/engine/peerverdict";
 import { MAX_AGE_SECONDS, OVERSIZE_FACTOR, WINDOW_SECONDS } from "@/engine/reference";
 
 export const metadata: Metadata = { title: "Method" };
@@ -23,6 +27,7 @@ const SECTIONS = [
   ["parts", "The three parts"],
   ["peers", "Peer rank"],
   ["conf", "Confidence"],
+  ["vs-peers", "Judged against peers"],
   ["grade", "Grades"],
   ["pools", "Pools"],
   ["limits", "Limits"],
@@ -180,6 +185,22 @@ export default function MethodPage() {
                 from its reserves. Each of these is marked on the swap.
               </p>
               <div className="card stack g3">
+                <span className="h3">Two fee cases</span>
+                <p className="sm ink2">
+                  <b className="text-ink">Transfer-fee tokens.</b> Some tokens charge a fee each time they move, on top of
+                  the pool fee. The method does not model it, so a pool holding such a token has its fee marked
+                  unverified: its swaps are not judged, only compared with their peers, and the pool is left out of the
+                  index and the pre-trade check.
+                </p>
+                <p className="sm ink2">
+                  <b className="text-ink">PumpSwap.</b> A graduated coin&apos;s pool charges a fee that steps down as the
+                  coin&apos;s market cap grows; other PumpSwap pools pay a flat fee. A swap&apos;s fee is read from its own
+                  transaction, and the trades around it are priced at their own tier, from PumpSwap&apos;s live fee table.
+                  A swap whose reference trade is within {TIER_BOUNDARY_MARGIN.times(100).toString()}% of a tier&apos;s
+                  threshold is medium at most. A pool with a fee the docs do not explain is judged against peers only.
+                </p>
+              </div>
+              <div className="card stack g3">
                 <span className="label">Worked example · hand-checked swap {example.id}</span>
                 <CostBar feePct={example.parts.fee} impactPct={example.parts.impact} unexplainedPct={example.parts.unexplained} size="list" />
                 <p className="ink2">
@@ -239,6 +260,15 @@ export default function MethodPage() {
                   </span>
                 </div>
               </div>
+              <div className="card stack g3">
+                <span className="h3">Every reason a swap is not judged</span>
+                <ul className="stack g1 sm ink2 list-disc pl-5">
+                  {NOT_JUDGED_REASONS.map((r) => (
+                    <li key={r}>&ldquo;Not judged: {REASON_TEXT[r].charAt(0).toLowerCase() + REASON_TEXT[r].slice(1)}&rdquo;</li>
+                  ))}
+                </ul>
+                <span className="cap ink3">A swap with several shows the most basic one, in this order.</span>
+              </div>
               <p className="ink2">
                 How often a trade can be judged: on {dayOf(coverage.day)}, all {fmtCount(coverage.trades)} trades stored
                 in the {coverage.pools} tracked pools were judged this way, from stored trades alone.{" "}
@@ -270,6 +300,37 @@ export default function MethodPage() {
 
             <Section i={4}>
               <p className="ink2">
+                Some swaps cannot be fully judged, most often because their pool&apos;s fee is unknown or unverified, yet
+                they can still be compared with the trades around them. Every swap with a reference trade and enough
+                peers gets a peer verdict, whether or not its pool fee is known: the peers are those of the peer rank
+                (the same pool and side, half to double the size, within {minutes(PEER_WINDOW_SECONDS)} minutes, at least{" "}
+                {MIN_PEERS}). It compares the swap&apos;s fill against its reference trade with the same ratio for each
+                peer. Only peers whose reference trade was on the same side count, so the pool fee cancels out.
+              </p>
+              <div className="card flush">
+                {(["cheaper", "in_line", "costlier"] as const).map((band) => (
+                  <div key={band} className="tr grid-cols-[200px_1fr] py-3 max-sm:grid-cols-1 max-sm:gap-1">
+                    <span className="h3">{PEER_BAND_TEXT[band]}</span>
+                    <span className="ink2">
+                      {band === "in_line"
+                        ? `Inside the middle half of its peers, or outside it by a gap of less than ${PEER_GAP_FLOOR_PCT.toString()} percentage points from their median.`
+                        : `Outside the middle half of its peers (Tukey's hinges) on the ${band === "cheaper" ? "cheap" : "costly"} side, and at least ${PEER_GAP_FLOOR_PCT.toString()} percentage points ${band === "cheaper" ? "cheaper" : "costlier"} than their median.`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <p className="ink2">
+                A swap that is not judged but has a verdict is shown as &ldquo;Judged against peers&rdquo;. It is medium
+                confidence at most, has no grade and no unexplained cost, and is never counted in a total or a grade
+                count. A report shows how many swaps were fully judged, how many were judged against peers, and both
+                together. Where the fee can change within the window, as with a fee read as &ldquo;at least&rdquo; or
+                PumpSwap&apos;s market-cap tiers, the verdict says the fee may vary.
+              </p>
+            </Section>
+            <hr className="hair" />
+
+            <Section i={5}>
+              <p className="ink2">
                 A grade is set on the unexplained cost only, so a large trade in a thin pool is not marked down for costs
                 it could not avoid. A negative unexplained cost is an A. A routed swap is graded on its legs&apos;
                 unexplained cost together, divided by what went in, and only when every leg is judged.
@@ -284,11 +345,13 @@ export default function MethodPage() {
                   </span>
                 ))}
               </div>
-              <p className="sm ink2">These bands are provisional and will be checked against the collected trades.</p>
+              <p className="sm ink2">
+                These bands are fixed. Most market trades grade A, which is what makes a C or worse meaningful.
+              </p>
             </Section>
             <hr className="hair" />
 
-            <Section i={5}>
+            <Section i={6}>
               <p className="ink2">
                 Peer groups, impact fits and the index use {pools.total} pools whose trades are collected every{" "}
                 {pools.rules.pollMinutes} minutes. They were chosen on {dayOf(pools.chosenAt)} from CoinGecko&apos;s
@@ -340,7 +403,7 @@ export default function MethodPage() {
             </Section>
             <hr className="hair" />
 
-            <Section i={6}>
+            <Section i={7}>
               <ul className="stack g2 ink2 list-disc pl-5">
                 <li>A prior trade&apos;s price stands in for the pool&apos;s mid price. It is close to it, not the same.</li>
                 <li>
