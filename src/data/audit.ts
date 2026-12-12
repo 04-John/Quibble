@@ -41,6 +41,7 @@ import {
   peerTable,
   type Range,
   type TradeSource,
+  tradesToAfterLoad,
 } from "./audit-plan";
 import { coingecko, POOLS_PER_MULTI, type CoinGeckoClient, type Pool, type TokenMeta, type WalletTrade } from "./coingecko";
 import { toTradeRow } from "./collector";
@@ -866,7 +867,7 @@ export async function runAuditRun(a: AuditRunOptions): Promise<AuditRun> {
               }
             });
             input.poolTrades = legTrades(pool, T);
-            input.tradesTo = toFor(pool, T) ?? (loadedAround(pool, T).to >= need.to ? undefined : loadedAround(pool, T).to);
+            input.tradesTo = tradesToAfterLoad({ loadedTo: toFor(pool, T) ?? loadedAround(pool, T).to, wantedTo: need.to, dataEnd: apiNow });
           } else {
             // The 24-hour fit window (SPEC 4.4), or the start of the ±2-hour peer window (SPEC 4.5 peer verdict).
             await pool.lock(async () => {

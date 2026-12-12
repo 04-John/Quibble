@@ -143,7 +143,7 @@ Order matters: finish each phase before starting the next.
 - [ ] The five variables in `.env.example` set locally and on the host; only `NEXT_PUBLIC_SITE_URL` reaches the browser (moved from Phase 0 by the owner, 4 Dec)
 - [ ] Database on a hosted Postgres; row rate measured and within the tier (11 Dec: Neon, 1.7 GB of the 5 GB ceiling, about 4.3 million trades; the row rate since 4 Dec is in `/api/health`; ticked once the rate is written down against the ceiling)
 - [ ] Collector schedule confirmed running in production
-- [x] Three real sample wallets chosen from collected data, their audits saved 12 Dec: `src/config/samples.ts`, by wallet peer rank on the 12 Dec saved audits: good 82ureU… (43.9 over 100 legs), average 3v7PzD… (54.0 over 80), poor 812AJc… (76.9 over 48). Checked live after 022685e: `/api/audit` answers each with `kind: "saved"` and its 12 Dec audit. The "Open a sample report" links are lane B's.
+- [x] Three real sample wallets chosen from collected data, their audits saved 12 Dec: `src/config/samples.ts`, by wallet peer rank on the 12 Dec saved audits, labelled by what the swaps show (owner): "Mostly low-cost swaps" 82ureU… (43.9 over 100 legs), "Mixed costs" 3v7PzD… (54.0 over 80), "Costlier swaps" CGMeSH… (68.3 over 43; replaced 812AJc… on the owner's word). Checked live after 022685e: `/api/audit` answers each with `kind: "saved"` and its 12 Dec audit. The "Open a sample report" links are lane B's.
 - [ ] Index headline figures computed from real data and shown on Home and Index
 - [ ] No placeholder such as `[X.XX]` or "Illustrative" left on the live site (12 Dec: none left in the app code outside the development-only pages; confirm on the live site after the last merge)
 

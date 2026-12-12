@@ -7,7 +7,7 @@ import { Grade } from "@/components/Grade";
 import { dexName } from "@/components/dex-names";
 import { fmtCount, fmtDay, fmtPct, fmtUsd, fmtUsdShort } from "@/components/format";
 import { methodData } from "@/components/method-data";
-import { CANDLE_MAX_FEE_PCT, HIGH_MAX_AGE_SECONDS, MIN_RECENT_TRADES, RECENT_WINDOW_SECONDS } from "@/engine/confidence";
+import { CANDLE_HIGH_FEE_PCT, HIGH_MAX_AGE_SECONDS, MIN_RECENT_TRADES, RECENT_WINDOW_SECONDS } from "@/engine/confidence";
 import { GRADE_BANDS } from "@/engine/grade";
 import { MIN_FIT_TRADES, WIDE_WINDOW_SECONDS } from "@/engine/impact";
 import { MIN_PEERS, PEER_WINDOW_SECONDS, WIDE_PEER_WINDOW_SECONDS } from "@/engine/peers";
@@ -232,8 +232,8 @@ export default function MethodPage() {
                 <div className="tr grid-cols-[120px_1fr] py-3 max-sm:grid-cols-1 max-sm:gap-1">
                   <Confidence level="low" label="Low" />
                   <span className="ink2">
-                    No recent price; a minute candle; a one-second candle in a pool with a fee above{" "}
-                    {fmtPct(CANDLE_MAX_FEE_PCT.toNumber())}; an unknown pool fee; no impact estimate; or fewer than{" "}
+                    No recent price; a minute candle; a one-second candle in a pool with a fee of{" "}
+                    {fmtPct(CANDLE_HIGH_FEE_PCT.toNumber())} or more; an unknown or unverified pool fee; no impact estimate; or fewer than{" "}
                     {MIN_RECENT_TRADES} trades in the pool in the {minutes(RECENT_WINDOW_SECONDS)} minutes before. Shown
                     as &ldquo;Not judged&rdquo; with the reason, and left out of totals and grades.
                   </span>

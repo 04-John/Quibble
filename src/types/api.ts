@@ -36,6 +36,8 @@ export const ConfidenceReason = z.enum([
   "second_candle",
   "minute_candle",
   "candle_fee_over_030",
+  /** Owner, 12 Dec 2026: "Not judged: reference from a candle in a high-fee pool" (fee 0.1% or more). */
+  "candle_high_fee",
   "no_recent_price",
   "fee_lower_bound",
   "fee_estimated",
@@ -181,6 +183,12 @@ export const AuditResponse = z.object({
   createdAt: unix,
   /** True when served from a saved audit (SPEC 7.7, 10 minutes) or the saved-audits-only mode. */
   fromSaved: z.boolean(),
+  /**
+   * The method version the audit was made with (`METHOD_VERSION`, owner, 12 Dec 2026); audits saved before
+   * stamping read as 1. An earlier version than the current one is shown with "Made with an earlier version
+   * of the method".
+   */
+  methodVersion: z.number().int().positive().default(1),
   summary: AuditSummary,
   dex: z.array(DexBreakdownRow),
   swaps: z.array(AuditedSwap),
