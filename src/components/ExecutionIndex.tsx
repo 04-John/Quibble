@@ -3,6 +3,7 @@ import { fmtCount, fmtDay } from "./format";
 import { allRow, fmtBp, fmtShare, groupCount, groupItems, type IndexGroup, latestDate, NOT_RECORDED, type Tail, tailOf, tokenItems, totalTrades } from "./index-data";
 import { TokenTable } from "./TokenTable";
 import { ValidationCard } from "./ValidationCard";
+import { DataCredit } from "./DataCredit";
 
 const unix = (date: string) => Date.parse(`${date}T00:00:00Z`) / 1000;
 const day = (date: string) => fmtDay(unix(date)).replace(/ \d{4}$/, "");
@@ -151,6 +152,7 @@ export function ExecutionIndex({ index }: { index: IndexResponse }) {
           <GroupCard key={g.type} index={index} date={date} {...g} no={`0${i + 5} / ${day(date)}`} />
         ))}
       </div>
+      <DataCredit />
 
       <TokenTable tokens={tokenItems(index, date)} date={date} />
 

@@ -300,6 +300,8 @@ Required on every screen that shows data, as linked text in the footer (on mobil
 - "On-chain data provided by GeckoTerminal" linking to `https://www.geckoterminal.com`
 - "Powered by CoinGecko API" linking to `https://www.coingecko.com/en/api/`
 
+Also one quiet line, "On-chain data provided by GeckoTerminal" (caption size, muted, underlined link), directly under the main data block of the wallet report, swap evidence, `/costs` and `/check/[mint]`, as the attribution guide asks for the credit close to the data (owner, 12 Dec 2026). One per page.
+
 ## Screen map
 
 Every screen and where each control leads. Routes are suggestions for the Next.js app.

@@ -8,6 +8,7 @@ import { PoolTable } from "./PoolTable";
 import { PretradeForm } from "./PretradeForm";
 import { PretradeHeadline } from "./PretradeHeadline";
 import { bandBars, fmtLiquidity, poolRows, readLines, scaleMax } from "./pretrade-data";
+import { DataCredit } from "./DataCredit";
 
 /**
  * Screen 12 Pre-trade check, result (M10 at phone width), from `GET /api/pretrade` (SPEC 4.9; owner,
@@ -63,6 +64,7 @@ export function PretradeResult({ res }: { res: PretradeResponse }) {
 
       <PoolTable rows={rows} scale={scale} asOf={fmtDayTime(res.asOf)} />
       <PoolCards rows={rows} scale={scale} />
+      <DataCredit />
 
       <div className="split g6">
         <BandChart bars={bandBars(res.bands)} name={name} />

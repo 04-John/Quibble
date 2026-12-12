@@ -729,6 +729,8 @@ The [attribution guide](https://brand.coingecko.com/resources/attribution-guide)
 - "On-chain data provided by GeckoTerminal", linking to `https://www.geckoterminal.com`
 - "Powered by CoinGecko API", linking to `https://www.coingecko.com/en/api/`
 
+The guide also asks for the credit "close to where the data is displayed, i.e. above or below the data set" (owner, 12 Dec 2026, night). So the wallet report, swap evidence, `/costs` and `/check/[mint]` each carry one small line, "On-chain data provided by GeckoTerminal" linking to `https://www.geckoterminal.com`, directly under the page's main data block: the report's summary card, the end of the evidence column, the three group cards on `/costs`, and the pool table on `/check/[mint]`. One line per page; the footer stays as it is.
+
 Put the same line under any chart or table that is exported or shared as an image. If you add their logo, download it from their brand kit and do not recolour or redraw it. Do not write that CoinGecko partners with or endorses the product.
 
 ## 9. Solana integration

@@ -14,6 +14,7 @@ import { reportNotices } from "./report-notices";
 import { fmtCount, fmtDay, fmtPct, fmtRank, fmtShortTime, fmtSignedPct, fmtUsd, shortAddress } from "./format";
 import { Findings } from "./Findings";
 import { driverCard } from "./findings";
+import { DataCredit } from "./DataCredit";
 import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
 import { JudgedShare } from "./JudgedShare";
@@ -432,6 +433,7 @@ export function WalletReport({ audit, csvExport = false }: { audit: AuditRespons
 
         <Notices audit={audit} />
         <Hero audit={audit} onShare={() => setSharing(true)} onSwaps={openList} onExport={onExport} />
+        <DataCredit />
 
         <div className="row g3 flex-nowrap items-stretch phone-only">
           <div className="card stack g2 grow basis-0">

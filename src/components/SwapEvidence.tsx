@@ -23,6 +23,7 @@ import { Icon } from "./Icon";
 import { LegGrade } from "./LegGrade";
 import { PeerGroup } from "./PeerGroup";
 import { SwapSkeleton } from "./SwapSkeleton";
+import { DataCredit } from "./DataCredit";
 import {
   ageText,
   FEE_SOURCE_TEXT,
@@ -486,6 +487,7 @@ export function SwapEvidence({
                 }
               />
             ))}
+            <DataCredit />
           </div>
           <aside className="side stack g6">
             <section
