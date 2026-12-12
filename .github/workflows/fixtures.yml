@@ -1,0 +1,50 @@
+name: fixtures
+
+# Saves real responses from the deployed site's read-only routes as test fixtures for lane B (owner,
+# 12 Dec 2026: the owner's machine often cannot reach the site). Started by hand; it only calls the
+# site's public API, so it needs no secrets. Each response is kept as an artifact with its status;
+# `scripts/fixtures-from-artifact.ts` turns them into tests/fixtures/api/*.json.
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "The deployed site"
+        required: true
+        default: "https://quibble-rho.vercel.app"
+      requests:
+        description: "Space-separated name=path pairs, e.g. pretrade-busy-sol=/api/pretrade?mint=...&sizeUsd=1000&side=buy"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Inputs reach the shell through the environment, never pasted into the shell line.
+      BASE_URL: ${{ inputs.base_url }}
+      REQUESTS: ${{ inputs.requests }}
+    steps:
+      - name: Fetch
+        run: |
+          mkdir -p out
+          printf '%s' "$BASE_URL" | grep -Eq '^https://[A-Za-z0-9.-]+$' || { echo "Not a site URL"; exit 1; }
+          for pair in $REQUESTS; do
+            name="${pair%%=*}"; path="${pair#*=}"
+            printf '%s' "$name" | grep -Eq '^[a-z0-9-]+$' || { echo "Bad name: $name"; exit 1; }
+            printf '%s' "$path" | grep -Eq '^/api/[A-Za-z0-9/?=&._-]+$' || { echo "Bad path: $path"; exit 1; }
+            for i in 1 2 3; do
+              status=$(curl -s -m 120 -o "out/$name.body.json" -w '%{http_code}' "$BASE_URL$path") && [ "$status" != "000" ] && [ "${status:0:1}" != "5" ] && break
+              sleep 10
+            done
+            printf '{"request":"%s","status":%s,"savedAt":"%s"}\n' "$path" "$status" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "out/$name.meta.json"
+            echo "$name $status $(head -c 300 "out/$name.body.json")"
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixtures
+          path: out/

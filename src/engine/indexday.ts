@@ -116,11 +116,16 @@ export interface IndexFigures {
   pools: number;
 }
 
-/** The 90th percentile by nearest rank: the ⌈0.9 × n⌉-th smallest value. Null when empty. */
-export function p90(values: D[]): D | null {
+/** The q-th quantile by nearest rank: the ⌈q × n⌉-th smallest value (at least the first). Null when empty. */
+export function nearestRank(values: D[], q: number): D | null {
   if (values.length === 0) return null;
   const v = [...values].sort((a, b) => a.comparedTo(b));
-  return v[Math.ceil(0.9 * v.length) - 1];
+  return v[Math.max(1, Math.ceil(q * v.length)) - 1];
+}
+
+/** The 90th percentile by nearest rank: the ⌈0.9 × n⌉-th smallest value. Null when empty. */
+export function p90(values: D[]): D | null {
+  return nearestRank(values, 0.9);
 }
 
 function figures(rows: IndexRowInput[]): IndexFigures {
@@ -165,3 +170,27 @@ export function indexTokens(rows: IndexRowInput[]): ({ mint: string; symbol: str
     return { mint, symbol: rs[0].token.symbol, mainDex, ...figures(rs) };
   });
 }
+
+/** Fewest index trades for a token's size band to be shown (owner, 12 Dec 2026). */
+export const MIN_BAND_TRADES = 20;
+
+/**
+ * Per base token and size band (owner, 12 Dec 2026, for the pre-trade check): the median total cost and
+ * count of the day's index trades; bands with fewer than 20 are left out.
+ */
+export function indexTokenBands(rows: IndexRowInput[]): { mint: string; band: SizeBand; tradeCount: number; medianTotalPct: D }[] {
+  const groups = new Map<string, { mint: string; band: SizeBand; totals: D[] }>();
+  for (const r of rows) {
+    if (!r.judged) continue;
+    const band = sizeBand(r.sizeUsd);
+    const key = `${r.token.mint} ${band}`;
+    const g = groups.get(key) ?? { mint: r.token.mint, band, totals: [] };
+    g.totals.push(r.judged.totalPct);
+    groups.set(key, g);
+  }
+  return [...groups.values()]
+    .filter((g) => g.totals.length >= MIN_BAND_TRADES)
+    .map((g) => ({ mint: g.mint, band: g.band, tradeCount: g.totals.length, medianTotalPct: median(g.totals)! }))
+    .sort((x, y) => x.mint.localeCompare(y.mint) || BANDS.indexOf(x.band) - BANDS.indexOf(y.band));
+}
+const BANDS: SizeBand[] = ["lt100", "100to1k", "1kto10k", "gte10k"];

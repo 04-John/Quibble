@@ -31,7 +31,7 @@ import { storedFee } from "../src/data/audit";
 import { closeDb, db, schema, withDbTimeout } from "../src/data/db";
 import { engineTradesInPool, refreshPoolFits } from "../src/data/fits";
 import { D } from "../src/engine/decimal";
-import { indexGroups, indexTokens, indexTrades, type IndexHourFit, type IndexRowInput } from "../src/engine/indexday";
+import { indexGroups, indexTokenBands, indexTokens, indexTrades, type IndexHourFit, type IndexRowInput } from "../src/engine/indexday";
 import { MAX_AGE_SECONDS, WINDOW_SECONDS } from "../src/engine/reference";
 import { tradeCostCache } from "../src/engine/tradecost";
 
@@ -88,14 +88,19 @@ async function indexDay(start: number): Promise<void> {
   }
   const groups = indexGroups(rows);
   const tokens = indexTokens(rows);
+  const bands = indexTokenBands(rows);
   const date = isoOf(start);
   const d = schema.indexDaily;
   const it = schema.indexTokens;
+  const ib = schema.indexTokenBands;
   const num = (x: D | null) => x?.toFixed() ?? null;
   await withDbTimeout("write index", () =>
     db().transaction(async (tx) => {
       await tx.delete(d).where(eq(d.date, date));
       await tx.delete(it).where(eq(it.date, date));
+      await tx.delete(ib).where(eq(ib.date, date));
+      for (let i = 0; i < bands.length; i += 200)
+        await tx.insert(ib).values(bands.slice(i, i + 200).map((b) => ({ date, mint: b.mint, band: b.band, tradeCount: b.tradeCount, medianTotalPct: b.medianTotalPct.toFixed() })));
       if (groups.length)
         await tx.insert(d).values(
           groups.map((g) => ({ date, groupType: g.groupType, groupValue: g.groupValue, tradeCount: g.tradeCount, medianTotalPct: num(g.medianTotalPct), medianUnexplainedPct: num(g.medianUnexplainedPct), p90UnexplainedPct: num(g.p90UnexplainedPct), shareCOrWorse: num(g.shareCOrWorse), highShare: num(g.highShare), pools: g.pools })),
@@ -108,7 +113,7 @@ async function indexDay(start: number): Promise<void> {
   );
   const all = groups.find((g) => g.groupType === "all");
   console.log(
-    `${date}: ${pools.length - skipped.length} pools, ${trades} trades collected, ${all?.tradeCount ?? 0} in the index (medium or high), median total ${all?.medianTotalPct?.toFixed(4) ?? "-"}%, median unexplained ${all?.medianUnexplainedPct?.toFixed(6) ?? "-"}%, p90 unexplained ${all?.p90UnexplainedPct?.toFixed(4) ?? "-"}%, graded C or worse ${all?.shareCOrWorse?.toFixed(4) ?? "-"}, high share ${all?.highShare?.toFixed(4) ?? "-"}, ${groups.length} groups, ${tokens.length} tokens; fit rows for ${fitted.length} pools; ${Math.round((Date.now() - t0) / 1000)} s`,
+    `${date}: ${pools.length - skipped.length} pools, ${trades} trades collected, ${all?.tradeCount ?? 0} in the index (medium or high), median total ${all?.medianTotalPct?.toFixed(4) ?? "-"}%, median unexplained ${all?.medianUnexplainedPct?.toFixed(6) ?? "-"}%, p90 unexplained ${all?.p90UnexplainedPct?.toFixed(4) ?? "-"}%, graded C or worse ${all?.shareCOrWorse?.toFixed(4) ?? "-"}, high share ${all?.highShare?.toFixed(4) ?? "-"}, ${groups.length} groups, ${tokens.length} tokens, ${bands.length} token bands; fit rows for ${fitted.length} pools; ${Math.round((Date.now() - t0) / 1000)} s`,
   );
   if (skipped.length) console.log(`  left out (collector not past the day's end): ${skipped.join("; ")}`);
 }

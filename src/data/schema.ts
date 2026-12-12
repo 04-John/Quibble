@@ -227,6 +227,20 @@ export const indexTokens = pgTable(
   (t) => [primaryKey({ columns: [t.date, t.mint] })],
 );
 
+/** Per UTC day, base token and size band (owner, 12 Dec 2026, for the pre-trade check): bands with 20 or more index trades. */
+export const indexTokenBands = pgTable(
+  "index_token_bands",
+  {
+    date: date("date").notNull(),
+    mint: text("mint").notNull(),
+    /** lt100, 100to1k, 1kto10k or gte10k (SPEC 4.9). */
+    band: text("band").notNull(),
+    tradeCount: integer("trade_count").notNull(),
+    medianTotalPct: numeric("median_total_pct").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.date, t.mint, t.band] })],
+);
+
 export const collectorState = pgTable(
   "collector_state",
   {

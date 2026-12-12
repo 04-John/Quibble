@@ -69,6 +69,10 @@ jobs:
         env:
           HUSKY: "0"
 
+      # Committed migrations in drizzle/ (idempotent), so a new index table exists before the job writes to it.
+      - name: Apply migrations
+        run: node node_modules/tsx/dist/cli.mjs scripts/db-push.ts
+
       - name: Index
         run: |
           if [ -n "$FROM" ]; then

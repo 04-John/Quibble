@@ -1,5 +1,5 @@
 // Reading the daily execution index (SPEC 4.9, 7.2 index_daily) for GET /api/index.
-import { and, asc, desc, eq, gte, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNotNull, lte, sql } from "drizzle-orm";
 import { db, schema, withDbTimeout } from "./db";
 import type { IndexResponse } from "../types/api";
 
@@ -22,6 +22,19 @@ export async function readIndex(a: { days: number; group: "all" | "dex" | "tier"
       .orderBy(asc(it.mint), desc(it.date)),
   );
   const n = (x: string | null) => (x === null ? null : Number(x));
+  // Each token's liquidity now (owner, 12 Dec 2026): its tracked pools' latest reserve snapshots, summed.
+  const p = schema.pools;
+  const liquidity = new Map(
+    (
+      await withDbTimeout("read token liquidity", () =>
+        db()
+          .select({ mint: p.baseMint, usd: sql<string>`sum(${p.reserveUsd})`, at: sql<number>`min(${p.updatedAt})` })
+          .from(p)
+          .where(and(eq(p.tracked, true), isNotNull(p.reserveUsd)))
+          .groupBy(p.baseMint),
+      )
+    ).map((r) => [r.mint, { usd: Number(r.usd), at: Number(r.at) }]),
+  );
   return {
     range,
     rows: rows.map((r) => ({
@@ -37,7 +50,7 @@ export async function readIndex(a: { days: number; group: "all" | "dex" | "tier"
       pools: r.pools,
     })),
     tokens: tokenRows
-      .map((k) => ({ date: k.date, mint: k.mint, symbol: k.symbol, mainDex: k.mainDex, pools: k.pools, tradeCount: k.tradeCount, medianTotalPct: n(k.medianTotalPct), medianUnexplainedPct: n(k.medianUnexplainedPct), p90UnexplainedPct: n(k.p90UnexplainedPct), shareCOrWorse: n(k.shareCOrWorse), highShare: n(k.highShare) }))
+      .map((k) => ({ date: k.date, mint: k.mint, symbol: k.symbol, mainDex: k.mainDex, pools: k.pools, tradeCount: k.tradeCount, medianTotalPct: n(k.medianTotalPct), medianUnexplainedPct: n(k.medianUnexplainedPct), p90UnexplainedPct: n(k.p90UnexplainedPct), shareCOrWorse: n(k.shareCOrWorse), highShare: n(k.highShare), liquidityUsd: liquidity.get(k.mint)?.usd ?? null, liquidityAt: liquidity.get(k.mint)?.at ?? null }))
       .sort((x, y) => y.tradeCount - x.tradeCount),
   };
 }

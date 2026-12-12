@@ -273,6 +273,12 @@ export const IndexToken = z.object({
   mainDex: z.string().nullable(),
   ...IndexFigures,
   pools: z.number().int(),
+  /**
+   * Owner, 12 Dec 2026: the token's liquidity now, the sum of `reserve_in_usd` over its tracked pools from
+   * their latest snapshots, dated by the oldest of them (as `/api/pretrade`). Null when none has one.
+   */
+  liquidityUsd: usd.nullable().default(null),
+  liquidityAt: unix.nullable().default(null),
 });
 export const IndexResponse = z.object({
   range: z.object({ from: z.string(), to: z.string() }),
@@ -281,26 +287,51 @@ export const IndexResponse = z.object({
   tokens: z.array(IndexToken).default([]),
 });
 
-/** GET /api/pretrade (SPEC 4.9). */
+/** GET /api/pretrade (SPEC 4.9; owner, 12 Dec 2026). */
 export const PretradePool = z.object({
   poolAddress: z.string(),
   poolName: z.string().nullable(),
   dex: z.string(),
   feePct: pct.nullable(),
   feeIsLowerBound: z.boolean(),
+  /** Fee plus this is the expected cost before anything unexplained; null without a fee or a 24-hour fit. */
   expectedImpactPct: pct.nullable(),
+  /** fit_24h, or none. */
   impactSource: ImpactSource,
-  /** Middle half (25th to 75th percentile) of the unexplained cost similar-sized trades paid. */
-  typicalUnexplained: z.object({ p25: pct, p75: pct }).nullable(),
+  /** Usable trades behind the 24-hour fit. */
+  fitTrades: z.number().int(),
+  /** Middle half (nearest-rank 25th to 75th percentile) of the unexplained cost that trades in the same size band paid in the last 24 hours; null under 20 of them. */
+  typicalUnexplained: z.object({ p25: pct, p75: pct, trades: z.number().int() }).nullable(),
+  /** Trades in the last 24 hours. */
   tradeCount: z.number().int(),
+  /** The pool's liquidity (CoinGecko `reserve_in_usd`) from its latest snapshot, its time and age in seconds. */
+  reserveUsd: usd.nullable(),
+  reserveAt: unix.nullable(),
+  reserveAgeSeconds: z.number().int().nullable(),
+});
+export const PretradeBand = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  band: z.enum(["lt100", "100to1k", "1kto10k", "gte10k"]),
+  tradeCount: z.number().int(),
+  medianTotalPct: pct,
 });
 export const PretradeResponse = z.object({
   mint: z.string(),
+  symbol: z.string().nullable(),
   sizeUsd: usd,
   side: Side,
   asOf: unix,
+  /** Sum of `reserve_in_usd` over the token's tracked pools with a snapshot; `snapshotAt` is the oldest of those snapshots. Null when none has one. */
+  liquidity: z.object({ reserveUsd: usd, snapshotAt: unix, pools: z.number().int() }).nullable(),
+  /** The token's tracked pools, most liquid first. */
   pools: z.array(PretradePool),
+  /**
+   * The last 7 days, per UTC day and size band, over all the token's tracked pools: the median total cost and
+   * count of index trades (SPEC 4.9 index rules). Bands with fewer than 20 trades are left out.
+   */
+  bands: z.array(PretradeBand),
 });
+export type PretradeBand = z.infer<typeof PretradeBand>;
 
 /** GET /api/swap-fees (SPEC 4.10, decided 7 Dec 2026): shown apart from the cost split. */
 export const SwapFeesResponse = z.object({
