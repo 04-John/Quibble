@@ -1,6 +1,6 @@
 import type { SampleLabel } from "@/config/samples";
 import type { AuditResponse, IndexResponse } from "@/types/api";
-import { fmtCount, fmtDay, fmtPct, fmtRank, fmtUsdSigned, shortAddress } from "./format";
+import { fmtCount, fmtDay, fmtRank, fmtUsdSigned, shortAddress } from "./format";
 import { allRow, fmtBp, latestDate, totalTrades } from "./index-data";
 import { swapCountText, windowDays } from "./ShareCard";
 
@@ -39,12 +39,16 @@ export function heroFigures(audit: AuditResponse) {
   };
 }
 
-/** A sample card in "Open a sample report": the median unexplained cost and peer rank, as the report's hero shows them. */
+/**
+ * A sample card in "Open a sample report" (owner, 12 Dec 2026): the unexplained cost in $ over the judged
+ * legs and the peer rank, as the report's hero shows them; green at −$0.005 or below, as there.
+ */
 export function sampleCardFigures(audit: AuditResponse) {
   const s = audit.summary;
   return {
-    median: s.medianUnexplainedPct === null ? "Not judged" : fmtPct(s.medianUnexplainedPct),
-    caption: `median unexplained · rank ${rankText(s.peerRank)}`,
+    total: s.totalUnexplainedUsd === null ? "Not judged" : fmtUsdSigned(s.totalUnexplainedUsd),
+    better: s.totalUnexplainedUsd !== null && s.totalUnexplainedUsd <= -0.005,
+    caption: `unexplained cost · rank ${rankText(s.peerRank)}`,
   };
 }
 

@@ -108,7 +108,7 @@ export function SharedReport({ audit }: { audit: AuditResponse }) {
           <h2 className="h2">What did your swaps cost?</h2>
           <div className="row g3 justify-center max-sm:w-full max-sm:flex-col">
             <Link className="btn pri big max-sm:w-full" href="/">
-              Audit your wallet
+              Audit your own wallet
             </Link>
             <Link className="btn quiet big max-sm:w-full" href="/method">
               How this is calculated

@@ -18,7 +18,7 @@ async function Evidence({ params }: { params: Promise<{ address: string; signatu
 /** `/wallet/[address]/swap/[signature]`: screen 06 Swap evidence (M6). */
 export default function SwapPage(props: { params: Promise<{ address: string; signature: string }> }) {
   return (
-    <AppShell>
+    <AppShell tabs={false}>
       <Suspense fallback={<SwapSkeleton bare />}>
         <Evidence params={props.params} />
       </Suspense>

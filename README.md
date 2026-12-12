@@ -8,10 +8,13 @@ Built for the CoinGecko "Long Tail" hackathon, Solana, Trading & Financial Marke
 
 ## Screenshots
 
-<!-- SCREENSHOT PENDING (lane B): home page with the three sample wallets, docs/screenshots/home.png -->
-<!-- SCREENSHOT PENDING (lane B): wallet report, docs/screenshots/wallet-report.png -->
-<!-- SCREENSHOT PENDING (lane B): one swap's evidence page, docs/screenshots/swap-evidence.png -->
-<!-- SCREENSHOT PENDING (lane B): execution-cost index (/costs), docs/screenshots/costs.png -->
+![Home: paste a wallet; the "Costlier swaps" sample wallet's saved audit beside it](docs/screenshots/home.png)
+
+![Wallet report for the "Costlier swaps" sample: unexplained cost, judged share, peer rank, findings and cost by DEX](docs/screenshots/wallet-report.png)
+
+![One swap's evidence: where the cost went, the reference price and fill, and its peer group](docs/screenshots/swap-evidence.png)
+
+![The execution-cost index (/costs): median total cost per trade by DEX, liquidity tier and trade size](docs/screenshots/costs.png)
 
 ## What you can do
 

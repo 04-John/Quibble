@@ -8,7 +8,7 @@ export type LoadedSample = { sample: SampleWallet; audit: AuditResponse };
 
 /**
  * 01's "Open a sample report": one card per sample wallet whose saved audit could be read, with lane A's
- * neutral label and the median unexplained cost and peer rank its report shows. No wallet-wide grade:
+ * neutral label and the unexplained cost in $ and peer rank its report shows (owner, 12 Dec 2026). No wallet-wide grade:
  * reports have none. Nothing at all when no sample could be read.
  */
 export function SampleCards({ samples }: { samples: LoadedSample[] }) {
@@ -38,7 +38,7 @@ export function SampleCards({ samples }: { samples: LoadedSample[] }) {
                 </span>
               </span>
               <span className="row between end">
-                <span className="num-lg">{f.median}</span>
+                <span className={`num-lg ${f.better ? "sig" : ""}`}>{f.total}</span>
                 <span className="cap ink2">{f.caption}</span>
               </span>
             </Link>

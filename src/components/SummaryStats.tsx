@@ -1,5 +1,6 @@
 import type { AuditSummary } from "@/types/api";
-import { fmtPct, fmtRank } from "./format";
+import { fmtCount, fmtPct, fmtRank } from "./format";
+import { judgedShare } from "./report-data";
 
 function Stat({ label, children, note }: { label: string; children: React.ReactNode; note: string }) {
   return (
@@ -13,11 +14,12 @@ function Stat({ label, children, note }: { label: string; children: React.ReactN
 
 /**
  * Three figures of the summary strip (SPEC 3, counting decided 7 Dec 2026) in one flush card: the median
- * unexplained cost over judged legs, the wallet peer rank, and coverage (transactions whose every leg is
- * high, of all found). A figure the engine could not give reads "Not judged" or "No peer group".
+ * unexplained cost over judged legs, the wallet peer rank, and coverage: the swaps that could be judged,
+ * fully or against peers, with exactly the report's count (`judgedShare`; owner, 12 Dec 2026). A figure the engine could not give reads "Not judged" or "No peer group".
  */
 export function SummaryStats({ summary }: { summary: AuditSummary }) {
-  const { medianUnexplainedPct: median, peerRank: rank, coverage } = summary;
+  const { medianUnexplainedPct: median, peerRank: rank } = summary;
+  const judged = judgedShare(summary);
   return (
     <div className="card flush grid4">
       <Stat label="Median" note="Unexplained, per judged leg">
@@ -33,9 +35,9 @@ export function SummaryStats({ summary }: { summary: AuditSummary }) {
           </>
         )}
       </Stat>
-      <Stat label="Coverage" note="Swaps audited at high confidence">
-        {coverage.highTransactions}
-        <span className="num-md ink3"> of {coverage.transactions}</span>
+      <Stat label="Coverage" note="Swaps that could be judged">
+        {fmtCount(judged.total)}
+        <span className="num-md ink3"> of {fmtCount(judged.of)}</span>
       </Stat>
     </div>
   );
