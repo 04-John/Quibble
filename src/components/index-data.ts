@@ -22,6 +22,11 @@ const SIZE_ORDER = Object.keys(SIZE_LABEL);
 export const NOT_RECORDED = "Not recorded";
 /** A group with no index trades that day has no figures to show. */
 export const NO_TRADES = "No trades that day";
+/**
+ * A group (DEX, tier or size band) is shown for a day only with at least this many index trades that day,
+ * as the pre-trade check's size bands (owner, 12 Dec 2026); a median over fewer trades is not shown.
+ */
+export const GROUP_MIN_TRADES = 20;
 
 export function groupLabel(type: IndexGroup, value: string): string {
   if (type === "dex") return dexName(value);
@@ -69,12 +74,13 @@ export function groupCount(index: IndexResponse, type: IndexGroup, date: string)
 const shownBp = (pct: number | null) => (pct === null ? null : new Decimal(pct).times(100).toDecimalPlaces(1).abs().toNumber());
 
 /**
- * One group's rows for a day, each led by its median total cost. DEXes from the highest displayed median
- * total to the lowest (ties by trades); tiers and size bands in their own order. Bar widths are relative to
- * the largest displayed median total.
+ * One group's rows for a day, each led by its median total cost; a group with fewer than
+ * `GROUP_MIN_TRADES` trades that day is left out. DEXes from the highest displayed median total to the
+ * lowest (ties by trades); tiers and size bands in their own order. Bar widths are relative to the largest
+ * displayed median total.
  */
 export function groupItems(index: IndexResponse, type: IndexGroup, date: string): IndexItem[] {
-  const rows = index.rows.filter((r) => r.groupType === type && r.date === date);
+  const rows = index.rows.filter((r) => r.groupType === type && r.date === date && r.tradeCount >= GROUP_MIN_TRADES);
   const max = Math.max(0, ...rows.map((r) => shownBp(r.medianTotalPct) ?? 0));
   const items = rows.map((r) => {
     const bp = shownBp(r.medianTotalPct);
@@ -106,6 +112,9 @@ export type TokenItem = {
   tail: Tail;
   /** The token's day when it is not the index's latest. */
   date: string | null;
+  /** Its tracked pools' reserves from their latest snapshots, and the oldest snapshot's time (owner, 12 Dec 2026). */
+  liquidityUsd: number | null;
+  liquidityAt: number | null;
 };
 
 /** The tracked-tokens table, busiest first as the route gives it. A token with no symbol shows its short mint. */
@@ -119,5 +128,7 @@ export function tokenItems(index: IndexResponse, latest: string): TokenItem[] {
     total: fmtBp(t.medianTotalPct) ?? NOT_RECORDED,
     tail: tailOf(t),
     date: t.date === latest ? null : t.date,
+    liquidityUsd: t.liquidityUsd,
+    liquidityAt: t.liquidityAt,
   }));
 }

@@ -3,12 +3,13 @@ import { AddressForm } from "./AddressForm";
 import { ConnectButton } from "./ConnectButton";
 import { Icon } from "./Icon";
 import { PublicShell } from "./PublicShell";
+import { SampleReportButton } from "./SampleReportButton";
 
 const ERROR_ID = "address-error";
 
 /**
- * Screen 02 Home, invalid address: the text the user entered, marked, with the reason and two ways on.
- * "Open a sample report" joins once real saved sample audits exist (hard rule 2).
+ * Screen 02 Home, invalid address: the text the user entered, marked, with the reason and three ways on:
+ * clear it, connect a wallet, or open the "Costlier swaps" sample's saved report.
  */
 export function HomeInvalid({ value }: { value: string }) {
   return (
@@ -36,6 +37,7 @@ export function HomeInvalid({ value }: { value: string }) {
               Clear
             </Link>
             <ConnectButton label="Connect wallet instead" />
+            <SampleReportButton label="Open a sample report" />
           </div>
         </section>
       </main>

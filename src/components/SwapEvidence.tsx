@@ -137,7 +137,7 @@ function verdict(leg: AuditedLeg, noun = "swap"): string {
   return first + peers;
 }
 
-function LegEvidence({ leg, heading, wallet, createdAt }: { leg: AuditedLeg; heading: string | null; wallet: string; createdAt: number }) {
+export function LegEvidence({ leg, heading, wallet, createdAt }: { leg: AuditedLeg; heading: string | null; wallet: string; createdAt: number }) {
   return (
     <div className="stack g6 max-sm:gap-3">
       {heading && (

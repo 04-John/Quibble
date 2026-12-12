@@ -88,17 +88,28 @@ describe("How to read this (owner, 12 Dec 2026)", () => {
   const name = (r: PretradeResponse, p: (typeof r.pools)[number]) => poolLabel(p, r.pools);
 
   it("1: the deepest pool is not the cheapest", () => {
-    expect(readLines(sol.pools)).toContain(READ_TEMPLATES.deepestNotCheapest(name(sol, cheapestPool(sol.pools)!)));
+    // SOL $10,000 sell: the cheapest pool is not the deepest, and no pool paid more beyond fee and impact.
+    expect(readLines(sol10k.pools)).toContain(READ_TEMPLATES.deepestNotCheapest(name(sol10k, cheapestPool(sol10k.pools)!)));
     expect(readLines(peaq.pools).some((l) => l.startsWith("The deepest pool"))).toBe(false);
   });
 
   it("2: a pool's p75 is at least 5 bp above the next-highest pool's", () => {
     const top = byAddress(sol, "BGm1");
     expect(new Decimal(top.typicalUnexplained!.p75).minus(byAddress(sol, "BVRb").typicalUnexplained!.p75).gte(PAID_MORE_GAP_PCT)).toBe(true);
-    expect(readLines(sol.pools)).toContain(READ_TEMPLATES.paidMore(name(sol, top)));
     // Without that pool, the other two are 2.9 bp apart: no line.
     const rest = sol.pools.filter((p) => p !== top);
-    expect(readLines(rest).some((l) => l.startsWith("Trades in"))).toBe(false);
+    expect(readLines(rest).some((l) => l.includes("paid more"))).toBe(false);
+  });
+
+  it("1 and 2 naming the same pool become one line: SOL $1,000 (owner, 12 Dec 2026)", () => {
+    const top = byAddress(sol, "BGm1");
+    expect(cheapestPool(sol.pools)).toBe(top);
+    const lines = readLines(sol.pools);
+    expect(lines[0]).toBe(
+      `${name(sol, top)} has the lowest likely cost at this size, though its trades have recently paid more beyond fee and impact, so its range is wider.`,
+    );
+    expect(lines).not.toContain(READ_TEMPLATES.deepestNotCheapest(name(sol, top)));
+    expect(lines).not.toContain(READ_TEMPLATES.paidMore(name(sol, top)));
   });
 
   it("3: in the cheapest pool, expected impact exceeds the fee", () => {

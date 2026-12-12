@@ -3,6 +3,8 @@ import { AddressForm } from "./AddressForm";
 import { ConnectButton } from "./ConnectButton";
 import { Icon } from "./Icon";
 import { PublicShell } from "./PublicShell";
+import { SampleHeroSkeleton } from "./SampleHeroCard";
+import { SampleReportButton } from "./SampleReportButton";
 
 const STEPS = [
   {
@@ -20,33 +22,40 @@ const STEPS = [
 ];
 
 /**
- * Screen 01 Home (M1 at phone width): the address form and how the number is made. The sample report
- * card, the index headline and the sample reports join once real saved audits and index figures exist
- * (hard rule 2: no placeholder figures).
+ * Screen 01 Home (M1 at phone width): the address form beside the "Costlier swaps" sample's hero card,
+ * how the number is made, the index band and the three sample reports (owner, 12 Dec 2026). Every figure
+ * comes from a saved audit or the index; a block that cannot be read is left out, never filled in. The
+ * blocks come in as `hero` and `after` (`HomeByQuery` passes the live reads); the static shell shown while
+ * the query is read has the hero card's skeleton and nothing after.
  */
-export function HomeLanding() {
+export function HomeLanding({ hero = <SampleHeroSkeleton />, after = null }: { hero?: React.ReactNode; after?: React.ReactNode }) {
   return (
-    <PublicShell white topBar={{ landing: true }}>
+    <PublicShell white topBar={{ landing: true, actions: <SampleReportButton /> }}>
       <main className="wrap stack pb16 gap-14 pt-10 max-sm:gap-10 max-sm:pt-3">
-        <section className="stack enter gap-4 max-w-[520px] max-sm:gap-5">
-          <span className="tag self-start max-sm:hidden">Solana execution audit</span>
-          <h1 className="display max-sm:text-[27px] max-sm:leading-[1.15] max-sm:tracking-[-0.02em]">
-            See what your swaps really cost.
-          </h1>
-          <p className="lg ink2 max-w-[440px] max-sm:hidden">
-            Paste a Solana wallet. We measure every swap against the trade just before it, take out the fee and your
-            size, and show what is left.
-          </p>
-          <p className="ink2 sm:hidden">Paste a Solana wallet. We take out the fee and your size, and show what is left.</p>
-          <div className="stack gap-4 pt-1 max-sm:gap-2.5 max-sm:pt-0">
-            <AddressForm />
-            <ConnectButton className="full phone-only" />
-            <div className="row g3 max-sm:justify-center">
-              <span className="cap ink2">Read-only. Nothing is signed.</span>
-              <Link className="link min-h-0 text-[12px] max-sm:hidden" href="/costs">
-                See the index
-              </Link>
+        <section className="row items-center gap-x-12 gap-y-8 max-sm:gap-y-6">
+          <div className="stack enter gap-4 grow basis-[440px] max-w-[520px] max-sm:gap-5">
+            <span className="tag self-start max-sm:hidden">Solana execution audit</span>
+            <h1 className="display max-sm:text-[27px] max-sm:leading-[1.15] max-sm:tracking-[-0.02em]">
+              See what your swaps really cost.
+            </h1>
+            <p className="lg ink2 max-w-[440px] max-sm:hidden">
+              Paste a Solana wallet. We measure every swap against the trade just before it, take out the fee and your
+              size, and show what is left.
+            </p>
+            <p className="ink2 sm:hidden">Paste a Solana wallet. We take out the fee and your size, and show what is left.</p>
+            <div className="stack gap-4 pt-1 max-sm:gap-2.5 max-sm:pt-0">
+              <AddressForm />
+              <ConnectButton className="full phone-only" />
+              <div className="row g3 max-sm:justify-center">
+                <span className="cap ink2">Read-only. Nothing is signed.</span>
+                <Link className="link min-h-0 text-[12px] max-sm:hidden" href="/costs">
+                  See the index
+                </Link>
+              </div>
             </div>
+          </div>
+          <div className="stack grow basis-[340px] items-end">
+            {hero}
           </div>
         </section>
 
@@ -69,6 +78,8 @@ export function HomeLanding() {
             <Icon name="arrow" size={14} />
           </Link>
         </section>
+
+        {after}
       </main>
     </PublicShell>
   );

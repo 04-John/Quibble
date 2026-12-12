@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import Decimal from "decimal.js";
-import { allRow, fmtBp, fmtShare, groupCount, groupItems, groupLabel, latestDate, tokenItems, totalTrades } from "@/components/index-data";
+import { allRow, fmtBp, fmtShare, groupCount, groupItems, groupLabel, latestDate, tokenItems, totalTrades, GROUP_MIN_TRADES } from "@/components/index-data";
 import { IndexResponse } from "@/types/api";
 
 const index = IndexResponse.parse((JSON.parse(readFileSync("tests/fixtures/api/index-all-7d.json", "utf8")) as { body: unknown }).body);
@@ -19,9 +19,9 @@ describe("execution index (10, SPEC 4.9)", () => {
     expect(totalTrades(index)).toBe(sum);
   });
 
-  it("keeps every group's rows for the day, each with its trade count", () => {
+  it("keeps every group with at least 20 trades that day, each with its trade count, and hides the rest", () => {
     for (const type of ["dex", "tier", "size"] as const) {
-      const rows = index.rows.filter((r) => r.groupType === type && r.date === day);
+      const rows = index.rows.filter((r) => r.groupType === type && r.date === day && r.tradeCount >= GROUP_MIN_TRADES);
       const items = groupItems(index, type, day);
       expect(items.map((i) => i.trades).sort()).toEqual(rows.map((r) => r.tradeCount).sort());
       for (const i of items) {
@@ -104,7 +104,7 @@ describe("execution index (10, SPEC 4.9)", () => {
 // Meteora DAMM v2, had no trades, which the refreshed fixture no longer has.
 const zero = IndexResponse.parse((JSON.parse(readFileSync("tests/fixtures/ui/index-zero-trade-group.json", "utf8")) as { body: unknown }).body);
 
-describe("execution index, a group with no trades that day", () => {
+describe("execution index, a group with too few trades that day", () => {
   const day = latestDate(zero)!;
   const empty = zero.rows.filter((r) => r.groupType === "dex" && r.date === day && r.tradeCount === 0);
 
@@ -113,16 +113,32 @@ describe("execution index, a group with no trades that day", () => {
     expect(empty[0].medianTotalPct).toBeNull();
   });
 
-  it("shows it as No trades that day, with no bar and no unexplained line", () => {
-    const item = groupItems(zero, "dex", day).find((i) => i.value === empty[0].groupValue)!;
-    expect(item.total).toBe("No trades that day");
-    expect(item.width).toBe(0);
-    expect(item.tail).toBeNull();
-    expect(item.trades).toBe(0);
+  it("hides it, as every group under 20 trades that day (owner, 12 Dec 2026)", () => {
+    const items = groupItems(zero, "dex", day);
+    expect(items.find((i) => i.value === empty[0].groupValue)).toBeUndefined();
+    expect(items.every((i) => i.trades >= GROUP_MIN_TRADES)).toBe(true);
   });
 
   it("leaves it out of the DEX count in the pools line", () => {
     const all = zero.rows.filter((r) => r.groupType === "dex" && r.date === day);
     expect(groupCount(zero, "dex", day)).toBe(all.length - 1);
+  });
+});
+
+describe("tracked tokens: liquidity with its snapshot time (owner, 12 Dec 2026)", () => {
+  it("shows each token's liquidity and when it was read, as drawn in Index.dc.html", async () => {
+    const { createElement } = await import("react");
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { TokenTable } = await import("@/components/TokenTable");
+    const { fmtLiquidity } = await import("@/components/pretrade-data");
+    const { fmtShortTime } = await import("@/components/format");
+    const latest = latestDate(index)!;
+    const tokens = tokenItems(index, latest);
+    const withLiq = tokens.find((t) => t.liquidityUsd !== null && t.liquidityAt !== null)!;
+    expect(withLiq).toBeDefined();
+    const html = renderToStaticMarkup(createElement(TokenTable, { tokens, date: latest }));
+    expect(html).toContain(">Liquidity<");
+    expect(html).toContain(fmtLiquidity(withLiq.liquidityUsd!));
+    expect(html).toContain(`at ${fmtShortTime(withLiq.liquidityAt!)}`);
   });
 });

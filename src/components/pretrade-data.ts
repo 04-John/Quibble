@@ -2,6 +2,7 @@ import Decimal from "decimal.js";
 import type { IndexToken, PretradeBand, PretradePool, PretradeResponse } from "@/types/api";
 import { dexName } from "./dex-names";
 import { fmtBp, fmtDay, fmtUsd, shortAddress } from "./format";
+import { GROUP_MIN_TRADES } from "./index-data";
 
 /**
  * Screens 11 and 12 Pre-trade check (SPEC 4.9; owner, 12 Dec 2026) from `GET /api/pretrade` and the
@@ -16,7 +17,7 @@ export const MAX_SIZE = 100_000_000;
 /** The range bars run from 0% to 2%, or to the next whole percent above the highest figure shown. */
 export const MIN_SCALE_PCT = 2;
 /** A band's day shows on the chart only with this many trades (owner, 12 Dec 2026). */
-export const BAND_MIN_TRADES = 20;
+export const BAND_MIN_TRADES = GROUP_MIN_TRADES;
 /** "Paid more beyond fee and impact": the pool's p75 at least 5 bp above the next-highest pool's (owner, 12 Dec 2026). */
 export const PAID_MORE_GAP_PCT = 0.05;
 /** The "How to read this" card shows at most this many lines (owner, 12 Dec 2026). */
@@ -211,6 +212,9 @@ export const READ_TEMPLATES = {
   paidMore: (pool: string) => `Trades in ${pool} have recently paid more beyond fee and impact than in the other pools.`,
   impactOverFee: (pool: string) => `At this size, expected impact is larger than the fee in ${pool}.`,
   rough: () => "Few similar trades in the last 24 hours, so these ranges are rough.",
+  /** Templates 1 and 2 when they name the same pool, as one line (owner, 12 Dec 2026). */
+  cheapestPaidMore: (pool: string) =>
+    `${pool} has the lowest likely cost at this size, though its trades have recently paid more beyond fee and impact, so its range is wider.`,
 } as const;
 
 /**
@@ -220,17 +224,23 @@ export const READ_TEMPLATES = {
  * 2. A pool's p75 unexplained is at least 5 bp above the next-highest pool's (pools with a full range).
  * 3. In the "Lowest likely cost" pool, the expected impact exceeds the fee.
  * 4. A pool with a fee has no full range (too few trades to fit its impact or to give its range).
+ * When 1 and 2 name the same pool they become one line, `cheapestPaidMore` (owner, 12 Dec 2026).
  */
 export function readLines(pools: PretradePool[]): string[] {
   const lines: string[] = [];
   const cheapest = cheapestPool(pools);
   const deepest = deepestPool(pools);
   const name = (p: PretradePool) => poolLabel(p, pools);
-  if (cheapest && deepest && cheapest !== deepest) lines.push(READ_TEMPLATES.deepestNotCheapest(name(cheapest)));
   const byP75 = ranged(pools)
     .map((r) => ({ pool: r.pool, p75: new Decimal(r.pool.typicalUnexplained!.p75) }))
     .sort((a, b) => b.p75.comparedTo(a.p75));
-  if (byP75.length >= 2 && byP75[0].p75.minus(byP75[1].p75).gte(PAID_MORE_GAP_PCT)) lines.push(READ_TEMPLATES.paidMore(name(byP75[0].pool)));
+  const notDeepest = cheapest !== null && deepest !== null && cheapest !== deepest;
+  const paidMore = byP75.length >= 2 && byP75[0].p75.minus(byP75[1].p75).gte(PAID_MORE_GAP_PCT) ? byP75[0].pool : null;
+  if (notDeepest && paidMore === cheapest) lines.push(READ_TEMPLATES.cheapestPaidMore(name(cheapest!)));
+  else {
+    if (notDeepest) lines.push(READ_TEMPLATES.deepestNotCheapest(name(cheapest!)));
+    if (paidMore) lines.push(READ_TEMPLATES.paidMore(name(paidMore)));
+  }
   if (cheapest && cheapest.expectedImpactPct !== null && cheapest.feePct !== null && new Decimal(cheapest.expectedImpactPct).gt(cheapest.feePct)) {
     lines.push(READ_TEMPLATES.impactOverFee(name(cheapest)));
   }
