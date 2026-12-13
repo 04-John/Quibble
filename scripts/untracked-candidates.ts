@@ -5,13 +5,14 @@ import { closeDb, db } from "@/data/db";
 
 async function main() {
   // Base tokens with no tracked pool, each with its untracked pools' DEXes and largest liquidity.
-  const rows = await db().execute<{ base_mint: string; symbol: string | null; dexes: string; pools: number; top_reserve: string | null; transfer_fee_bps: number | null }>(sql`
+  const result = await db().execute<{ base_mint: string; symbol: string | null; dexes: string; pools: number; top_reserve: string | null; transfer_fee_bps: number | null }>(sql`
     select p.base_mint, t.symbol, string_agg(distinct p.dex, ',' order by p.dex) as dexes, count(*)::int as pools,
            max(p.reserve_usd::numeric)::text as top_reserve, t.transfer_fee_bps
     from pools p left join tokens t on t.mint = p.base_mint
     where not p.tracked and not exists (select 1 from pools q where q.base_mint = p.base_mint and q.tracked)
     group by p.base_mint, t.symbol, t.transfer_fee_bps
     order by max(p.reserve_usd::numeric) desc nulls last`);
+  const rows = [...result];
   const show = (label: string, xs: typeof rows) =>
     console.log(label, xs.length, JSON.stringify(xs.slice(0, 6).map((r) => ({ mint: r.base_mint, symbol: r.symbol, dexes: r.dexes, reserve: r.top_reserve === null ? null : Math.round(Number(r.top_reserve)), tfBps: r.transfer_fee_bps }))));
   show("pump-fun:", rows.filter((r) => r.dexes.split(",").includes("pump-fun")));

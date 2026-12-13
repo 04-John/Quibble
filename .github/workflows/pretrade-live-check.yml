@@ -1,0 +1,67 @@
+name: pretrade-live-check
+
+# Live checks of the any-token pre-trade (owner, 13 Dec 2026): requests each token's /api/pretrade on the deployed
+# site from a GitHub runner, timed, with the CoinGecko calls each added (read from the call ledger), and keeps the
+# responses as an artifact. Started by hand. The repo is public: the database host, user and password are masked;
+# only token mints and figures print.
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "The deployed site"
+        required: true
+        default: "https://quibble-rho.vercel.app"
+      items:
+        description: "Space-separated name=mint:size:side (names: lowercase letters, digits, dashes)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pretrade-live-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      BASE_URL: ${{ inputs.base_url }}
+      ITEMS: ${{ inputs.items }}
+    steps:
+      - name: Check secrets are set
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "Secret DATABASE_URL is not set"; exit 1; fi
+
+      - name: Mask database host, user and password
+        run: |
+          node -e '
+            const u = new URL(process.env.DATABASE_URL);
+            const parts = [u.hostname, u.hostname.replace("-pooler.", "."), u.hostname.split(".")[0].replace(/-pooler$/, ""), decodeURIComponent(u.username), decodeURIComponent(u.password)];
+            for (const p of parts) if (p && p.length >= 6) console.log("::add-mask::" + p);
+          '
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund --loglevel=error
+        env:
+          HUSKY: "0"
+
+      - name: Check
+        run: node node_modules/tsx/dist/cli.mjs scripts/pretrade-live-check.ts "$BASE_URL" live $ITEMS
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pretrade-live
+          path: live/
+          if-no-files-found: ignore
