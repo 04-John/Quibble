@@ -171,7 +171,7 @@ describe('"extra cost" in headlines and hero figures; "unexplained" in the toolt
   it("on the share card and the shared view", () => {
     expect(html(createElement(ShareCard, { audit: poor }))).toContain("Extra cost, ");
     const shared = html(createElement(SharedReport, { audit: poor }));
-    expect(shared).toContain(`title="${EXTRA_COST_TIP}">Extra cost</span>`);
+    expect(shared).toContain(`title="${EXTRA_COST_TIP}">Extra cost, `);
     expect(shared).not.toContain(">Unexplained cost<");
   });
 
