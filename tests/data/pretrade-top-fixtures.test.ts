@@ -1,6 +1,8 @@
 // Live responses for tracked tokens with thin coverage (owner, 13 Dec 2026; SPEC 4.9 "Thin coverage"), saved from the
 // deployed site: they pass the contract, the tracked pools come first and unchanged in kind, the added pools are
 // marked fetched, untracked, and their liquidity is left out of the token's tracked liquidity.
+// SOL and MEW were saved before the owner's limits of the same day ($1M tracked, half the top pools, active pools only),
+// under which neither gets fetched pools now; they stay as records of the first rule.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PretradeResponse } from "@/types/api";

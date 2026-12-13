@@ -97,6 +97,12 @@ const GRADE_DECISION = "The owner kept the fixed bands (12 Dec 2026): A up to 0.
 const C = CRITERIA;
 const pct = (x: number, dp = 1) => `${(x * 100).toFixed(dp)}%`;
 const pp = (x: number | null | undefined, dp = 4) => (x === null || x === undefined ? "–" : `${x.toFixed(dp)} pp`);
+/** The overall median as the page shows it (lane B and the owner, 13 Dec 2026): 3 decimals, a true minus below zero, no sign on zero. */
+const ppMedian = (x: number | null | undefined) => {
+  if (x === null || x === undefined) return "–";
+  const s = Math.abs(x).toFixed(3);
+  return `${x < 0 && Number(s) !== 0 ? "\u2212" : ""}${s} pp`;
+};
 
 // 1. Hand-checked set: each swap, by hand against the engine (a routed swap by its swap cost).
 const legs = runHandcheck();
@@ -133,7 +139,7 @@ const flatSpreads = flatFailing.map((p) => bandSpread(p)!).sort((a, b) => a - b)
 const sizeNote = `Investigated: in the ${sized.length - rising.length} pools without a positive correlation, cost hardly moves with size (median spread between size-band medians ${flatSpreads.length ? flatSpreads[Math.floor(flatSpreads.length / 2)].toFixed(4) : "–"} pp): most are stablecoin or deep pools where every size pays the fee and nothing measurable on top, so the sign of the correlation is noise. Where cost moves by more than 0.01 pp across bands (${varying.length} pools), it rises with size in ${varyingRising.length}.`;
 const properties = [
   { key: "fee_in_deep_pools", name: "Median total cost in deep pools is close to the pool fee", pass: deep.length > 0 && deepOk.length === deep.length, detail: `${deepOk.length} of ${deep.length} deep pools (tier 1, exact fee, ${C.deepPoolMinSmallTrades}+ trades under $100) have a median within ${C.deepPoolFeePp} pp of the fee`, note: null },
-  { key: "unexplained_near_zero", name: "Median unexplained cost across all trades is near zero", pass: r.overallMedianUnexplainedPct !== null && Math.abs(r.overallMedianUnexplainedPct) <= C.medianUnexplainedPp, detail: `median ${pp(r.overallMedianUnexplainedPct, 6)} over ${(r.trades.levels.high + r.trades.levels.medium).toLocaleString("en-US")} trades (criterion: within ${C.medianUnexplainedPp} pp)`, note: null },
+  { key: "unexplained_near_zero", name: "Median unexplained cost across all trades is near zero", pass: r.overallMedianUnexplainedPct !== null && Math.abs(r.overallMedianUnexplainedPct) <= C.medianUnexplainedPp, detail: `median ${ppMedian(r.overallMedianUnexplainedPct)} over ${(r.trades.levels.high + r.trades.levels.medium).toLocaleString("en-US")} trades (criterion: within ${C.medianUnexplainedPp} pp)`, note: null },
   { key: "cost_rises_with_size", name: "Cost rises with size within a pool", pass: sized.length > 0 && rising.length / sized.length >= C.sizeRiseShare, detail: `${rising.length} of ${sized.length} pools show a positive rank correlation between size and cost (criterion: ${pct(C.sizeRiseShare, 0)})`, note: sizeNote },
   { key: "buys_sells_similar", name: "Buys and sells in a pool have similar median cost", pass: sided.length > 0 && close.length / sided.length >= C.buySellShare, detail: `${close.length} of ${sided.length} pools have buy and sell medians within ${C.buySellPp} pp (criterion: ${pct(C.buySellShare, 0)})`, note: null },
   { key: "split_is_identity", name: "Fee + impact + unexplained equals total, for every swap", pass: dec(r.identity.maxResidualPct).lte(C.identityPp), detail: `largest difference ${r.identity.maxResidualPct} pp over ${r.identity.legs} judged audited legs`, note: null },

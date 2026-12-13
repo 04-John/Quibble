@@ -24,11 +24,12 @@ vi.mock("@/data/jobs", async (orig) => ({ ...(await orig<typeof import("@/data/j
 const recordCalls = vi.fn(async () => undefined);
 vi.mock("@/data/db", async (orig) => ({ ...(await orig<typeof import("@/data/db")>()), recordCalls: (...a: unknown[]) => recordCalls(...(a as [])) }));
 
-const { fetchedPretrade, loadFetchedInputs, loadLargeTrades, fetchedPretradeBody, withTopPools, TOP_POOLS, FETCH_MAX_PAGES, LARGE_TRADES_WITH_CONTEXT } = await import("@/data/pretrade-fetch");
+const { fetchedPretrade, loadFetchedInputs, loadLargeTrades, fetchedPretradeBody, withTopPools, TOP_POOLS, TOP_POOLS_MAX_CALLS, FETCH_MAX_PAGES, LARGE_TRADES_WITH_CONTEXT } = await import("@/data/pretrade-fetch");
 
 const NOW = 1_797_100_000;
 const SOL = "So11111111111111111111111111111111111111112";
-const pool = (address: string, baseMint: string, reserve: number | null, a: { dex?: string; name?: string; feePct?: string | null } = {}) => ({
+const pool = (address: string, baseMint: string, reserve: number | null, a: { dex?: string; name?: string; feePct?: string | null; txCount24h?: number | null } = {}) => ({
+  txCount24h: a.txCount24h ?? null,
   address,
   name: a.name ?? `${address} / SOL`,
   dex: a.dex ?? "raydium",
@@ -303,12 +304,46 @@ describe("withTopPools", () => {
     expect(out.pools.slice(1)).toHaveLength(TOP_POOLS - 1);
   });
 
-  it("tracked liquidity at least the top 5's: nothing added, one call, kept 15 minutes", async () => {
+  // Owner, 13 Dec 2026 (second decision): tracked pools with at least $1M skip it without a call, and tracked pools
+  // with at least half the top pools' liquidity add nothing. (This test said "one call" for $10M before.)
+  it("tracked liquidity of $1M or more: nothing added and no call; half the top 5's or more: nothing added, one call", async () => {
     const c = await bonkClient();
-    const body = tracked("TrackedBonkPoo1111111111111111111111111111111", 10_000_000);
-    expect(await withTopPools({ client: c, body, now: NOW + 2000, clientKey: "t3" })).toEqual(body);
-    await withTopPools({ client: c, body, now: NOW + 2100, clientKey: "t3" });
+    const rich = tracked("TrackedBonkPoo1111111111111111111111111111111", 1_000_000);
+    expect(await withTopPools({ client: c, body: rich, now: NOW + 2000, clientKey: "t3" })).toEqual(rich);
+    expect(c.calls).toEqual({ tokenPools: 0, pages: 0 });
+    // BONK's top 5 pools with trades hold about $512k: $300k tracked is more than half.
+    const half = tracked("TrackedBonkPoo1111111111111111111111111111111", 300_000);
+    expect(await withTopPools({ client: c, body: half, now: NOW + 3000, clientKey: "t3" })).toEqual(half);
+    await withTopPools({ client: c, body: half, now: NOW + 3100, clientKey: "t3" });
     expect(c.calls).toEqual({ tokenPools: 1, pages: 0 });
+  });
+
+  it("pools CoinGecko reports no trade for in 24 hours count for nothing and are not fetched", async () => {
+    const MINT = "Mint888888888888888888888888888888888888888";
+    // A $4M and a $2M pool with no trades (as MEW's on 13 Dec), and two active pools of $60k and $40k.
+    const pools = [pool("Dead1", MINT, 4_000_000, { txCount24h: 0 }), pool("Dead2", MINT, 2_000_000, { txCount24h: 0 }), pool("Live1", MINT, 60_000, { feePct: "0.25", txCount24h: 300 }), pool("Live2", MINT, 40_000, { feePct: "0.3", txCount24h: 120 })];
+    const c = client(pools, {});
+    const body = { ...tracked("TrackedPool11111111111111111111111111111111111", 30_000), mint: MINT };
+    const out = await withTopPools({ client: c, body, now: NOW + 4000, clientKey: "t6" });
+    expect(out.pools.slice(1).map((p) => p.poolAddress)).toEqual(["Live1", "Live2"]);
+    // $30k tracked is under half of $100k (the active pools), not of $6.1M.
+    const half = { ...tracked("TrackedPool11111111111111111111111111111111111", 50_000), mint: MINT.replace("8", "9") };
+    const c2 = client(pools.map((p) => ({ ...p, baseMint: half.mint })), {});
+    expect(await withTopPools({ client: c2, body: half, now: NOW + 4000, clientKey: "t7" })).toEqual(half);
+  });
+
+  it("a fresh fetch makes at most 20 calls in all; a pool the cap stops reads 'from its most recent trades only'", async () => {
+    const MINT = "MintAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+    const busy = ["B1", "B2", "B3", "B4", "B5"].map((id, i) => pool(id, MINT, 100_000 - i * 1000, { feePct: "0.25", txCount24h: 600 }));
+    const c = client(busy, Object.fromEntries(busy.map((p) => [p.address, trades(MINT, 600, 60)])), 50);
+    const body = { ...tracked("TrackedPool11111111111111111111111111111111111", 1_000), mint: MINT };
+    const out = await withTopPools({ client: c, body, now: NOW, clientKey: "t8" });
+    expect(c.calls.tokenPools + c.calls.pages).toBe(TOP_POOLS_MAX_CALLS);
+    expect(c.calls.largePages).toBe(0);
+    const added = out.pools.slice(1);
+    expect(added).toHaveLength(5);
+    expect(added.every((p) => p.fetched && !p.tradesComplete && p.largeTradesAdded === 0)).toBe(true);
+    expect(added.every((p) => p.tradeCount > 0)).toBe(true);
   });
 
   it("limited, paused or failing: the tracked response as it was", async () => {

@@ -30,11 +30,11 @@ GitHub runs scheduled workflows on a best-effort basis. Here it started the
 schedule only twice in the first 15 hours (6 Dec 03:32 and 12:40 UTC), so it
 cannot yet be relied on alone.
 
-**Outside trigger: cron-job.org (owner, 8 Dec 2026).** Because GitHub's
-own schedule barely fires, cron-job.org starts the workflow every 15 minutes
-through GitHub's `workflow_dispatch` API. The owner creates the token and
-pastes it only into cron-job.org; it is never written into the repository,
-a chat or a log. Runs it starts are logged as `github-workflow_dispatch`.
+**Outside trigger: an Upstash QStash schedule.** Because GitHub's own schedule barely fires, a QStash schedule
+starts the workflow every 15 minutes through GitHub's `workflow_dispatch` API. (Corrected 13 Dec 2026 by the owner:
+this page said cron-job.org, the trigger planned on 8 Dec; the one in use is QStash.) The owner creates the token and
+keeps it only in QStash; it is never written into the repository, a chat or a log. Runs it starts are logged as
+`github-workflow_dispatch`. Each pass also starts the daily index when yesterday's is missing (13 Dec 2026).
 
 *1. Create the token (GitHub).*
 
@@ -48,44 +48,26 @@ a chat or a log. Runs it starts are logged as `github-workflow_dispatch`.
    by itself; that is expected).
 6. **Generate token** and copy it. GitHub shows it once.
 
-*2. Create the job (cron-job.org).*
+*2. The schedule (QStash).* The request GitHub expects, which the schedule sends:
 
-1. Sign in at cron-job.org, **Cronjobs**, **Create cronjob**.
-2. **Common** tab:
-   - Title: `quibble collect`
-   - URL: `https://api.github.com/repos/04-John/Quibble/actions/workflows/collect.yml/dispatches`
-   - Execution schedule: **Custom**, minutes `7,22,37,52`, every hour, every
-     day, every month, every weekday (the same off-the-quarter minutes as the
-     workflow's own schedule, so a GitHub start and a cron-job.org start fall
-     together and the concurrency group runs them one after the other; the
-     second finds little or nothing due). Time zone does not matter for these minutes.
-3. **Advanced** tab:
-   - Request method: **POST**
-   - Headers (one row each):
-     - `Accept`: `application/vnd.github+json`
-     - `Authorization`: `Bearer ` followed by the token
-     - `X-GitHub-Api-Version`: `2022-11-28`
-     - `Content-Type`: `application/json`
-   - Request body: `{"ref":"main"}`
-   - Timeout: the default is fine; GitHub answers at once.
-4. **Notifications**: turn on "notify me when an execution fails" (and when
-   the job is disabled after repeated failures).
-5. **Create**, then use **Test run** once. A success is HTTP **204 No Content**
-   (empty body). Within a minute a new `collect` run appears in the repository's
-   Actions tab, started by "workflow_dispatch".
+- URL: `https://api.github.com/repos/04-John/Quibble/actions/workflows/collect.yml/dispatches`
+- Method: **POST**
+- Headers: `Accept: application/vnd.github+json`, `Authorization: Bearer ` followed by the token,
+  `X-GitHub-Api-Version: 2022-11-28`, `Content-Type: application/json`
+- Body: `{"ref":"main"}`
+- Schedule: every 15 minutes, at minutes `7,22,37,52` (the workflow's own schedule's minutes, so a GitHub start and
+  a QStash start fall together and the concurrency group runs them one after the other).
+
+A success is HTTP **204 No Content** (empty body); within a minute a new `collect` run appears in the Actions tab,
+started by "workflow_dispatch".
 
 *If it fails.* 401: token wrong, expired or missing the `Bearer ` prefix.
 403 or 404: the token is not limited to `04-John/Quibble` or lacks
 Actions read and write (GitHub answers 404 rather than reveal the repo).
 422: the body is wrong or `main` is misspelled.
 
-*After 31 Dec* the token expires and the trigger stops (cron-job.org will
-report 401). To keep the collector running, make a new token the same way and
-replace the `Authorization` header.
-
-The local cron line is removed once two cron-job.org runs have succeeded
-(checked in `collector_runs`: trigger `github-workflow_dispatch` at the
-minutes above).
+*After 31 Dec* the token expires and the trigger stops (GitHub answers 401). To keep the collector running, make a
+new token the same way and replace it in the schedule's `Authorization` header.
 
 **Pool claims.** Before a pass works a pool it claims it in
 `collector_state.lease_until` for 15 minutes, renewed with every committed

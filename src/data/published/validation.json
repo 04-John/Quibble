@@ -293,7 +293,7 @@
       "key": "unexplained_near_zero",
       "name": "Median unexplained cost across all trades is near zero",
       "pass": true,
-      "detail": "median -0.000000 pp over 783,478 trades (criterion: within 0.01 pp)",
+      "detail": "median 0.000 pp over 783,478 trades (criterion: within 0.01 pp)",
       "note": null
     },
     {

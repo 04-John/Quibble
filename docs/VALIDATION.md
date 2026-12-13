@@ -41,7 +41,7 @@ Computed 2026-12-12 17:28 UTC by `.github/workflows/phase5.yml` (`scripts/phase5
 | Property | Result | Detail |
 | --- | --- | --- |
 | Median total cost in deep pools is close to the pool fee | Pass | 8 of 8 deep pools (tier 1, exact fee, 100+ trades under $100) have a median within 0.05 pp of the fee |
-| Median unexplained cost across all trades is near zero | Pass | median -0.000000 pp over 783,478 trades (criterion: within 0.01 pp) |
+| Median unexplained cost across all trades is near zero | Pass | median 0.000 pp over 783,478 trades (criterion: within 0.01 pp) |
 | Cost rises with size within a pool | **Fail** | 44 of 75 pools show a positive rank correlation between size and cost (criterion: 90%). Investigated: in the 31 pools without a positive correlation, cost hardly moves with size (median spread between size-band medians 0.0006 pp): most are stablecoin or deep pools where every size pays the fee and nothing measurable on top, so the sign of the correlation is noise. Where cost moves by more than 0.01 pp across bands (34 pools), it rises with size in 32. |
 | Buys and sells in a pool have similar median cost | Pass | 56 of 57 pools have buy and sell medians within 0.05 pp (criterion: 90%) |
 | Fee + impact + unexplained equals total, for every swap | Pass | largest difference 8.5e-16 pp over 707 judged audited legs |

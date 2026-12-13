@@ -94,7 +94,9 @@ describe("validation details: percentage points to 3 decimals, no sign on zero (
 
   it("the published checks show no negative zero", () => {
     const out = html(createElement(PropertyChecks, { properties: VALIDATION.properties }));
-    expect(VALIDATION.properties.some((p) => p.detail.includes("-0.000000 pp"))).toBe(true); // as published on 12 Dec
+    // Published as "-0.000000 pp" on 12 Dec; since 13 Dec (owner) scripts/validation-publish.ts writes "0.000 pp" itself
+    // (lane A changed this line). The page must show no negative zero either way.
+    expect(VALIDATION.properties.some((p) => p.detail.includes("median 0.000 pp"))).toBe(true);
     expect(out).not.toMatch(/-0\.0+ pp/);
     expect(out).toContain("median 0.000 pp over 783,478 trades");
   });
