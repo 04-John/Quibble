@@ -21,6 +21,7 @@ Built for the CoinGecko "Long Tail" hackathon, Solana, Trading & Financial Marke
 | Page | Route | What it shows |
 | --- | --- | --- |
 | Home | `/` | Paste an address, or open one of three sample wallets with saved reports |
+| Audit | `/audit` | The last report you opened, else your connected wallet's, else a start page with a paste box and the three sample wallets |
 | Wallet report | `/wallet/<address>` | The last 30 days of swaps (up to 100 pool legs): the cost of each, its grade, its rank among peers, and the totals |
 | Swap evidence | `/wallet/<address>/swap/<signature>` | How one swap was judged: the reference trade, the fee, the fitted impact, the peers, with Solscan links |
 | Shared report | `/r/<address>` | A read-only copy of a saved report, with a share image |
@@ -28,6 +29,36 @@ Built for the CoinGecko "Long Tail" hackathon, Solana, Trading & Financial Marke
 | Pre-trade check | `/check`, `/check/<mint>` | For a token and a size: each tracked pool's fee plus expected impact, and what similar trades paid on top |
 | Method | `/method` | Every rule, in plain language |
 | Validation | `/method/validation` | The checks the method was put through, with the results, passes and fails |
+
+## Use quibble from Claude, Cursor or your agent
+
+quibble is also an MCP server, at **`https://quibble-rho.vercel.app/api/mcp`** (Streamable HTTP, no key, read-only). It has three tools:
+
+| Tool | Arguments | What it returns |
+| --- | --- | --- |
+| `check_trade_cost` | `token` (name, symbol or mint), `size_usd`, `side` (`buy` or `sell`) | Each pool's likely cost, the pool with the lowest likely cost, the notes the page shows, and a link to `/check/<mint>`. A name that matches several tokens returns the list, to call again with a mint |
+| `get_wallet_report` | `address` | The saved report: wallet grade, its first sentence, extra cost, coverage and costliest swaps, with links. With no saved report it starts the same audit the site starts and returns its link, ready in a few minutes |
+| `get_cost_index` | none | The latest day of the execution-cost index, with a link to `/costs` |
+
+Every answer carries its links and the GeckoTerminal and CoinGecko attribution. The tools answer through the site's own routes, so they share its per-connection limits and its daily data allowance.
+
+Claude Code:
+
+```bash
+claude mcp add --transport http quibble https://quibble-rho.vercel.app/api/mcp
+```
+
+Claude (desktop or web): Settings, Connectors, "Add custom connector", with the URL above.
+
+Cursor (`~/.cursor/mcp.json`), and most other agents that read an `mcpServers` file:
+
+```json
+{
+  "mcpServers": {
+    "quibble": { "url": "https://quibble-rho.vercel.app/api/mcp" }
+  }
+}
+```
 
 ## How it works
 

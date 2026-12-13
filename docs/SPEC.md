@@ -539,6 +539,7 @@ Page routes follow the DESIGN.md screen map (decided 4 Dec 2026); screen numbers
       audit/route.ts             Wallet audit
       pretrade/route.ts          Pre-trade check
       index/route.ts             Index aggregates
+      mcp/route.ts               MCP server, Streamable HTTP, stateless (owner, 13 Dec 2026): read-only tools check_trade_cost, get_wallet_report, get_cost_index, answered through the routes above in-process with the caller's connection headers, so the per-IP limits and the daily call budget are the site's; every answer carries its links and the attribution. get_wallet_report gives the latest saved report, or with none starts the same audit job as /api/audit and returns its link ("ready in a few minutes"). @modelcontextprotocol/sdk pinned at 1.32.2
       collect/route.ts           Collector entry point (called by cron)
       health/route.ts            Collector's last successful run
       swap-fees/route.ts         Priority fee and tip for one transaction, fetched when its evidence page opens
