@@ -2,6 +2,7 @@
 // fake CoinGecko client with the chain reads mocked: which pools are fetched, each fee's source and the
 // "Fee unknown" and "unverified" cases, the 24-hour window and its page cap, the same estimate as a tracked pool,
 // the 15-minute cache, the per-connection limit, the daily threshold, and the calls counted.
+import { readFileSync } from "node:fs";
 import Decimal from "decimal.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { D } from "@/engine/decimal";
@@ -23,7 +24,7 @@ vi.mock("@/data/jobs", async (orig) => ({ ...(await orig<typeof import("@/data/j
 const recordCalls = vi.fn(async () => undefined);
 vi.mock("@/data/db", async (orig) => ({ ...(await orig<typeof import("@/data/db")>()), recordCalls: (...a: unknown[]) => recordCalls(...(a as [])) }));
 
-const { fetchedPretrade, loadFetchedInputs, loadLargeTrades, fetchedPretradeBody, FETCH_MAX_PAGES, LARGE_TRADES_WITH_CONTEXT } = await import("@/data/pretrade-fetch");
+const { fetchedPretrade, loadFetchedInputs, loadLargeTrades, fetchedPretradeBody, withTopPools, TOP_POOLS, FETCH_MAX_PAGES, LARGE_TRADES_WITH_CONTEXT } = await import("@/data/pretrade-fetch");
 
 const NOW = 1_797_100_000;
 const SOL = "So11111111111111111111111111111111111111112";
@@ -254,5 +255,68 @@ describe("capped pools: large trades", () => {
     expect(c.calls.tokenPools).toBe(1);
     expect("body" in other && other.body.pools[0].largeTradesAdded).toBe(0);
     expect(recordCalls).toHaveBeenCalledTimes(2);
+  });
+});
+
+// Owner, 13 Dec 2026 (SPEC 4.9 "Thin coverage"): a tracked token whose tracked pools hold less liquidity than its
+// top 5 pools on CoinGecko also gets those pools (the tracked ones left out), fetched on request and marked.
+describe("withTopPools", () => {
+  const BONK = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+  // BONK's real pools on CoinGecko (tests/fixtures/coingecko/token-pools-bonk.json, 13 Dec 2026), each with no trades.
+  const bonkClient = async () => {
+    const { createClient } = await import("@/data/coingecko");
+    const raw = JSON.parse(readFileSync("tests/fixtures/coingecko/token-pools-bonk.json", "utf8"));
+    const real = createClient({ apiKey: "test", fetch: (async () => new Response(JSON.stringify(raw.response))) as never, sleep: async () => undefined });
+    const calls = { tokenPools: 0, pages: 0 };
+    return {
+      calls,
+      tokenPools: async (a: { mint: string }) => (calls.tokenPools++, real.tokenPools(a)),
+      poolTradesRange: async () => (calls.pages++, { trades: [], nextCursor: null }),
+    } as never as import("@/data/coingecko").CoinGeckoClient & { calls: typeof calls };
+  };
+  const tracked = (address: string, reserveUsd: number) => ({
+    mint: BONK, symbol: "Bonk", sizeUsd: 1000, side: "buy" as const, asOf: NOW, source: "tracked" as const, fetchedAt: null, bands: [],
+    liquidity: { reserveUsd, snapshotAt: NOW - 300, pools: 1 },
+    pools: [{ poolAddress: address, poolName: "Bonk / SOL", dex: "meteora", feePct: 0.25, feeIsLowerBound: false, expectedImpactPct: null, impactSource: "none" as const, notEstimated: null, feeUnknownReason: null, tradesComplete: true, largeTradesAdded: 0, fetched: false, fitTrades: 0, typicalUnexplained: null, tradeCount: 0, reserveUsd, reserveAt: NOW - 300, reserveAgeSeconds: 300 }],
+  });
+
+  it("BONK, $17k tracked: its top 5 pools on CoinGecko are fetched and added after the tracked pool, marked", async () => {
+    const c = await bonkClient();
+    const body = tracked("TrackedBonkPoo1111111111111111111111111111111", 17_000);
+    const out = await withTopPools({ client: c, body, now: NOW, clientKey: "t1" });
+    expect(out.pools[0]).toEqual(body.pools[0]);
+    const added = out.pools.slice(1);
+    expect(added).toHaveLength(TOP_POOLS);
+    expect(added.every((p) => p.fetched)).toBe(true);
+    expect(added.map((p) => p.reserveUsd)).toEqual([...added.map((p) => p.reserveUsd)].sort((x, y) => (y ?? 0) - (x ?? 0)));
+    expect(added[0]).toMatchObject({ poolName: "Bonk / SOL", dex: "orca" });
+    expect(out).toMatchObject({ source: "tracked", fetchedAt: NOW, liquidity: body.liquidity, bands: [] });
+    expect(recordCalls).toHaveBeenCalledWith("pretrade", expect.anything());
+  });
+
+  it("a tracked pool among the top 5 is not fetched again", async () => {
+    const c = await bonkClient();
+    const raw = JSON.parse(readFileSync("tests/fixtures/coingecko/token-pools-bonk.json", "utf8"));
+    const topAddress = raw.response.data[0].attributes.address as string;
+    const out = await withTopPools({ client: c, body: tracked(topAddress, 17_000), now: NOW + 1000, clientKey: "t2" });
+    expect(out.pools.filter((p) => p.poolAddress === topAddress)).toHaveLength(1);
+    expect(out.pools.slice(1)).toHaveLength(TOP_POOLS - 1);
+  });
+
+  it("tracked liquidity at least the top 5's: nothing added, one call, kept 15 minutes", async () => {
+    const c = await bonkClient();
+    const body = tracked("TrackedBonkPoo1111111111111111111111111111111", 10_000_000);
+    expect(await withTopPools({ client: c, body, now: NOW + 2000, clientKey: "t3" })).toEqual(body);
+    await withTopPools({ client: c, body, now: NOW + 2100, clientKey: "t3" });
+    expect(c.calls).toEqual({ tokenPools: 1, pages: 0 });
+  });
+
+  it("limited, paused or failing: the tracked response as it was", async () => {
+    const body = tracked("TrackedBonkPoo1111111111111111111111111111111", 17_000);
+    savedOnly = true;
+    expect(await withTopPools({ client: await bonkClient(), body, now: NOW + 5000, clientKey: "t4" })).toEqual(body);
+    savedOnly = false;
+    const broken = { tokenPools: async () => { throw new Error("CoinGecko 500"); } } as never;
+    expect(await withTopPools({ client: broken, body, now: NOW + 5000, clientKey: "t5" })).toEqual(body);
   });
 });

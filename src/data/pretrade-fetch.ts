@@ -109,6 +109,7 @@ export function fetchedPretradeBody(a: { inputs: FetchedInputs; sizeUsd: number;
       feeUnknownReason: p.feePct === null ? (p.feeUnknownReason ?? "fee_unknown") : null,
       tradesComplete: p.tradesComplete,
       largeTradesAdded: extra?.pointIds.length ?? 0,
+      fetched: false,
       fitTrades: e.fitTrades,
       typicalUnexplained: e.typicalUnexplained === null ? null : { p25: e.typicalUnexplained.p25.toNumber(), p75: e.typicalUnexplained.p75.toNumber(), trades: e.typicalUnexplained.trades },
       tradeCount: e.tradeCount,
@@ -164,7 +165,13 @@ async function readFees(pools: Pool[]): Promise<Map<string, PoolFee>> {
 }
 
 /** Makes the calls. Throws on a CoinGecko failure; an RPC failure leaves the fees it covers unknown. */
-export async function loadFetchedInputs(a: { client: CoinGeckoClient; mint: string; now: number }): Promise<FetchedInputs | null> {
+export async function loadFetchedInputs(a: {
+  client: CoinGeckoClient;
+  mint: string;
+  now: number;
+  /** The pools to fetch from the token's base pools, most liquid first; default the first `FETCH_POOLS`. */
+  choose?: (base: Pool[]) => Pool[];
+}): Promise<FetchedInputs | null> {
   let list: Awaited<ReturnType<CoinGeckoClient["tokenPools"]>>;
   try {
     list = await a.client.tokenPools({ mint: a.mint });
@@ -173,12 +180,11 @@ export async function loadFetchedInputs(a: { client: CoinGeckoClient; mint: stri
     if (e instanceof CoinGeckoError && e.status === 404) return null;
     throw e;
   }
-  const pools = list.pools
-    .filter((p) => p.baseMint === a.mint)
-    .sort((x, y) => (y.reserveUsd?.toNumber() ?? -1) - (x.reserveUsd?.toNumber() ?? -1))
-    .slice(0, FETCH_POOLS);
-  if (pools.length === 0) return null;
+  const base = list.pools.filter((p) => p.baseMint === a.mint).sort((x, y) => (y.reserveUsd?.toNumber() ?? -1) - (x.reserveUsd?.toNumber() ?? -1));
+  if (base.length === 0) return null;
+  const pools = a.choose ? a.choose(base) : base.slice(0, FETCH_POOLS);
   const symbol = list.tokens.find((t) => t.mint === a.mint)?.symbol ?? null;
+  if (pools.length === 0) return { mint: a.mint, symbol, fetchedAt: a.now, pools: [] };
 
   const fees = await readFees(pools);
   // Token-2022 transfer fees (SPEC 4.4, owner 12 Dec 2026): either token with one leaves the pool's fee unverified.
@@ -285,7 +291,18 @@ const starts = new Map<string, number[]>();
 export type FetchedResult = { body: PretradeResponse } | { notFound: true } | { retryAfter: number } | { savedOnly: true };
 
 /** A cached token is answered at once; otherwise the limit and the daily threshold are checked, then the calls made. */
-export async function fetchedPretrade(a: { client: CoinGeckoClient; mint: string; sizeUsd: number; side: Side; now: number; clientKey: string }): Promise<FetchedResult> {
+export async function fetchedPretrade(a: {
+  client: CoinGeckoClient;
+  mint: string;
+  sizeUsd: number;
+  side: Side;
+  now: number;
+  clientKey: string;
+  /** For a tracked token's top pools (`withTopPools`): their own cache entry and choice of pools. */
+  cacheKey?: string;
+  choose?: (base: Pool[]) => Pool[];
+}): Promise<FetchedResult> {
+  const cacheKey = a.cacheKey ?? a.mint;
   const minUsd = Number(AT_SIZE_SHARE.mul(a.sizeUsd));
   const fresh = (fetchedAt: number) => a.now - fetchedAt < FETCH_CACHE_SECONDS;
   const largeKey = (p: FetchedPool) => `${p.address}:${minUsd}`;
@@ -299,7 +316,7 @@ export async function fetchedPretrade(a: { client: CoinGeckoClient; mint: string
     }
     return { body: fetchedPretradeBody({ inputs, sizeUsd: a.sizeUsd, side: a.side, now: a.now, large }) };
   };
-  const hit = cache.get(a.mint);
+  const hit = cache.get(cacheKey);
   let inputs = hit && fresh(hit.fetchedAt) ? hit : null;
   if (inputs && missing(inputs).length === 0) return respond(inputs);
   const recent = (starts.get(a.clientKey) ?? []).filter((t) => t > a.now - 60);
@@ -309,9 +326,9 @@ export async function fetchedPretrade(a: { client: CoinGeckoClient; mint: string
   starts.set(a.clientKey, [...recent, a.now]);
   try {
     if (!inputs) {
-      inputs = await loadFetchedInputs({ client: a.client, mint: a.mint, now: a.now });
+      inputs = await loadFetchedInputs({ client: a.client, mint: a.mint, now: a.now, choose: a.choose });
       if (!inputs) return { notFound: true };
-      cache.set(a.mint, inputs);
+      cache.set(cacheKey, inputs);
       for (const [k, v] of cache) if (!fresh(v.fetchedAt)) cache.delete(k);
     }
     const loaded = inputs;
@@ -328,5 +345,34 @@ export async function fetchedPretrade(a: { client: CoinGeckoClient; mint: string
     return respond(loaded);
   } finally {
     await recordCalls("pretrade", takeCallCounts()).catch(() => undefined);
+  }
+}
+
+/** Owner, 13 Dec 2026: a tracked token's top pools on CoinGecko compared with its tracked liquidity. */
+export const TOP_POOLS = 5;
+
+/**
+ * A tracked token whose tracked pools hold less liquidity than its top pools on CoinGecko (owner, 13 Dec 2026; SPEC
+ * 4.9 "Thin coverage"): its top pools (up to `TOP_POOLS` by liquidity, the tracked ones left out) fetched on request
+ * the way an untracked token's are, and added after the tracked pools with `fetched: true`. `liquidity` and `bands`
+ * stay the tracked pools'. Never fails the tracked answer: when the fetch is limited, paused, refused or fails, the
+ * tracked response is returned as it was. The comparison is kept 15 minutes with the token (one call when no pool is
+ * added).
+ */
+export async function withTopPools(a: { client: CoinGeckoClient; body: PretradeResponse; now: number; clientKey: string }): Promise<PretradeResponse> {
+  const tracked = new Set(a.body.pools.map((p) => p.poolAddress));
+  const trackedUsd = new D(a.body.liquidity?.reserveUsd ?? 0);
+  const choose = (base: Pool[]) => {
+    const top = base.slice(0, TOP_POOLS);
+    const topUsd = top.reduce((s, p) => s.plus(p.reserveUsd ?? 0), new D(0));
+    return trackedUsd.lt(topUsd) ? top.filter((p) => !tracked.has(p.address)) : [];
+  };
+  try {
+    const r = await fetchedPretrade({ client: a.client, mint: a.body.mint, sizeUsd: a.body.sizeUsd, side: a.body.side, now: a.now, clientKey: a.clientKey, cacheKey: `top:${a.body.mint}`, choose });
+    if (!("body" in r) || r.body.pools.length === 0) return a.body;
+    return { ...a.body, fetchedAt: r.body.fetchedAt, pools: [...a.body.pools, ...r.body.pools.map((p) => ({ ...p, fetched: true }))] };
+  } catch (e) {
+    console.error("top pools fetch failed:", e instanceof Error ? e.message.slice(0, 200) : e);
+    return a.body;
   }
 }

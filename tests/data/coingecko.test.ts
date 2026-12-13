@@ -12,6 +12,7 @@ const dir = join(__dirname, "..", "fixtures", "coingecko");
 const load = (f: string) => JSON.parse(readFileSync(join(dir, f), "utf8")) as { _meta: { request: string }; response: unknown };
 
 function schemaFor(request: string) {
+  if (/^\/onchain\/search\/pools/.test(request)) return schemas.search;
   if (/\/wallets\/[^/]+\/trades/.test(request)) return schemas.walletTradesPage;
   if (/\/trades(\/range)?(\?|$)/.test(request)) return schemas.poolTradesPage;
   if (/\/ohlcv\//.test(request)) return schemas.ohlcv;

@@ -340,6 +340,12 @@ export const PretradePool = z.object({
    * 24 hours, added to its trades under the same rules. 0 otherwise.
    */
   largeTradesAdded: z.number().int().nonnegative().default(0),
+  /**
+   * A tracked token's pool that is not tracked, fetched on request because its tracked pools hold less liquidity
+   * than its top pools on CoinGecko (owner, 13 Dec 2026; SPEC 4.9 "Thin coverage"). False for every other pool,
+   * including every pool of an untracked token (whose response says `source: "fetched"`).
+   */
+  fetched: z.boolean().default(false),
   /** The pool's liquidity (CoinGecko `reserve_in_usd`) from its latest snapshot, its time and age in seconds. */
   reserveUsd: usd.nullable(),
   reserveAt: unix.nullable(),
@@ -359,11 +365,11 @@ export const PretradeResponse = z.object({
   asOf: unix,
   /** "tracked": from the database; "fetched": a token quibble does not track, fetched on request (SPEC 4.9 "Any token", behind `anyTokenPretrade`). */
   source: z.enum(["tracked", "fetched"]).default("tracked"),
-  /** When a fetched token's pools and trades were fetched (kept 15 minutes); null when tracked. */
+  /** When a fetched token's pools and trades were fetched (kept 15 minutes), or a tracked token's added pools (SPEC 4.9 "Thin coverage"); else null. */
   fetchedAt: unix.nullable().default(null),
   /** Sum of `reserve_in_usd` over the token's tracked pools with a snapshot; `snapshotAt` is the oldest of those snapshots. Null when none has one. */
   liquidity: z.object({ reserveUsd: usd, snapshotAt: unix, pools: z.number().int() }).nullable(),
-  /** The token's tracked pools, most liquid first. */
+  /** The token's tracked pools, most liquid first, then any pools fetched on request (`fetched: true`). */
   pools: z.array(PretradePool),
   /**
    * The last 7 days, per UTC day and size band, over all the token's tracked pools: the median total cost and
