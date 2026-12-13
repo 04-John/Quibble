@@ -119,9 +119,10 @@ const zTradesPage = <T extends z.ZodTypeAny>(row: T) =>
 const zTxBucket = z.object({
   buys: z.number(),
   sells: z.number(),
-  buyers: z.number().optional(),
-  sellers: z.number().optional(),
-  unique_traders: z.number().optional(),
+  // Null in some pools' short buckets (seen in tokens/{mint}/pools, 13 Dec 2026).
+  buyers: z.number().nullable().optional(),
+  sellers: z.number().nullable().optional(),
+  unique_traders: z.number().nullable().optional(),
 });
 const zPeriods = <T extends z.ZodTypeAny>(v: T) =>
   z.object({ m5: v.optional(), m15: v.optional(), m30: v.optional(), h1: v.optional(), h6: v.optional(), h24: v.optional() });
