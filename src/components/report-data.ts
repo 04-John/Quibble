@@ -1,5 +1,6 @@
 import type { AuditedLeg, AuditResponse, DexBreakdownRow } from "@/types/api";
 import { AVATAR_ROTATION, type AvatarTone } from "./Avatar";
+import { fmtCount } from "./format";
 
 /** The swap list's filters (05, M5): newest first, worst first, high confidence only, or judged against peers only. */
 export type LegFilter = "all" | "worst" | "high" | "peers";
@@ -17,6 +18,16 @@ export const peerOnly = (leg: AuditedLeg): boolean => leg.unexplainedPct === nul
 export function judgedShare(summary: AuditResponse["summary"]): { full: number; peers: number | null; total: number; of: number } {
   const peers = summary.peerJudgedLegs;
   return { full: summary.judgedLegs, peers, total: summary.judgedLegs + (peers ?? 0), of: summary.totalLegs };
+}
+
+/**
+ * Coverage in one line (09; owner, 13 Dec 2026): "81 of 100 swaps could be judged: 50 fully measured, 31
+ * judged against peers only." From `judgedShare`; audits saved before peer verdicts give the total alone.
+ */
+export function coverageText(summary: AuditResponse["summary"]): string {
+  const j = judgedShare(summary);
+  const head = `${fmtCount(j.total)} of ${fmtCount(j.of)} ${j.of === 1 ? "swap" : "swaps"} could be judged`;
+  return j.peers === null ? `${head}.` : `${head}: ${fmtCount(j.full)} fully measured, ${fmtCount(j.peers)} judged against peers only.`;
 }
 
 /** The list's filters: "Judged against peers" only when some leg was judged that way. */

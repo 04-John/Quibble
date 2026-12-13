@@ -17,6 +17,7 @@ const { TokenPicker, ANY_TOKEN_INTRO } = await import("@/components/TokenPicker"
 const { SampleHeroCard } = await import("@/components/SampleHeroCard");
 const { tokenCards } = await import("@/components/pretrade-data");
 const { HIGH_TX_TIP } = await import("@/components/terms");
+const { SharedReport } = await import("@/components/SharedReport");
 
 // The live sweep's report: the "Costlier swaps" sample's saved audit (812AJc…, 12 Dec), graded as served.
 const raw = JSON.parse(readFileSync("tests/fixtures/ui/sample-poor.json", "utf8")) as { body?: unknown };
@@ -112,5 +113,40 @@ describe("/check intro and the home sticker (owner, 13 Dec 2026)", () => {
     const out = html(createElement(SampleHeroCard, { audit: poor, label: "Costlier swaps" }));
     expect(out).toContain("Open any swap on Solscan and check it");
     expect(out.match(/text-balance/g)?.length).toBe(2);
+  });
+});
+
+describe("the shared /r/ page reads like the current report (owner, 13 Dec 2026)", () => {
+  const out = html(createElement(SharedReport, { audit: poor }));
+  const card = out.slice(out.indexOf('aria-label="Report card"'), out.indexOf('aria-label="Costliest swaps"'));
+
+  it("wallet grade beside the first sentence, about this wallet rather than the reader's", () => {
+    expect(card).toContain(`aria-label="Wallet grade ${poor.summary.walletGrade}"`);
+    expect(card).toContain(">Wallet grade<");
+    expect(reportLead(poor, "wallet")).toBe(
+      "Of this wallet's last 100 swaps, the 50 we could fully measure cost $1.05 extra beyond fees and price impact. The costliest pool was BLOXIOM / SOL on PumpSwap.",
+    );
+    expect(card).toContain(`data-lead="">${reportLead(poor, "wallet")}<`);
+    expect(card).not.toContain("your last");
+  });
+
+  it("then the extra cost and coverage, and no peer rank or per-leg unexplained median anywhere above the swaps", () => {
+    expect(card).toContain(">Extra cost, 100 most recent swaps<");
+    expect(card).toContain(">$1.05<");
+    expect(card).toContain("81 of 100 swaps could be judged: 50 fully measured, 31 judged against peers only.");
+    expect(card).not.toMatch(/peer rank/i);
+    expect(out).not.toMatch(/peer rank|Share of peers who did better/i);
+    expect(out).not.toContain("Unexplained, per judged leg");
+  });
+
+  it("the third-person sentence covers every case the report's does", () => {
+    const s = poor.summary;
+    expect(reportLead({ ...poor, summary: { ...s, totalUnexplainedUsd: null, judgedLegs: 0 } }, "wallet")).toBe(
+      "None of this wallet's last 100 swaps could be fully measured, so there is no extra cost to show.",
+    );
+    expect(reportLead({ ...poor, summary: { ...s, judgedLegs: s.totalLegs } }, "wallet")).toMatch(/^This wallet's last 100 swaps cost /);
+    expect(reportLead({ ...poor, summary: { ...s, totalLegs: 1, judgedLegs: 0, totalUnexplainedUsd: null } }, "wallet")).toBe(
+      "This wallet's last swap could not be fully measured, so there is no extra cost to show.",
+    );
   });
 });

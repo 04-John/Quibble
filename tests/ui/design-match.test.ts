@@ -9,7 +9,7 @@ import { pairOf } from "@/components/costliest";
 import { SAMPLE_WALLETS } from "@/config/samples";
 import { judgedShare } from "@/components/report-data";
 import { SharedReport } from "@/components/SharedReport";
-import { SummaryStats } from "@/components/SummaryStats";
+import { SavedAuditStats } from "@/components/SavedAuditStats";
 import { WalletReport } from "@/components/WalletReport";
 import { AuditResponse } from "@/types/api";
 
@@ -27,10 +27,13 @@ const html = (el: React.ReactElement) => renderToStaticMarkup(el).replace(/&#x27
 describe("17 and 09 coverage: the report's could-be-judged count (owner, 12 Dec 2026)", () => {
   it("shows judged fully or against peers, of every swap, exactly as the report's judged share", () => {
     const j = judgedShare(poor.summary);
-    const out = html(createElement(SummaryStats, { summary: poor.summary }));
+    // 17: the saved audit's coverage figure; 09: the report card's coverage line (owner, 13 Dec 2026).
+    const out = html(createElement(SavedAuditStats, { summary: poor.summary }));
     expect(out).toContain("Swaps that could be judged");
     expect(out).toContain(`${j.total}<span class="num-md ink3"> of ${j.of}</span>`);
     expect(out).not.toContain("high confidence");
+    const card = html(createElement(SharedReport, { audit: poor }));
+    expect(card).toContain(`${j.total} of ${j.of} swaps could be judged: ${j.full} fully measured, ${j.peers} judged against peers only.`);
   });
 });
 

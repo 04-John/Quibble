@@ -19,18 +19,21 @@ import { cheapestPool, headline, poolLabel, usdRangeText } from "./pretrade-data
  * green); "what fees and price impact explain" when it rounds to $0.00; when every swap was measured,
  * "Your last {n} swaps cost …", which is then exact; when none was, it says so.
  */
-export function reportLead(audit: Pick<AuditResponse, "legs" | "swaps" | "summary">): string {
+export function reportLead(audit: Pick<AuditResponse, "legs" | "swaps" | "summary">, whose: "your" | "wallet" = "your"): string {
   const s = audit.summary;
   const n = s.totalLegs;
   const k = s.judgedLegs;
   const total = s.totalUnexplainedUsd;
-  const last = n === 1 ? "your last swap" : `your last ${fmtCount(n)} swaps`;
+  // On a shared link (/r/) the reader is rarely the wallet's owner: "this wallet's", same sentence (owner, 13 Dec 2026).
+  const owner = whose === "your" ? "your" : "this wallet's";
+  const last = n === 1 ? `${owner} last swap` : `${owner} last ${fmtCount(n)} swaps`;
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
   if (total === null || k === 0) {
     return n === 1
-      ? "Your last swap could not be fully measured, so there is no extra cost to show."
+      ? `${cap(last)} could not be fully measured, so there is no extra cost to show.`
       : `None of ${last} could be fully measured, so there is no extra cost to show.`;
   }
-  const who = k >= n ? `Y${last.slice(1)}` : `Of ${last}, the ${k === 1 ? "one" : fmtCount(k)} we could fully measure`;
+  const who = k >= n ? cap(last) : `Of ${last}, the ${k === 1 ? "one" : fmtCount(k)} we could fully measure`;
   const amount = fmtUsd(Math.abs(total));
   if (total <= -0.005) return `${who} cost ${amount} less than expected.`;
   if (amount === "$0.00") return `${who} cost what fees and price impact explain.`;

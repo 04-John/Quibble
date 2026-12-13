@@ -6,14 +6,17 @@ import { isEarlierMethod } from "@/engine/method-version";
 import { fmtDay, fmtPct, fmtShortTime, fmtUsd, fmtUsdSigned, shortAddress } from "./format";
 import { LegGrade } from "./LegGrade";
 import { PublicShell } from "./PublicShell";
-import { feeIsLowerBound } from "./report-data";
+import { Grade } from "./Grade";
+import { LeadLine } from "./LeadLine";
+import { reportLead, walletGradeNote } from "./leads";
+import { coverageText, feeIsLowerBound } from "./report-data";
 import { swapCountText, windowDays } from "./ShareCard";
-import { SummaryStats } from "./SummaryStats";
 import { EXTRA_COST, EXTRA_COST_TIP } from "./terms";
 
 /**
- * 09 Shared report card (`/r/[address]`): what someone sees from a shared link. The total unexplained
- * cost, the summary strip and the costliest swaps (owner, 10 Dec 2026), then the way to audit one's
+ * 09 Shared report card (`/r/[address]`): what someone sees from a shared link. As the report reads
+ * (owner, 13 Dec 2026): the wallet grade beside the first sentence (about "this wallet"), the extra cost
+ * and coverage, with no peer rank; then the costliest swaps (owner, 10 Dec 2026) and the way to audit one's
  * own wallet, with the wallet-wide cost bar from the fee, impact and unexplained USD summed over
  * judged legs (owner, 10 Dec 2026), when the audit records them.
  */
@@ -48,8 +51,20 @@ export function SharedReport({ audit }: { audit: AuditResponse }) {
           {isEarlierMethod(audit) && <span className="sm ink2">Made with an earlier version of the method.</span>}
         </div>
 
+        {/* As the report reads (owner, 13 Dec 2026): wallet grade and first sentence, extra cost, coverage; no peer rank. */}
         <section className="card dots stack g5 p-10 max-sm:p-[18px]" aria-label="Report card">
-          <span className="label" title={EXTRA_COST_TIP}>{EXTRA_COST}</span>
+          <div className="row g4 top flex-nowrap max-sm:gap-3">
+            {s.walletGrade !== null && (
+              <span className="stack items-center gap-1 shrink-0">
+                <Grade grade={s.walletGrade} size="xl" label="Wallet grade" title={walletGradeNote(s) ?? undefined} />
+                <span className="cap ink2">Wallet grade</span>
+              </span>
+            )}
+            <LeadLine>{reportLead(audit, "wallet")}</LeadLine>
+          </div>
+          <span className="label" title={EXTRA_COST_TIP}>
+            {EXTRA_COST}, {swapCountText(audit)}
+          </span>
           <span className={`num-xl !text-[96px] !leading-[96px] max-sm:!text-[48px] max-sm:!leading-[52px] ${total !== null && total <= -0.005 ? "!text-on-hero-green" : ""}`}>
             {total === null ? "Not judged" : fmtUsdSigned(total)}
           </span>
@@ -72,12 +87,10 @@ export function SharedReport({ audit }: { audit: AuditResponse }) {
               </span>
             </>
           )}
-          <p className="lg ink2">
-            Paid beyond pool fees and expected price impact, across {swapCountText(audit)} on Solana.
+          <p className="ink2" data-coverage="">
+            {coverageText(s)}
           </p>
         </section>
-
-        <SummaryStats summary={audit.summary} />
 
         <section className="card flush" aria-label="Costliest swaps">
           <div className="head">
