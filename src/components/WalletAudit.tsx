@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AuditResponse } from "@/types/api";
-import { type AuditView, isSettled, viewFromJob, viewFromStart } from "./audit-flow";
+import { type AuditView, isSettled, OURS, type UnavailableCause, viewFromJob, viewFromStart } from "./audit-flow";
 import { AuditEmpty } from "./AuditEmpty";
 import { AuditLimited } from "./AuditLimited";
 import { AuditProgress } from "./AuditProgress";
@@ -44,8 +44,8 @@ export function WalletAudit({ wallet, csvExport = false }: { wallet: string; csv
     let savedAsked = false;
 
     // Screen 17 with the last saved audit, when there is one; a failed read leaves the notice alone.
-    const unavailable = () => {
-      setView({ kind: "unavailable" });
+    const unavailable = (cause: UnavailableCause = OURS) => {
+      setView({ kind: "unavailable", cause });
       if (savedAsked) return;
       savedAsked = true;
       fetch(`/api/audit/latest?address=${encodeURIComponent(wallet)}`, { cache: "no-store", signal: ctrl.signal })
@@ -55,13 +55,13 @@ export function WalletAudit({ wallet, csvExport = false }: { wallet: string; csv
         })
         .catch(() => {});
     };
-    const show = (next: AuditView) => (next.kind === "unavailable" ? unavailable() : setView(next));
+    const show = (next: AuditView) => (next.kind === "unavailable" ? unavailable(next.cause) : setView(next));
 
     const poll = async (jobId: string) => {
       try {
         const res = await getJson(`/api/audit/jobs/${encodeURIComponent(jobId)}`, ctrl.signal);
         misses = 0;
-        const next: AuditView = res.status === 200 ? viewFromJob(res.body) : { kind: "unavailable" };
+        const next: AuditView = res.status === 200 ? viewFromJob(res.body) : { kind: "unavailable", cause: OURS };
         show(next);
         if (!isSettled(next)) timer = setTimeout(() => poll(jobId), POLL_MS);
       } catch {
@@ -106,6 +106,6 @@ export function WalletAudit({ wallet, csvExport = false }: { wallet: string; csv
     case "limited":
       return <AuditLimited retryAfter={view.retryAfter} onRetry={retry} />;
     case "unavailable":
-      return <AuditUnavailable wallet={wallet} saved={saved} savedHref={`/r/${wallet}`} onRetry={retry} />;
+      return <AuditUnavailable wallet={wallet} cause={view.cause} saved={saved} savedHref={`/r/${wallet}`} onRetry={retry} />;
   }
 }

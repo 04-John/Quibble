@@ -57,3 +57,21 @@ describe("wallet page flow, against lane A's saved responses", () => {
     expect(viewFromJob(failed("rate_limited")).kind).toBe("limited");
   });
 });
+
+describe("screen 17 says whose failure it was (owner, 13 Dec 2026, through lane A)", () => {
+  const running = load(files.find((n) => n.startsWith("job-judged-") && n.includes("-running-"))!).body as Record<string, unknown>;
+  const failed = (error: string) => ({ ...running, status: "failed", error: { error, message: "x" } });
+  // The route's own words for saved-only mode (src/app/api/audit/route.ts).
+  const PAUSED = "New audits are paused until midnight UTC to stay within the data allowance. Reports saved earlier still open.";
+
+  it("the provider only when a job failed on a CoinGecko error; ours for every other failure; the paused route keeps its message", () => {
+    expect(viewFromJob(failed("upstream_unavailable"))).toEqual({ kind: "unavailable", cause: { kind: "provider" } });
+    expect(viewFromJob(failed("internal"))).toEqual({ kind: "unavailable", cause: { kind: "ours" } });
+    expect(viewFromJob({ nonsense: true })).toEqual({ kind: "unavailable", cause: { kind: "ours" } });
+    expect(viewFromStart(500, { error: "internal", message: "x" }).view).toEqual({ kind: "unavailable", cause: { kind: "ours" } });
+    expect(viewFromStart(200, { nonsense: true }).view).toEqual({ kind: "unavailable", cause: { kind: "ours" } });
+    expect(viewFromStart(502, "<html>Bad gateway</html>").view).toEqual({ kind: "unavailable", cause: { kind: "ours" } });
+    expect(viewFromStart(503, { error: "upstream_unavailable", message: PAUSED }).view).toEqual({ kind: "unavailable", cause: { kind: "message", message: PAUSED } });
+    expect(readFileSync("src/app/api/audit/route.ts", "utf8")).toContain(PAUSED);
+  });
+});

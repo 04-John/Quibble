@@ -25,6 +25,13 @@ async function State({ params }: { params: Promise<{ state: string }> }) {
       const saved = withWalletGrade(AuditResponse.parse((samplePoor as { body?: unknown }).body ?? samplePoor));
       return <AuditUnavailable wallet={saved.wallet} saved={saved} savedHref="/dev/parts" />;
     }
+    case "unavailable-ours": {
+      // Our own request failed (owner, 13 Dec 2026): the owner's wording, with the sample's saved audit.
+      const saved = withWalletGrade(AuditResponse.parse((samplePoor as { body?: unknown }).body ?? samplePoor));
+      return <AuditUnavailable wallet={saved.wallet} cause={{ kind: "ours" }} saved={saved} savedHref="/dev/parts" />;
+    }
+    case "unavailable-ours-none":
+      return <AuditUnavailable wallet={audit.wallet} cause={{ kind: "ours" }} saved={null} />;
     case "unavailable-none":
       return <AuditUnavailable wallet={audit.wallet} saved={null} />;
     case "limit":

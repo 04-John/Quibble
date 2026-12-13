@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ 
 
 const { withWalletGrade } = await import("@/data/audit-plan");
 const { WalletReport } = await import("@/components/WalletReport");
-const { AuditUnavailable } = await import("@/components/AuditUnavailable");
+const { AuditUnavailable, UNAVAILABLE_OURS } = await import("@/components/AuditUnavailable");
 const { reportLead } = await import("@/components/leads");
 const { peersFinding } = await import("@/components/findings");
 const { fmtDetail, VALIDATION } = await import("@/components/validation-data");
@@ -148,5 +148,29 @@ describe("the shared /r/ page reads like the current report (owner, 13 Dec 2026)
     expect(reportLead({ ...poor, summary: { ...s, totalLegs: 1, judgedLegs: 0, totalUnexplainedUsd: null } }, "wallet")).toBe(
       "This wallet's last swap could not be fully measured, so there is no extra cost to show.",
     );
+  });
+});
+
+describe("screen 17's wording by cause (owner, 13 Dec 2026)", () => {
+  const page = (cause: Parameters<typeof AuditUnavailable>[0]["cause"], saved: typeof poor | null) =>
+    html(createElement(AuditUnavailable, { wallet: poor.wallet, cause, saved }));
+
+  it("our own failure: the owner's three sentences with a saved audit, the first two without", () => {
+    expect(UNAVAILABLE_OURS.join(" ")).toBe("We couldn't load new trades just now. Nothing is wrong with your wallet. You're seeing the last saved audit.");
+    const withSaved = page({ kind: "ours" }, poor);
+    expect(withSaved).toContain(">We couldn't load new trades just now.<");
+    expect(withSaved).toContain(">Nothing is wrong with your wallet. You're seeing the last saved audit.<");
+    expect(withSaved).not.toContain("data provider");
+    const none = page({ kind: "ours" }, null);
+    expect(none).toContain(">Nothing is wrong with your wallet.<");
+    expect(none).not.toContain("saved audit");
+  });
+
+  it("the provider's failure keeps its wording; the paused route shows its own message", () => {
+    expect(page({ kind: "provider" }, poor)).toContain("Live trade data is not reachable right now");
+    const msg = "New audits are paused until midnight UTC to stay within the data allowance. Reports saved earlier still open.";
+    const paused = page({ kind: "message", message: msg }, null);
+    expect(paused).toContain(`>${msg}<`);
+    expect(paused).not.toContain("not reachable");
   });
 });
