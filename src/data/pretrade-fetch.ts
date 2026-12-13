@@ -8,6 +8,7 @@
 //
 // `loadFetchedInputs` makes the calls and returns plain data (strings for amounts), which `fetchedPretradeBody`
 // turns into the response; a saved fixture is the inputs and the body, so a test can recompute one from the other.
+import { largestOut } from "./largest-size";
 import { WIDE_WINDOW_SECONDS } from "@/engine/impact";
 import { poolFee, unverifiedFee, type PoolFee } from "@/engine/fee";
 import { D } from "@/engine/decimal";
@@ -111,7 +112,8 @@ export function fetchedPretradeBody(a: { inputs: FetchedInputs; sizeUsd: number;
       largeTradesAdded: extra?.pointIds.length ?? 0,
       fetched: false,
       fitTrades: e.fitTrades,
-      typicalUnexplained: e.typicalUnexplained === null ? null : { p25: e.typicalUnexplained.p25.toNumber(), p75: e.typicalUnexplained.p75.toNumber(), trades: e.typicalUnexplained.trades },
+      largestUnder1Pct: largestOut(e.largestUnder1Pct),
+        typicalUnexplained: e.typicalUnexplained === null ? null : { p25: e.typicalUnexplained.p25.toNumber(), p75: e.typicalUnexplained.p75.toNumber(), trades: e.typicalUnexplained.trades },
       tradeCount: e.tradeCount,
       reserveUsd: p.reserveUsd === null ? null : Number(p.reserveUsd),
       reserveAt: inputs.fetchedAt,

@@ -29,7 +29,7 @@ const body: PretradeResponse = {
   source: "tracked",
   fetchedAt: null,
   liquidity: { reserveUsd: 1_000_000, snapshotAt: 1_796_999_000, pools: 1 },
-  pools: [{ poolAddress: "P", poolName: "SOL / USDC", dex: "orca", feePct: 0.04, feeIsLowerBound: false, expectedImpactPct: 0.01, impactSource: "fit_24h", fitTrades: 900, notEstimated: null, feeUnknownReason: null, tradesComplete: true, largeTradesAdded: 0, fetched: false, typicalUnexplained: { p25: -0.01, p75: 0.02, trades: 300 }, tradeCount: 1000, reserveUsd: 1_000_000, reserveAt: 1_796_999_000, reserveAgeSeconds: 1000 }],
+  pools: [{ poolAddress: "P", poolName: "SOL / USDC", dex: "orca", feePct: 0.04, feeIsLowerBound: false, expectedImpactPct: 0.01, impactSource: "fit_24h", fitTrades: 900, notEstimated: null, feeUnknownReason: null, tradesComplete: true, largeTradesAdded: 0, fetched: false, largestUnder1Pct: null, typicalUnexplained: { p25: -0.01, p75: 0.02, trades: 300 }, tradeCount: 1000, reserveUsd: 1_000_000, reserveAt: 1_796_999_000, reserveAgeSeconds: 1000 }],
   bands: [{ date: "2026-12-11", band: "100to1k", tradeCount: 40, medianTotalPct: 0.06 }],
   tokenFacts: null,
 };

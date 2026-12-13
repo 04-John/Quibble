@@ -7,7 +7,7 @@ import { D } from "@/engine/decimal";
 import type { PoolFee } from "@/engine/fee";
 import { fitImpact, fitPoints } from "@/engine/impact";
 import { indexTokenBands, nearestRank, sizeBand, type IndexRowInput } from "@/engine/indexday";
-import { pretradePool } from "@/engine/pretrade";
+import { largestSizeUnder, pretradePool } from "@/engine/pretrade";
 import { medianSizeUsd, type EngineTrade } from "@/engine/reference";
 
 const NOW = 200_000;
@@ -164,5 +164,70 @@ describe("pretradePool: reference-only trades", () => {
     expect(some.fitTrades).toBeGreaterThan(0);
     // Same trades, same references: with every id named, nothing changes.
     expect(pretradePool({ trades, now: NOW, fee, sizeUsd: "300", pointIds: new Set(trades.map((t) => t.id)) })).toEqual(all);
+  });
+});
+
+// Owner, 13 Dec 2026 (item 3; SPEC 4.9 "Largest size under 1%"): the largest size whose likely total, fee + fitted
+// impact + the median unexplained cost of that size's band (owner's choice, 13 Dec 2026), stays under 1%. Worked by hand.
+describe("largestSizeUnder", () => {
+  const m = (v: string) => new D(v);
+  const flat = (v: string) => ({ lt100: m(v), "100to1k": m(v), "1kto10k": m(v), gte10k: m(v) });
+
+  it("where the total reaches 1%: 0.25 + 0.05 + 0.0001 × S = 1 at S = $7,000", () => {
+    const r = largestSizeUnder({ feePct: "0.25", k: "0.0001", bandMedians: flat("0.05"), largestSeenUsd: "100000" });
+    expect(r).toEqual({ kind: "up_to", sizeUsd: new D(7000), reason: null });
+  });
+
+  it("never past the largest trade seen: with $5,000 the largest, 'at least $5,000'", () => {
+    expect(largestSizeUnder({ feePct: "0.25", k: "0.0001", bandMedians: flat("0.05"), largestSeenUsd: "5000" })).toEqual({ kind: "at_least", sizeUsd: new D(5000), reason: "largest_trade" });
+  });
+
+  it("no impact (k = 0) and a total under 1%: at least the largest trade seen", () => {
+    expect(largestSizeUnder({ feePct: "0.3", k: "0", bandMedians: flat("0.1"), largestSeenUsd: "20000" })).toEqual({ kind: "at_least", sizeUsd: new D(20000), reason: "largest_trade" });
+  });
+
+  it("a fee of 1% or more: none", () => {
+    for (const f of ["1", "1.2"]) expect(largestSizeUnder({ feePct: f, k: "0", bandMedians: flat("0"), largestSeenUsd: "1000" })).toEqual({ kind: "none", sizeUsd: null, reason: "fee_at_limit" });
+  });
+
+  it("a band's median lifts the total over 1% at its lower edge: up to $1,000 (0.25 + 0.8 + 0.00001 × 1,000 = 1.06)", () => {
+    const r = largestSizeUnder({ feePct: "0.25", k: "0.00001", bandMedians: { lt100: m("0"), "100to1k": m("0"), "1kto10k": m("0.8"), gte10k: m("0.8") }, largestSeenUsd: "50000" });
+    expect(r).toEqual({ kind: "up_to", sizeUsd: new D(1000), reason: null });
+  });
+
+  it("a band without a median (under 20 trades) stops the walk: at least its lower edge", () => {
+    const r = largestSizeUnder({ feePct: "0.25", k: "0.00001", bandMedians: { lt100: m("0"), "100to1k": m("0"), "1kto10k": null, gte10k: m("0") }, largestSeenUsd: "50000" });
+    expect(r).toEqual({ kind: "at_least", sizeUsd: new D(1000), reason: "band_data" });
+  });
+
+  it("the smallest band without a median, or over 1% already: none", () => {
+    expect(largestSizeUnder({ feePct: "0.25", k: "0", bandMedians: { lt100: null }, largestSeenUsd: "50" }).reason).toBe("few_trades");
+    expect(largestSizeUnder({ feePct: "0.5", k: "0", bandMedians: flat("0.6"), largestSeenUsd: "500" }).reason).toBe("over_at_smallest");
+  });
+
+  it("a negative median lowers the total: 0.25 − 0.05 + 0.0001 × S = 1 at S = $8,000", () => {
+    expect(largestSizeUnder({ feePct: "0.25", k: "0.0001", bandMedians: flat("-0.05"), largestSeenUsd: "100000" })).toEqual({ kind: "up_to", sizeUsd: new D(8000), reason: null });
+  });
+
+  it("in the top band: 0.04 + 0.01 + 0.000002 × S = 1 at S = $475,000", () => {
+    expect(largestSizeUnder({ feePct: "0.04", k: "0.000002", bandMedians: flat("0.01"), largestSeenUsd: "1000000" })).toEqual({ kind: "up_to", sizeUsd: new D(475000), reason: null });
+  });
+
+  it("no trades seen: none", () => {
+    expect(largestSizeUnder({ feePct: "0.25", k: "0", bandMedians: flat("0"), largestSeenUsd: "0" }).reason).toBe("no_estimate");
+  });
+});
+
+describe("pretradePool: largest size under 1%", () => {
+  it("a flat pool costs about the fee at every size: at least the largest trade in the last 24 hours ($2,450), whatever size is asked", () => {
+    for (const sizeUsd of ["300", "50000"]) {
+      const r = pretradePool({ trades: pool(25, () => 0), now: NOW, fee, sizeUsd });
+      expect(r.largestUnder1Pct).toEqual({ kind: "at_least", sizeUsd: new D(2450), reason: "largest_trade" });
+    }
+  });
+
+  it("an unknown fee: none, no estimate; a 1% fee: none, fee at the limit", () => {
+    expect(pretradePool({ trades: pool(25, () => 0), now: NOW, fee: { ...fee, feePct: null }, sizeUsd: "300" }).largestUnder1Pct.reason).toBe("no_estimate");
+    expect(pretradePool({ trades: pool(25, () => 0), now: NOW, fee: { ...fee, feePct: new D(1) }, sizeUsd: "300" }).largestUnder1Pct.reason).toBe("fee_at_limit");
   });
 });

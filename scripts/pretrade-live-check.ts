@@ -68,6 +68,7 @@ async function main() {
           trades24h: p.tradeCount,
           complete: p.tradesComplete,
           largeAdded: p.largeTradesAdded,
+          under1: p.largestUnder1Pct,
         })),
       }),
     );

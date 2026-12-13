@@ -270,3 +270,25 @@ tokenFacts: {
 
 Facts only, never a verdict or a score (owner): show each as read, and "Unknown" for unknown. Real examples, from fixtures saved on 13 Dec 2026 (`tests/fixtures/onchain/mint-parsed-*.json`, `tests/fixtures/coingecko/token-info-*.json`; see `tests/data/token-facts.test.ts`): BONK and WIF renounced, renounced, 0; USDC active, active, 0; OPENAI (`PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF`, Token-2022) active, active, 100 (1%). Every saved token's honeypot is "unknown", which is what CoinGecko gives for them. Cost: one RPC call and one CoinGecko call per token per 15 minutes. SPEC 4.9 "Token facts".
 
+## Lane A to lane B, 13 Dec 2026, evening: largest size under 1% per pool (owner's list, item 3)
+
+Each pool in `GET /api/pretrade` now has `largestUnder1Pct` (type `LargestSize` in `src/types/api.ts`; null only in an answer from before this change):
+
+```ts
+largestUnder1Pct:
+  | { kind: "up_to"; sizeUsd: number; reason: null }                                   // the likely total reaches 1% at sizeUsd
+  | { kind: "at_least"; sizeUsd: number; reason: "largest_trade" | "band_data" }      // under 1% as far as the evidence goes
+  | { kind: "none"; sizeUsd: null; reason: "fee_at_limit" | "over_at_smallest" | "few_trades" | "no_estimate" }
+  | null
+```
+
+- The likely total is fee + fitted impact + the median extra of that size's band (owner's choice). It is the same whatever size is asked.
+- `at_least` with `largest_trade`: the owner's "at least $X", where X is the largest trade in the pool in the last 24 hours. Nothing past it is extrapolated.
+- `band_data`: the next size band has under 20 trades, so there's no median for it.
+- `none`:
+  - `fee_at_limit`: the fee alone is 1% or more.
+  - `over_at_smallest`: even small trades are likely over 1%.
+  - `few_trades`: the smallest band has under 20 trades.
+  - `no_estimate`: the fee is unknown, or there's no fit.
+- Dollars are to the cent. It adds no call. SPEC 4.9 "Largest size under 1%".
+
