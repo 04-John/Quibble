@@ -16,7 +16,7 @@ import { MAX_AGE_SECONDS, WINDOW_SECONDS, type EngineTrade, type Side } from "@/
 import { tradeCostCache } from "@/engine/tradecost";
 import type { PretradeResponse } from "@/types/api";
 import { toEngine } from "./audit";
-import { takeCallCounts, type CoinGeckoClient, type Pool } from "./coingecko";
+import { CoinGeckoError, takeCallCounts, type CoinGeckoClient, type Pool } from "./coingecko";
 import { toTradeRow } from "./collector";
 import { recordCalls } from "./db";
 import { savedOnlyMode, startLimit } from "./jobs";
@@ -141,7 +141,14 @@ async function readFees(pools: Pool[]): Promise<Map<string, PoolFee>> {
 
 /** Makes the calls. Throws on a CoinGecko failure; an RPC failure leaves the fees it covers unknown. */
 export async function loadFetchedInputs(a: { client: CoinGeckoClient; mint: string; now: number }): Promise<FetchedInputs | null> {
-  const list = await a.client.tokenPools({ mint: a.mint });
+  let list: Awaited<ReturnType<CoinGeckoClient["tokenPools"]>>;
+  try {
+    list = await a.client.tokenPools({ mint: a.mint });
+  } catch (e) {
+    // A mint CoinGecko does not know has no pool to show.
+    if (e instanceof CoinGeckoError && e.status === 404) return null;
+    throw e;
+  }
   const pools = list.pools
     .filter((p) => p.baseMint === a.mint)
     .sort((x, y) => (y.reserveUsd?.toNumber() ?? -1) - (x.reserveUsd?.toNumber() ?? -1))

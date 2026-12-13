@@ -12,7 +12,6 @@ vi.mock("@/app/costs/index-read", () => ({ readIndexPage: async () => indexRead.
 const route = vi.hoisted(() => ({ status: 200, body: null as unknown }));
 vi.mock("@/app/api/pretrade/route", () => ({ GET: async () => new Response(JSON.stringify(route.body), { status: route.status }) }));
 
-const { FEATURES } = await import("@/config/features");
 const { poolRows, FEE_UNKNOWN, FEE_UNVERIFIED, PARTIAL_TRADES } = await import("@/components/pretrade-data");
 const { PretradeResult } = await import("@/components/PretradeResult");
 const { PretradeMissing } = await import("@/components/PretradeMissing");
@@ -68,8 +67,8 @@ describe('pool rows with no estimate say why, in the estimate\'s place (owner, 1
 });
 
 describe("any-token pre-trade, behind anyTokenPretrade (owner, 12 Dec 2026, late night)", () => {
-  it("ships off; with it off, nothing of it shows", () => {
-    expect(FEATURES.anyTokenPretrade).toBe(false);
+  // The owner turned the flag on for live checks (13 Dec 2026); the flag-off behaviour is still checked here.
+  it("with it off, nothing of it shows", () => {
     const picker = html(createElement(TokenPicker, { cards: tokenCards(index.tokens) }));
     expect(picker).toContain("Only tracked tokens can be checked");
     expect(picker).not.toContain(UNTRACKED_NOTE);

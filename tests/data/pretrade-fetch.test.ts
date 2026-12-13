@@ -139,8 +139,13 @@ describe("loadFetchedInputs", () => {
     expect(capped.pools[0].tradesComplete).toBe(false);
   });
 
-  it("is null when no pool has the token as its base", async () => {
+  it("is null when no pool has the token as its base, or CoinGecko does not know the token (404)", async () => {
     expect(await loadFetchedInputs({ client: client([pools[2]], {}), mint: MINT, now: NOW })).toBeNull();
+    const { CoinGeckoError } = await import("@/data/coingecko");
+    const unknown = { tokenPools: async () => { throw new CoinGeckoError("not found", "token_pools", 404); } } as never;
+    expect(await loadFetchedInputs({ client: unknown, mint: MINT, now: NOW })).toBeNull();
+    const down = { tokenPools: async () => { throw new CoinGeckoError("server error", "token_pools", 503); } } as never;
+    await expect(loadFetchedInputs({ client: down, mint: MINT, now: NOW })).rejects.toThrow("server error");
   });
 });
 
