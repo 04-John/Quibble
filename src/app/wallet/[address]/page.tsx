@@ -1,15 +1,25 @@
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { isSolanaAddress } from "@/components/address";
 import { AppShell } from "@/components/AppShell";
 import { ReportSkeleton } from "@/components/ReportSkeleton";
 import { WalletAudit } from "@/components/WalletAudit";
+import { WalletReport } from "@/components/WalletReport";
+import { isSampleWallet } from "@/config/samples";
+import { sampleAudit } from "@/data/sample-audit";
 import { isOn } from "@/config/features";
 
 async function Wallet({ params }: { params: Promise<{ address: string }> }) {
   const { address } = await params;
   const wallet = decodeURIComponent(address).trim();
   if (!isSolanaAddress(wallet)) notFound();
+  // A sample wallet's saved report is rendered here, never through the audit flow (owner, 13 Dec 2026).
+  if (isSampleWallet(wallet)) {
+    await connection();
+    const audit = await sampleAudit(wallet);
+    if (audit) return <WalletReport audit={audit} csvExport={isOn("csvExport")} />;
+  }
   return <WalletAudit key={wallet} wallet={wallet} csvExport={isOn("csvExport")} />;
 }
 
