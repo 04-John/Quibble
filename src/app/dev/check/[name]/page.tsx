@@ -10,6 +10,8 @@ import busySol4kBuy from "../../../../../tests/fixtures/api/pretrade-busy-sol-4k
 import thinPeaq from "../../../../../tests/fixtures/api/pretrade-thin-peaq.json";
 import thinPeaq20kBuy from "../../../../../tests/fixtures/api/pretrade-thin-peaq-20k-buy.json";
 import untracked from "../../../../../tests/fixtures/api/pretrade-untracked.json";
+import untrackedFee from "../../../../../tests/fixtures/api/pretrade-untracked-fee.json";
+import untrackedNofee from "../../../../../tests/fixtures/api/pretrade-untracked-nofee.json";
 
 // Development only: 12 Pre-trade check against lane A's saved responses (tests/fixtures/api/pretrade-<name>.json).
 // Imported at build time: no file is read at run time. 404 in production.
@@ -21,6 +23,8 @@ const FILES: Record<string, Saved> = {
   "thin-peaq": thinPeaq,
   "thin-peaq-20k-buy": thinPeaq20kBuy,
   untracked,
+  "untracked-fee": untrackedFee,
+  "untracked-nofee": untrackedNofee,
 };
 
 // The production check comes before params are read, and the rest is in Suspense, as /dev/skeletons/[name]

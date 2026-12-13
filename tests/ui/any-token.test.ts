@@ -128,3 +128,43 @@ describe("any-token pre-trade, behind anyTokenPretrade (owner, 12 Dec 2026, late
     expect(await readPretradePage(SOL, 1000, "buy")).toEqual({ kind: "error" });
   });
 });
+
+describe("any-token screens on lane A's real fetched responses (pretrade-fixture.yml run 49043733092)", () => {
+  const useless = PretradeResponse.parse(body("tests/fixtures/api/pretrade-untracked-fee.json"));
+  const solo = PretradeResponse.parse(body("tests/fixtures/api/pretrade-untracked-nofee.json"));
+
+  it("USELESS, every fee read: not tracked and fetched, a first line, each pool's reason or figure, no 7-day chart", () => {
+    expect(useless.source).toBe("fetched");
+    expect(useless.bands).toEqual([]);
+    const out = html(createElement(PretradeResult, { res: useless }));
+    expect(out).toMatch(/Not tracked: 3 pools and their last 24 hours of trades fetched at /);
+    expect(out).toMatch(/data-lead="">Cheapest place to buy \$1,000 of USELESS right now: /);
+    expect(out).not.toContain("Total cost by trade size");
+    // One time on the line: the liquidity is read at the fetch.
+    expect(out.match(/ at 13 Dec 2026, \d\d:\d\d UTC/g)?.length).toBe(1);
+    const rows = poolRows(useless.pools);
+    for (const [i, p] of useless.pools.entries()) {
+      if (p.notEstimated === "few_trades_this_size") expect(rows[i]).toMatchObject({ reason: NOT_ESTIMATED, range: null });
+      else expect(rows[i].range).not.toBeNull();
+    }
+    expect(out.match(new RegExp(`data-reason="">${NOT_ESTIMATED}<`, "g"))?.length).toBe(2 * useless.pools.filter((p) => p.notEstimated).length);
+  });
+
+  it('SOLO, no pool estimable: "Fee unknown: not estimated", "Not estimated: few trades…", the no-fit reason, and no first line', () => {
+    const rows = poolRows(solo.pools);
+    for (const [i, p] of solo.pools.entries()) {
+      expect(rows[i].range).toBeNull();
+      expect(rows[i].bar).toBeNull();
+      if (p.feePct === null) expect(rows[i].reason).toBe(p.feeUnknownReason === "fee_unverified" ? FEE_UNVERIFIED : FEE_UNKNOWN);
+      else if (p.notEstimated === "few_trades_this_size") expect(rows[i].reason).toBe(NOT_ESTIMATED);
+      else expect(rows[i].reason).toBe("Under 20 usable trades in 24 hours to fit the impact");
+    }
+    expect(solo.pools.some((p) => p.feeUnknownReason === "fee_unknown")).toBe(true);
+    const out = html(createElement(PretradeResult, { res: solo }));
+    expect(out).toContain(`data-reason="">${FEE_UNKNOWN}<`);
+    expect(out).not.toContain("data-lead");
+    expect(out).toContain(">MetaDAO · SOLO / USDC<");
+    expect(out).toContain("No estimate at this size");
+    expect(out).toMatch(/Not tracked: 3 pools and their last 24 hours of trades fetched at /);
+  });
+});

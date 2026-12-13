@@ -56,7 +56,8 @@ export function PretradeResult({ res }: { res: PretradeResponse }) {
         {lead && <LeadLine className="pt-1">{lead}</LeadLine>}
         <span className="sm ink2">
           {pools}
-          {liq && ` · ${fmtLiquidity(liq.reserveUsd)} liquidity at ${fmtDayTime(liq.snapshotAt)}`}
+          {/* A fetched token's liquidity is read at the fetch, whose time the line already gives. */}
+          {liq && ` · ${fmtLiquidity(liq.reserveUsd)} liquidity${fetched ? "" : ` at ${fmtDayTime(liq.snapshotAt)}`}`}
         </span>
       </div>
 
