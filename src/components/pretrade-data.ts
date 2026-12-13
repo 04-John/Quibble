@@ -182,30 +182,38 @@ export type PoolRow = {
   /** "includes 8 larger trades from earlier in the 24 hours" when the estimate used them, else null. */
   largeTrades: string | null;
   cheapest: boolean;
-  /** "Largest trade under 1% likely cost: $X" (or "at least $X", or "none"); null in an answer from before it. */
+  /** "Under 1% up to $X.", "Under 1% up to at least $X. …", or none (owner, 13 Dec 2026); null in an answer from before it. */
   largest: { text: string; why: string | null } | null;
 };
 
-/** The size line under each pool (owner, 13 Dec 2026; SPEC 4.9 "Largest size under 1%"). */
-export const LARGEST_LABEL = "Largest trade under 1% likely cost";
-const LARGEST_WHY: Record<string, string> = {
-  largest_trade: "The largest trade in the last 24 hours; nothing past it is estimated.",
-  largest_estimate: "The largest size the estimate covers; nothing past it is estimated.",
-  band_data: "The next size band has under 20 trades, so nothing past it is estimated.",
-  fee_at_limit: "The fee alone is 1% or more.",
+/**
+ * The size line under each pool (owner's wording, 13 Dec 2026; SPEC 4.9 "Largest size under 1%"): exact, "Under 1%
+ * up to $X."; the walk stopped early (the largest trade seen, or a band with too few trades), "Under 1% up to at least
+ * $X. Too few larger trades to say more."; none, "Over 1% at any size (the pool fee alone is 1%)" when the fee is the
+ * reason, else "None under 1%", with why in the line's title.
+ */
+export const LARGEST_TEXT = {
+  upTo: (usd: string) => `Under 1% up to ${usd}.`,
+  atLeast: (usd: string) => `Under 1% up to at least ${usd}. Too few larger trades to say more.`,
+  feeAtLimit: "Over 1% at any size (the pool fee alone is 1%)",
+  none: "None under 1%",
+} as const;
+const NONE_WHY: Record<string, string> = {
   over_at_smallest: "Even small trades are likely to cost over 1%.",
   few_trades: "Too few small trades in the last 24 hours to tell.",
   no_estimate: "This pool has no estimate.",
 };
 
-/** A pool's size line and, for "at least" and "none", why; null when the answer has no figure. */
+/** A pool's size line and, for "none" other than the fee, why; null when the answer has no figure. */
 export function largestLine(l: PretradePool["largestUnder1Pct"]): PoolRow["largest"] {
   if (!l) return null;
   // Rounded down, never up (lane A, owner's rule 13 Dec 2026): the figure typed into /check must be estimated at or
   // under 1%, and $999.99 shown as "$1,000" would be in the next size band. fmtUsd shows whole dollars from $100.
   const shown = (v: number) => fmtUsd(v >= 100 ? Math.floor(v) : v);
-  const value = l.kind === "up_to" ? shown(l.sizeUsd) : l.kind === "at_least" ? `at least ${shown(l.sizeUsd)}` : "none";
-  return { text: `${LARGEST_LABEL}: ${value}`, why: l.reason === null ? null : LARGEST_WHY[l.reason] };
+  if (l.kind === "up_to") return { text: LARGEST_TEXT.upTo(shown(l.sizeUsd)), why: null };
+  if (l.kind === "at_least") return { text: LARGEST_TEXT.atLeast(shown(l.sizeUsd)), why: null };
+  if (l.reason === "fee_at_limit") return { text: LARGEST_TEXT.feeAtLimit, why: null };
+  return { text: LARGEST_TEXT.none, why: NONE_WHY[l.reason] ?? null };
 }
 
 const clampPct = (v: number) => Math.min(100, Math.max(0, v));

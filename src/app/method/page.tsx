@@ -153,28 +153,28 @@ export default function MethodPage() {
               </div>
               <div className="stack">
                 <div className="kv">
-                  <span>
+                  <span className="whitespace-nowrap">
                     <span className="sw k-fee" />
                     Pool fee
                   </span>
                   <i />
-                  <span>Read from the pool record, its name or the chain</span>
+                  <span className="text-right">Read from the pool record, its name or the chain</span>
                 </div>
                 <div className="kv">
-                  <span>
+                  <span className="whitespace-nowrap">
                     <span className="sw k-imp" />
                     Expected impact
                   </span>
                   <i />
-                  <span>Fitted from the pool&apos;s last {window6} hours</span>
+                  <span className="text-right">Fitted from the pool&apos;s last {window6} hours</span>
                 </div>
                 <div className="kv">
-                  <span className="text-ink">
+                  <span className="text-ink whitespace-nowrap">
                     <span className="sw k-un" />
                     Unexplained
                   </span>
                   <i />
-                  <span>What remains</span>
+                  <span className="text-right">What remains</span>
                 </div>
               </div>
               <p className="ink2">

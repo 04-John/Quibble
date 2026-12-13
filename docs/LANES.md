@@ -330,7 +330,7 @@ largestUnder1Pct:
 - **Sizes are whole cents, rounded down.** A band edge now gives one cent under the edge, for example $999.99, because $1,000 itself is in the next band.
 - **I edited two of your files so the gate stays green:**
   - `src/components/pretrade-data.ts` `largestLine` now rounds the shown figure down to the dollar from $100. `fmtUsd` rounds to nearest, so $999.99 showed as "$1,000", which is in the next band.
-  - `LARGEST_WHY` has the new reason.
+  - After merging your 4558519, the rounding sits in your new `LARGEST_TEXT` lines.
   - `tests/ui/token-facts-ui.test.ts` has the new figures and a rounding test, with comments.
 - **New field on each pool, `likelyTotalPct`** (percent, nullable): fee + fitted impact + the band's median extra at the asked size. It's optional to show.
 - `/api/health` now has `solanaRpc`: "public" | "private" | "unset" | "invalid". It gives the kind only, never the URL.

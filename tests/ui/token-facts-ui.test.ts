@@ -15,7 +15,7 @@ const { fetchedPretradeBody } = await import("@/data/pretrade-fetch");
 const { largestSizeUnder } = await import("@/engine/pretrade");
 const { tokenFacts, TRANSFER_FEE_NOTE } = await import("@/components/token-facts");
 const { TokenFactsStrip } = await import("@/components/TokenFactsStrip");
-const { largestLine, poolRows, LARGEST_LABEL } = await import("@/components/pretrade-data");
+const { largestLine, poolRows, LARGEST_TEXT } = await import("@/components/pretrade-data");
 const { PoolTable } = await import("@/components/PoolTable");
 const { PoolCards } = await import("@/components/PoolCards");
 
@@ -34,13 +34,12 @@ const html = (el: React.ReactElement) => renderToStaticMarkup(el).replace(/&#x27
 const factText = (f: TokenFacts) => tokenFacts(f).map((x) => `${x.label}: ${x.value}.${x.text ? ` ${x.text}` : ""}`);
 
 describe("token facts, each as read and in plain words; unknown as unknown", () => {
-  it("BONK and WIF: both authorities renounced, no transfer fee, honeypot unknown (CoinGecko does not say)", () => {
+  it("BONK and WIF: both authorities renounced, no transfer fee; no honeypot row, since CoinGecko does not say (owner, 13 Dec 2026)", () => {
     for (const t of ["bonk", "wif"]) {
       expect(factText(factsOf(t))).toEqual([
         "Mint authority: renounced. No one can mint more of this token.",
         "Freeze authority: renounced. No one can freeze token accounts.",
         "Transfer fee: none. Transfers of this token carry no fee.",
-        "Honeypot flag: unknown.",
       ]);
     }
   });
@@ -56,16 +55,24 @@ describe("token facts, each as read and in plain words; unknown as unknown", () 
     expect(TRANSFER_FEE_NOTE(100)).toBe("This token takes a 1% fee on every transfer. It is not included in the likely cost above.");
   });
 
-  it("an unread mint shows each fact as unknown, with nothing claimed beyond it", () => {
+  it("an unread mint shows each fact as unknown, with nothing claimed beyond it; an unknown honeypot flag leaves its row out", () => {
     const unread = { ...mintFacts(null), honeypot: honeypotFact(undefined), readAt: factsOf("bonk").readAt };
-    expect(factText(unread)).toEqual(["Mint authority: unknown.", "Freeze authority: unknown.", "Transfer fee: unknown.", "Honeypot flag: unknown."]);
+    expect(factText(unread)).toEqual(["Mint authority: unknown.", "Freeze authority: unknown.", "Transfer fee: unknown."]);
   });
 
-  it("the strip: labelled, dated, four facts; never a verdict or a score", () => {
+  it("the honeypot row shows only when CoinGecko says yes or no", () => {
+    const f = factsOf("bonk");
+    expect(factText({ ...f, honeypot: "no" })[3]).toBe("Honeypot flag: no. CoinGecko does not flag this token as a honeypot.");
+    expect(factText({ ...f, honeypot: "yes" })[3]).toBe("Honeypot flag: yes. CoinGecko flags this token as a honeypot.");
+    expect(factText(f).some((t) => t.startsWith("Honeypot"))).toBe(false);
+  });
+
+  it("the strip: labelled, dated, the facts read (three for OPENAI: CoinGecko gives no honeypot flag); never a verdict or a score", () => {
     const out = html(createElement(TokenFactsStrip, { facts: factsOf("openai") }));
     expect(out).toContain('aria-label="Token facts"');
     expect(out).toMatch(/Read \d+ \w+ 2026, \d\d:\d\d UTC/);
-    expect(out.match(/data-fact="/g)?.length).toBe(4);
+    expect(out.match(/data-fact="/g)?.length).toBe(3);
+    expect(out).not.toContain("Honeypot");
     expect(out).toContain("<b class=\"font-semibold\">Freeze authority:</b> active.");
     expect(out).not.toMatch(/\b(safe|risky|risk|score|warning|danger|scam)\b/i);
   });
@@ -84,26 +91,27 @@ describe("largest trade under 1% likely cost, per pool", () => {
     return fetchedPretradeBody({ inputs: f.inputs, sizeUsd: f.body.sizeUsd, side: f.body.side, now: f.body.asOf });
   };
 
-  it("at least $X and none, from the saved USELESS and SOLO inputs; why in the title", () => {
+  it("the owner's wording, from the saved USELESS and SOLO inputs: stopped early, the fee at 1%, none", () => {
     // Changed by lane A (owner, 13 Dec 2026, evening): the size is capped at what the estimate covers and is shown
     // rounded down, so typing it into /check always gives an estimate at or under 1%. A band edge is now one cent
     // under it ($999.99, shown "$999"; it showed "$1,000", which is in the next band), and SOLO's second pool is capped
     // at $11.79, the largest size its estimate covers (it showed "at least $100").
     expect(body("fee").pools.map((p) => largestLine(p.largestUnder1Pct)?.text)).toEqual([
-      `${LARGEST_LABEL}: at least $999`,
-      `${LARGEST_LABEL}: at least $999`,
-      `${LARGEST_LABEL}: at least $521`,
+      "Under 1% up to at least $999. Too few larger trades to say more.",
+      "Under 1% up to at least $999. Too few larger trades to say more.",
+      "Under 1% up to at least $521. Too few larger trades to say more.",
     ]);
     const solo = body("nofee").pools.map((p) => largestLine(p.largestUnder1Pct));
-    expect(solo.map((l) => l?.text)).toEqual([`${LARGEST_LABEL}: none`, `${LARGEST_LABEL}: at least $11.79`, `${LARGEST_LABEL}: none`]);
-    expect(solo[1]?.why).toBe("The largest size the estimate covers; nothing past it is estimated.");
-    expect(solo[2]?.why).toBe("The fee alone is 1% or more.");
+    expect(solo.map((l) => l?.text)).toEqual(["None under 1%", "Under 1% up to at least $11.79. Too few larger trades to say more.", "Over 1% at any size (the pool fee alone is 1%)"]);
+    expect(solo[0]?.why).toBe("This pool has no estimate."); // no_estimate: the fee is unknown
+    expect(solo[2]?.why).toBeNull();
+    expect(LARGEST_TEXT.none).toBe("None under 1%");
     expect(largestLine(null)).toBeNull(); // an answer from before the field
   });
 
   it("rounds the shown size down, never up (lane A, 13 Dec 2026)", () => {
-    expect(largestLine({ kind: "up_to", sizeUsd: 1746.99, reason: null })?.text).toBe(`${LARGEST_LABEL}: $1,746`);
-    expect(largestLine({ kind: "at_least", sizeUsd: 99.99, reason: "band_data" })?.text).toBe(`${LARGEST_LABEL}: at least $99.99`);
+    expect(largestLine({ kind: "up_to", sizeUsd: 1746.99, reason: null })?.text).toBe("Under 1% up to $1,746.");
+    expect(largestLine({ kind: "at_least", sizeUsd: 99.99, reason: "band_data" })?.text).toBe("Under 1% up to at least $99.99. Too few larger trades to say more.");
   });
 
   it("up to $X, on lane A's hand-worked engine case (tests/engine/pretrade.test.ts)", () => {
@@ -111,7 +119,7 @@ describe("largest trade under 1% likely cost, per pool", () => {
     const flat = (v: string) => ({ lt100: m(v), "100to1k": m(v), "1kto10k": m(v), gte10k: m(v) });
     const r = largestSizeUnder({ feePct: "0.25", k: "0.0001", bandMedians: flat("-0.05"), largestSeenUsd: "100000" });
     expect(r.kind).toBe("up_to");
-    expect(largestLine({ kind: "up_to", sizeUsd: r.sizeUsd!.toNumber(), reason: null })).toEqual({ text: `${LARGEST_LABEL}: $8,000`, why: null });
+    expect(largestLine({ kind: "up_to", sizeUsd: r.sizeUsd!.toNumber(), reason: null })).toEqual({ text: "Under 1% up to $8,000.", why: null });
   });
 
   it("shows under each pool's name in the desktop table and on the phone cards", () => {
@@ -119,7 +127,8 @@ describe("largest trade under 1% likely cost, per pool", () => {
     for (const el of [createElement(PoolTable, { rows, scale: 2, asOf: "x" }), createElement(PoolCards, { rows, scale: 2 })]) {
       const out = html(el);
       expect(out.match(/data-largest=""/g)?.length).toBe(3);
-      expect(out).toContain(`title="The fee alone is 1% or more.">${LARGEST_LABEL}: none<`);
+      expect(out).toContain('title="This pool has no estimate.">None under 1%<');
+      expect(out).toContain(">Over 1% at any size (the pool fee alone is 1%)<");
     }
   });
 });
