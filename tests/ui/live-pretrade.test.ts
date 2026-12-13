@@ -74,3 +74,22 @@ describe("the 12 live pre-trade pages read plainly (lane A's run, 13 Dec 2026)",
     }
   });
 });
+
+describe("a capped pool with larger trades added (lane A, 13 Dec 2026, run 49074279154)", () => {
+  it("WETH/SOL on Orca: 3,007 trades with 8 larger ones added, still incomplete, reads as a floor with its real count", () => {
+    for (const size of ["1000", "10000"]) {
+      const r = PretradeResponse.parse((JSON.parse(readFileSync(`tests/fixtures/api/pretrade-live-weth-large-${size}-buy.json`, "utf8")) as Saved).body);
+      const i = r.pools.findIndex((p) => p.largeTradesAdded > 0);
+      expect(i).toBeGreaterThanOrEqual(0);
+      const p = r.pools[i];
+      expect(p.tradesComplete).toBe(false);
+      expect(p.tradeCount).toBeGreaterThan(3000);
+      const row = poolRows(r.pools)[i];
+      expect(row.tradesText).toBe(`${p.tradeCount.toLocaleString("en-US")}+`);
+      const out = html(createElement(PretradeResult, { res: r }));
+      expect(out).toContain(`>${row.tradesText}<`);
+      expect(out).not.toMatch(/NaN|undefined|null|Infinity/);
+      for (const rr of poolRows(r.pools)) expect(rr.range !== null || rr.reason !== null).toBe(true);
+    }
+  });
+});

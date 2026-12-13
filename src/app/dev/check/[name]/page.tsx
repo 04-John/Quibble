@@ -25,6 +25,8 @@ import liveWeth from "../../../../../tests/fixtures/api/pretrade-live-weth-1000-
 import liveNopools from "../../../../../tests/fixtures/api/pretrade-live-nopools-1000-buy.json";
 import liveSol from "../../../../../tests/fixtures/api/pretrade-live-sol-1000-buy.json";
 import liveMew from "../../../../../tests/fixtures/api/pretrade-live-mew-1000-buy.json";
+import liveWethLarge1000 from "../../../../../tests/fixtures/api/pretrade-live-weth-large-1000-buy.json";
+import liveWethLarge10000 from "../../../../../tests/fixtures/api/pretrade-live-weth-large-10000-buy.json";
 
 // Development only: 12 Pre-trade check against lane A's saved responses (tests/fixtures/api/pretrade-<name>.json).
 // Imported at build time: no file is read at run time. 404 in production.
@@ -55,6 +57,8 @@ const FILES: Record<string, Saved> = {
   "live-nopools": liveNopools,
   "live-sol": liveSol,
   "live-mew": liveMew,
+  "live-weth-large-1000": liveWethLarge1000,
+  "live-weth-large-10000": liveWethLarge10000,
 };
 
 // The production check comes before params are read, and the rest is in Suspense, as /dev/skeletons/[name]
