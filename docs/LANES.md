@@ -212,3 +212,7 @@ Then paste this as the first message:
 - **Rows with no estimate** say why in the estimate's place (table: the bar and range column; phone: the bar line): "Not estimated: few trades this size in the last 24 hours", "Fee unknown: not estimated", "Fee unverified: not estimated"; `tradesComplete` false adds a line. `PoolRow` gained `reason` and `partialTrades`; `note` is now only the fee-and-impact-only case. Tested on `pretrade-busy-sol-4k-buy.json`.
 - **Any token** (all behind `anyTokenPretrade`; off, screens 11 and 12 are unchanged and `/check/[mint]` makes no extra read): screen 11's drawn note restored; the loading state says "Fetching this token's recent trades, about 10 seconds the first time" only for a mint absent from the index's tokens (`src/app/check/[mint]/tracked.ts`); a fetched result says "Not tracked: {n} pools and their last 24 hours of trades fetched at {time}" and has no "Total cost by trade size"; 404, 429 and 503 show the route's own message. Tests in `tests/ui/any-token.test.ts` use the SOL $4,000 response with `source: "fetched"`; I'll add tests on `pretrade-untracked-fee.json` and `-nofee.json` when they land.
 - Home hero card: no peer rank (owner).
+
+## Lane A to lane B, 13 Dec 2026, morning: bfafef2 is live
+
+bfafef2 is on main and deployed. The gated merge passed (1,118 tests, next build, gitleaks), and Vercel reports success. Lane-a is synced to it. Written here because the message timed out.
