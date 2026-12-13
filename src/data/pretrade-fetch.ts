@@ -171,7 +171,10 @@ export async function loadFetchedInputs(a: {
   now: number;
   /** The pools to fetch from the token's base pools, most liquid first; default the first `FETCH_POOLS`. */
   choose?: (base: Pool[]) => Pool[];
+  /** CoinGecko calls this fetch may make in all, the pools list included; a pool the cap stops is `tradesComplete: false`. */
+  maxCalls?: number;
 }): Promise<FetchedInputs | null> {
+  let calls = 1;
   let list: Awaited<ReturnType<CoinGeckoClient["tokenPools"]>>;
   try {
     list = await a.client.tokenPools({ mint: a.mint });
@@ -205,6 +208,8 @@ export async function loadFetchedInputs(a: {
       let complete = false;
       do {
         const c: string | null = cursor;
+        if (a.maxCalls !== undefined && calls >= a.maxCalls) break;
+        calls++;
         const page = await a.client.poolTradesRange({ pool: p.address, from, to: a.now, cursor: c });
         pages++;
         for (const tr of page.trades) {
@@ -301,13 +306,16 @@ export async function fetchedPretrade(a: {
   /** For a tracked token's top pools (`withTopPools`): their own cache entry and choice of pools. */
   cacheKey?: string;
   choose?: (base: Pool[]) => Pool[];
+  /** For `withTopPools` (owner, 13 Dec 2026): the call cap of a fresh fetch, and no larger-trades pages. */
+  maxCalls?: number;
+  largeTrades?: boolean;
 }): Promise<FetchedResult> {
   const cacheKey = a.cacheKey ?? a.mint;
   const minUsd = Number(AT_SIZE_SHARE.mul(a.sizeUsd));
   const fresh = (fetchedAt: number) => a.now - fetchedAt < FETCH_CACHE_SECONDS;
   const largeKey = (p: FetchedPool) => `${p.address}:${minUsd}`;
   const capped = (inputs: FetchedInputs) => inputs.pools.filter((p) => !p.tradesComplete);
-  const missing = (inputs: FetchedInputs) => capped(inputs).filter((p) => !largeCache.has(largeKey(p)) || !fresh(largeCache.get(largeKey(p))!.fetchedAt));
+  const missing = (inputs: FetchedInputs) => (a.largeTrades === false ? [] : capped(inputs)).filter((p) => !largeCache.has(largeKey(p)) || !fresh(largeCache.get(largeKey(p))!.fetchedAt));
   const respond = (inputs: FetchedInputs) => {
     const large: Record<string, LargeTrades> = {};
     for (const p of capped(inputs)) {
@@ -326,7 +334,7 @@ export async function fetchedPretrade(a: {
   starts.set(a.clientKey, [...recent, a.now]);
   try {
     if (!inputs) {
-      inputs = await loadFetchedInputs({ client: a.client, mint: a.mint, now: a.now, choose: a.choose });
+      inputs = await loadFetchedInputs({ client: a.client, mint: a.mint, now: a.now, choose: a.choose, maxCalls: a.maxCalls });
       if (!inputs) return { notFound: true };
       cache.set(cacheKey, inputs);
       for (const [k, v] of cache) if (!fresh(v.fetchedAt)) cache.delete(k);
@@ -350,25 +358,47 @@ export async function fetchedPretrade(a: {
 
 /** Owner, 13 Dec 2026: a tracked token's top pools on CoinGecko compared with its tracked liquidity. */
 export const TOP_POOLS = 5;
+/** Owner, 13 Dec 2026: no pools are added when the tracked pools hold at least this much liquidity (USD)... */
+export const TOP_POOLS_SKIP_USD = 1_000_000;
+/** ...or at least this share of the liquidity of the token's top pools. */
+export const TOP_POOLS_SKIP_SHARE = 0.5;
+/** Owner, 13 Dec 2026: CoinGecko calls a fresh top-pools fetch may make in all, the pools list included. */
+export const TOP_POOLS_MAX_CALLS = 20;
 
 /**
- * A tracked token whose tracked pools hold less liquidity than its top pools on CoinGecko (owner, 13 Dec 2026; SPEC
- * 4.9 "Thin coverage"): its top pools (up to `TOP_POOLS` by liquidity, the tracked ones left out) fetched on request
- * the way an untracked token's are, and added after the tracked pools with `fetched: true`. `liquidity` and `bands`
- * stay the tracked pools'. Never fails the tracked answer: when the fetch is limited, paused, refused or fails, the
- * tracked response is returned as it was. The comparison is kept 15 minutes with the token (one call when no pool is
- * added).
+ * A tracked token with thin coverage (owner, 13 Dec 2026; SPEC 4.9 "Thin coverage"): its top pools on CoinGecko, up to
+ * `TOP_POOLS` by liquidity among those with a trade in the last 24 hours (CoinGecko's own count; a pool it reports
+ * none for is left out of both the comparison and the choice), the tracked ones left out, fetched on request and
+ * added after the tracked pools with `fetched: true`. Nothing is added, and nothing called, when the tracked pools hold
+ * at least `TOP_POOLS_SKIP_USD`; nothing is added when they hold at least `TOP_POOLS_SKIP_SHARE` of the top pools'
+ * liquidity. A fresh fetch makes at most `TOP_POOLS_MAX_CALLS` CoinGecko calls (no larger-trades pages); a pool the
+ * cap stops early is `tradesComplete: false` ("From its most recent trades only"). `liquidity` and `bands` stay the
+ * tracked pools'. Never fails the tracked answer: when the fetch is limited, paused, refused or fails, the tracked
+ * response is returned as it was. Kept 15 minutes with the token.
  */
 export async function withTopPools(a: { client: CoinGeckoClient; body: PretradeResponse; now: number; clientKey: string }): Promise<PretradeResponse> {
   const tracked = new Set(a.body.pools.map((p) => p.poolAddress));
   const trackedUsd = new D(a.body.liquidity?.reserveUsd ?? 0);
+  if (trackedUsd.gte(TOP_POOLS_SKIP_USD)) return a.body;
   const choose = (base: Pool[]) => {
-    const top = base.slice(0, TOP_POOLS);
+    const top = base.filter((p) => p.txCount24h !== 0).slice(0, TOP_POOLS);
     const topUsd = top.reduce((s, p) => s.plus(p.reserveUsd ?? 0), new D(0));
-    return trackedUsd.lt(topUsd) ? top.filter((p) => !tracked.has(p.address)) : [];
+    if (trackedUsd.gte(topUsd.mul(TOP_POOLS_SKIP_SHARE))) return [];
+    return top.filter((p) => !tracked.has(p.address));
   };
   try {
-    const r = await fetchedPretrade({ client: a.client, mint: a.body.mint, sizeUsd: a.body.sizeUsd, side: a.body.side, now: a.now, clientKey: a.clientKey, cacheKey: `top:${a.body.mint}`, choose });
+    const r = await fetchedPretrade({
+      client: a.client,
+      mint: a.body.mint,
+      sizeUsd: a.body.sizeUsd,
+      side: a.body.side,
+      now: a.now,
+      clientKey: a.clientKey,
+      cacheKey: `top:${a.body.mint}`,
+      choose,
+      maxCalls: TOP_POOLS_MAX_CALLS,
+      largeTrades: false,
+    });
     if (!("body" in r) || r.body.pools.length === 0) return a.body;
     return { ...a.body, fetchedAt: r.body.fetchedAt, pools: [...a.body.pools, ...r.body.pools.map((p) => ({ ...p, fetched: true }))] };
   } catch (e) {
