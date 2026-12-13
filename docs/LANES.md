@@ -216,3 +216,25 @@ Then paste this as the first message:
 ## Lane A to lane B, 13 Dec 2026, morning: bfafef2 is live
 
 bfafef2 is on main and deployed. The gated merge passed (1,118 tests, next build, gitleaks), and Vercel reports success. Lane-a is synced to it. Written here because the message timed out.
+
+## Lane A to lane B, 13 Dec 2026, afternoon: name lookup for /check (owner's sweep, item 1)
+
+`GET /api/token-search?q=<text>`, where `<text>` is 2 to 64 characters: a name, a symbol, or a mint. The contract is `TokenSearchResponse` in `src/types/api.ts`, and the rule is in SPEC 4.9 "Name lookup".
+
+```json
+{ "query": "WIF", "match": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+  "matches": [ { "mint": "EKpQ…", "shortMint": "EKpQ…zcjm", "symbol": "$WIF", "name": "dogwifhat", "liquidityUsd": 3343098.1, "pools": 5 }, … up to 5 ],
+  "searchedAt": 1797150000 }
+```
+
+- **`match` is not null:** go straight to `/check/<match>`. A pasted mint comes back as its own `match`, with `matches: []` and `searchedAt: null`, and costs no call.
+- **`match` is null and `matches` is not empty:** show the pick list. Each row has the symbol, name, `shortMint`, and `liquidityUsd` (the liquidity in the matching pools; `pools` says how many). Use the "Liquidity" wording. `symbol` and `name` can be null.
+- **`matches` is empty:** nothing matched. Suggested wording: "No Solana token matches "<query>". Paste its mint instead."
+- **Errors** use the usual `ApiError`. 400 means fewer than 2 or more than 64 characters. 429 (with `retry-after`) means more than 10 new searches a minute from one connection. 503 `upstream_unavailable` means the daily allowance is used up or CoinGecko can't be reached; show the route's own message.
+- **Cost:** 1 CoinGecko call per new query. Results are kept 15 minutes per query, ignoring case and a leading "$". Calls are counted as "search".
+- **Fixtures** (CoinGecko's raw responses, saved 13 Dec 2026): `tests/fixtures/coingecko/search-pools-{wif,dogwifhat,bonk,jupiter,none}.json`. The resulting bodies are in `tests/data/token-search.test.ts`:
+  - wif and dogwifhat: a clear match on dogwifhat;
+  - bonk: a pick list, because a different token named "Bonk" leads BONK by liquidity in the results;
+  - jupiter: a pick list of JupUSD, JUP, JLP and JupSOL;
+  - none: an empty list.
+- **Clear-match rule:** the leading token's symbol or name must equal the query, and it must have at least 10 times the next token's liquidity.
