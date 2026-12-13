@@ -190,14 +190,24 @@ describe("largestSizeUnder", () => {
     for (const f of ["1", "1.2"]) expect(largestSizeUnder({ feePct: f, k: "0", bandMedians: flat("0"), largestSeenUsd: "1000" })).toEqual({ kind: "none", sizeUsd: null, reason: "fee_at_limit" });
   });
 
-  it("a band's median lifts the total over 1% at its lower edge: up to $1,000 (0.25 + 0.8 + 0.00001 × 1,000 = 1.06)", () => {
+  // One cent under the edge (owner, 13 Dec 2026): $1,000 itself is in the next band, whose median puts it over 1%.
+  it("a band's median lifts the total over 1% at its lower edge: up to $999.99 (0.25 + 0.8 + 0.00001 × 1,000 = 1.06)", () => {
     const r = largestSizeUnder({ feePct: "0.25", k: "0.00001", bandMedians: { lt100: m("0"), "100to1k": m("0"), "1kto10k": m("0.8"), gte10k: m("0.8") }, largestSeenUsd: "50000" });
-    expect(r).toEqual({ kind: "up_to", sizeUsd: new D(1000), reason: null });
+    expect(r).toEqual({ kind: "up_to", sizeUsd: new D("999.99"), reason: null });
   });
 
-  it("a band without a median (under 20 trades) stops the walk: at least its lower edge", () => {
+  it("a band without a median (under 20 trades) stops the walk: at least one cent under its lower edge", () => {
     const r = largestSizeUnder({ feePct: "0.25", k: "0.00001", bandMedians: { lt100: m("0"), "100to1k": m("0"), "1kto10k": null, gte10k: m("0") }, largestSeenUsd: "50000" });
-    expect(r).toEqual({ kind: "at_least", sizeUsd: new D(1000), reason: "band_data" });
+    expect(r).toEqual({ kind: "at_least", sizeUsd: new D("999.99"), reason: "band_data" });
+  });
+
+  it("capped at the largest size the estimate covers when that is below the largest trade (owner, 13 Dec 2026)", () => {
+    expect(largestSizeUnder({ feePct: "0.3", k: "0", bandMedians: flat("0.1"), largestSeenUsd: "20000", coveredUsd: "4321.567" })).toEqual({ kind: "at_least", sizeUsd: new D("4321.56"), reason: "largest_estimate" });
+    expect(largestSizeUnder({ feePct: "0.3", k: "0", bandMedians: flat("0.1"), largestSeenUsd: "20000", coveredUsd: "30000" }).reason).toBe("largest_trade");
+  });
+
+  it("sizes are whole cents, rounded down: 0.25 + 0.05 + 0.0003 × S = 1 at S = $2,333.33", () => {
+    expect(largestSizeUnder({ feePct: "0.25", k: "0.0003", bandMedians: flat("0.05"), largestSeenUsd: "100000" }).sizeUsd).toEqual(new D("2333.33"));
   });
 
   it("the smallest band without a median, or over 1% already: none", () => {

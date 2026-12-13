@@ -190,6 +190,7 @@ export type PoolRow = {
 export const LARGEST_LABEL = "Largest trade under 1% likely cost";
 const LARGEST_WHY: Record<string, string> = {
   largest_trade: "The largest trade in the last 24 hours; nothing past it is estimated.",
+  largest_estimate: "The largest size the estimate covers; nothing past it is estimated.",
   band_data: "The next size band has under 20 trades, so nothing past it is estimated.",
   fee_at_limit: "The fee alone is 1% or more.",
   over_at_smallest: "Even small trades are likely to cost over 1%.",
@@ -200,7 +201,10 @@ const LARGEST_WHY: Record<string, string> = {
 /** A pool's size line and, for "at least" and "none", why; null when the answer has no figure. */
 export function largestLine(l: PretradePool["largestUnder1Pct"]): PoolRow["largest"] {
   if (!l) return null;
-  const value = l.kind === "up_to" ? fmtUsd(l.sizeUsd) : l.kind === "at_least" ? `at least ${fmtUsd(l.sizeUsd)}` : "none";
+  // Rounded down, never up (lane A, owner's rule 13 Dec 2026): the figure typed into /check must be estimated at or
+  // under 1%, and $999.99 shown as "$1,000" would be in the next size band. fmtUsd shows whole dollars from $100.
+  const shown = (v: number) => fmtUsd(v >= 100 ? Math.floor(v) : v);
+  const value = l.kind === "up_to" ? shown(l.sizeUsd) : l.kind === "at_least" ? `at least ${shown(l.sizeUsd)}` : "none";
   return { text: `${LARGEST_LABEL}: ${value}`, why: l.reason === null ? null : LARGEST_WHY[l.reason] };
 }
 

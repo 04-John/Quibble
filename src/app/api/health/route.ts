@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { connection } from "next/server";
 import { callsOnDay, callsTotal, db } from "@/data/db";
 import { DAILY_CALL_THRESHOLD } from "@/data/jobs";
+import { rpcKind } from "@/lib/rpc-kind";
 import { freshness, POOL_STALE_SECONDS, type PoolPosition, type TierNewest } from "@/lib/freshness";
 
 
@@ -50,6 +51,8 @@ export async function GET() {
       collector: { lastSuccessfulRun: lastRun, secondsAgo: lastRun === null ? null : now - lastRun, lastRunPools: last?.pools_run ?? 0, lastRunTradesInserted: last?.trades_inserted ?? 0 },
       freshness: { newestTradeByTier: fresh.tiers, poolStaleAfterSeconds: POOL_STALE_SECONDS, stalePools: fresh.stalePools },
       database: { bytes, gb: Number((bytes / 1024 ** 3).toFixed(3)), warnAtGb: 10, limitGb: 15, tradesApprox: Number(trades?.n ?? 0) },
+      /** The Solana RPC's kind only (owner, 13 Dec 2026): "public" mainnet-beta, "private", "unset". Never the URL. */
+      solanaRpc: rpcKind(),
       calls: { today: callsToday, total, allowance: CALL_ALLOWANCE, remaining: CALL_ALLOWANCE - total, dailyThreshold: DAILY_CALL_THRESHOLD, savedOnly: callsToday >= DAILY_CALL_THRESHOLD },
     });
   } catch {

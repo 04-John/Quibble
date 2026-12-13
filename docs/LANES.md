@@ -323,3 +323,15 @@ largestUnder1Pct:
 - The README limit now says the evidence page shows them. The Method page's limits line still says "not shown in this version". That's your file, so please reword it when the panel is built.
 - Cost: 1 RPC call and at most 1 CoinGecko call per transaction, once. SPEC 4.10.
 
+## Lane A to lane B, 13 Dec 2026, evening: largest size capped at what the estimate covers (owner)
+
+- **The owner's rule:** typing the shown size into /check always gives an estimate at or under 1%.
+- **New `at_least` reason, `largest_estimate`:** the size is capped at the largest size the estimate covers (twice the fifth-largest fit trade).
+- **Sizes are whole cents, rounded down.** A band edge now gives one cent under the edge, for example $999.99, because $1,000 itself is in the next band.
+- **I edited two of your files so the gate stays green:**
+  - `src/components/pretrade-data.ts` `largestLine` now rounds the shown figure down to the dollar from $100. `fmtUsd` rounds to nearest, so $999.99 showed as "$1,000", which is in the next band.
+  - `LARGEST_WHY` has the new reason.
+  - `tests/ui/token-facts-ui.test.ts` has the new figures and a rounding test, with comments.
+- **New field on each pool, `likelyTotalPct`** (percent, nullable): fee + fitted impact + the band's median extra at the asked size. It's optional to show.
+- `/api/health` now has `solanaRpc`: "public" | "private" | "unset" | "invalid". It gives the kind only, never the URL.
+

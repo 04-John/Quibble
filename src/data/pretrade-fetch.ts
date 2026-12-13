@@ -113,6 +113,7 @@ export function fetchedPretradeBody(a: { inputs: FetchedInputs; sizeUsd: number;
       fetched: false,
       fitTrades: e.fitTrades,
       largestUnder1Pct: largestOut(e.largestUnder1Pct),
+        likelyTotalPct: e.likelyTotalPct === null ? null : e.likelyTotalPct.toNumber(),
         typicalUnexplained: e.typicalUnexplained === null ? null : { p25: e.typicalUnexplained.p25.toNumber(), p75: e.typicalUnexplained.p75.toNumber(), trades: e.typicalUnexplained.trades },
       tradeCount: e.tradeCount,
       reserveUsd: p.reserveUsd === null ? null : Number(p.reserveUsd),

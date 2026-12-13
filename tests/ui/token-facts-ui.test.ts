@@ -85,15 +85,25 @@ describe("largest trade under 1% likely cost, per pool", () => {
   };
 
   it("at least $X and none, from the saved USELESS and SOLO inputs; why in the title", () => {
+    // Changed by lane A (owner, 13 Dec 2026, evening): the size is capped at what the estimate covers and is shown
+    // rounded down, so typing it into /check always gives an estimate at or under 1%. A band edge is now one cent
+    // under it ($999.99, shown "$999"; it showed "$1,000", which is in the next band), and SOLO's second pool is capped
+    // at $11.79, the largest size its estimate covers (it showed "at least $100").
     expect(body("fee").pools.map((p) => largestLine(p.largestUnder1Pct)?.text)).toEqual([
-      `${LARGEST_LABEL}: at least $1,000`,
-      `${LARGEST_LABEL}: at least $1,000`,
+      `${LARGEST_LABEL}: at least $999`,
+      `${LARGEST_LABEL}: at least $999`,
       `${LARGEST_LABEL}: at least $521`,
     ]);
     const solo = body("nofee").pools.map((p) => largestLine(p.largestUnder1Pct));
-    expect(solo.map((l) => l?.text)).toEqual([`${LARGEST_LABEL}: none`, `${LARGEST_LABEL}: at least $100`, `${LARGEST_LABEL}: none`]);
+    expect(solo.map((l) => l?.text)).toEqual([`${LARGEST_LABEL}: none`, `${LARGEST_LABEL}: at least $11.79`, `${LARGEST_LABEL}: none`]);
+    expect(solo[1]?.why).toBe("The largest size the estimate covers; nothing past it is estimated.");
     expect(solo[2]?.why).toBe("The fee alone is 1% or more.");
     expect(largestLine(null)).toBeNull(); // an answer from before the field
+  });
+
+  it("rounds the shown size down, never up (lane A, 13 Dec 2026)", () => {
+    expect(largestLine({ kind: "up_to", sizeUsd: 1746.99, reason: null })?.text).toBe(`${LARGEST_LABEL}: $1,746`);
+    expect(largestLine({ kind: "at_least", sizeUsd: 99.99, reason: "band_data" })?.text).toBe(`${LARGEST_LABEL}: at least $99.99`);
   });
 
   it("up to $X, on lane A's hand-worked engine case (tests/engine/pretrade.test.ts)", () => {

@@ -34,22 +34,29 @@ const BANDS: { band: SizeBand; lo: number; hi: number }[] = [
 ];
 
 /**
- * The largest size for a pool: `up_to`, the size where the likely total reaches the limit; `at_least`, under the limit
- * as far as the evidence goes (`largest_trade`: the largest trade in the last 24 hours, never extrapolated past it;
- * `band_data`: the next size band has under 20 trades, so no median extra); `none` with the reason.
+ * The largest size for a pool, in whole cents (rounded down): `up_to`, the size where the likely total reaches the
+ * limit (or one cent under a band edge where the next band's median lifts it over); `at_least`, under the limit as far
+ * as the evidence goes (`largest_trade`: the largest trade in the last 24 hours; `largest_estimate`: the largest size
+ * the estimate covers, owner 13 Dec 2026; `band_data`: one cent under a size band with under 20 trades); `none` with
+ * the reason. Typing the size into the check always gives an estimate whose likely total is at or under the limit.
  */
 export type LargestSize =
   | { kind: "up_to"; sizeUsd: D; reason: null }
-  | { kind: "at_least"; sizeUsd: D; reason: "largest_trade" | "band_data" }
+  | { kind: "at_least"; sizeUsd: D; reason: "largest_trade" | "largest_estimate" | "band_data" }
   | { kind: "none"; sizeUsd: null; reason: "fee_at_limit" | "over_at_smallest" | "few_trades" | "no_estimate" };
+
+const CENT = new D("0.01");
+const cents = (v: D) => v.toDecimalPlaces(2, D.ROUND_DOWN);
 
 /**
  * Owner, 13 Dec 2026 (item 3; SPEC 4.9 "Largest size under 1%"): the largest trade size whose likely total, the fee
  * plus the fitted impact at that size plus the median unexplained cost of the last 24 hours' trades in that size's
  * band (owner: the band's median), stays under `limitPct`. Sizes are walked up the bands from $0; within a band the
- * total rises with size (k ≥ 0), so the answer is where it reaches the limit, or a band's lower edge when the band's
- * median lifts the total over it there. Never past `largestSeenUsd`: under the limit up to there gives `at_least`.
- * A fee of the limit or more gives none; so does a first band without a median (`few_trades`).
+ * total rises with size (k ≥ 0), so the answer is where it reaches the limit, or one cent under a band's lower edge
+ * when that band's median lifts the total over it there. Never past the largest trade in the last 24 hours, nor past
+ * the largest size the estimate covers (owner, 13 Dec 2026: twice the fifth-largest fit trade, the "few trades this
+ * size" rule); under the limit up to there gives `at_least`. A fee of the limit or more gives none; so does a first
+ * band without a median (`few_trades`).
  */
 export function largestSizeUnder(a: {
   feePct: DecimalInput;
@@ -59,29 +66,34 @@ export function largestSizeUnder(a: {
   bandMedians: Partial<Record<SizeBand, D | null>>;
   /** The largest trade in the pool in the last 24 hours, USD. */
   largestSeenUsd: DecimalInput;
+  /** The largest size the estimate covers, USD (absent: no further cap). */
+  coveredUsd?: DecimalInput;
   limitPct?: DecimalInput;
 }): LargestSize {
   const limit = dec(a.limitPct ?? LARGEST_SIZE_LIMIT_PCT);
   const fee = dec(a.feePct);
   const k = D.max(dec(a.k), 0);
   const seen = dec(a.largestSeenUsd);
+  const covered = a.coveredUsd === undefined ? null : dec(a.coveredUsd);
   if (fee.gte(limit)) return { kind: "none", sizeUsd: null, reason: "fee_at_limit" };
-  if (seen.lte(0)) return { kind: "none", sizeUsd: null, reason: "no_estimate" };
+  const ceiling = cents(covered !== null && covered.lt(seen) ? covered : seen);
+  const ceilingReason = covered !== null && covered.lt(seen) ? "largest_estimate" : "largest_trade";
+  if (ceiling.lt(CENT)) return { kind: "none", sizeUsd: null, reason: "no_estimate" };
   for (const b of BANDS) {
     const lo = new D(b.lo);
-    if (lo.gt(seen)) break;
-    const hi = D.min(new D(b.hi === Infinity ? seen : b.hi), seen);
+    if (lo.gt(ceiling)) break;
+    const top = b.hi === Infinity ? ceiling : D.min(new D(b.hi).minus(CENT), ceiling);
     const m = a.bandMedians[b.band] ?? null;
-    if (m === null) return b.lo === 0 ? { kind: "none", sizeUsd: null, reason: "few_trades" } : { kind: "at_least", sizeUsd: lo, reason: "band_data" };
+    if (m === null) return b.lo === 0 ? { kind: "none", sizeUsd: null, reason: "few_trades" } : { kind: "at_least", sizeUsd: lo.minus(CENT), reason: "band_data" };
     const base = fee.plus(m);
-    if (base.plus(k.mul(lo)).gte(limit)) return b.lo === 0 ? { kind: "none", sizeUsd: null, reason: "over_at_smallest" } : { kind: "up_to", sizeUsd: lo, reason: null };
+    if (base.plus(k.mul(lo)).gt(limit)) return b.lo === 0 ? { kind: "none", sizeUsd: null, reason: "over_at_smallest" } : { kind: "up_to", sizeUsd: lo.minus(CENT), reason: null };
     if (k.gt(0)) {
-      const s = limit.minus(base).div(k);
-      if (s.lt(hi)) return { kind: "up_to", sizeUsd: s, reason: null };
+      const s = cents(limit.minus(base).div(k));
+      if (s.lt(top)) return { kind: "up_to", sizeUsd: s, reason: null };
     }
-    if (hi.eq(seen)) return { kind: "at_least", sizeUsd: seen, reason: "largest_trade" };
+    if (top.eq(ceiling)) return { kind: "at_least", sizeUsd: ceiling, reason: ceilingReason };
   }
-  return { kind: "at_least", sizeUsd: seen, reason: "largest_trade" };
+  return { kind: "at_least", sizeUsd: ceiling, reason: ceilingReason };
 }
 
 export interface PretradeEstimate {
@@ -99,6 +111,8 @@ export interface PretradeEstimate {
   notEstimated: "few_trades_this_size" | null;
   /** The largest size whose likely total stays under 1% (owner, 13 Dec 2026); independent of the size asked for. */
   largestUnder1Pct: LargestSize;
+  /** Fee + fitted impact + the median unexplained cost of the asked size's band (owner, 13 Dec 2026); null without an estimate or that median. */
+  likelyTotalPct: D | null;
 }
 
 /**
@@ -122,7 +136,7 @@ export function pretradePool(a: {
   const counted = a.pointIds ? a.trades.filter((t) => a.pointIds!.has(t.id)) : a.trades;
   const tradeCount = counted.filter((t) => t.timestamp >= a.now - WIDE_WINDOW_SECONDS && t.timestamp <= a.now).length;
   const noLargest: LargestSize = a.fee.feePct !== null && a.fee.feePct.gte(LARGEST_SIZE_LIMIT_PCT) ? { kind: "none", sizeUsd: null, reason: "fee_at_limit" } : { kind: "none", sizeUsd: null, reason: "no_estimate" };
-  const none: PretradeEstimate = { feePct: a.fee.feePct, expectedImpactPct: null, impactSource: "none", fitTrades: 0, typicalUnexplained: null, tradeCount, notEstimated: null, largestUnder1Pct: noLargest };
+  const none: PretradeEstimate = { feePct: a.fee.feePct, expectedImpactPct: null, impactSource: "none", fitTrades: 0, typicalUnexplained: null, tradeCount, notEstimated: null, largestUnder1Pct: noLargest, likelyTotalPct: null };
   const f = a.fee.feePct;
   if (f === null) return none;
   // A swap made now: every stored trade is in an earlier block.
@@ -140,14 +154,19 @@ export function pretradePool(a: {
   }
   const inDay = counted.filter((t) => t.timestamp >= a.now - WIDE_WINDOW_SECONDS && t.timestamp <= a.now);
   const largestSeenUsd = inDay.reduce((m, t) => D.max(m, dec(t.sizeUsd)), new D(0));
-  const largestUnder1Pct = largestSizeUnder({ feePct: f, k: fit.k, bandMedians, largestSeenUsd });
+  // The largest size the estimate covers: MIN_TRADES_AT_SIZE fit trades at AT_SIZE_SHARE of it or more.
+  const bySize = points.filter((p) => p.sizeUsd.gt(0)).map((p) => p.sizeUsd).sort((x, y) => y.comparedTo(x));
+  const coveredUsd = bySize.length >= MIN_TRADES_AT_SIZE ? bySize[MIN_TRADES_AT_SIZE - 1].div(AT_SIZE_SHARE) : new D(0);
+  const largestUnder1Pct = largestSizeUnder({ feePct: f, k: fit.k, bandMedians, largestSeenUsd, coveredUsd });
   const size = dec(a.sizeUsd);
   const atSize = points.filter((p) => p.sizeUsd.gt(0) && p.sizeUsd.gte(size.mul(AT_SIZE_SHARE))).length;
   if (atSize < MIN_TRADES_AT_SIZE) return { ...none, fitTrades: fit.trades, notEstimated: "few_trades_this_size", largestUnder1Pct };
   const band = sizeBand(size);
   const similar = points.filter((p) => sizeBand(p.sizeUsd) === band).map(extra);
+  const bandMedian = bandMedians[band] ?? null;
   return {
     largestUnder1Pct,
+    likelyTotalPct: bandMedian === null ? null : f.plus(fit.k.mul(size)).plus(bandMedian),
     feePct: f,
     expectedImpactPct: fit.k.mul(size),
     impactSource: "fit_24h",
