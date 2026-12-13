@@ -8,6 +8,7 @@ import { createContext, useCallback, useContext, useRef, useState } from "react"
 import { Dialog } from "./Dialog";
 import { WalletList } from "./WalletList";
 import { useToast } from "./ToastProvider";
+import { AUDIT_START } from "./last-wallet";
 
 const ConnectContext = createContext<{ open: () => void }>({ open: () => {} });
 
@@ -72,12 +73,12 @@ export function ConnectProvider({ children }: { children: React.ReactNode }) {
         <WalletList pending={pending} onPick={pick} />
         <div className="row between pad border-t border-line desk-only">
           <span className="sm ink2">Prefer not to connect?</span>
-          <Link className="link" href="/" onClick={close}>
+          <Link className="link" href={AUDIT_START} onClick={close}>
             Paste an address instead
           </Link>
         </div>
         <div className="phone-only px-5 pb-5">
-          <Link className="btn m full" href="/" onClick={close}>
+          <Link className="btn m full" href={AUDIT_START} onClick={close}>
             Paste an address instead
           </Link>
         </div>

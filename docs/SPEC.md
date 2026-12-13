@@ -525,6 +525,7 @@ Page routes follow the DESIGN.md screen map (decided 4 Dec 2026); screen numbers
 /src
   app/
     page.tsx                     Home (01)
+    audit/page.tsx               "Audit" in the menu (owner, 13 Dec 2026): the last report this browser opened, else the connected wallet's, else a start page in the app (paste box, three samples); ?new=1 always the start page; never starts an audit
     wallet/[address]/page.tsx    Wallet report (05), with audit progress (04), empty (16) and error (17) states
     wallet/[address]/swap/[signature]/page.tsx   Swap evidence (06, 07)
     r/[address]/page.tsx         Shared report card (09)
@@ -674,6 +675,8 @@ So budget the collector deliberately: poll busy pools every 5 minutes and quiet 
 ## 8. Frontend and design
 
 The interface is a dense, flat data product: Next.js App Router, TypeScript, Tailwind, and Recharts for charts. The look is set out in the Design direction part of this section and drawn in the screen designs.
+
+**Navigation (owner, 13 Dec 2026).** The logo goes to "/" on every page, and nothing else does. The home page stays public and never redirects. The menu's "Audit" goes to `/audit`, which opens the last `/wallet/<address>` this browser opened (kept in localStorage under `quibble:last-wallet`; empty, blocked or junk storage reads as none), else the connected wallet's report, else a start page inside the app (paste box, connect, the three sample wallets). "Audit another wallet" and the like go to `/audit?new=1`, always the start page. "Audit" is lit on `/audit`, `/wallet/...` and swap pages. `/audit` only navigates: a report opens the normal way and `/audit` never starts an audit itself.
 
 ### Stack
 

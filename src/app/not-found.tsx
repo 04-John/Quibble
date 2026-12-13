@@ -16,7 +16,7 @@ export default function NotFound() {
             <p className="lg ink2">The link may be mistyped, or the report it pointed to was never created.</p>
           </div>
           <div className="row g2 max-sm:flex-col max-sm:items-stretch max-sm:self-stretch">
-            <Link className="btn pri" href="/">
+            <Link className="btn pri" href="/audit">
               Audit a wallet
             </Link>
             <Link className="btn" href="/costs">

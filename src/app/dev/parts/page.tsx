@@ -67,7 +67,7 @@ export default function PartsPage() {
       <main className="wrap stack enter gap-[18px] pb16">
         <PageHeader label="Development only" title="Shared parts">
           <Chip className="desk-only">Hand-checked data</Chip>
-          <IconButton icon="audit" label="Audit a wallet" href="/" />
+          <IconButton icon="audit" label="Audit a wallet" href="/audit" />
           <IconButton icon="share" label="Share" href="#hero" />
           <Avatar code="M2" />
         </PageHeader>

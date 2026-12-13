@@ -83,8 +83,10 @@ describe("format", () => {
 
 describe("activeNav", () => {
   it("marks the section a path belongs to", () => {
-    expect(activeNav("/")).toBe("/");
-    expect(activeNav("/wallet/abc/swap/def")).toBe("/");
+    // Owner, 13 Dec 2026: Audit (/audit) is lit on /audit, reports and swap pages; the home page lights nothing.
+    expect(activeNav("/")).toBeNull();
+    expect(activeNav("/audit")).toBe("/audit");
+    expect(activeNav("/wallet/abc/swap/def")).toBe("/audit");
     expect(activeNav("/costs")).toBe("/costs");
     expect(activeNav("/check/So11111111111111111111111111111111111111112")).toBe("/check");
     expect(activeNav("/method/validation")).toBe("/method");

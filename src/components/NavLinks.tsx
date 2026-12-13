@@ -10,7 +10,7 @@ import { NAV_ITEMS, activeNav } from "./nav-items";
  */
 export function NavLinks({ landing = false }: { landing?: boolean }) {
   const active = activeNav(usePathname());
-  const items = landing ? NAV_ITEMS.filter((i) => i.href !== "/") : NAV_ITEMS;
+  const items = landing ? NAV_ITEMS.filter((i) => i.href !== "/audit") : NAV_ITEMS;
   return (
     <nav aria-label="Main">
       {landing && <a href="#how">How it works</a>}

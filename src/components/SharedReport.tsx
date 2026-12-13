@@ -12,6 +12,7 @@ import { reportLead, walletGradeNote } from "./leads";
 import { coverageText, feeIsLowerBound } from "./report-data";
 import { swapCountText, windowDays } from "./ShareCard";
 import { EXTRA_COST, EXTRA_COST_TIP } from "./terms";
+import { AUDIT_START } from "./last-wallet";
 
 /**
  * 09 Shared report card (`/r/[address]`): what someone sees from a shared link. As the report reads
@@ -34,7 +35,7 @@ export function SharedReport({ audit }: { audit: AuditResponse }) {
       topBar={{
         links: false,
         cta: (
-          <Link className="btn pri" href="/">
+          <Link className="btn pri" href={AUDIT_START}>
             Audit your own wallet
           </Link>
         ),
@@ -121,7 +122,7 @@ export function SharedReport({ audit }: { audit: AuditResponse }) {
         <div className="stack g4 items-center text-center">
           <h2 className="h2">What did your swaps cost?</h2>
           <div className="row g3 justify-center max-sm:w-full max-sm:flex-col">
-            <Link className="btn pri big max-sm:w-full" href="/">
+            <Link className="btn pri big max-sm:w-full" href={AUDIT_START}>
               Audit your own wallet
             </Link>
             <Link className="btn quiet big max-sm:w-full" href="/method">

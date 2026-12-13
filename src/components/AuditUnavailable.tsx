@@ -7,6 +7,7 @@ import { reportLead } from "./leads";
 import { SavedAuditStats } from "./SavedAuditStats";
 import { WalletHeader } from "./WalletHeader";
 import { fmtDayTime } from "./format";
+import { AUDIT_START } from "./last-wallet";
 
 /**
  * Screen 17 Data unavailable (and its phone version): the data provider could not be reached (audit
@@ -97,7 +98,7 @@ export function AuditUnavailable({
             Open the saved report
           </Link>
         )}
-        <Link className="btn max-sm:h-12 max-sm:text-[15px]" href="/">
+        <Link className="btn max-sm:h-12 max-sm:text-[15px]" href={AUDIT_START}>
           Audit another wallet
         </Link>
       </div>

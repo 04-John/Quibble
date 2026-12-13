@@ -2,6 +2,7 @@ import Link from "next/link";
 import { fmtDay } from "./format";
 import { SampleReportButton } from "./SampleReportButton";
 import { WalletHeader } from "./WalletHeader";
+import { AUDIT_START } from "./last-wallet";
 
 /**
  * Screen 16 No swaps found (M13 at phone width): the audit finished with no legs. `since` is the start
@@ -22,7 +23,7 @@ export function AuditEmpty({ wallet, since }: { wallet: string; since: number })
           </p>
         </div>
         <div className="row g2 desk-only">
-          <Link className="btn pri" href="/">
+          <Link className="btn pri" href={AUDIT_START}>
             Try another wallet
           </Link>
           <SampleReportButton label="Open a sample report" className="btn" />
@@ -32,7 +33,7 @@ export function AuditEmpty({ wallet, since }: { wallet: string; since: number })
         </div>
       </section>
       <div className="stack g2 phone-only">
-        <Link className="btn pri m full" href="/">
+        <Link className="btn pri m full" href={AUDIT_START}>
           Try another wallet
         </Link>
         <SampleReportButton label="Open a sample report" className="btn m full" />

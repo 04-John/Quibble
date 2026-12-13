@@ -12,12 +12,15 @@ import { isSolanaAddress } from "./address";
  * redirects. `invalid` marks the input and points it at the message the caller renders as `children`.
  */
 export function AddressForm({
+  action = "/",
   defaultValue,
   invalid = false,
   visibleLabel = false,
   errorId,
   children,
 }: {
+  /** Where an address the browser could not accept is sent: the home page (02), or /audit's start page. */
+  action?: "/" | "/audit";
   defaultValue?: string;
   invalid?: boolean;
   visibleLabel?: boolean;
@@ -35,7 +38,7 @@ export function AddressForm({
   }
 
   return (
-    <Form action="/" onSubmit={onSubmit} className="stack g2">
+    <Form action={action} onSubmit={onSubmit} className="stack g2">
       <label htmlFor={inputId} className={visibleLabel ? "label" : "sr-only"}>
         Solana wallet address
       </label>

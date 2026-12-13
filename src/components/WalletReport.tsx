@@ -33,6 +33,7 @@ import { auditCsv, csvFileName } from "./audit-csv";
 import { swapCountText } from "./ShareCard";
 import { TableRow } from "./TableRow";
 import { EXTRA_COST, EXTRA_COST_TIP, HIGH_TX_TIP } from "./terms";
+import { AUDIT_START } from "./last-wallet";
 
 /** Rows shown before "Show all swaps". */
 const FIRST_ROWS = 20;
@@ -428,7 +429,7 @@ export function WalletReport({ audit, csvExport = false }: { audit: AuditRespons
             </h1>
           </div>
           <span className="desk-only">
-            <IconButton icon="audit" label="Audit another wallet" href="/" />
+            <IconButton icon="audit" label="Audit another wallet" href={AUDIT_START} />
           </span>
           <IconButton icon="share" label="Share report" onClick={() => setSharing(true)} />
           <span className="avatar flex-none text-[14px]" aria-hidden="true">
