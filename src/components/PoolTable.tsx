@@ -1,4 +1,3 @@
-import { fmtCount } from "./format";
 import { PARTIAL_TRADES, type PoolRow } from "./pretrade-data";
 import { TableRow } from "./TableRow";
 
@@ -66,7 +65,7 @@ export function PoolTable({ rows, scale, asOf }: { rows: PoolRow[]; scale: numbe
                 <span className="sm ink2" data-reason="">{r.reason}</span>
               )}
               <span className="mono sm r">{r.range ?? "–"}</span>
-              <span className="mono sm r ink2">{fmtCount(r.trades)}</span>
+              <span className="mono sm r ink2">{r.tradesText}</span>
             </TableRow>
           ))}
         </div>

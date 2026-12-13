@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/AppShell";
 import { PretradeMissing } from "@/components/PretradeMissing";
 import { PretradeResult } from "@/components/PretradeResult";
-import { PretradeResponse } from "@/types/api";
+import { isOn } from "@/config/features";
+import { ApiError, PretradeResponse } from "@/types/api";
 import busySol from "../../../../../tests/fixtures/api/pretrade-busy-sol.json";
 import busySol10kSell from "../../../../../tests/fixtures/api/pretrade-busy-sol-10k-sell.json";
 import busySol4kBuy from "../../../../../tests/fixtures/api/pretrade-busy-sol-4k-buy.json";
@@ -12,10 +13,26 @@ import thinPeaq20kBuy from "../../../../../tests/fixtures/api/pretrade-thin-peaq
 import untracked from "../../../../../tests/fixtures/api/pretrade-untracked.json";
 import untrackedFee from "../../../../../tests/fixtures/api/pretrade-untracked-fee.json";
 import untrackedNofee from "../../../../../tests/fixtures/api/pretrade-untracked-nofee.json";
+import liveStacymas from "../../../../../tests/fixtures/api/pretrade-live-stacymas-1000-buy.json";
+import liveClaudia from "../../../../../tests/fixtures/api/pretrade-live-claudia-1000-buy.json";
+import liveMelania from "../../../../../tests/fixtures/api/pretrade-live-melania-1000-buy.json";
+import liveRay from "../../../../../tests/fixtures/api/pretrade-live-ray-1000-buy.json";
+import liveOpenai from "../../../../../tests/fixtures/api/pretrade-live-openai-1000-buy.json";
+import liveMu from "../../../../../tests/fixtures/api/pretrade-live-mu-1000-buy.json";
+import liveTrump from "../../../../../tests/fixtures/api/pretrade-live-trump-1000-buy.json";
+import liveAntfun from "../../../../../tests/fixtures/api/pretrade-live-antfun-1000-buy.json";
+import liveWeth from "../../../../../tests/fixtures/api/pretrade-live-weth-1000-buy.json";
+import liveNopools from "../../../../../tests/fixtures/api/pretrade-live-nopools-1000-buy.json";
+import liveSol from "../../../../../tests/fixtures/api/pretrade-live-sol-1000-buy.json";
+import liveMew from "../../../../../tests/fixtures/api/pretrade-live-mew-1000-buy.json";
 
 // Development only: 12 Pre-trade check against lane A's saved responses (tests/fixtures/api/pretrade-<name>.json).
 // Imported at build time: no file is read at run time. 404 in production.
 type Saved = { _meta: { request: string; status: number }; body: unknown };
+const messageOf = (body: unknown) => {
+  const e = ApiError.safeParse(body);
+  return e.success ? e.data.message : null;
+};
 const FILES: Record<string, Saved> = {
   "busy-sol": busySol,
   "busy-sol-4k-buy": busySol4kBuy,
@@ -25,6 +42,19 @@ const FILES: Record<string, Saved> = {
   untracked,
   "untracked-fee": untrackedFee,
   "untracked-nofee": untrackedNofee,
+  // Lane A's live checks with any-token pre-trade on (run 49071147408, 13 Dec 2026).
+  "live-stacymas": liveStacymas,
+  "live-claudia": liveClaudia,
+  "live-melania": liveMelania,
+  "live-ray": liveRay,
+  "live-openai": liveOpenai,
+  "live-mu": liveMu,
+  "live-trump": liveTrump,
+  "live-antfun": liveAntfun,
+  "live-weth": liveWeth,
+  "live-nopools": liveNopools,
+  "live-sol": liveSol,
+  "live-mew": liveMew,
 };
 
 // The production check comes before params are read, and the rest is in Suspense, as /dev/skeletons/[name]
@@ -46,7 +76,7 @@ async function Preview({ params }: { params: Promise<{ name: string }> }) {
     const mint = new URL(`http://x${saved._meta.request}`).searchParams.get("mint")!;
     return (
       <AppShell>
-        <PretradeMissing mint={mint} read={{ kind: "not_found", message: null }} />
+        <PretradeMissing mint={mint} read={{ kind: "not_found", message: messageOf(saved.body) }} anyToken={isOn("anyTokenPretrade")} />
       </AppShell>
     );
   }

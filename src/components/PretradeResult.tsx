@@ -25,10 +25,11 @@ export function PretradeResult({ res }: { res: PretradeResponse }) {
   const lines = readLines(res.pools);
   const liq = res.liquidity;
   const fetched = res.source === "fetched";
-  const word = res.pools.length === 1 ? "pool" : "pools";
+  const one = res.pools.length === 1;
+  const word = one ? "pool" : "pools";
   // A token quibble does not track (any-token pre-trade): its pools and trades were fetched on request.
   const pools = fetched
-    ? `Not tracked: ${fmtCount(res.pools.length)} ${word} and their last 24 hours of trades fetched${res.fetchedAt === null ? "" : ` at ${fmtDayTime(res.fetchedAt)}`}`
+    ? `Not tracked: ${fmtCount(res.pools.length)} ${word} and ${one ? "its" : "their"} last 24 hours of trades fetched${res.fetchedAt === null ? "" : ` at ${fmtDayTime(res.fetchedAt)}`}`
     : `${fmtCount(res.pools.length)} tracked ${word}`;
   const lead = pretradeLead(res, name);
   const read = lines.length > 0 && (

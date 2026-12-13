@@ -1,7 +1,7 @@
 import Decimal from "decimal.js";
 import type { IndexToken, PretradeBand, PretradePool, PretradeResponse } from "@/types/api";
 import { dexName } from "./dex-names";
-import { fmtBp, fmtDay, fmtUsd, shortAddress } from "./format";
+import { fmtBp, fmtCount, fmtDay, fmtUsd, shortAddress } from "./format";
 import { GROUP_MIN_TRADES } from "./index-data";
 
 /**
@@ -33,7 +33,7 @@ export const PARTIAL_TRADES = "From its most recent trades only: the last 24 hou
 /** A pool whose fee no source gave (SPEC 4.4 `fee_unknown`). */
 export const FEE_UNKNOWN = "Fee unknown: not estimated";
 /** A pool with a transfer-fee token, whose fee the method cannot verify (SPEC 4.4 `fee_unverified`). */
-export const FEE_UNVERIFIED = "Fee unverified: not estimated";
+export const FEE_UNVERIFIED = "Fee unverified (transfer-fee token): not estimated";
 
 /** What a pool can be estimated at: a full range, fee + impact only, or nothing, with the reason. */
 export function estimateOf(pool: PretradePool): PoolEstimate {
@@ -91,7 +91,14 @@ export const fmtPoolPct = (pct: number) => `${pct2(pct)}%`;
 
 /** A percent range as the table shows it: "0.09–0.18%". */
 export function fmtRange(lowPct: number, highPct: number): string {
-  return `${pct2(lowPct)}–${pct2(highPct)}%`;
+  const [low, high] = [pct2(lowPct), pct2(highPct)];
+  // Both ends the same as shown: one figure, never "0.20–0.20%" (MU, 13 Dec 2026).
+  return low === high ? `${low}%` : `${low}–${high}%`;
+}
+
+/** A USD range as shown: "$5.54–$6.60", or one figure when both ends read the same ("$2.00"). */
+export function usdRangeText(low: string, high: string, dash = "–"): string {
+  return low === high ? low : `${low}${dash}${high}`;
 }
 
 /**
@@ -155,6 +162,8 @@ export type PoolRow = {
   /** The bar's left edge and width in percent of the scale; a thin mark for fee + impact alone. */
   bar: { left: number; width: number } | null;
   trades: number;
+  /** "3,000", or "3,000+" when the count stops at the pages fetched (`tradesComplete` false). */
+  tradesText: string;
   cheapest: boolean;
 };
 
@@ -201,6 +210,8 @@ export function poolRows(pools: PretradePool[]): PoolRow[] {
       partialTrades: !p.tradesComplete,
       bar,
       trades: p.tradeCount,
+      // A fetched pool's count stops at the pages fetched, so it is a floor (lane A, 13 Dec 2026).
+      tradesText: `${fmtCount(p.tradeCount)}${p.tradesComplete ? "" : "+"}`,
       cheapest: p === cheapest,
     };
   });

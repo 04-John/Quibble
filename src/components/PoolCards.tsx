@@ -1,4 +1,3 @@
-import { fmtCount } from "./format";
 import { PARTIAL_TRADES, type PoolRow } from "./pretrade-data";
 
 /** Screen M10's pools as cards: name and tag, the range bar, the range, liquidity and trades. */
@@ -22,7 +21,7 @@ export function PoolCards({ rows, scale }: { rows: PoolRow[]; scale: number }) {
             <div className="row between g2">
               <span className="mono">{r.range ?? "–"}</span>
               <span className="mono cap ink2">
-                {r.liquidity ?? "–"} · {fmtCount(r.trades)} trades
+                {r.liquidity ?? "–"} · {r.tradesText} trades
               </span>
             </div>
             {r.note && <span className="cap ink2">{r.note}</span>}
@@ -37,7 +36,9 @@ export function PoolCards({ rows, scale }: { rows: PoolRow[]; scale: number }) {
           </div>
         ))}
       </div>
-      <span className="cap ink3">Bars run from 0% to {scale}%. The estimate is the same for buys and sells.</span>
+      <span className="cap ink3">
+        {rows.some((r) => r.bar) && `Bars run from 0% to ${scale}%. `}The estimate is the same for buys and sells.
+      </span>
     </section>
   );
 }
