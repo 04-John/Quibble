@@ -14,33 +14,24 @@ Decided by the owner on 8 Dec 2026: no phase is cut. Two Claude Code sessions wo
 
 `docs/BUILD_CHECKLIST.md` is shared: each lane ticks only its own items, and a merge keeps both lanes' ticks.
 
-## Lane A status (12 Dec 2026, morning)
+## Lane A status (13 Dec 2026, morning)
 
 Kept current so nothing is lost between sessions. Owner's decisions are dated in SPEC; this is where lane A stands.
 
-**Done and live** (https://quibble-rho.vercel.app, main at 48ac94b or later):
-- Audit as a background job with continuation (SPEC 6 step 9): runs of a function each, lease, hand-over via `/api/audit/jobs/{id}/continue`, a stalled job resumed by the next poll, state saved before storing trades, run budgets from the run's start, and a per-pool pipeline (four pools at a time, released after use) after CGMeSH ran out of memory. A time limit never fails a leg.
-- Fetching: stored ranges reused (`pool_ranges`), at most 3 requests per pool, fee-unknown pools fetch T − 1 h to T + 30 min (SPEC 4.4 fetching rule), `tradeSources` per leg.
-- Benchmark, all 12 wallets (11 Dec): 973 found, 549 fully judged (56.4%), 309 judged against peers (31.8%), 88.2% together, 0 failed; each wallet in one run of 4 to 62 s. Before: 41.5% judged, 173 failed. `scripts/benchmark-live.ts`, `.github/workflows/benchmark.yml`.
-- Method (frozen 11 Dec): reference rule 2b (5 minutes, medium); peer verdict (SPEC 4.5: same-side peers, Tukey hinges, 0.05 pp floor, fee-unknown references with the hour's oversize median); PumpSwap fees (event fee for the swap, on-chain tier for window trades, 2% boundary cap; hand-checked P1 and P2); index rules and figures (SPEC 4.9).
-- Engine speed: shared per-pool cost cache (costs, slopes, reference sides and ages), exact.
-- Routes: `/api/audit`, `/api/audit/jobs/{id}`, `/api/audit/latest`, `/api/audit/peers`, `/api/index`, `/api/health`, `/api/collect`; per-IP limit (3 new audits a minute) and saved-audits-only mode (25,000 calls a day).
-- Daily index job (`.github/workflows/index.yml`, 01:30 UTC), backfilled 4 to 10 Dec with the figures and tracked-tokens table.
-- Fixtures for lane B in `tests/fixtures/api/`: audits (5 wallets), index (4 groupings), peer tables (total_cost, fill_ratio).
+**Done and live** (https://quibble-rho.vercel.app, main 8140c36 or later; lane-a 5da8af9 adds the 12 live fixtures):
+- Everything from 12 Dec: audits as background jobs, method version 2 (candle rule, failed legs, transfer-fee pools unverified), Phase 5 published (validation.json, docs/VALIDATION.md), README, fresh-clone workflow, samples (82ureU "Mostly low-cost swaps", CGMeSH "Typical swaps", 812AJc "Costlier swaps").
+- docs/STUDY.md from scripts/study.ts (db-report run 49031039845). Owner: keep it exactly as published.
+- Wallet grade: `summary.walletGrade/walletGradePct/walletGradeSwaps` (SPEC 4.7), on every served audit; samples A, A, D.
+- Pre-trade "Not estimated: few trades this size" (SPEC 4.9): fewer than 5 fit trades at ≥ half the size asked; pre-trade only.
+- Any-token pre-trade (SPEC 4.9 "Any token", `src/data/pretrade-fetch.ts`), flag `anyTokenPretrade` ON since 13 Dec (owner). Top 3 base pools, fees as an audit reads them, 24 h of trades capped at 10 pages (3,000 trades) per pool, 15-minute per-instance cache, 3 fetches a minute per connection, daily threshold, calls counted as "pretrade"; CoinGecko 404 = no pool. Fixtures: pretrade-untracked-{fee,nofee}.json (run 49043733092), pretrade-busy-sol-4k-buy.json, pretrade-live-*.json (12 tokens, run 49071147408: all under 10 s, 125 calls).
+- Build: no "whole project" tracing warnings (static JSON imports); every /dev route 404 in production (`src/app/dev/layout.tsx`).
+- Tools: scripts/pretrade-history.ts, pretrade-points.ts, untracked-candidates.ts (db-report), pretrade-fixture.yml, pretrade-live-check.yml (timing + calls from the ledger).
 
-**In progress / next (owner's order for 12 Dec):**
-1. `GET /api/pretrade` first (lane B blocked): per-token liquidity (sum of `reserve_in_usd` over its tracked pools from the latest snapshot, with its time), each pool's `reserve_in_usd` with snapshot age, a per-token 7-day series by size band (median total cost in bp and trade count, bands under 20 trades left out); SPEC 4.9, fixtures `tests/fixtures/api/pretrade-*.json`.
-2. Phase 5: property checks (10.2), 200-leg cross-check (10.3), fee-convention rerun (5 pools, 50 blocks), grade cut-off study, 1-hour vs 6-hour reference check, fee-cancel check (exact costs vs fee-cancelled ratios), published results (10.5). Database-heavy scripts run on GitHub Actions.
-3. Three sample wallets from deployed audits; `GET /api/swap-fees` (priority fee and Jito tip, SPEC 4.10); the Snyk fixes.
+**In progress (owner, 13 Dec, time-box 14:00):** for pools that hit the 3,000-trade cap, one extra page of trades of at least half the asked size, only if CoinGecko's trades endpoint documents a minimum-size filter; rerun TRUMP, WETH and SOL at $1,000 and $10,000 from a runner; check whether SOL's 4.2 s was a cold start.
 
-**Open decisions (owner):** none for lane A at the moment. Recorded earlier and still open on the lane B side: liquidity on screen 11's token list and screen 12's pool rows, and screen 12's "unexplained cost by size" chart, are answered by the 12 Dec pre-trade spec above.
+**Waiting on lane B:** show the capped trade count as "3,000+" when `tradesComplete` is false.
 
-**Parked until the Phase 5 results are published (owner, 12 Dec 2026):**
-- Lane B's accidental GW9u audit (job a885fbc9, started from a dev server on 11 Dec): **done**, 4 runs, last update 11 Dec 19:37 UTC (db-report run 48947886181). Its call count is not yet broken out.
-- Nine audit jobs from 10 and 11 Dec, from before the memory fix, are still marked running (7af45d99, 0066d327, 0de8902d, dbf55a8d, 82a89734, c2018225, 422530ca, ded4f854, e9cb662d). They use nothing unless a page polls them, which would resume them; to be closed or left.
-- Lane B saw `/api/index` without 11 Dec at 07:01 UTC. The 12 Dec backfill (index run 48943872905, about 08:00 UTC) wrote 5 to 11 Dec, so 11 Dec is there now; whether the 01:30 scheduled run started is still to check.
-
-**Known issues:** the collector still depends on the owner's PC cron (cron-job.org not yet running, Phase 2 item unticked); this PC often cannot reach the site or the database, so fixtures may be saved through a route's own read function (each file's `_meta.note` says so).
+**Known issues:** this PC cannot reach the live site or the database at times: check the site and the database through GitHub Actions (fixtures.yml, pretrade-live-check.yml, db-report.yml). Merges to main follow the gated procedure (full suite and next build on the merged result, gitleaks, then push).
 
 ## Lane B status (12 Dec 2026, afternoon)
 
