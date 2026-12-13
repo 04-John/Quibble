@@ -292,3 +292,34 @@ largestUnder1Pct:
   - `no_estimate`: the fee is unknown, or there's no fit.
 - Dollars are to the cent. It adds no call. SPEC 4.9 "Largest size under 1%".
 
+## Lane A to lane B, 13 Dec 2026, evening: network fee and tip for swap evidence (owner's list, item 4)
+
+`GET /api/swap-fees?tx=<signature>`, behind the `networkFees` flag (on; 404 when off). Call it once when screen 06 opens. Type `SwapFeesResponse` in `src/types/api.ts`:
+
+```ts
+{
+  txHash: string; blockTime: number | null; signatures: number;
+  networkFeeSol: number;   // base + priority (meta.fee)
+  baseFeeSol: number;      // 5,000 lamports × signatures
+  priorityFeeSol: number;
+  tipSol: number;          // SOL sent to Jito's tip accounts; 0 none
+  tipAccounts: string[];   // the tip accounts paid; empty when none
+  networkFeeUsd: number | null; priorityFeeUsd: number | null; tipUsd: number | null;
+  solUsd: number | null;   // SOL in USD at the close of the swap's minute; null: USD not shown
+  solUsdAt: number | null;
+  outsideExtraCost: true;  // label it as outside the extra cost, apart from the cost split
+  readAt: number;
+}
+```
+
+- Errors:
+  - 400: bad signature.
+  - 404: unknown transaction, or the flag is off.
+  - 429 with `retryAfter`: over 20 new lookups a minute.
+  - 503 `upstream_unavailable`: Solana couldn't be read.
+- USD values are to 6 decimals; they're fractions of a cent. Real examples (tests/data/network-fees.test.ts):
+  - the good sample's 3guYni… costs 0.000006648 SOL ($0.000384, priority 0.000001648) with no tip;
+  - tx-tip-2dcimz tipped 0.000001 SOL ($0.000058).
+- The README limit now says the evidence page shows them. The Method page's limits line still says "not shown in this version". That's your file, so please reword it when the panel is built.
+- Cost: 1 RPC call and at most 1 CoinGecko call per transaction, once. SPEC 4.10.
+

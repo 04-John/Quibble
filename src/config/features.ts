@@ -26,6 +26,11 @@ export const FEATURES = {
    * Token-2022 transfer fee and CoinGecko's honeypot flag. Off if not merged and live by 13 Dec 23:00 UTC.
    */
   tokenFacts: true,
+  /**
+   * Network fee and tip on the swap evidence page (owner, 13 Dec 2026; SPEC 4.10, `/api/swap-fees`). Off if not merged
+   * and live by 13 Dec 23:00 UTC.
+   */
+  networkFees: true,
 } as const;
 
 export type Feature = keyof typeof FEATURES;
