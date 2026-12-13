@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { PRODUCT_NAME } from "@/lib/brand";
 import { isSolanaAddress } from "./address";
+import { LookupResult } from "./LookupResult";
+import { canSearch, SEARCH_ERROR, searchHref, searchOutcome, type SearchOutcome } from "./token-search";
 import { CheckSkeleton } from "./CheckSkeleton";
 import { fmtCount, fmtShortTime } from "./format";
 import { LinkPending } from "./LinkPending";
@@ -46,12 +48,29 @@ export function TokenPicker({ cards, anyToken = false }: { cards: TokenCard[] | 
   const searching = query.trim() !== "";
   const shown = all || searching ? matches : matches.slice(0, FIRST_CARDS);
 
+  // Name lookup (owner, 13 Dec 2026): with any-token on, a name no tracked token matches is looked up.
+  // Shown only while the box still holds the query it answers.
+  const [lookup, setLookup] = useState<{ query: string; outcome: "searching" | SearchOutcome } | null>(null);
+  const search = async (q: string) => {
+    setLookup({ query: q, outcome: "searching" });
+    try {
+      const res = await fetch(searchHref(q), { cache: "no-store" });
+      const outcome = searchOutcome(res.status, await res.json().catch(() => null));
+      setLookup({ query: q, outcome });
+      if (outcome.kind === "open") open(outcome.mint);
+    } catch {
+      setLookup({ query: q, outcome: { kind: "error", message: SEARCH_ERROR } });
+    }
+  };
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = query.trim();
     if (isSolanaAddress(q)) return open(q);
-    if (matches.length === 1) open(matches[0].mint);
+    if (matches.length === 1) return open(matches[0].mint);
+    if (anyToken && matches.length === 0 && canSearch(q)) void search(q);
   };
+  const lookupFor = lookup !== null && lookup.query === query.trim() ? lookup : null;
   const pools = (n: number) => `${fmtCount(n)} ${n === 1 ? "pool" : "pools"}`;
 
   return (
@@ -95,6 +114,7 @@ export function TokenPicker({ cards, anyToken = false }: { cards: TokenCard[] | 
               Check
             </button>
           </form>
+          {lookupFor && <LookupResult query={lookupFor.query} outcome={lookupFor.outcome} onPick={open} />}
         </div>
 
         <section className="stack g5 max-sm:gap-3" aria-label="Tracked tokens">
@@ -115,12 +135,14 @@ export function TokenPicker({ cards, anyToken = false }: { cards: TokenCard[] | 
               checked above.
             </p>
           )}
-          {cards && searching && matches.length === 0 && (
+          {cards && searching && matches.length === 0 && !lookupFor && (
             <p className="card ink2">
               No tracked token matches &ldquo;{query.trim()}&rdquo;.{" "}
               {isSolanaAddress(query.trim())
                 ? "Press Check to try the mint."
-                : "Try its symbol or paste its mint."}
+                : anyToken && canSearch(query.trim())
+                  ? "Press Check to search every Solana token."
+                  : "Try its symbol or paste its mint."}
             </p>
           )}
 
