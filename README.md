@@ -1,6 +1,6 @@
 # quibble
 
-quibble shows what your Solana swaps really cost. Paste a wallet address and it measures each swap against the pool's price just before it, splits the cost into the pool fee, the price impact expected for that size, and whatever is left over, then ranks the swap against similar trades in the same pool. It also publishes a daily execution-cost index for the pools it tracks, and estimates what a trade would cost before you make it.
+quibble shows what your Solana swaps really cost. Paste a wallet address and it measures each swap against the pool's price just before it, splits the cost into the pool fee, the price impact expected for that size, and whatever is left over, then ranks the swap against similar trades in the same pool. It also publishes a daily execution-cost index for the 97 pools it tracks, and estimates what a trade in any Solana token would cost before you make it, found by name or mint.
 
 **Live site: <https://quibble-rho.vercel.app>**
 
@@ -22,11 +22,11 @@ Built for the CoinGecko "Long Tail" hackathon, Solana, Trading & Financial Marke
 | --- | --- | --- |
 | Home | `/` | Paste an address, or open one of three sample wallets with saved reports |
 | Audit | `/audit` | The last report you opened, else your connected wallet's, else a start page with a paste box and the three sample wallets |
-| Wallet report | `/wallet/<address>` | The last 30 days of swaps (up to 100 pool legs): the cost of each, its grade, its rank among peers, and the totals |
+| Wallet report | `/wallet/<address>` | The last 30 days of swaps (up to 100 pool legs): a wallet grade with a one-sentence summary of what the swaps cost beyond fees and impact, then the cost of each swap, its grade, its rank among peers, and the totals |
 | Swap evidence | `/wallet/<address>/swap/<signature>` | How one swap was judged: the reference trade, the fee, the fitted impact, the peers, with Solscan links |
 | Shared report | `/r/<address>` | A read-only copy of a saved report, with a share image |
 | Execution-cost index | `/costs` | Daily median cost in the tracked pools, by DEX, liquidity tier and trade size, in basis points |
-| Pre-trade check | `/check`, `/check/<mint>` | For a token and a size: each tracked pool's fee plus expected impact, and what similar trades paid on top |
+| Pre-trade check | `/check`, `/check/<mint>` | Any Solana token, typed by name or symbol or pasted as a mint, and a size: each pool's fee plus expected impact, and what similar trades paid on top. Tracked pools come from the stored trades; untracked pools are fetched on request (and a tracked token's larger pools when its tracked ones hold little liquidity), labelled as such |
 | Method | `/method` | Every rule, in plain language |
 | Validation | `/method/validation` | The checks the method was put through, with the results, passes and fails |
 
@@ -73,7 +73,7 @@ For every swap in a wallet, split into one leg per pool:
 
 All the maths is in `src/engine/`, a pure module with no network or database access, tested against swaps worked out by hand. The full method is in [`docs/SPEC.md`](docs/SPEC.md), section 4, and on the [Method page](https://quibble-rho.vercel.app/method).
 
-A collector stores every trade in the 97 tracked pools every 15 minutes (GitHub Actions, started by an outside scheduler). The index and the pre-trade check are built from those stored trades; an audit fetches what it needs for the wallet's own pools when it runs.
+A collector stores every trade in the 97 tracked pools every 15 minutes (GitHub Actions, started by an outside scheduler). The index is built from those stored trades. The pre-trade check uses them for tracked pools and fetches the last 24 hours of trades for any other pool when it is asked. An audit fetches what it needs for the wallet's own pools when it runs.
 
 ## How CoinGecko API is used
 
@@ -82,10 +82,12 @@ All market data comes from the CoinGecko API's on-chain (GeckoTerminal) endpoint
 | Endpoint | What it feeds |
 | --- | --- |
 | `/onchain/networks/solana/wallets/{address}/trades` | The wallet report: finds the wallet's swaps over the last 30 days, one row per pool leg |
-| `/onchain/networks/solana/pools/{pool}/trades/range` | The collector (every trade in the tracked pools, stored in Postgres), and each audit: the trades around a swap give its reference price, its peers and the impact fit |
+| `/onchain/networks/solana/pools/{pool}/trades/range` | The collector (every trade in the tracked pools, stored in Postgres); each audit: the trades around a swap give its reference price, its peers and the impact fit; the pre-trade check for untracked pools: their last 24 hours of trades, and for a pool whose day holds more trades than are fetched, one page of trades over half the asked size (`trade_volume_in_usd_greater_than`) |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/second` and `/minute` | The reference price when no prior trade is close enough: the 1-second candle, then the 1-minute candle (always low confidence) |
 | `/onchain/networks/solana/pools/multi/{addresses}` | Each audit: the pool records for the wallet's pools (DEX, tokens, fee when given, reserves) |
 | `/onchain/networks/solana/pools/{address}` | The hourly refresh of each tracked pool: fee when given, reserve in USD (the liquidity on the index and pre-trade pages) and token details |
+| `/onchain/networks/solana/tokens/{mint}/pools` | The pre-trade check for a token quibble does not track (its most liquid pools, with fees and reserves), and for a tracked token, whether its top pools hold more liquidity than the tracked ones |
+| `/onchain/search/pools` | The name lookup on `/check`: a token's name or symbol to its Solana mints, with the liquidity of their pools |
 | `/onchain/pools/megafilter` | Choosing the long-tail pools to track (`scripts/select-pools.ts`, run when the list was built) |
 
 ## How Solana is used
@@ -109,12 +111,12 @@ The method was checked before it was trusted, and the results are published whet
 
 ## Limits
 
-- A prior trade's price stands in for the pool's mid price. It is close to it, not the same.
-- The fitted impact line assumes cost grows in proportion to size, which simplifies pools with concentrated liquidity.
-- A routed swap is judged leg by leg. Whether the route itself was the best one is not judged.
-- Priority fees and tips are network fees, outside the unexplained cost. This version does not show them.
-- A report covers the last 30 days and at most 100 pool legs. Pools whose fee cannot be read or verified, and swaps with too few trades around them, are "Not judged" rather than guessed.
-- The index and the pre-trade check cover the 97 tracked pools only.
+- **A prior trade's price stands in for the pool's mid price.** It is close to it, not the same. Why: public trade data holds fills, not the mid; a prior fill with its fee removed is the closest price on record (SPEC 4.2), and in low-fee pools it agrees with the 1-second candle within 0.1% in 67 of 67 sampled swaps (VALIDATION 3).
+- **The fitted impact is a straight line of cost against size**, which simplifies pools with concentrated liquidity. Why: it is fitted to each pool's own recent trades, the only impact evidence public data gives, with the intercept fixed at the fee (SPEC 4.4); where cost moves with size by more than 0.01 pp it rises in 32 of 34 pools (VALIDATION 2).
+- **A routed swap is judged leg by leg.** Whether the route itself was the best one is not judged, except through the best-pool comparison. Why: each leg trades in one pool, with that pool's own reference price, fee and peers (SPEC 4, "Leg"; SPEC 4.10).
+- **Priority fees and tips are network fees, outside the unexplained cost.** This version does not show them.
+- **A report covers the last 30 days and at most 100 pool legs.** Why: CoinGecko's wallet trades give 30 days per request (SPEC 3), and 100 legs keeps an audit within the host's function time limit (SPEC 6). Pools whose fee cannot be read or verified, and swaps with too few trades around them, are "Not judged" rather than guessed.
+- **The index covers the 97 tracked pools only.** Why: it is built from every trade those pools make, collected every 15 minutes, which the call allowance and the database size bound (SPEC 7.3, "Storage estimate"). The pre-trade check is not limited to them.
 - Estimates from public on-chain trades. Not financial advice.
 
 ## Run it locally
@@ -167,7 +169,7 @@ You need Node.js 20, a Postgres database, a CoinGecko API key on a plan that inc
 
    An audit fetches its own data, so the wallet report works straight away. A collector pass stops after 10 minutes; on an empty database it backfills the last 14 days pool by pool, so run `npm run collect` again (or every 15 minutes, as the live site does) until every pool has caught up. `GET /api/health` lists the pools still behind. The index fills once a full day has been collected and the daily job has built it (`scripts/index-daily.ts`).
 
-Other commands: `npm test` (unit tests), `npm run lint` (lint and type-check), `npm run checks` (the validation run over the database).
+Other commands: `npm test` (1,182 tests in 87 files, all passing on 13 Dec 2026), `npm run lint` (lint and type-check), `npm run checks` (the validation run over the database).
 
 ## Data and attribution
 

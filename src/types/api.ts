@@ -306,6 +306,39 @@ export const IndexResponse = z.object({
 });
 
 /** GET /api/pretrade (SPEC 4.9; owner, 12 Dec 2026). */
+/**
+ * Facts about the checked token (owner, 13 Dec 2026; SPEC 4.9 "Token facts"), read once and cached 15 minutes. Facts,
+ * not a verdict or a score; "unknown" (transfer fee null) when the read failed or the source does not say.
+ */
+export const TokenFacts = z.object({
+  /** From the mint account: "active" when an address can still mint, "renounced" when it is null. */
+  mintAuthority: z.enum(["active", "renounced", "unknown"]),
+  /** From the mint account: "active" when an address can freeze holders' accounts, "renounced" when it is null. */
+  freezeAuthority: z.enum(["active", "renounced", "unknown"]),
+  /** Token-2022 transfer fee in effect, in basis points (100 = 1%); 0 none; null unknown. */
+  transferFeeBps: z.number().int().min(0).max(10_000).nullable(),
+  /** CoinGecko token info `is_honeypot`, as given. */
+  honeypot: z.enum(["yes", "no", "unknown"]),
+  /** When the facts were read (UNIX seconds). */
+  readAt: unix,
+});
+export type TokenFacts = z.infer<typeof TokenFacts>;
+
+/**
+ * Owner, 13 Dec 2026 (item 3; SPEC 4.9 "Largest size under 1%"): the largest trade size whose likely total (fee +
+ * fitted impact + the median unexplained cost of that size's band) stays under 1%. `up_to`: the total reaches 1% at
+ * `sizeUsd`. `at_least`: under 1% as far as the evidence goes, `sizeUsd` being the largest trade in the last 24 hours
+ * (`largest_trade`) or the edge of a size band with under 20 trades (`band_data`). `none`: the fee alone is 1% or
+ * more (`fee_at_limit`), even the smallest trades are likely over 1% (`over_at_smallest`), the smallest band has
+ * under 20 trades (`few_trades`), or the pool has no estimate (`no_estimate`: fee unknown or no fit).
+ */
+export const LargestSize = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("up_to"), sizeUsd: usd, reason: z.null() }),
+  z.object({ kind: z.literal("at_least"), sizeUsd: usd, reason: z.enum(["largest_trade", "band_data"]) }),
+  z.object({ kind: z.literal("none"), sizeUsd: z.null(), reason: z.enum(["fee_at_limit", "over_at_smallest", "few_trades", "no_estimate"]) }),
+]);
+export type LargestSize = z.infer<typeof LargestSize>;
+
 export const PretradePool = z.object({
   poolAddress: z.string(),
   poolName: z.string().nullable(),
@@ -350,6 +383,8 @@ export const PretradePool = z.object({
   reserveUsd: usd.nullable(),
   reserveAt: unix.nullable(),
   reserveAgeSeconds: z.number().int().nullable(),
+  /** Largest size under 1% likely total (owner, 13 Dec 2026); null before 13 Dec 2026 evening. Independent of the size asked for. */
+  largestUnder1Pct: LargestSize.nullable().default(null),
 });
 export const PretradeBand = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -376,6 +411,8 @@ export const PretradeResponse = z.object({
    * count of index trades (SPEC 4.9 index rules). Bands with fewer than 20 trades are left out.
    */
   bands: z.array(PretradeBand),
+  /** Facts about the token (behind `tokenFacts`); null when the flag is off. */
+  tokenFacts: TokenFacts.nullable().default(null),
 });
 export type PretradeBand = z.infer<typeof PretradeBand>;
 

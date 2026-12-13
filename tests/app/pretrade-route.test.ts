@@ -7,7 +7,11 @@ const readPretrade = vi.fn();
 vi.mock("@/data/pretrade-read", () => ({ readPretrade: (...a: unknown[]) => readPretrade(...a) }));
 // SPEC 4.9 "Any token" (owner, 12 Dec 2026, late night): behind `anyTokenPretrade`.
 let flagOn = false;
-vi.mock("@/config/features", () => ({ isOn: (f: string) => f === "anyTokenPretrade" && flagOn }));
+// Token facts (owner, 13 Dec 2026): behind `tokenFacts`.
+let factsOn = false;
+vi.mock("@/config/features", () => ({ isOn: (f: string) => (f === "anyTokenPretrade" && flagOn) || (f === "tokenFacts" && factsOn) }));
+const tokenFacts = vi.fn();
+vi.mock("@/data/token-facts", () => ({ tokenFacts: (...a: unknown[]) => tokenFacts(...a) }));
 const fetchedPretrade = vi.fn();
 const withTopPools = vi.fn(async (a: { body: unknown }) => a.body);
 vi.mock("@/data/pretrade-fetch", () => ({ fetchedPretrade: (...a: unknown[]) => fetchedPretrade(...a), withTopPools: (a: { body: unknown }) => withTopPools(a) }));
@@ -25,8 +29,9 @@ const body: PretradeResponse = {
   source: "tracked",
   fetchedAt: null,
   liquidity: { reserveUsd: 1_000_000, snapshotAt: 1_796_999_000, pools: 1 },
-  pools: [{ poolAddress: "P", poolName: "SOL / USDC", dex: "orca", feePct: 0.04, feeIsLowerBound: false, expectedImpactPct: 0.01, impactSource: "fit_24h", fitTrades: 900, notEstimated: null, feeUnknownReason: null, tradesComplete: true, largeTradesAdded: 0, fetched: false, typicalUnexplained: { p25: -0.01, p75: 0.02, trades: 300 }, tradeCount: 1000, reserveUsd: 1_000_000, reserveAt: 1_796_999_000, reserveAgeSeconds: 1000 }],
+  pools: [{ poolAddress: "P", poolName: "SOL / USDC", dex: "orca", feePct: 0.04, feeIsLowerBound: false, expectedImpactPct: 0.01, impactSource: "fit_24h", fitTrades: 900, notEstimated: null, feeUnknownReason: null, tradesComplete: true, largeTradesAdded: 0, fetched: false, largestUnder1Pct: null, typicalUnexplained: { p25: -0.01, p75: 0.02, trades: 300 }, tradeCount: 1000, reserveUsd: 1_000_000, reserveAt: 1_796_999_000, reserveAgeSeconds: 1000 }],
   bands: [{ date: "2026-12-11", band: "100to1k", tradeCount: 40, medianTotalPct: 0.06 }],
+  tokenFacts: null,
 };
 
 describe("GET /api/pretrade", () => {
@@ -38,6 +43,21 @@ describe("GET /api/pretrade", () => {
     expect(readPretrade).toHaveBeenCalledWith({ mint: MINT, sizeUsd: 500, side: "buy", now: expect.any(Number) });
     expect(res.headers.get("cache-control")).toContain("s-maxage=300");
     expect(PretradeResponse.parse(await res.json())).toEqual(body);
+  });
+
+  it("adds the token facts when the tokenFacts flag is on, for the checked mint; null when off", async () => {
+    const facts = { mintAuthority: "renounced", freezeAuthority: "active", transferFeeBps: 0, honeypot: "unknown", readAt: 1_797_000_000 } as const;
+    tokenFacts.mockReset().mockResolvedValue(facts);
+    factsOn = true;
+    try {
+      const res = await get(`?mint=${MINT}&sizeUsd=500&side=buy`);
+      expect(PretradeResponse.parse(await res.json()).tokenFacts).toEqual(facts);
+      expect(tokenFacts).toHaveBeenCalledWith(expect.objectContaining({ mint: MINT }));
+    } finally {
+      factsOn = false;
+    }
+    expect(PretradeResponse.parse(await (await get(`?mint=${MINT}&sizeUsd=500&side=buy`)).json()).tokenFacts).toBeNull();
+    expect(tokenFacts).toHaveBeenCalledTimes(1);
   });
 
   it("answers 404 when no tracked pool trades the token", async () => {

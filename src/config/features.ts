@@ -21,6 +21,11 @@ export const FEATURES = {
    * owner for live checks from a GitHub runner; switched off again if any check is wrong or takes over 20 seconds.
    */
   anyTokenPretrade: true,
+  /**
+   * Token facts on the pre-trade check (owner, 13 Dec 2026; SPEC 4.9 "Token facts"): mint and freeze authority,
+   * Token-2022 transfer fee and CoinGecko's honeypot flag. Off if not merged and live by 13 Dec 23:00 UTC.
+   */
+  tokenFacts: true,
 } as const;
 
 export type Feature = keyof typeof FEATURES;

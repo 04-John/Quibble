@@ -1,0 +1,48 @@
+{
+  "_meta": {
+    "request": {
+      "method": "getAccountInfo",
+      "params": [
+        "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        {
+          "encoding": "jsonParsed",
+          "commitment": "confirmed"
+        }
+      ]
+    },
+    "status": 200,
+    "fetched_at": "2026-12-13T15:29:47.299Z",
+    "note": "Raw Solana RPC response saved by scripts/probe-rpc.mjs. Real data, unedited."
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "result": {
+      "context": {
+        "apiVersion": "4.5.0-rc.1",
+        "slot": 481058513
+      },
+      "value": {
+        "data": {
+          "parsed": {
+            "info": {
+              "decimals": 5,
+              "freezeAuthority": null,
+              "isInitialized": true,
+              "mintAuthority": null,
+              "supply": "8799425340846783399"
+            },
+            "type": "mint"
+          },
+          "program": "spl-token",
+          "space": 82
+        },
+        "executable": false,
+        "lamports": 1092343898134,
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "rentEpoch": 18446744073709552000,
+        "space": 82
+      }
+    },
+    "id": 1
+  }
+}

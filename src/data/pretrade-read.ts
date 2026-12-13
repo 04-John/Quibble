@@ -1,6 +1,7 @@
 // GET /api/pretrade's data (SPEC 4.9; owner, 12 Dec 2026): the token's tracked pools from the database, each
 // estimated by the engine from its stored trades of the last 24 hours, the token's liquidity from the pools'
 // latest snapshots, and its 7-day series by size band from the daily index job. No CoinGecko calls.
+import { largestOut } from "./largest-size";
 import { and, desc, eq, gte, lte } from "drizzle-orm";
 import { WIDE_WINDOW_SECONDS } from "@/engine/impact";
 import { pretradePool } from "@/engine/pretrade";
@@ -51,6 +52,7 @@ export async function readPretrade(a: { mint: string; sizeUsd: number; side: Sid
         largeTradesAdded: 0,
         fetched: false,
         fitTrades: e.fitTrades,
+        largestUnder1Pct: largestOut(e.largestUnder1Pct),
         typicalUnexplained: e.typicalUnexplained && { p25: e.typicalUnexplained.p25.toNumber(), p75: e.typicalUnexplained.p75.toNumber(), trades: e.typicalUnexplained.trades },
         tradeCount: e.tradeCount,
         reserveUsd: reserve,
@@ -73,6 +75,7 @@ export async function readPretrade(a: { mint: string; sizeUsd: number; side: Sid
       .orderBy(desc(b.date), b.band),
   );
   return {
+    tokenFacts: null,
     mint: a.mint,
     symbol: rows[0].symbol,
     sizeUsd: a.sizeUsd,

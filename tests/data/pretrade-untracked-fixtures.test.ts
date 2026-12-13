@@ -14,7 +14,11 @@ describe("any-token pre-trade fixtures", () => {
       const f = load(name);
       const body = PretradeResponse.parse(f.body);
       expect(body.source).toBe("fetched");
-      expect(fetchedPretradeBody({ inputs: f.inputs, sizeUsd: body.sizeUsd, side: body.side, now: body.asOf })).toEqual(body); // parsed: the saved response predates `largeTradesAdded` (13 Dec 2026), which defaults to 0
+      const now = fetchedPretradeBody({ inputs: f.inputs, sizeUsd: body.sizeUsd, side: body.side, now: body.asOf });
+      // The saved response predates `largeTradesAdded` (13 Dec 2026, default 0) and `largestUnder1Pct` (13 Dec 2026,
+      // evening, default null): every other field must match exactly; the new field is new and must pass the contract.
+      expect({ ...now, pools: now.pools.map((p) => ({ ...p, largestUnder1Pct: null })) }).toEqual(body);
+      expect(PretradeResponse.parse(now).pools.every((p) => p.largestUnder1Pct !== null)).toBe(true);
     });
   }
 
