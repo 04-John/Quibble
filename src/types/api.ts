@@ -306,6 +306,24 @@ export const IndexResponse = z.object({
 });
 
 /** GET /api/pretrade (SPEC 4.9; owner, 12 Dec 2026). */
+/**
+ * Facts about the checked token (owner, 13 Dec 2026; SPEC 4.9 "Token facts"), read once and cached 15 minutes. Facts,
+ * not a verdict or a score; "unknown" (transfer fee null) when the read failed or the source does not say.
+ */
+export const TokenFacts = z.object({
+  /** From the mint account: "active" when an address can still mint, "renounced" when it is null. */
+  mintAuthority: z.enum(["active", "renounced", "unknown"]),
+  /** From the mint account: "active" when an address can freeze holders' accounts, "renounced" when it is null. */
+  freezeAuthority: z.enum(["active", "renounced", "unknown"]),
+  /** Token-2022 transfer fee in effect, in basis points (100 = 1%); 0 none; null unknown. */
+  transferFeeBps: z.number().int().min(0).max(10_000).nullable(),
+  /** CoinGecko token info `is_honeypot`, as given. */
+  honeypot: z.enum(["yes", "no", "unknown"]),
+  /** When the facts were read (UNIX seconds). */
+  readAt: unix,
+});
+export type TokenFacts = z.infer<typeof TokenFacts>;
+
 export const PretradePool = z.object({
   poolAddress: z.string(),
   poolName: z.string().nullable(),
@@ -376,6 +394,8 @@ export const PretradeResponse = z.object({
    * count of index trades (SPEC 4.9 index rules). Bands with fewer than 20 trades are left out.
    */
   bands: z.array(PretradeBand),
+  /** Facts about the token (behind `tokenFacts`); null when the flag is off. */
+  tokenFacts: TokenFacts.nullable().default(null),
 });
 export type PretradeBand = z.infer<typeof PretradeBand>;
 

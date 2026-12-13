@@ -120,6 +120,7 @@ export function fetchedPretradeBody(a: { inputs: FetchedInputs; sizeUsd: number;
   });
   const withReserve = inputs.pools.filter((p) => p.reserveUsd !== null);
   return {
+    tokenFacts: null,
     mint: inputs.mint,
     symbol: inputs.symbol,
     sizeUsd: a.sizeUsd,

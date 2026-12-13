@@ -176,6 +176,8 @@ const zTokenAttrs = z.object({
   symbol: z.string().nullable(),
   decimals: z.number().int().nullable().optional(),
   image_url: z.string().nullable().optional(),
+  /** Token info only: "yes", "no" or "unknown" in the saved responses; kept raw and mapped in `token-facts.ts`. */
+  is_honeypot: z.unknown().optional(),
 });
 const zIncludedToken = z
   .object({ id: z.string(), type: z.literal("token"), attributes: zTokenAttrs })
@@ -226,6 +228,7 @@ const zTokenInfoResponse = z
     symbol: r.data.attributes.symbol,
     decimals: r.data.attributes.decimals ?? null,
     image: r.data.attributes.image_url ?? null,
+    isHoneypot: r.data.attributes.is_honeypot,
   }));
 
 const zCandle = z.tuple([z.number().int(), zNumDecimal, zNumDecimal, zNumDecimal, zNumDecimal, zNumDecimal]).transform(

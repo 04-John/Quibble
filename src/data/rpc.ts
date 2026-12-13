@@ -54,6 +54,20 @@ export async function getAccounts(addresses: string[], url = process.env.SOLANA_
   return out;
 }
 
+const parsedAccountSchema = z.object({
+  result: z.object({ context: z.object({ slot: z.number() }), value: z.object({ owner: z.string(), data: z.unknown() }).nullable() }),
+});
+
+/**
+ * One account read with `jsonParsed` encoding (owner, 13 Dec 2026: token facts): the slot it was read at and the
+ * account (null when it does not exist). `data` is the RPC's parsed form, checked by the caller.
+ */
+export async function getParsedAccount(address: string, url = process.env.SOLANA_RPC_URL): Promise<{ slot: number; value: { owner: string; data: unknown } | null }> {
+  if (!url) throw new Error("SOLANA_RPC_URL is not set");
+  const r = await call(url, "getAccountInfo", [address, { encoding: "jsonParsed", commitment: "confirmed" }], parsedAccountSchema);
+  return { slot: r.result.context.slot, value: r.result.value };
+}
+
 const blockSignaturesSchema = z.object({ result: z.object({ signatures: z.array(z.string()) }).nullable() });
 
 /**

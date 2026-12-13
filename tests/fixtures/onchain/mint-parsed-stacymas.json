@@ -1,0 +1,68 @@
+{
+  "_meta": {
+    "request": {
+      "method": "getAccountInfo",
+      "params": [
+        "EY57JnXwH61T7EB3Yahx5ivMfr8DbehWLAzwUuwDpump",
+        {
+          "encoding": "jsonParsed",
+          "commitment": "confirmed"
+        }
+      ]
+    },
+    "status": 200,
+    "fetched_at": "2026-12-13T15:29:49.240Z",
+    "note": "Raw Solana RPC response saved by scripts/probe-rpc.mjs. Real data, unedited."
+  },
+  "response": {
+    "jsonrpc": "2.0",
+    "result": {
+      "context": {
+        "apiVersion": "4.5.0-rc.1",
+        "slot": 481058521
+      },
+      "value": {
+        "data": {
+          "parsed": {
+            "info": {
+              "decimals": 6,
+              "extensions": [
+                {
+                  "extension": "metadataPointer",
+                  "state": {
+                    "authority": null,
+                    "metadataAddress": "EY57JnXwH61T7EB3Yahx5ivMfr8DbehWLAzwUuwDpump"
+                  }
+                },
+                {
+                  "extension": "tokenMetadata",
+                  "state": {
+                    "additionalMetadata": [],
+                    "mint": "EY57JnXwH61T7EB3Yahx5ivMfr8DbehWLAzwUuwDpump",
+                    "name": "Stacymas",
+                    "symbol": "Stacymas",
+                    "updateAuthority": null,
+                    "uri": "https://meta.uxento.io/data/394f4783-8d26-40c4-b2f9-3463dbfb38e1"
+                  }
+                }
+              ],
+              "freezeAuthority": null,
+              "isInitialized": true,
+              "mintAuthority": null,
+              "supply": "933772416293716"
+            },
+            "type": "mint"
+          },
+          "program": "spl-token-2022",
+          "space": 398
+        },
+        "executable": false,
+        "lamports": 1354450,
+        "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "rentEpoch": 18446744073709552000,
+        "space": 398
+      }
+    },
+    "id": 1
+  }
+}

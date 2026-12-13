@@ -73,6 +73,7 @@ export async function readPretrade(a: { mint: string; sizeUsd: number; side: Sid
       .orderBy(desc(b.date), b.band),
   );
   return {
+    tokenFacts: null,
     mint: a.mint,
     symbol: rows[0].symbol,
     sizeUsd: a.sizeUsd,

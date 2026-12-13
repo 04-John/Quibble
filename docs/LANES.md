@@ -253,3 +253,20 @@ Fixtures from the live site: `tests/fixtures/api/pretrade-live-{bonk-top-100-buy
 - **BONK:** 1 tracked pool and 5 fetched. The tracked pool has no estimate; fetched pools give one at $100 and $1,000.
 - **SOL:** 3 fetched pools, including Orca SOL/USDC 0.04%, which has the lowest likely cost at $1,000.
 - **MEW:** 4 fetched pools, each with 0 trades in 24 hours, although CoinGecko reports $0.6M to $3.9M of liquidity for them. This is open with the owner.
+
+## Lane A to lane B, 13 Dec 2026, evening: token facts on /api/pretrade (owner's list, item 2)
+
+`GET /api/pretrade` now carries `tokenFacts` (behind the `tokenFacts` flag, on; null when off). Type `TokenFacts` in `src/types/api.ts`:
+
+```ts
+tokenFacts: {
+  mintAuthority: "active" | "renounced" | "unknown";   // mint account: an address can still mint / null
+  freezeAuthority: "active" | "renounced" | "unknown"; // mint account: an address can freeze holders' accounts / null
+  transferFeeBps: number | null;                       // Token-2022 transfer fee in effect, basis points; 0 none; null unknown
+  honeypot: "yes" | "no" | "unknown";                  // CoinGecko token info is_honeypot, as given
+  readAt: number;                                       // UNIX seconds
+} | null
+```
+
+Facts only, never a verdict or a score (owner): show each as read, and "Unknown" for unknown. Real examples, from fixtures saved on 13 Dec 2026 (`tests/fixtures/onchain/mint-parsed-*.json`, `tests/fixtures/coingecko/token-info-*.json`; see `tests/data/token-facts.test.ts`): BONK and WIF renounced, renounced, 0; USDC active, active, 0; OPENAI (`PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF`, Token-2022) active, active, 100 (1%). Every saved token's honeypot is "unknown", which is what CoinGecko gives for them. Cost: one RPC call and one CoinGecko call per token per 15 minutes. SPEC 4.9 "Token facts".
+

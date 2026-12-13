@@ -276,7 +276,7 @@ describe("withTopPools", () => {
     } as never as import("@/data/coingecko").CoinGeckoClient & { calls: typeof calls };
   };
   const tracked = (address: string, reserveUsd: number) => ({
-    mint: BONK, symbol: "Bonk", sizeUsd: 1000, side: "buy" as const, asOf: NOW, source: "tracked" as const, fetchedAt: null, bands: [],
+    mint: BONK, symbol: "Bonk", sizeUsd: 1000, side: "buy" as const, asOf: NOW, source: "tracked" as const, fetchedAt: null, bands: [], tokenFacts: null,
     liquidity: { reserveUsd, snapshotAt: NOW - 300, pools: 1 },
     pools: [{ poolAddress: address, poolName: "Bonk / SOL", dex: "meteora", feePct: 0.25, feeIsLowerBound: false, expectedImpactPct: null, impactSource: "none" as const, notEstimated: null, feeUnknownReason: null, tradesComplete: true, largeTradesAdded: 0, fetched: false, fitTrades: 0, typicalUnexplained: null, tradeCount: 0, reserveUsd, reserveAt: NOW - 300, reserveAgeSeconds: 300 }],
   });
