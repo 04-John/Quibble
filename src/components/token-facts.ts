@@ -17,7 +17,10 @@ const AUTHORITY = {
   freeze: { active: "The issuer can freeze token accounts.", renounced: "No one can freeze token accounts." },
 } as const;
 
-/** The four facts in the strip's order; "unknown" is shown as unknown, with nothing said beyond it. */
+/**
+ * The facts in the strip's order; an unknown authority or fee reads "unknown." with nothing said beyond it. The honeypot
+ * row shows only when CoinGecko says yes or no (owner, 13 Dec 2026): unknown leaves it out.
+ */
 export function tokenFacts(f: TokenFacts): Fact[] {
   const authority = (key: "mint" | "freeze", label: string, v: TokenFacts["mintAuthority"]): Fact =>
     v === "unknown" ? { key, label, value: "unknown", text: null } : { key, label, value: v, text: AUTHORITY[key][v] };
@@ -27,11 +30,11 @@ export function tokenFacts(f: TokenFacts): Fact[] {
       : f.transferFeeBps === 0
         ? { key: "fee", label: "Transfer fee", value: "none", text: "Transfers of this token carry no fee." }
         : { key: "fee", label: "Transfer fee", value: bpsPct(f.transferFeeBps), text: TRANSFER_FEE_NOTE(f.transferFeeBps) };
-  const honeypot: Fact =
-    f.honeypot === "unknown"
-      ? { key: "honeypot", label: "Honeypot flag", value: "unknown", text: null }
-      : f.honeypot === "yes"
-        ? { key: "honeypot", label: "Honeypot flag", value: "yes", text: "CoinGecko flags this token as a honeypot." }
-        : { key: "honeypot", label: "Honeypot flag", value: "no", text: "CoinGecko does not flag this token as a honeypot." };
-  return [authority("mint", "Mint authority", f.mintAuthority), authority("freeze", "Freeze authority", f.freezeAuthority), fee, honeypot];
+  const honeypot: Fact[] =
+    f.honeypot === "yes"
+      ? [{ key: "honeypot", label: "Honeypot flag", value: "yes", text: "CoinGecko flags this token as a honeypot." }]
+      : f.honeypot === "no"
+        ? [{ key: "honeypot", label: "Honeypot flag", value: "no", text: "CoinGecko does not flag this token as a honeypot." }]
+        : [];
+  return [authority("mint", "Mint authority", f.mintAuthority), authority("freeze", "Freeze authority", f.freezeAuthority), fee, ...honeypot];
 }

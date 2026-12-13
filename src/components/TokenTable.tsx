@@ -96,9 +96,16 @@ export function TokenTable({ tokens, date }: { tokens: TokenItem[]; date: string
               <Link key={t.mint} href={checkHref(t.mint)} className="mrow">
                 <span className="stack grow min-w-0">
                   <span className="h3 truncate">{t.name}</span>
+                  {/* Each part kept whole, so a line breaks only between parts (phone sweep, 13 Dec 2026). */}
                   <span className="cap ink2">
-                    {t.dex}
-                    {liquidity(t) && ` · ${liquidity(t)}`} · {fmtCount(t.pools)} {t.pools === 1 ? "pool" : "pools"} · {fmtCount(t.trades)} trades{onDay(t)}
+                    {[t.dex, liquidity(t), `${fmtCount(t.pools)} ${t.pools === 1 ? "pool" : "pools"}`, `${fmtCount(t.trades)} trades${onDay(t)}`]
+                      .filter((part): part is string => Boolean(part))
+                      .map((part, i) => (
+                        <span key={i}>
+                          {i > 0 && " · "}
+                          <span className="whitespace-nowrap">{part}</span>
+                        </span>
+                      ))}
                   </span>
                 </span>
                 <span className="stack r">

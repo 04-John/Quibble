@@ -22,7 +22,9 @@ const GROUPS: { type: IndexGroup; title: string; note: string }[] = [
 function TailLine({ tail }: { tail: Tail }) {
   return (
     <span className="cap ink2">
-      Unexplained: median {tail.median} · p90 {tail.p90} · {tail.cOrWorse} graded C or worse
+      {/* Each part kept whole, so "worse" never ends up alone on a line (phone sweep, 13 Dec 2026). */}
+      <span className="whitespace-nowrap">Unexplained: median {tail.median}</span> · <span className="whitespace-nowrap">p90 {tail.p90}</span> ·{" "}
+      <span className="whitespace-nowrap">{tail.cOrWorse} graded C or worse</span>
     </span>
   );
 }
