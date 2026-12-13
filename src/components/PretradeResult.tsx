@@ -91,7 +91,7 @@ export function PretradeResult({ res }: { res: PretradeResponse }) {
           <p className="ink2">
             Come back and audit your wallet. The swap you just made will be measured the same way, so you can see how the estimate held up.
           </p>
-          <Link href="/" className="link">
+          <Link href="/audit" className="link">
             Audit a wallet
           </Link>
         </aside>

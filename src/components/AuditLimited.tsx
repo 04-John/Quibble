@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { fmtClock } from "./format";
 import { SampleReportButton } from "./SampleReportButton";
+import { AUDIT_START } from "./last-wallet";
 
 /**
  * Screen 18 Too many requests (and its phone version): the audit route answered `rate_limited` with
@@ -14,7 +15,7 @@ import { SampleReportButton } from "./SampleReportButton";
  */
 export function AuditLimited({
   retryAfter,
-  retryHref = "/",
+  retryHref = AUDIT_START,
   onRetry,
 }: {
   retryAfter: number;

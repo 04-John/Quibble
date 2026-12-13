@@ -7,6 +7,7 @@ import { PhoneLegRow } from "./PhoneLegRow";
 import { Skel } from "./Skel";
 import { SkelPhoneRows } from "./SkelPhoneRows";
 import { TableRow } from "./TableRow";
+import { AUDIT_START } from "./last-wallet";
 
 const ORDER: AuditStep[] = ["find_swaps", "load_trades", "measure", "rank"];
 
@@ -85,7 +86,7 @@ export function AuditProgress({ wallet, job }: { wallet: string; job: AuditJob |
               {shortAddress(wallet)}
             </h1>
           </div>
-          <Link className="btn max-sm:bg-transparent" href="/">
+          <Link className="btn max-sm:bg-transparent" href={AUDIT_START}>
             Cancel
           </Link>
         </div>
