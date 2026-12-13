@@ -111,6 +111,12 @@ switch (step) {
     }));
     break;
   }
+  case "sol-usd-minute": {
+    // args: beforeUnix name. SOL in USD for that minute on the tracked Raydium SOL/USDC pool (owner, 13 Dec 2026: network fees).
+    const [before, name] = args;
+    save(name, await call(`${N}/pools/58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2/ohlcv/minute`, { aggregate: 1, before_timestamp: before, limit: 1, currency: "usd" }));
+    break;
+  }
   case "wallet-trades": {
     // args: wallet fromUnix toUnix name [cursor]
     const [wallet, from, to, name = "wallet-trades", cursor] = args;
