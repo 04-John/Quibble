@@ -68,6 +68,33 @@ export async function getParsedAccount(address: string, url = process.env.SOLANA
   return { slot: r.result.context.slot, value: r.result.value };
 }
 
+const feeTransactionSchema = z.object({
+  result: z
+    .object({
+      blockTime: z.number().int().nullable(),
+      meta: z.object({
+        fee: z.number().int().min(0),
+        preBalances: z.array(z.number().int()),
+        postBalances: z.array(z.number().int()),
+        loadedAddresses: z.object({ writable: z.array(z.string()), readonly: z.array(z.string()) }).nullable().optional(),
+      }),
+      transaction: z.object({ signatures: z.array(z.string()).min(1), message: z.object({ accountKeys: z.array(z.string()) }) }),
+    })
+    .nullable(),
+});
+export type FeeTransaction = NonNullable<z.infer<typeof feeTransactionSchema>["result"]>;
+
+/**
+ * The parts of a transaction its network fee and tips are read from (SPEC 4.10; owner, 13 Dec 2026): fee,
+ * balances, account keys (static, then loaded writable, then loaded read-only, the order the balances follow),
+ * signatures and block time. Null when the transaction is unknown; throws when the RPC fails.
+ */
+export async function getFeeTransaction(signature: string, url = process.env.SOLANA_RPC_URL): Promise<FeeTransaction | null> {
+  if (!url) throw new Error("SOLANA_RPC_URL is not set");
+  const r = await call(url, "getTransaction", [signature, { encoding: "json", maxSupportedTransactionVersion: 1, commitment: "confirmed" }], feeTransactionSchema);
+  return r.result;
+}
+
 const blockSignaturesSchema = z.object({ result: z.object({ signatures: z.array(z.string()) }).nullable() });
 
 /**

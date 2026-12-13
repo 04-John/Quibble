@@ -522,14 +522,35 @@ export const ValidationResults = z.object({
 });
 export type ValidationResults = z.infer<typeof ValidationResults>;
 
-/** GET /api/swap-fees (SPEC 4.10, decided 7 Dec 2026): shown apart from the cost split. */
+/**
+ * GET /api/swap-fees?tx= (SPEC 4.10, decided 7 Dec 2026; built 13 Dec 2026, owner): the audited swap's network fee and
+ * any Jito tip, read from its own transaction when the evidence page opens. Outside the extra cost: shown apart from
+ * the cost split. Network fee = base (5,000 lamports × signatures) + priority. USD at SOL's price in the swap's minute
+ * (`solUsd`, from the Raydium SOL/USDC pool's 1-minute candle in USD); null when that price could not be read.
+ */
 export const SwapFeesResponse = z.object({
   txHash: z.string(),
+  /** The block's time (UNIX seconds), null when the RPC does not give it. */
+  blockTime: unix.nullable(),
+  signatures: z.number().int().min(1),
+  networkFeeSol: z.number(),
+  baseFeeSol: z.number(),
   priorityFeeSol: z.number(),
+  /** SOL sent to Jito's published tip accounts in this transaction; 0 when none. */
   tipSol: z.number(),
+  /** The tip accounts paid, empty when none. */
+  tipAccounts: z.array(z.string()),
+  networkFeeUsd: usd.nullable(),
   priorityFeeUsd: usd.nullable(),
   tipUsd: usd.nullable(),
+  solUsd: usd.nullable(),
+  /** The start of the minute `solUsd` is the close of. */
+  solUsdAt: unix.nullable(),
+  /** Always true: these are network costs, not part of the fee, impact or extra cost. */
+  outsideExtraCost: z.literal(true),
+  readAt: unix,
 });
+export type SwapFeesResponse = z.infer<typeof SwapFeesResponse>;
 
 /**
  * GET /api/audit/peers (owner, 11 Dec 2026): screen 06's peer table for one leg of a saved audit, the
@@ -604,5 +625,4 @@ export type IndexResponse = z.infer<typeof IndexResponse>;
 export type IndexToken = z.infer<typeof IndexToken>;
 export type PretradePool = z.infer<typeof PretradePool>;
 export type PretradeResponse = z.infer<typeof PretradeResponse>;
-export type SwapFeesResponse = z.infer<typeof SwapFeesResponse>;
 export type ApiError = z.infer<typeof ApiError>;

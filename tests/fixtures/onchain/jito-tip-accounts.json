@@ -1,0 +1,21 @@
+{
+ "_meta": {
+  "fetched_at": "2026-12-07T18:37:19Z",
+  "request": "POST https://mainnet.block-engine.jito.wtf/api/v1/getTipAccounts",
+  "note": "Jito tip accounts, raw response (SPEC 4.10, decided 7 Dec 2026)."
+ },
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   "Cw8CFyM9FkoMi7K7Crf6HNQqf4uEMzpKw6QNghXLvLkY",
+   "ADaUMid9yfUytqMBgopwjb2DTLSokTSzL1zt6iGPaS49",
+   "DfXygSm4jCyNCybVYYK6DwvWqjKee8pbDmJGcLWNDXjh",
+   "ADuUkR4vqLUMWXxW9gh6D6L8pMSawimctcNZ5pGwDcEt",
+   "96gYZGLnJYVFmbjzopPSU6QiEV5fGqZNyN9nmNhvrZU5",
+   "3AVi9Tg9Uo68tJfuvoKvqKNWKkC5wPdSSdeBnizKZ6jT",
+   "HFqU5x63VTqvQss8hp11i4wVV8bD44PvwucfZ2bU7gRe",
+   "DttWaMuVvTiduZRnguLF7jNxTgiMBZ1hyAumKUiL2KRL"
+  ],
+  "id": 1
+ }
+}

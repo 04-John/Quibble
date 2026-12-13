@@ -373,11 +373,11 @@ export function createClient(opts: ClientOptions) {
       return get("pool_trades", `${N}/pools/${a.pool}/trades`, { trading_period: a.tradingPeriod, cursor: a.cursor }, schemas.poolTradesPage);
     },
     /** `/networks/solana/pools/{pool}/ohlcv/{timeframe}`: candles in the quote token, newest first. `beforeTimestamp` includes the candle containing it (SPEC 5). */
-    poolOhlcv(a: { pool: string; timeframe: "second" | "minute" | "hour" | "day"; aggregate?: number; beforeTimestamp: number; limit: number }) {
+    poolOhlcv(a: { pool: string; timeframe: "second" | "minute" | "hour" | "day"; aggregate?: number; beforeTimestamp: number; limit: number; currency?: "token" | "usd" }) {
       return get(
         `pool_ohlcv_${a.timeframe}`,
         `${N}/pools/${a.pool}/ohlcv/${a.timeframe}`,
-        { aggregate: a.aggregate ?? 1, before_timestamp: a.beforeTimestamp, limit: a.limit, currency: "token" },
+        { aggregate: a.aggregate ?? 1, before_timestamp: a.beforeTimestamp, limit: a.limit, currency: a.currency ?? "token" },
         schemas.ohlcv,
       );
     },
