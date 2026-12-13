@@ -27,9 +27,7 @@ Kept current so nothing is lost between sessions. Owner's decisions are dated in
 - Build: no "whole project" tracing warnings (static JSON imports); every /dev route 404 in production (`src/app/dev/layout.tsx`).
 - Tools: scripts/pretrade-history.ts, pretrade-points.ts, untracked-candidates.ts (db-report), pretrade-fixture.yml, pretrade-live-check.yml (timing + calls from the ledger).
 
-**In progress (owner, 13 Dec, time-box 14:00):** for pools that hit the 3,000-trade cap, one extra page of trades of at least half the asked size, only if CoinGecko's trades endpoint documents a minimum-size filter; rerun TRUMP, WETH and SOL at $1,000 and $10,000 from a runner; check whether SOL's 4.2 s was a cold start.
-
-**Waiting on lane B:** show the capped trade count as "3,000+" when `tradesComplete` is false.
+**Done 13 Dec, morning (owner, time-box 14:00):** capped fetched pools get one extra page of trades over half the asked size (`trade_volume_in_usd_greater_than`, documented), the 8 most recent added with their 5-minute references; `largeTradesAdded` in the contract (SPEC 4.9). Live on main 82fc7fa. Before/after runs 49073456821 / 49074279154: only WETH's Orca pools were capped; WETH/SOL gained 8 trades (estimate barely moved), WETH/USDC had none over $500 in the rest of the day. TRUMP's "not estimated" pools are complete (all 24 h fetched), so the extra page cannot apply. SOL's ~4 s is steady across four back-to-back requests at uncached sizes (4.7, 4.6, 3.7, 4.5 s): not a cold start. Fixtures pretrade-live-weth-large-{1000,10000}-buy.json.
 
 **Known issues:** this PC cannot reach the live site or the database at times: check the site and the database through GitHub Actions (fixtures.yml, pretrade-live-check.yml, db-report.yml). Merges to main follow the gated procedure (full suite and next build on the merged result, gitleaks, then push).
 
