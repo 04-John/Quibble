@@ -11,6 +11,8 @@ const NAMES: Record<string, string> = {
   "meteora-dbc": "Meteora DBC",
   "pancakeswap-v3-solana": "PancakeSwap v3",
   "pump-fun": "Pump.fun",
+  pumpswap: "PumpSwap",
+  metadao: "MetaDAO",
   zerofi: "ZeroFi",
 };
 
