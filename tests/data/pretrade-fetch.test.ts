@@ -18,11 +18,12 @@ vi.mock("@/data/transfer-fees", () => ({
 }));
 vi.mock("@/data/rpc", () => ({ getAccounts: async (a: string[]) => a.map(() => null) }));
 let savedOnly = false;
+let failLarge = false;
 vi.mock("@/data/jobs", async (orig) => ({ ...(await orig<typeof import("@/data/jobs")>()), savedOnlyMode: async () => savedOnly }));
 const recordCalls = vi.fn(async () => undefined);
 vi.mock("@/data/db", async (orig) => ({ ...(await orig<typeof import("@/data/db")>()), recordCalls: (...a: unknown[]) => recordCalls(...(a as [])) }));
 
-const { fetchedPretrade, loadFetchedInputs, fetchedPretradeBody, FETCH_MAX_PAGES } = await import("@/data/pretrade-fetch");
+const { fetchedPretrade, loadFetchedInputs, loadLargeTrades, fetchedPretradeBody, FETCH_MAX_PAGES, LARGE_TRADES_WITH_CONTEXT } = await import("@/data/pretrade-fetch");
 
 const NOW = 1_797_100_000;
 const SOL = "So11111111111111111111111111111111111111112";
@@ -66,16 +67,18 @@ function trades(mint: string, n: number, every = 600) {
 }
 
 function client(pools: ReturnType<typeof pool>[], tradesByPool: Record<string, ReturnType<typeof trades>>, pageSize = 50) {
-  const calls = { tokenPools: 0, pages: 0 };
+  const calls = { tokenPools: 0, pages: 0, largePages: 0 };
   return {
     calls,
     tokenPools: async ({ mint }: { mint: string }) => {
       calls.tokenPools++;
       return { pools, tokens: [{ mint, symbol: "TEST", name: "Test", decimals: 6, image: null }] };
     },
-    poolTradesRange: async ({ pool: p, from, to, cursor }: { pool: string; from: number; to: number; cursor?: string | null }) => {
+    poolTradesRange: async ({ pool: p, from, to, cursor, minUsd }: { pool: string; from: number; to: number; cursor?: string | null; minUsd?: number }) => {
       calls.pages++;
-      const all = (tradesByPool[p] ?? []).filter((t) => t.timestamp >= from && t.timestamp <= to);
+      if (minUsd !== undefined) calls.largePages++;
+      if (minUsd !== undefined && failLarge) throw new Error("large page failed");
+      const all = (tradesByPool[p] ?? []).filter((t) => t.timestamp >= from && t.timestamp <= to && (minUsd === undefined || t.volumeUsd.gt(minUsd)));
       const start = cursor ? Number(cursor) : 0;
       return { trades: all.slice(start, start + pageSize), nextCursor: start + pageSize < all.length ? String(start + pageSize) : null };
     },
@@ -86,6 +89,7 @@ beforeEach(() => {
   transferFees.clear();
   transferFail = false;
   savedOnly = false;
+  failLarge = false;
   recordCalls.mockClear();
 });
 
@@ -204,5 +208,51 @@ describe("fetchedPretrade", () => {
     savedOnly = false;
     const none = client([], {});
     expect(await fetchedPretrade({ client: none, mint: MINT.replace("5", "6"), sizeUsd: 300, side: "buy", now: NOW, clientKey: "k6" })).toEqual({ notFound: true });
+  });
+});
+
+// Owner, 13 Dec 2026: a capped pool gets one page of trades over half the asked size from the rest of the 24 hours
+// (`trade_volume_in_usd_greater_than`), and the most recent of them the trades in the 5 minutes before each, which
+// only price them. Same fit, same 5-trade rule.
+describe("capped pools: large trades", () => {
+  const MINT = "Mint777777777777777777777777777777777777777";
+  // 600 trades a minute apart: the cap keeps the newest 500 (pages of 50); 100 older ones, $50 to $2,450, are left.
+  const setup = () => client([pool("F", MINT, 90_000, { feePct: "0.25" }), pool("G", MINT, 50_000, { feePct: "0.25" })], { F: trades(MINT, 600, 60), G: trades(MINT, 140) }, 50);
+
+  it("fetches one page over half the size for a capped pool only, and prices each added trade from the trades before it", async () => {
+    const c = setup();
+    const inputs = (await loadFetchedInputs({ client: c, mint: MINT, now: NOW }))!;
+    expect(inputs.pools.map((p) => p.tradesComplete)).toEqual([false, true]);
+    expect(await loadLargeTrades({ client: c, pool: inputs.pools[1], minUsd: 2000, now: NOW })).toBeNull();
+    const before = c.calls.pages;
+    const large = (await loadLargeTrades({ client: c, pool: inputs.pools[0], minUsd: 2000, now: NOW }))!;
+    expect(c.calls.largePages).toBe(1);
+    expect(c.calls.pages - before).toBe(1 + LARGE_TRADES_WITH_CONTEXT);
+    const oldest = Math.min(...inputs.pools[0].trades.map((t) => t.timestamp));
+    const added = large.trades.filter((t) => large.pointIds.includes(t.id));
+    expect(added).toHaveLength(LARGE_TRADES_WITH_CONTEXT);
+    expect(added.every((t) => Number(t.sizeUsd) > 2000 && t.timestamp < oldest)).toBe(true);
+    // The body is the tracked estimate over window and large trades, the trades before them only as references.
+    const body = fetchedPretradeBody({ inputs, sizeUsd: 4000, side: "buy", now: NOW, large: { F: large } });
+    const plain = fetchedPretradeBody({ inputs, sizeUsd: 4000, side: "buy", now: NOW });
+    expect(body.pools[0].largeTradesAdded).toBe(LARGE_TRADES_WITH_CONTEXT);
+    expect(body.pools[0].fitTrades).toBe(plain.pools[0].fitTrades + LARGE_TRADES_WITH_CONTEXT);
+    expect(body.pools[0].tradeCount).toBe(plain.pools[0].tradeCount + LARGE_TRADES_WITH_CONTEXT);
+    expect(body.pools[1]).toEqual(plain.pools[1]);
+  });
+
+  it("is fetched once per size for 15 minutes with the token; a failed page leaves the pool as it was", async () => {
+    const c = setup();
+    const first = await fetchedPretrade({ client: c, mint: MINT, sizeUsd: 4000, side: "buy", now: NOW, clientKey: "k7" });
+    expect("body" in first && first.body.pools[0].largeTradesAdded).toBe(LARGE_TRADES_WITH_CONTEXT);
+    const pages = c.calls.pages;
+    await fetchedPretrade({ client: c, mint: MINT, sizeUsd: 4000, side: "sell", now: NOW + 10, clientKey: "k7" });
+    expect(c.calls.pages).toBe(pages);
+    expect(c.calls.tokenPools).toBe(1);
+    failLarge = true;
+    const other = await fetchedPretrade({ client: c, mint: MINT, sizeUsd: 3000, side: "buy", now: NOW + 20, clientKey: "k7" });
+    expect(c.calls.tokenPools).toBe(1);
+    expect("body" in other && other.body.pools[0].largeTradesAdded).toBe(0);
+    expect(recordCalls).toHaveBeenCalledTimes(2);
   });
 });

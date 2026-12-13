@@ -149,3 +149,20 @@ describe("pretradePool: not estimated with few trades this size", () => {
     expect(pretradePool({ trades, now: NOW, fee, sizeUsd: "300" }).notEstimated).toBeNull();
   });
 });
+
+// Owner, 13 Dec 2026: a fetched token's capped pool adds large trades with the 5 minutes before each, which only
+// serve as their references. `pointIds` names the trades that may be fit points; without it, all may.
+describe("pretradePool: reference-only trades", () => {
+  it("trades outside pointIds price the others but are neither fit points nor counted", () => {
+    const trades = pool(25, () => 0);
+    const all = pretradePool({ trades, now: NOW, fee, sizeUsd: "300" });
+    const ids = new Set(trades.filter((_, i) => i % 3 !== 0).map((t) => t.id));
+    const some = pretradePool({ trades, now: NOW, fee, sizeUsd: "300", pointIds: ids });
+    const inWindow = trades.filter((t) => t.timestamp >= NOW - 86_400 && t.timestamp <= NOW);
+    expect(some.tradeCount).toBe(inWindow.filter((t) => ids.has(t.id)).length);
+    expect(some.fitTrades).toBeLessThan(all.fitTrades);
+    expect(some.fitTrades).toBeGreaterThan(0);
+    // Same trades, same references: with every id named, nothing changes.
+    expect(pretradePool({ trades, now: NOW, fee, sizeUsd: "300", pointIds: new Set(trades.map((t) => t.id)) })).toEqual(all);
+  });
+});

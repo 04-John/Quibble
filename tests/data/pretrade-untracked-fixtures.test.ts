@@ -14,7 +14,7 @@ describe("any-token pre-trade fixtures", () => {
       const f = load(name);
       const body = PretradeResponse.parse(f.body);
       expect(body.source).toBe("fetched");
-      expect(fetchedPretradeBody({ inputs: f.inputs, sizeUsd: body.sizeUsd, side: body.side, now: body.asOf })).toEqual(f.body);
+      expect(fetchedPretradeBody({ inputs: f.inputs, sizeUsd: body.sizeUsd, side: body.side, now: body.asOf })).toEqual(body); // parsed: the saved response predates `largeTradesAdded` (13 Dec 2026), which defaults to 0
     });
   }
 

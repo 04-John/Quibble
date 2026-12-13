@@ -335,6 +335,11 @@ export const PretradePool = z.object({
   feeUnknownReason: z.enum(["fee_unknown", "fee_unverified"]).nullable().default(null),
   /** False only for a fetched token's pool whose 24 hours of trades were more than the pages fetched (SPEC 4.9 "Any token"). */
   tradesComplete: z.boolean().default(true),
+  /**
+   * A fetched token's capped pool (owner, 13 Dec 2026): trades of at least half the asked size from the rest of the
+   * 24 hours, added to its trades under the same rules. 0 otherwise.
+   */
+  largeTradesAdded: z.number().int().nonnegative().default(0),
   /** The pool's liquidity (CoinGecko `reserve_in_usd`) from its latest snapshot, its time and age in seconds. */
   reserveUsd: usd.nullable(),
   reserveAt: unix.nullable(),

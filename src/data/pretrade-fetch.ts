@@ -11,8 +11,8 @@
 import { WIDE_WINDOW_SECONDS } from "@/engine/impact";
 import { poolFee, unverifiedFee, type PoolFee } from "@/engine/fee";
 import { D } from "@/engine/decimal";
-import { pretradePool } from "@/engine/pretrade";
-import { MAX_AGE_SECONDS, WINDOW_SECONDS, type EngineTrade, type Side } from "@/engine/reference";
+import { AT_SIZE_SHARE, pretradePool } from "@/engine/pretrade";
+import { EXTENDED_MAX_AGE_SECONDS, MAX_AGE_SECONDS, WINDOW_SECONDS, type EngineTrade, type Side } from "@/engine/reference";
 import { tradeCostCache } from "@/engine/tradecost";
 import type { PretradeResponse } from "@/types/api";
 import { toEngine } from "./audit";
@@ -31,6 +31,12 @@ export const FETCH_CACHE_SECONDS = 900;
 export const FETCH_POOLS = 3;
 /** trades/range pages followed per pool; past this the pool's oldest trades are left out and `tradesComplete` is false. */
 export const FETCH_MAX_PAGES = 10;
+/**
+ * Owner, 13 Dec 2026: for a pool whose fetch was capped, one more page of trades over half the asked size from the
+ * rest of the 24 hours (CoinGecko's documented `trade_volume_in_usd_greater_than`), and for the most recent this many
+ * of them the trades in the reference look-back before each, so each is costed against its real reference.
+ */
+export const LARGE_TRADES_WITH_CONTEXT = 8;
 /** New fetches a connection may start in a minute: the audit's limit (SPEC 11). */
 export const FETCHES_PER_MINUTE = 3;
 /** Rule 2b's widest reference age (5 minutes, SPEC 4.2), as `readPretrade` reads it. */
@@ -56,6 +62,15 @@ export interface FetchedPool {
   tradesComplete: boolean;
 }
 
+type FetchedTrade = FetchedPool["trades"][number];
+
+/** A capped pool's large trades for one size (owner, 13 Dec 2026): the trades fetched, and which may be fit points. */
+export interface LargeTrades {
+  minUsd: number;
+  trades: FetchedTrade[];
+  pointIds: string[];
+}
+
 export interface FetchedInputs {
   mint: string;
   symbol: string | null;
@@ -64,16 +79,24 @@ export interface FetchedInputs {
 }
 
 /** The response for a fetched token. Pure apart from the engine. */
-export function fetchedPretradeBody(a: { inputs: FetchedInputs; sizeUsd: number; side: Side; now: number }): PretradeResponse {
+export function fetchedPretradeBody(a: { inputs: FetchedInputs; sizeUsd: number; side: Side; now: number; large?: Record<string, LargeTrades> }): PretradeResponse {
   const { inputs } = a;
   const pools = inputs.pools.map((p) => {
+    const extra = a.large?.[p.address];
     const fee: PoolFee =
       p.feePct === null
         ? { feePct: null, feeSource: p.feeSource, feeIsLowerBound: false, confidenceCap: "low", label: p.feeUnknownReason === "fee_unverified" ? "Not judged: pool fee unverified" : "Not judged: pool fee unknown" }
         : { feePct: new D(p.feePct), feeSource: p.feeSource, feeIsLowerBound: p.feeIsLowerBound, confidenceCap: null, label: p.feeIsLowerBound ? "at least" : null };
-    const trades: EngineTrade[] = p.trades;
+    let trades: EngineTrade[] = p.trades;
+    let pointIds: Set<string> | undefined;
+    if (extra && extra.pointIds.length) {
+      // The fetched window's trades and the large ones may be fit points; the trades before each large one only price it.
+      const byId = new Map<string, EngineTrade>([...extra.trades, ...p.trades].map((t) => [t.id, t]));
+      trades = [...byId.values()].sort((x, y) => x.block - y.block || x.timestamp - y.timestamp);
+      pointIds = new Set([...p.trades.map((t) => t.id), ...extra.pointIds]);
+    }
     const fees = p.tradeFees;
-    const e = pretradePool({ trades, now: a.now, fee, sizeUsd: String(a.sizeUsd), cache: tradeCostCache(), feeOf: fees ? (t) => fees[t.id] ?? p.feePct ?? "0" : undefined });
+    const e = pretradePool({ trades, now: a.now, fee, sizeUsd: String(a.sizeUsd), cache: tradeCostCache(), feeOf: fees ? (t) => fees[t.id] ?? p.feePct ?? "0" : undefined, pointIds });
     return {
       poolAddress: p.address,
       poolName: p.name,
@@ -85,6 +108,7 @@ export function fetchedPretradeBody(a: { inputs: FetchedInputs; sizeUsd: number;
       notEstimated: e.notEstimated,
       feeUnknownReason: p.feePct === null ? (p.feeUnknownReason ?? "fee_unknown") : null,
       tradesComplete: p.tradesComplete,
+      largeTradesAdded: extra?.pointIds.length ?? 0,
       fitTrades: e.fitTrades,
       typicalUnexplained: e.typicalUnexplained === null ? null : { p25: e.typicalUnexplained.p25.toNumber(), p75: e.typicalUnexplained.p75.toNumber(), trades: e.typicalUnexplained.trades },
       tradeCount: e.tradeCount,
@@ -225,27 +249,83 @@ export async function loadFetchedInputs(a: { client: CoinGeckoClient; mint: stri
   return { mint: a.mint, symbol, fetchedAt: a.now, pools: out };
 }
 
-// Per server instance: the fetched inputs by mint, and each connection's recent fetch starts.
+const toFetched = (t: EngineTrade): FetchedTrade => ({ id: t.id, txHash: t.txHash, block: t.block, timestamp: t.timestamp, side: t.side, baseAmount: String(t.baseAmount), quoteAmount: String(t.quoteAmount), sizeUsd: String(t.sizeUsd) });
+
+/**
+ * A capped pool's large trades (owner, 13 Dec 2026): one page of trades over `minUsd` between the 24-hour window's
+ * start and the oldest trade fetched, newest first; the most recent `LARGE_TRADES_WITH_CONTEXT` of them, each with the
+ * trades in the reference look-back before it (one page each). Null for a complete pool, or one whose trades pay
+ * per-trade fees (PumpSwap tiers, whose model is not kept).
+ */
+export async function loadLargeTrades(a: { client: CoinGeckoClient; pool: FetchedPool; minUsd: number; now: number }): Promise<LargeTrades | null> {
+  const p = a.pool;
+  if (p.tradesComplete || p.tradeFees || p.feePct === null || p.trades.length === 0) return null;
+  const windowStart = a.now - WIDE_WINDOW_SECONDS;
+  const oldest = Math.min(...p.trades.map((t) => t.timestamp));
+  if (oldest - 1 <= windowStart) return null;
+  const ids = { id: 0, baseMint: p.baseMint, quoteMint: p.quoteMint };
+  const rows = (trades: Awaited<ReturnType<CoinGeckoClient["poolTradesRange"]>>["trades"]) =>
+    trades.map((tr) => toTradeRow(tr, ids)).filter((r): r is NonNullable<typeof r> => r !== null).map(toEngine);
+  const page = await a.client.poolTradesRange({ pool: p.address, from: windowStart, to: oldest - 1, minUsd: a.minUsd });
+  const large = rows(page.trades)
+    .filter((t) => t.timestamp >= windowStart && t.timestamp < oldest)
+    .sort((x, y) => y.timestamp - x.timestamp)
+    .slice(0, LARGE_TRADES_WITH_CONTEXT);
+  const lookback = EXTENDED_MAX_AGE_SECONDS;
+  const context = await Promise.all(large.map((t) => a.client.poolTradesRange({ pool: p.address, from: t.timestamp - lookback, to: t.timestamp }).then((r) => rows(r.trades))));
+  const byId = new Map<string, EngineTrade>([...context.flat(), ...large].map((t) => [t.id, t]));
+  return { minUsd: a.minUsd, trades: [...byId.values()].map(toFetched), pointIds: large.map((t) => t.id) };
+}
+
+// Per server instance: the fetched inputs by mint, each capped pool's large trades by size, and each connection's recent fetch starts.
 const cache = new Map<string, FetchedInputs>();
+const largeCache = new Map<string, { fetchedAt: number; large: LargeTrades | null }>();
 const starts = new Map<string, number[]>();
 
 export type FetchedResult = { body: PretradeResponse } | { notFound: true } | { retryAfter: number } | { savedOnly: true };
 
 /** A cached token is answered at once; otherwise the limit and the daily threshold are checked, then the calls made. */
 export async function fetchedPretrade(a: { client: CoinGeckoClient; mint: string; sizeUsd: number; side: Side; now: number; clientKey: string }): Promise<FetchedResult> {
+  const minUsd = Number(AT_SIZE_SHARE.mul(a.sizeUsd));
+  const fresh = (fetchedAt: number) => a.now - fetchedAt < FETCH_CACHE_SECONDS;
+  const largeKey = (p: FetchedPool) => `${p.address}:${minUsd}`;
+  const capped = (inputs: FetchedInputs) => inputs.pools.filter((p) => !p.tradesComplete);
+  const missing = (inputs: FetchedInputs) => capped(inputs).filter((p) => !largeCache.has(largeKey(p)) || !fresh(largeCache.get(largeKey(p))!.fetchedAt));
+  const respond = (inputs: FetchedInputs) => {
+    const large: Record<string, LargeTrades> = {};
+    for (const p of capped(inputs)) {
+      const hit = largeCache.get(largeKey(p))?.large;
+      if (hit) large[p.address] = hit;
+    }
+    return { body: fetchedPretradeBody({ inputs, sizeUsd: a.sizeUsd, side: a.side, now: a.now, large }) };
+  };
   const hit = cache.get(a.mint);
-  if (hit && a.now - hit.fetchedAt < FETCH_CACHE_SECONDS) return { body: fetchedPretradeBody({ inputs: hit, sizeUsd: a.sizeUsd, side: a.side, now: a.now }) };
+  let inputs = hit && fresh(hit.fetchedAt) ? hit : null;
+  if (inputs && missing(inputs).length === 0) return respond(inputs);
   const recent = (starts.get(a.clientKey) ?? []).filter((t) => t > a.now - 60);
   const limit = startLimit({ recentStarts: recent, now: a.now, perMinute: FETCHES_PER_MINUTE });
   if (!limit.ok) return { retryAfter: limit.retryAfter };
   if (await savedOnlyMode(a.now)) return { savedOnly: true };
   starts.set(a.clientKey, [...recent, a.now]);
   try {
-    const inputs = await loadFetchedInputs({ client: a.client, mint: a.mint, now: a.now });
-    if (!inputs) return { notFound: true };
-    cache.set(a.mint, inputs);
-    for (const [k, v] of cache) if (a.now - v.fetchedAt >= FETCH_CACHE_SECONDS) cache.delete(k);
-    return { body: fetchedPretradeBody({ inputs, sizeUsd: a.sizeUsd, side: a.side, now: a.now }) };
+    if (!inputs) {
+      inputs = await loadFetchedInputs({ client: a.client, mint: a.mint, now: a.now });
+      if (!inputs) return { notFound: true };
+      cache.set(a.mint, inputs);
+      for (const [k, v] of cache) if (!fresh(v.fetchedAt)) cache.delete(k);
+    }
+    const loaded = inputs;
+    // The capped pools' large trades for this size; one that fails is left out and the pool keeps its window alone.
+    await Promise.all(
+      missing(loaded).map((p) =>
+        loadLargeTrades({ client: a.client, pool: p, minUsd, now: loaded.fetchedAt }).then(
+          (large) => void largeCache.set(largeKey(p), { fetchedAt: loaded.fetchedAt, large }),
+          () => undefined,
+        ),
+      ),
+    );
+    for (const [k, v] of largeCache) if (!fresh(v.fetchedAt)) largeCache.delete(k);
+    return respond(loaded);
   } finally {
     await recordCalls("pretrade", takeCallCounts()).catch(() => undefined);
   }

@@ -49,14 +49,22 @@ export function pretradePool(a: {
   cache?: TradeCostCache;
   /** Each trade's own fee when fees differ per trade (PumpSwap tiers, SPEC 4.4), as the audit's fit uses it; `fee` is then the fee a trade made now pays. */
   feeOf?: (t: EngineTrade) => DecimalInput;
+  /**
+   * The trades that may be fit points and are counted (owner, 13 Dec 2026, a fetched token's capped pools); the
+   * others only serve as references, the trades before a fetched large trade. Absent: every trade.
+   */
+  pointIds?: ReadonlySet<string>;
 }): PretradeEstimate {
-  const tradeCount = a.trades.filter((t) => t.timestamp >= a.now - WIDE_WINDOW_SECONDS && t.timestamp <= a.now).length;
+  const counted = a.pointIds ? a.trades.filter((t) => a.pointIds!.has(t.id)) : a.trades;
+  const tradeCount = counted.filter((t) => t.timestamp >= a.now - WIDE_WINDOW_SECONDS && t.timestamp <= a.now).length;
   const none: PretradeEstimate = { feePct: a.fee.feePct, expectedImpactPct: null, impactSource: "none", fitTrades: 0, typicalUnexplained: null, tradeCount, notEstimated: null };
   const f = a.fee.feePct;
   if (f === null) return none;
   // A swap made now: every stored trade is in an earlier block.
   const swap = { block: Number.MAX_SAFE_INTEGER, timestamp: a.now };
-  const points = fitPoints({ swap, feePct: f, feeOf: a.feeOf, trades: a.trades, medianSizeUsd: medianSizeUsd({ swap, trades: a.trades }), spanSeconds: WIDE_WINDOW_SECONDS });
+  const points = fitPoints({ swap, feePct: f, feeOf: a.feeOf, trades: a.trades, medianSizeUsd: medianSizeUsd({ swap, trades: counted }), spanSeconds: WIDE_WINDOW_SECONDS }).filter(
+    (p) => !a.pointIds || a.pointIds.has(p.id),
+  );
   const fit = fitImpact({ points, feePct: f, cache: a.cache });
   if (!fit) return none;
   const size = dec(a.sizeUsd);

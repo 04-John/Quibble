@@ -25,9 +25,12 @@ async function main() {
     const t0 = Date.now();
     let status = 0;
     let body: unknown = null;
+    let served: Record<string, string | null> = {};
     try {
       const res = await fetch(base + path, { signal: AbortSignal.timeout(90_000), headers: { "cache-control": "no-cache" } });
       status = res.status;
+      // Whether Vercel's CDN answered, and which region ran the function: to tell a cold start from a slow fetch.
+      served = { cache: res.headers.get("x-vercel-cache"), age: res.headers.get("age"), id: res.headers.get("x-vercel-id") };
       body = await res.json().catch(() => null);
     } catch (e) {
       body = { error: (e as Error).message };
@@ -36,7 +39,7 @@ async function main() {
     await pause(1500);
     const calls = (await callsOnDay(day(), "pretrade")) - before;
     const file = `pretrade-live-${name}-${size}-${side}.json`;
-    writeFileSync(join(out, file), JSON.stringify({ _meta: { request: path, status, savedAt: new Date(t0).toISOString().replace(/\.\d+Z$/, "Z"), seconds, calls, note: "Saved from the deployed site by .github/workflows/pretrade-live-check.yml (owner, 13 Dec 2026)." }, body }) + "\n");
+    writeFileSync(join(out, file), JSON.stringify({ _meta: { request: path, status, savedAt: new Date(t0).toISOString().replace(/\.\d+Z$/, "Z"), seconds, calls, served, note: "Saved from the deployed site by .github/workflows/pretrade-live-check.yml (owner, 13 Dec 2026)." }, body }) + "\n");
     const b = body as { source?: string; symbol?: string; error?: string; message?: string; liquidity?: { reserveUsd: number } | null; pools?: Record<string, unknown>[] } | null;
     console.log(
       JSON.stringify({
@@ -45,6 +48,7 @@ async function main() {
         status,
         seconds,
         calls,
+        served,
         source: b?.source ?? null,
         symbol: b?.symbol ?? null,
         error: b?.error ?? null,
@@ -63,6 +67,7 @@ async function main() {
           fitTrades: p.fitTrades,
           trades24h: p.tradeCount,
           complete: p.tradesComplete,
+          largeAdded: p.largeTradesAdded,
         })),
       }),
     );

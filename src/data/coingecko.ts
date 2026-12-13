@@ -351,8 +351,9 @@ export function createClient(opts: ClientOptions) {
       return get("wallet_trades", `${N}/wallets/${a.address}/trades`, { from: a.from, to: a.to, per_page: 300, cursor: a.cursor }, schemas.walletTradesPage);
     },
     /** `/networks/solana/pools/{pool}/trades/range`: newest first, inclusive bounds, 30-day max window. */
-    poolTradesRange(a: { pool: string; from: number; to: number; cursor?: string | null }) {
-      return get("pool_trades_range", `${N}/pools/${a.pool}/trades/range`, { from: a.from, to: a.to, per_page: 300, cursor: a.cursor }, schemas.poolTradesPage);
+    /** `minUsd`: CoinGecko's documented `trade_volume_in_usd_greater_than` (docs.coingecko.com, pool-trades-contract-address-range; checked 13 Dec 2026). */
+    poolTradesRange(a: { pool: string; from: number; to: number; cursor?: string | null; minUsd?: number }) {
+      return get("pool_trades_range", `${N}/pools/${a.pool}/trades/range`, { from: a.from, to: a.to, per_page: 300, cursor: a.cursor, trade_volume_in_usd_greater_than: a.minUsd }, schemas.poolTradesPage);
     },
     /** `/networks/solana/pools/{pool}/trades`: rolling feed, last 300 trades. */
     poolTrades(a: { pool: string; tradingPeriod?: "1d" | "7d" | "30d"; cursor?: string | null }) {
