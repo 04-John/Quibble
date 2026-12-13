@@ -32,7 +32,7 @@ import { useToast } from "./ToastProvider";
 import { auditCsv, csvFileName } from "./audit-csv";
 import { swapCountText } from "./ShareCard";
 import { TableRow } from "./TableRow";
-import { EXTRA_COST, EXTRA_COST_TIP } from "./terms";
+import { EXTRA_COST, EXTRA_COST_TIP, HIGH_TX_TIP } from "./terms";
 
 /** Rows shown before "Show all swaps". */
 const FIRST_ROWS = 20;
@@ -48,7 +48,7 @@ function rankNote(audit: AuditResponse): string {
   const { peerRank, peerRankTrades, peerRankLegs } = audit.summary;
   if (peerRank === null) return "Too few comparable trades";
   if (peerRankTrades === null || peerRankLegs === null) return `${fmtRank(peerRank)}% of similar trades did better`;
-  return `${fmtRank(peerRank)}% of ${fmtCount(peerRankTrades)} comparable trades did better, across ${fmtCount(peerRankLegs)} ${peerRankLegs === 1 ? "swap" : "swaps"}`;
+  return `${fmtRank(peerRank)}% of ${fmtCount(peerRankTrades)} comparable trades did better, across ${peerRankLegs === 1 ? "the one fully measured swap" : `the ${fmtCount(peerRankLegs)} fully measured swaps`} with a peer group`;
 }
 
 /** The notices the report must state (`reportNotices`: saved-only mode, saved time, the 100-swap cap, failed legs). */
@@ -101,10 +101,11 @@ function Hero({ audit, onShare, onSwaps, onExport }: { audit: AuditResponse; onS
             {s.totalUnexplainedUsd === null ? "Not judged" : signedUsd(s.totalUnexplainedUsd)}
           </span>
         </div>
-        <div className="desk-only">
+        {/* Narrow columns, so the longer count labels wrap in place and all three figures stay on one row. */}
+        <div className="desk-only max-w-[230px]">
           <JudgedShare summary={s} />
         </div>
-        <div className="stack gap-0.5 desk-only">
+        <div className="stack gap-0.5 desk-only max-w-[270px]">
           <span className="sm ink2">Peer rank</span>
           <span className="num-lg hi">{s.peerRank === null ? "No peer group" : `${fmtRank(s.peerRank)} / 100`}</span>
           <span className="sm ink2">{rankNote(audit)}</span>
@@ -120,8 +121,8 @@ function Hero({ audit, onShare, onSwaps, onExport }: { audit: AuditResponse; onS
         <span className="grow" />
         <Chip tone="green">{median}</Chip>
         <Chip className="bg-white/10 text-white phone-only">{s.peerRank === null ? "No peer rank" : `Rank ${fmtRank(s.peerRank)} / 100`}</Chip>
-        <Chip className="bg-white/10 text-white desk-only">
-          {fmtCount(s.coverage.highTransactions)} of {fmtCount(s.coverage.transactions)} at high confidence
+        <Chip className="bg-white/10 text-white desk-only" title={HIGH_TX_TIP}>
+          {fmtCount(s.coverage.highTransactions)} of {fmtCount(s.coverage.transactions)} transactions at high confidence
         </Chip>
       </div>
       <div className="row gap-3.5 max-sm:justify-between max-sm:flex-nowrap max-sm:gap-1">
@@ -162,7 +163,7 @@ function ByDex({ audit }: { audit: AuditResponse }) {
             <span className="font-bold">
               {dexName(row.dex)}{" "}
               <span className="cap ink2 font-medium">
-                {fmtCount(row.judgedLegs)} judged {row.judgedLegs === 1 ? "swap" : "swaps"}
+                {fmtCount(row.judgedLegs)} fully measured {row.judgedLegs === 1 ? "swap" : "swaps"}
               </span>
             </span>
             <span className={`font-extrabold ${row.medianUnexplainedPct !== null && isBetter(row.medianUnexplainedPct) ? "sig" : ""}`}>
@@ -464,7 +465,9 @@ export function WalletReport({ audit, csvExport = false }: { audit: AuditRespons
                 <span className="num-md">
                   {fmtCount(s.coverage.highTransactions)} of {fmtCount(s.coverage.transactions)}
                 </span>
-                <span className="sm ink2">Audited at high confidence</span>
+                <span className="sm ink2" title={HIGH_TX_TIP}>
+                  Transactions audited at high confidence
+                </span>
               </>
             )}
           </div>

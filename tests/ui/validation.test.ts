@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ValidationCard } from "@/components/ValidationCard";
 import { ValidationView } from "@/components/ValidationView";
-import { conventionNotes, conventionRows, CROSS_CHECK_NOTE, handRows, VALIDATION, validationCounts } from "@/components/validation-data";
+import { conventionNotes, conventionRows, CROSS_CHECK_NOTE, fmtDetail, handRows, VALIDATION, validationCounts } from "@/components/validation-data";
 
 // Lane A's published Phase 5 run (12 Dec 2026): src/data/published/validation.json, docs/VALIDATION.md and
 // docs/validation/phase5-2026-12-12.json.
@@ -16,7 +16,7 @@ describe("screen 15 shows the run as published (SPEC 10.5)", () => {
   it("every property with Pass or Fail, its detail, and the investigation under a failure", () => {
     for (const p of VALIDATION.properties) {
       expect(page).toContain(p.name);
-      expect(page).toContain(p.detail);
+      expect(page).toContain(fmtDetail(p.detail)); // pp figures to 3 decimals (owner, 13 Dec 2026)
       if (p.note) expect(page).toContain(p.note);
     }
     const fails = VALIDATION.properties.filter((p) => !p.pass);

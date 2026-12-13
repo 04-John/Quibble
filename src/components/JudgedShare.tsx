@@ -14,11 +14,11 @@ export function JudgedShare({ summary }: { summary: AuditResponse["summary"] }) 
       <span className="num-md">
         {fmtCount(j.total)} of {fmtCount(j.of)}
       </span>
-      <span className="sm ink2">Swaps that could be judged</span>
+      <span className="sm ink2">Swaps that could be judged, of all in this report</span>
       {j.peers !== null && (
         <>
-          <span className="cap ink2">{fmtCount(j.full)} fully judged</span>
-          <span className="cap ink2">{fmtCount(j.peers)} judged against peers</span>
+          <span className="cap ink2">{fmtCount(j.full)} fully measured: fee, impact and extra cost</span>
+          <span className="cap ink2">{fmtCount(j.peers)} judged against peers only</span>
         </>
       )}
     </span>

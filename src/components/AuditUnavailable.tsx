@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { AuditResponse } from "@/types/api";
 import { Icon } from "./Icon";
-import { SummaryStats } from "./SummaryStats";
+import { LeadLine } from "./LeadLine";
+import { reportLead } from "./leads";
+import { SavedAuditStats } from "./SavedAuditStats";
 import { WalletHeader } from "./WalletHeader";
-import { fmtDayTime, fmtUsd } from "./format";
-import { EXTRA_COST } from "./terms";
+import { fmtDayTime } from "./format";
 
 /**
  * Screen 17 Data unavailable (and its phone version): the data provider could not be reached (audit
@@ -55,13 +56,11 @@ export function AuditUnavailable({
         <section className="split g6 end max-sm:gap-4" aria-label="Last saved audit">
           <div className="side stack g2">
             <span className="label">Last saved · {fmtDayTime(saved.createdAt)}</span>
-            <span className="num-xl">
-              {saved.summary.totalUnexplainedUsd === null ? "Not judged" : fmtUsd(saved.summary.totalUnexplainedUsd)}
-            </span>
-            <p className="ink2">{EXTRA_COST} at the time it was saved. Swaps made since then are not included.</p>
+            <LeadLine>{reportLead(saved)}</LeadLine>
+            <p className="ink2">As it was when saved. Swaps made since then are not included.</p>
           </div>
           <div className="main">
-            <SummaryStats summary={saved.summary} />
+            <SavedAuditStats summary={saved.summary} />
           </div>
         </section>
       )}

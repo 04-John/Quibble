@@ -86,12 +86,21 @@ const driverMark = (leg: AuditedLeg) => (leg.baseSymbol ?? "?").replace(/[^A-Za-
  * swaps' floor), with its pool named as "{pair} on {DEX}". The finding and the report's lead sentence
  * both read this, so "Most of it came from …" is said only when the finding is.
  */
-export function mainDriver(audit: Audit): { pool: string; legs: AuditedLeg[]; usd: Decimal } | null {
+export function mainDriver(audit: Audit): { pool: string; legs: AuditedLeg[]; usd: Decimal; net: Decimal; overNet: boolean } | null {
   const d = driverOf(audit);
   if (!d || d.share.lt(DRIVER_SHARE) || d.usd.lt(MIN_COSTLY_USD)) return null;
   const first = d.legs[0];
-  return { pool: `${pairOf(first)} on ${dexName(first.dex)}`, legs: d.legs, usd: d.usd };
+  // The net extra cost over every fully judged leg: the report's total. When the pool alone cost more
+  // than that, swaps that cost less than expected brought the total down (owner, 13 Dec 2026).
+  const net = sum(judged(audit.legs).map((l) => l.unexplainedUsd));
+  return { pool: `${pairOf(first)} on ${dexName(first.dex)}`, legs: d.legs, usd: d.usd, net, overNet: d.usd.gt(net) };
 }
+
+/** What swaps that cost less than expected brought the total to: "$1.05", or below zero. */
+const netText = (net: Decimal) => {
+  const shown = fmtUsd(net.abs().toNumber());
+  return net.lt(0) && shown !== "$0.00" ? `brought the total below zero: ${shown} less than expected` : `brought the total down to ${fmtUsd(Math.max(0, net.toNumber()))}`;
+};
 
 /** Main driver finding (SPEC "What stands out"). */
 export function driverFinding(audit: Audit): Finding | null {
@@ -100,7 +109,10 @@ export function driverFinding(audit: Audit): Finding | null {
   return {
     kind: "driver",
     mark: driverMark(d.legs[0]),
-    text: `Most of your extra cost came from ${d.pool}: ${swaps(d.legs.length)}, ${fmtUsd(d.usd.toNumber())} of the extra cost.`,
+    // Owner, 13 Dec 2026: "Most of" only when the pool's extra is no more than the total.
+    text: d.overNet
+      ? `${d.pool} cost the most: ${fmtUsd(d.usd.toNumber())} extra across ${swaps(d.legs.length)}. Swaps that cost less than expected ${netText(d.net)}.`
+      : `Most of your extra cost came from ${d.pool}: ${swaps(d.legs.length)}, ${fmtUsd(d.usd.toNumber())} of the extra cost.`,
   };
 }
 
@@ -150,7 +162,7 @@ export function cleanFinding(audit: Audit): Finding | null {
   const good = legs.filter((l) => l.grade === "A" || l.grade === "B").length;
   if (legs.length === 0 || new Decimal(good).div(legs.length).lt(CLEAN_SHARE)) return null;
   const m = legs.length;
-  return { kind: "clean", mark: "A", text: `${fmtCount(good)} of ${fmtCount(m)} judged swap${m === 1 ? "" : "s"} ${good === 1 ? "was" : "were"} graded A or B.` };
+  return { kind: "clean", mark: "A", text: `${fmtCount(good)} of ${fmtCount(m)} fully measured swap${m === 1 ? "" : "s"} ${good === 1 ? "was" : "were"} graded A or B.` };
 }
 
 /** Fees and unexplained: whenever any transaction is fully judged and the audit records the sums. */
@@ -171,7 +183,7 @@ export function peersFinding(audit: Pick<AuditResponse, "legs">): Finding | null
   const withVerdict = audit.legs.filter((l) => l.peerVerdict !== null);
   const k = withVerdict.filter((l) => l.peerVerdict?.band === "costlier").length;
   if (k === 0) return null;
-  return { kind: "peers", mark: "vs", text: `In ${fmtCount(k)} of ${swaps(withVerdict.length)}, you paid more than most traders in the same pool.` };
+  return { kind: "peers", mark: "vs", text: `In ${fmtCount(k)} of ${swaps(withVerdict.length)} compared with peers, you paid more than most traders in the same pool.` };
 }
 
 /** The findings in the owner's order, the first three whose condition holds. */

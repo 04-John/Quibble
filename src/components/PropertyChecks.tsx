@@ -1,5 +1,6 @@
 import type { ValidationResults } from "@/types/api";
 import { Chip } from "./Chip";
+import { fmtDetail } from "./validation-data";
 
 const Tick = () => (
   <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -31,7 +32,7 @@ export function PropertyChecks({ properties }: { properties: ValidationResults["
                   {p.pass ? "Pass" : "Fail"}
                 </Chip>
               </span>
-              <span className="sm ink2">{p.detail}</span>
+              <span className="sm ink2">{fmtDetail(p.detail)}</span>
               {p.note && <span className="sm">{p.note}</span>}
             </span>
           </div>

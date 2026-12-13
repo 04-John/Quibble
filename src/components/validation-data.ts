@@ -23,6 +23,19 @@ export function fmtTiny(text: string): string {
   return `${m[1]} × 10${[...m[2]].map((c) => sup[c]).join("")}`;
 }
 
+/**
+ * A published check's detail as the page shows it (owner, 13 Dec 2026): a percentage-point figure written
+ * with more than 3 decimals is shown with 3, a true minus when below zero, and no sign on zero, so
+ * "median -0.000000 pp" reads "median 0.000 pp". Other text, criteria such as "within 0.01 pp"
+ * included, is left as published.
+ */
+export function fmtDetail(text: string): string {
+  return text.replace(/(^|[^\d.])(-?)(\d+\.\d{4,}) pp\b/g, (_, pre: string, minus: string, digits: string) => {
+    const shown = new Decimal(digits).toDecimalPlaces(3, Decimal.ROUND_HALF_UP).toFixed(3);
+    return `${pre}${minus && shown !== "0.000" ? "\u2212" : ""}${shown} pp`;
+  });
+}
+
 /** The low ("Not judged") audited legs as a count, and how many of them got a peer verdict, by band. */
 export function lowWithVerdict(c: ValidationResults["confidence"]): { low: number; legs: number; cheaper: number; inLine: number; costlier: number } | null {
   const v = c.auditedLowWithPeerVerdict;

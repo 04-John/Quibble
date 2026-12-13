@@ -24,6 +24,9 @@ const FIRST_CARDS = 10;
 export const UNTRACKED_NOTE =
   "A token that is not tracked can still be checked. The first check takes longer, because its recent trades are fetched on request.";
 
+/** Screen 11's intro, second sentence, when any-token pre-trade is on (owner, 13 Dec 2026). */
+export const ANY_TOKEN_INTRO = "Any Solana token: type its name or paste its mint.";
+
 export function TokenPicker({ cards, anyToken = false }: { cards: TokenCard[] | null; anyToken?: boolean }) {
   const router = useRouter();
   const id = useId();
@@ -65,6 +68,7 @@ export function TokenPicker({ cards, anyToken = false }: { cards: TokenCard[] | 
           <p className="lg ink2 max-w-[760px]">
             Pick a token and a size. See the likely cost in each of its pools,
             from what similar trades paid in the last 24 hours.
+            {anyToken && ` ${ANY_TOKEN_INTRO}`}
           </p>
           <form
             onSubmit={submit}

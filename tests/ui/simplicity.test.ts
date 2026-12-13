@@ -53,8 +53,10 @@ describe("the report's first line (owner, 12 Dec 2026, night): exact about what 
         expect(lead).toBe(`${who} cost what fees and price impact explain.`);
       } else {
         const f = driverFinding(a);
-        const pool = f?.text.match(/^Most of your extra cost came from (.+?): /)?.[1];
-        expect(lead).toBe(`${who} cost ${fmtUsd(total)} extra beyond fees and price impact.${pool ? ` Most of it came from ${pool}.` : ""}`);
+        const most = f?.text.match(/^Most of your extra cost came from (.+?): /)?.[1];
+        const costliest = f?.text.match(/^(.+?) cost the most: /)?.[1];
+        const tail = most ? ` Most of it came from ${most}.` : costliest ? ` The costliest pool was ${costliest}.` : "";
+        expect(lead).toBe(`${who} cost ${fmtUsd(total)} extra beyond fees and price impact.${tail}`);
       }
     }
   });
@@ -62,8 +64,12 @@ describe("the report's first line (owner, 12 Dec 2026, night): exact about what 
   it("on the real samples: Costlier swaps names the measured count and its driver; Mixed costs is less than expected; Mostly low-cost swaps measured every swap", () => {
     const [good, average, poor] = samples;
     expect(poor.summary.judgedLegs).toBeLessThan(poor.summary.totalLegs);
+    // 812AJc…: BLOXIOM / SOL alone cost $3.36 extra, more than the $1.05 net, so it is "the costliest pool".
     expect(reportLead(poor)).toBe(
-      `Of your last ${fmtCount(poor.summary.totalLegs)} swaps, the ${fmtCount(poor.summary.judgedLegs)} we could fully measure cost ${fmtUsd(poor.summary.totalUnexplainedUsd!)} extra beyond fees and price impact. Most of it came from ${driverFinding(poor)!.text.match(/^Most of your extra cost came from (.+?): /)![1]}.`,
+      "Of your last 100 swaps, the 50 we could fully measure cost $1.05 extra beyond fees and price impact. The costliest pool was BLOXIOM / SOL on PumpSwap.",
+    );
+    expect(driverFinding(poor)!.text).toBe(
+      "BLOXIOM / SOL on PumpSwap cost the most: $3.36 extra across 4 swaps. Swaps that cost less than expected brought the total down to $1.05.",
     );
     expect(reportLead(average)).toMatch(/^Of your last \d+ swaps, the \d+ we could fully measure cost \$[\d.]+ less than expected\.$/);
     // 82ureU…: every swap fully judged, so the sentence needs no "of".
@@ -216,7 +222,7 @@ describe("wallet grade (SPEC 4.7; owner, 12 Dec 2026, night)", () => {
       const s = a.summary;
       const note = walletGradeNote(s)!;
       const k = s.walletGradeSwaps;
-      expect(note.startsWith(`Wallet grade ${s.walletGrade}: the ${k === 1 ? "one swap" : `${fmtCount(k)} swaps`} whose every leg could be fully measured `)).toBe(true);
+      expect(note.startsWith(`Wallet grade ${s.walletGrade}: the ${k === 1 ? "one transaction" : `${fmtCount(k)} transactions`} whose every swap could be fully measured `)).toBe(true);
       const pct = fmtPct(Math.abs(s.walletGradePct!));
       if (pct !== "0.00%") expect(note).toContain(`${pct} ${s.walletGradePct! > 0 ? "extra" : "less than expected"} over what went in`);
     }

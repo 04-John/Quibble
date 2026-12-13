@@ -75,7 +75,9 @@ describe("main driver on the extra cost only (owner, 12 Dec 2026, night): M4's c
       const f = driverFinding(a);
       expect(f !== null).toBe(e.share.gte(0.4) && e.usd.gte(0.01));
       if (f) {
-        expect(f.text).toContain(`${fmtUsd(e.usd.toNumber())} of the extra cost.`);
+        // "Most of" only when the pool's extra is no more than the net total (owner, 13 Dec 2026).
+        const net = a.legs.filter((l) => l.unexplainedPct !== null && l.unexplainedUsd !== null).reduce((t, l) => t.plus(l.unexplainedUsd!), new Decimal(0));
+        expect(f.text).toContain(e.usd.lte(net) ? `${fmtUsd(e.usd.toNumber())} of the extra cost.` : `cost the most: ${fmtUsd(e.usd.toNumber())} extra across `);
         expect(f.text).toContain(`${pairOf(d!.legs[0])} on `);
         expect(driverCard(a)!.text).toContain(pairOf(d!.legs[0]));
       }
@@ -87,7 +89,7 @@ describe("main driver on the extra cost only (owner, 12 Dec 2026, night): M4's c
     expect(driverCard(none)).toBeNull();
     expect(driverFinding(none)).toBeNull();
     const out = html(createElement(WalletReport, { audit: none, csvExport: false }));
-    expect(out).toContain("Audited at high confidence");
+    expect(out).toContain("Transactions audited at high confidence");
     expect(html(createElement(WalletReport, { audit: mixed, csvExport: false }))).toContain(driverCard(mixed)!.text);
   });
 });

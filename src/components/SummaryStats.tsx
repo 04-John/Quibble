@@ -1,16 +1,7 @@
 import type { AuditSummary } from "@/types/api";
 import { fmtCount, fmtPct, fmtRank } from "./format";
 import { judgedShare } from "./report-data";
-
-function Stat({ label, children, note }: { label: string; children: React.ReactNode; note: string }) {
-  return (
-    <div className="stat stack g2 max-sm:border-l-0 max-sm:border-t max-sm:border-line max-sm:first:border-t-0">
-      <span className="label">{label}</span>
-      <span className="num-lg">{children}</span>
-      <span className="sm ink2">{note}</span>
-    </div>
-  );
-}
+import { Stat } from "./Stat";
 
 /**
  * Three figures of the summary strip (SPEC 3, counting decided 7 Dec 2026) in one flush card: the median
@@ -35,7 +26,7 @@ export function SummaryStats({ summary }: { summary: AuditSummary }) {
           </>
         )}
       </Stat>
-      <Stat label="Coverage" note="Swaps that could be judged">
+      <Stat label="Coverage" note="Swaps that could be judged, of all in this report">
         {fmtCount(judged.total)}
         <span className="num-md ink3"> of {fmtCount(judged.of)}</span>
       </Stat>

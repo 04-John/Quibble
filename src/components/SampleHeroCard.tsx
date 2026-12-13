@@ -49,8 +49,9 @@ export function SampleHeroCard({ audit, label }: { audit: AuditResponse; label: 
             <Icon name="tick" size={15} />
           </span>
           <span className="stack">
-            <span className="h3">Every figure links to its trades</span>
-            <span className="cap">Open any swap on Solscan and check it</span>
+            {/* Balanced lines, and "check it" kept together, so no word sits alone (owner, 13 Dec 2026). */}
+            <span className="h3 text-balance">Every figure links to its trades</span>
+            <span className="cap text-balance">Open any swap on Solscan and check{"\u00a0"}it</span>
           </span>
         </div>
       </div>

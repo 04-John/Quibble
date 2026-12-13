@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import Decimal from "decimal.js";
 import { describe, expect, it } from "vitest";
-import { cleanFinding, coverageLine, driverFinding, extraPhrase, feesFinding, findings, gapHolds, medianSize, MIN_GAP_BP, peersFinding, routingFinding, sizeFinding, weightedPct } from "@/components/findings";
+import { cleanFinding, coverageLine, driverFinding, mainDriver, extraPhrase, feesFinding, findings, gapHolds, medianSize, MIN_GAP_BP, peersFinding, routingFinding, sizeFinding, weightedPct } from "@/components/findings";
 import { pairOf } from "@/components/costliest";
+import { reportLead } from "@/components/leads";
 import { dexName } from "@/components/dex-names";
 import { fmtBp, fmtUsd } from "@/components/format";
 import { AuditResponse, type AuditedLeg } from "@/types/api";
@@ -47,7 +48,33 @@ describe("findings (owner, 11 Dec 2026)", () => {
     const f = driverFinding(mixed)!;
     const n = judged.filter((l) => l.poolAddress === pool).length;
     const name = `${pairOf(judged[0])} on ${dexName(judged[0].dex)}`;
-    expect(f.text).toBe(`Most of your extra cost came from ${name}: ${n} swap${n === 1 ? "" : "s"}, ${fmtUsd(n)} of the extra cost.`);
+    // The other legs' −$5 each take the total below zero, so the pool "cost the most" (owner, 13 Dec 2026).
+    const net = n - 5 * (judged.length - n);
+    expect(net).toBeLessThan(0);
+    expect(f.text).toBe(
+      `${name} cost the most: ${fmtUsd(n)} extra across ${n} swap${n === 1 ? "" : "s"}. Swaps that cost less than expected brought the total below zero: ${fmtUsd(-net)} less than expected.`,
+    );
+  });
+
+  it('main driver: "Most of" when the pool\'s extra is no more than the total, "cost the most" when it is more (owner, 13 Dec 2026)', () => {
+    const pool = judged[0].poolAddress;
+    const n = judged.filter((l) => l.poolAddress === pool).length;
+    const name = `${pairOf(judged[0])} on ${dexName(judged[0].dex)}`;
+    // Every other leg exactly at $0: the pool's $1 a leg is the whole total.
+    const equal = { ...audit, legs: judged.map((l) => ({ ...l, unexplainedUsd: l.poolAddress === pool ? 1 : 0 })) };
+    expect(mainDriver(equal)!.overNet).toBe(false);
+    expect(driverFinding(equal)!.text).toBe(`Most of your extra cost came from ${name}: ${n} swap${n === 1 ? "" : "s"}, ${fmtUsd(n)} of the extra cost.`);
+    // Another pool's legs cost a little less than expected, $0.10 in all: the total is under the pool's extra.
+    const others = judged.filter((l) => l.poolAddress !== pool);
+    expect(others.length).toBeGreaterThan(0);
+    const less = { ...audit, legs: judged.map((l) => ({ ...l, unexplainedUsd: l.poolAddress === pool ? 1 : -0.1 / others.length })) };
+    expect(mainDriver(less)!.overNet).toBe(true);
+    expect(driverFinding(less)!.text).toBe(
+      `${name} cost the most: ${fmtUsd(n)} extra across ${n} swap${n === 1 ? "" : "s"}. Swaps that cost less than expected brought the total down to ${fmtUsd(n - 0.1)}.`,
+    );
+    const lead = reportLead({ ...less, summary: { ...less.summary, totalUnexplainedUsd: n - 0.1 } });
+    expect(lead.endsWith(` The costliest pool was ${name}.`)).toBe(true);
+    expect(reportLead({ ...equal, summary: { ...equal.summary, totalUnexplainedUsd: n } }).endsWith(` Most of it came from ${name}.`)).toBe(true);
   });
 
   it("main driver: not shown when the pool's amount is under $0.01", () => {
@@ -69,7 +96,7 @@ describe("findings (owner, 11 Dec 2026)", () => {
     expect(peersFinding(hand)).toBeNull();
     const first = verdicts[0];
     const costlier = { legs: hand.legs.map((l) => (l === first ? { ...l, peerVerdict: { ...first.peerVerdict!, band: "costlier" as const } } : l)) };
-    expect(peersFinding(costlier)?.text).toBe(`In 1 of ${verdicts.length} swaps, you paid more than most traders in the same pool.`);
+    expect(peersFinding(costlier)?.text).toBe(`In 1 of ${verdicts.length} swaps compared with peers, you paid more than most traders in the same pool.`);
     expect(peersFinding({ legs: hand.legs.map((l) => ({ ...l, peerVerdict: null })) })).toBeNull();
   });
 
@@ -97,7 +124,7 @@ describe("findings (owner, 11 Dec 2026)", () => {
     const good = judged.filter((l) => l.grade === "A" || l.grade === "B").length;
     expect(cleanFinding(audit) !== null).toBe(good / judged.length >= 0.7);
     const allA = { ...audit, legs: judged.map((l) => ({ ...l, grade: "A" as const })) };
-    expect(cleanFinding(allA)?.text).toBe(`${judged.length} of ${judged.length} judged swaps were graded A or B.`);
+    expect(cleanFinding(allA)?.text).toBe(`${judged.length} of ${judged.length} fully measured swaps were graded A or B.`);
     const noneAB = { ...audit, legs: judged.map((l) => ({ ...l, grade: "D" as const })) };
     expect(cleanFinding(noneAB)).toBeNull();
   });
