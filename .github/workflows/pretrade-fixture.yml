@@ -85,7 +85,7 @@ jobs:
         run: |
           mkdir -p fixtures/coingecko
           for item in $PROBE; do
-            if ! printf '%s' "$item" | grep -Eq '^(search-pools|token-pools|token-info|mint-parsed|tx|sigs|sol-usd-minute):[A-Za-z0-9._-]{1,90}:[a-z0-9-]{1,48}$'; then echo "Bad probe item"; exit 1; fi
+            if ! printf '%s' "$item" | grep -Eq '^(search-pools|token-pools|token-info|mint-parsed|tx|sigs|sol-usd-minute|sol-usd-compare):[A-Za-z0-9._-]{1,90}:[a-z0-9-]{1,48}$'; then echo "Bad probe item"; exit 1; fi
             IFS=: read -r step arg name <<< "$item"
             if [ "$step" = "mint-parsed" ] || [ "$step" = "tx" ] || [ "$step" = "sigs" ]; then
               mkdir -p fixtures/onchain

@@ -117,6 +117,25 @@ switch (step) {
     save(name, await call(`${N}/pools/58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2/ohlcv/minute`, { aggregate: 1, before_timestamp: before, limit: 1, currency: "usd" }));
     break;
   }
+  case "sol-usd-compare": {
+    // args: unixTime|now name. The SOL/USD the network-fee route uses (the Raydium SOL/USDC pool's 1-minute candle
+    // close, in USD) against CoinGecko's own SOL price at the same time: /coins/solana/market_chart/range, the point
+    // nearest the time, and /simple/price when the time is now (owner, 13 Dec 2026).
+    const [when, name] = args;
+    const t = when === "now" ? Math.floor(Date.now() / 1000) : Number(when);
+    const candle = await call(`${N}/pools/58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2/ohlcv/minute`, { aggregate: 1, before_timestamp: t, limit: 1, currency: "usd" });
+    const range = await call(`/coins/solana/market_chart/range`, { vs_currency: "usd", from: t - 600, to: t + 600 });
+    const simple = when === "now" ? await call(`/simple/price`, { ids: "solana", vs_currencies: "usd", include_last_updated_at: true }) : null;
+    const c = candle.body?.data?.attributes?.ohlcv_list?.[0];
+    const pts = range.body?.prices ?? [];
+    const near = pts.reduce((b, p) => (b === null || Math.abs(p[0] / 1000 - t) < Math.abs(b[0] / 1000 - t) ? p : b), null);
+    const ours = c ? c[4] : null;
+    const theirs = near ? near[1] : null;
+    const diff = ours && theirs ? ((ours - theirs) / theirs) * 100 : null;
+    console.log(`SOL/USD at ${new Date(t * 1000).toISOString()}: ours ${ours} (candle ${c ? new Date(c[0] * 1000).toISOString() : "none"}); CoinGecko market chart ${theirs} (at ${near ? new Date(near[0]).toISOString() : "none"}); difference ${diff === null ? "n/a" : diff.toFixed(3) + "%"}${simple ? `; /simple/price ${simple.body?.solana?.usd} (updated ${new Date((simple.body?.solana?.last_updated_at ?? 0) * 1000).toISOString()})` : ""}`);
+    save(name, { status: candle.status, url: "sol-usd-compare", body: { time: t, candle: candle.body, marketChartRange: range.body, simplePrice: simple?.body ?? null } });
+    break;
+  }
   case "wallet-trades": {
     // args: wallet fromUnix toUnix name [cursor]
     const [wallet, from, to, name = "wallet-trades", cursor] = args;
