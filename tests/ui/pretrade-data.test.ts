@@ -130,18 +130,28 @@ describe("How to read this (owner, 12 Dec 2026)", () => {
     expect(readLines(sol.pools).some((l) => l.startsWith("At this size"))).toBe(false);
   });
 
-  it("4: a pool with a fee has no full range", () => {
-    expect(readLines(peaq20k.pools)).toContain(READ_TEMPLATES.rough());
+  it("4: a pool with a fee has no full range, and at least one pool on screen has a range (owner with lane A, 13 Dec 2026)", () => {
     expect(READ_TEMPLATES.rough()).toBe("Few similar trades in the last 24 hours, so these ranges are rough.");
+    // SOL at $4,000: two pools with a range, one with a fee and few trades this size.
+    const sol4k = load("busy-sol-4k-buy");
+    expect(sol4k.pools.some((p) => estimateOf(p).kind === "range")).toBe(true);
+    expect(readLines(sol4k.pools)).toContain(READ_TEMPLATES.rough());
+    // Every pool with a range: nothing is rough.
     expect(readLines(sol.pools)).not.toContain(READ_TEMPLATES.rough());
+    // No range on screen at all (PEAQ at $20,000; lane A's fetched SOLO and USELESS): no "these ranges".
+    for (const r of [peaq20k, load("untracked-nofee"), load("untracked-fee")]) {
+      expect(r.pools.some((p) => estimateOf(p).kind === "range")).toBe(false);
+      expect(readLines(r.pools)).not.toContain(READ_TEMPLATES.rough());
+    }
   });
 
   it("keeps the fixed order, at most three lines, and is empty (card hidden) when none holds", () => {
     expect(readLines(sol10k.pools)).toEqual([
       READ_TEMPLATES.deepestNotCheapest(name(sol10k, cheapestPool(sol10k.pools)!)),
       READ_TEMPLATES.impactOverFee(name(sol10k, cheapestPool(sol10k.pools)!)),
-      READ_TEMPLATES.rough(),
     ]);
+    const sol4k = load("busy-sol-4k-buy");
+    expect(readLines(sol4k.pools)).toEqual([READ_TEMPLATES.cheapestPaidMore(name(sol4k, cheapestPool(sol4k.pools)!)), READ_TEMPLATES.rough()]);
     for (const r of [sol, peaq, peaq20k, sol10k]) expect(readLines(r.pools).length).toBeLessThanOrEqual(READ_MAX);
     expect(readLines(peaq.pools)).toEqual([]);
   });

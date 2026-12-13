@@ -19,7 +19,10 @@ describe("screen 12 and M10 (SPEC 4.9; owner, 12 Dec 2026)", () => {
   it("shows the read card only when a template holds", () => {
     expect(html(load("busy-sol"))).toContain("How to read this");
     expect(html(load("thin-peaq"))).not.toContain("How to read this");
-    expect(html(load("thin-peaq-20k-buy"))).toContain(READ_TEMPLATES.rough().replace(/'/g, "&#x27;"));
+    expect(html(load("busy-sol-4k-buy"))).toContain(READ_TEMPLATES.rough().replace(/'/g, "&#x27;"));
+    // No range on screen: no "these ranges are rough", and with no other line the card hides (owner with lane A, 13 Dec 2026).
+    expect(html(load("thin-peaq-20k-buy"))).not.toContain("these ranges are rough");
+    expect(html(load("untracked-nofee"))).not.toContain("How to read this");
   });
 
   it("tags the cheapest and the deepest pool, with each pool's liquidity age", () => {

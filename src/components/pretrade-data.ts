@@ -261,7 +261,9 @@ export function readLines(pools: PretradePool[]): string[] {
   if (cheapest && cheapest.expectedImpactPct !== null && cheapest.feePct !== null && new Decimal(cheapest.expectedImpactPct).gt(cheapest.feePct)) {
     lines.push(READ_TEMPLATES.impactOverFee(name(cheapest)));
   }
-  if (pools.some((p) => p.feePct !== null && estimateOf(p).kind !== "range")) lines.push(READ_TEMPLATES.rough());
+  // Only when some pool on screen has a range to be rough (owner with lane A, 13 Dec 2026).
+  const kinds = pools.map((p) => ({ fee: p.feePct !== null, kind: estimateOf(p).kind }));
+  if (kinds.some((k) => k.kind === "range") && kinds.some((k) => k.fee && k.kind !== "range")) lines.push(READ_TEMPLATES.rough());
   return lines.slice(0, READ_MAX);
 }
 
