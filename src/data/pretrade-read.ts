@@ -49,6 +49,7 @@ export async function readPretrade(a: { mint: string; sizeUsd: number; side: Sid
         feeUnknownReason: e.feePct !== null ? null : fee.unverified ? "fee_unverified" : "fee_unknown",
         tradesComplete: true,
         largeTradesAdded: 0,
+        fetched: false,
         fitTrades: e.fitTrades,
         typicalUnexplained: e.typicalUnexplained && { p25: e.typicalUnexplained.p25.toNumber(), p75: e.typicalUnexplained.p75.toNumber(), trades: e.typicalUnexplained.trades },
         tradeCount: e.tradeCount,

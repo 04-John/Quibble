@@ -9,7 +9,8 @@ vi.mock("@/data/pretrade-read", () => ({ readPretrade: (...a: unknown[]) => read
 let flagOn = false;
 vi.mock("@/config/features", () => ({ isOn: (f: string) => f === "anyTokenPretrade" && flagOn }));
 const fetchedPretrade = vi.fn();
-vi.mock("@/data/pretrade-fetch", () => ({ fetchedPretrade: (...a: unknown[]) => fetchedPretrade(...a) }));
+const withTopPools = vi.fn(async (a: { body: unknown }) => a.body);
+vi.mock("@/data/pretrade-fetch", () => ({ fetchedPretrade: (...a: unknown[]) => fetchedPretrade(...a), withTopPools: (a: { body: unknown }) => withTopPools(a) }));
 vi.mock("@/data/coingecko", () => ({ coingecko: () => ({ client: true }) }));
 const { GET } = await import("@/app/api/pretrade/route");
 const MINT = "So11111111111111111111111111111111111111112";
@@ -24,7 +25,7 @@ const body: PretradeResponse = {
   source: "tracked",
   fetchedAt: null,
   liquidity: { reserveUsd: 1_000_000, snapshotAt: 1_796_999_000, pools: 1 },
-  pools: [{ poolAddress: "P", poolName: "SOL / USDC", dex: "orca", feePct: 0.04, feeIsLowerBound: false, expectedImpactPct: 0.01, impactSource: "fit_24h", fitTrades: 900, notEstimated: null, feeUnknownReason: null, tradesComplete: true, largeTradesAdded: 0, typicalUnexplained: { p25: -0.01, p75: 0.02, trades: 300 }, tradeCount: 1000, reserveUsd: 1_000_000, reserveAt: 1_796_999_000, reserveAgeSeconds: 1000 }],
+  pools: [{ poolAddress: "P", poolName: "SOL / USDC", dex: "orca", feePct: 0.04, feeIsLowerBound: false, expectedImpactPct: 0.01, impactSource: "fit_24h", fitTrades: 900, notEstimated: null, feeUnknownReason: null, tradesComplete: true, largeTradesAdded: 0, fetched: false, typicalUnexplained: { p25: -0.01, p75: 0.02, trades: 300 }, tradeCount: 1000, reserveUsd: 1_000_000, reserveAt: 1_796_999_000, reserveAgeSeconds: 1000 }],
   bands: [{ date: "2026-12-11", band: "100to1k", tradeCount: 40, medianTotalPct: 0.06 }],
 };
 
@@ -85,11 +86,19 @@ describe("GET /api/pretrade", () => {
       expect((await get(`?mint=${MINT}&sizeUsd=500&side=buy`)).status).toBe(503);
     });
 
-    it("flag on: a tracked token is still read from the database, never fetched", async () => {
+    // Owner, 13 Dec 2026: a tracked token is still read from the database and never fetched as an untracked one;
+    // with the flag on, its top pools may be added (SPEC 4.9 "Thin coverage", tested in tests/data/pretrade-fetch.test.ts).
+    it("flag on: a tracked token is read from the database, then offered to withTopPools; never fetched as untracked", async () => {
       flagOn = true;
+      withTopPools.mockClear();
       readPretrade.mockResolvedValue(body);
       expect((await get(`?mint=${MINT}&sizeUsd=500&side=buy`)).status).toBe(200);
       expect(fetchedPretrade).not.toHaveBeenCalled();
+      expect(withTopPools).toHaveBeenCalledWith(expect.objectContaining({ body }));
+      flagOn = false;
+      withTopPools.mockClear();
+      expect((await get(`?mint=${MINT}&sizeUsd=500&side=buy`)).status).toBe(200);
+      expect(withTopPools).not.toHaveBeenCalled();
     });
   });
 });

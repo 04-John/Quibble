@@ -5,7 +5,7 @@ import { connection, NextResponse } from "next/server";
 import { z } from "zod";
 import { isOn } from "@/config/features";
 import { coingecko } from "@/data/coingecko";
-import { fetchedPretrade } from "@/data/pretrade-fetch";
+import { fetchedPretrade, withTopPools } from "@/data/pretrade-fetch";
 import { readPretrade } from "@/data/pretrade-read";
 import { clientKey } from "@/lib/client-key";
 import { PretradeResponse, Side, type ApiError } from "@/types/api";
@@ -36,7 +36,9 @@ export async function GET(request: Request) {
       if ("savedOnly" in r) return error(503, { error: "upstream_unavailable", message: "Today's data allowance is used up, so only tracked tokens can be checked until midnight UTC." });
       return NextResponse.json(PretradeResponse.parse(r.body), { headers: { "cache-control": "public, s-maxage=900, stale-while-revalidate=60" } });
     }
-    return NextResponse.json(PretradeResponse.parse(body), { headers: { "cache-control": "public, s-maxage=300, stale-while-revalidate=600" } });
+    // A tracked token with thin coverage also gets its top pools, fetched on request (owner, 13 Dec 2026).
+    const full = isOn("anyTokenPretrade") ? await withTopPools({ client: coingecko(), body, now, clientKey: clientKey(request.headers) }) : body;
+    return NextResponse.json(PretradeResponse.parse(full), { headers: { "cache-control": "public, s-maxage=300, stale-while-revalidate=600" } });
   } catch (e) {
     console.error("GET /api/pretrade failed:", e instanceof Error ? e.message.slice(0, 300) : e);
     return error(500, { error: "internal", message: "The pre-trade check could not be worked out." });
