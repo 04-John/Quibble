@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ 
 
 const { PretradeResult } = await import("@/components/PretradeResult");
 const { PretradeMissing } = await import("@/components/PretradeMissing");
-const { poolRows, fmtRange, FEE_UNVERIFIED } = await import("@/components/pretrade-data");
+const { poolRows, fmtRange, FEE_UNVERIFIED, LARGE_TRADES, tradesText } = await import("@/components/pretrade-data");
 const { pretradeLead } = await import("@/components/leads");
 
 // Lane A's live checks at $1,000 buy with any-token pre-trade on (run 49071147408, 13 Dec 2026).
@@ -36,11 +36,15 @@ describe("the 12 live pre-trade pages read plainly (lane A's run, 13 Dec 2026)",
       for (const [i, p] of res(n).pools.entries()) {
         const row = poolRows(res(n).pools)[i];
         expect(row.tradesText.endsWith("+")).toBe(!p.tradesComplete);
+        if (!p.tradesComplete) expect(row.tradesText).toBe("3,000+");
+        expect(row.largeTrades).toBeNull(); // run 49071147408 predates the extra page
         if (!p.tradesComplete) capped++;
       }
     }
     expect(capped).toBe(6); // CLAUDIA PumpSwap, OPENAI CLMM and Meteora SOL, ANTFUN USDT, WETH SOL and USDC
-    expect(html(createElement(PretradeResult, { res: res("weth") }))).toContain(">3,000+<");
+    const weth = html(createElement(PretradeResult, { res: res("weth") }));
+    expect(weth).toContain(">3,000+<");
+    expect(weth).toContain("104px 72px;min-width:898px"); // no note: the usual Trades column
   });
 
   it("a range whose ends read the same is one figure (MU), in the table, the headline and the first line", () => {
@@ -76,7 +80,16 @@ describe("the 12 live pre-trade pages read plainly (lane A's run, 13 Dec 2026)",
 });
 
 describe("a capped pool with larger trades added (lane A, 13 Dec 2026, run 49074279154)", () => {
-  it("WETH/SOL on Orca: 3,007 trades with 8 larger ones added, still incomplete, reads as a floor with its real count", () => {
+  it("a capped count is a rounded-down floor; an exact one is shown as it is (owner, 13 Dec 2026)", () => {
+    expect(tradesText(3007, false)).toBe("3,000+");
+    expect(tradesText(3000, false)).toBe("3,000+");
+    expect(tradesText(3007, true)).toBe("3,007");
+    expect(tradesText(2043, true)).toBe("2,043");
+    expect(LARGE_TRADES(8)).toBe("includes 8 larger trades from earlier in the 24 hours");
+    expect(LARGE_TRADES(1)).toBe("includes 1 larger trade from earlier in the 24 hours");
+  });
+
+  it('WETH/SOL on Orca: 3,007 trades with 8 larger ones added, still incomplete, reads "3,000+" with the note under it', () => {
     for (const size of ["1000", "10000"]) {
       const r = PretradeResponse.parse((JSON.parse(readFileSync(`tests/fixtures/api/pretrade-live-weth-large-${size}-buy.json`, "utf8")) as Saved).body);
       const i = r.pools.findIndex((p) => p.largeTradesAdded > 0);
@@ -85,9 +98,17 @@ describe("a capped pool with larger trades added (lane A, 13 Dec 2026, run 49074
       expect(p.tradesComplete).toBe(false);
       expect(p.tradeCount).toBeGreaterThan(3000);
       const row = poolRows(r.pools)[i];
-      expect(row.tradesText).toBe(`${p.tradeCount.toLocaleString("en-US")}+`);
+      expect(p.largeTradesAdded).toBe(8);
+      expect(row.tradesText).toBe("3,000+");
+      expect(row.largeTrades).toBe("includes 8 larger trades from earlier in the 24 hours");
       const out = html(createElement(PretradeResult, { res: r }));
-      expect(out).toContain(`>${row.tradesText}<`);
+      expect(out).toContain(">3,000+<");
+      expect(out).not.toContain("3,007");
+      // Under the count in the table and in the phone card: once each, and only for that pool.
+      expect(out.match(/data-large="">includes 8 larger trades from earlier in the 24 hours</g)?.length).toBe(2);
+      expect(poolRows(r.pools).filter((x) => x.largeTrades !== null).length).toBe(1);
+      // The table's Trades column widens to hold the note, and its rows' minimum width grows with it.
+      expect(out).toContain("104px 168px;min-width:994px");
       expect(out).not.toMatch(/NaN|undefined|null|Infinity/);
       for (const rr of poolRows(r.pools)) expect(rr.range !== null || rr.reason !== null).toBe(true);
     }

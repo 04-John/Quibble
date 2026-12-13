@@ -24,6 +24,11 @@ export function PoolCards({ rows, scale }: { rows: PoolRow[]; scale: number }) {
                 {r.liquidity ?? "–"} · {r.tradesText} trades
               </span>
             </div>
+            {r.largeTrades && (
+              <span className="cap ink3 r" data-large="">
+                {r.largeTrades}
+              </span>
+            )}
             {r.note && <span className="cap ink2">{r.note}</span>}
             {r.partialTrades && <span className="cap ink2">{PARTIAL_TRADES}</span>}
             {r.fee && (

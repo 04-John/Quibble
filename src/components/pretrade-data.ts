@@ -30,6 +30,18 @@ export type PoolEstimate =
 
 /** A fetched token's pool whose last 24 hours held more trades than were fetched: the estimate rests on the latest ones. */
 export const PARTIAL_TRADES = "From its most recent trades only: the last 24 hours held more than were fetched.";
+
+/** Under a pool's trade count when its estimate used the extra page of larger trades (owner, 13 Dec 2026). */
+export const LARGE_TRADES = (n: number) => `includes ${fmtCount(n)} larger trade${n === 1 ? "" : "s"} from earlier in the 24 hours`;
+
+/**
+ * A pool's trade count as shown. A count that stops at the pages fetched (`tradesComplete` false) is a
+ * floor, rounded down to the thousand and marked "+": 3,007 reads "3,000+" (owner, 13 Dec 2026).
+ */
+export function tradesText(count: number, complete: boolean): string {
+  if (complete) return fmtCount(count);
+  return `${fmtCount(count >= 1000 ? Math.floor(count / 1000) * 1000 : count)}+`;
+}
 /** A pool whose fee no source gave (SPEC 4.4 `fee_unknown`). */
 export const FEE_UNKNOWN = "Fee unknown: not estimated";
 /** A pool with a transfer-fee token, whose fee the method cannot verify (SPEC 4.4 `fee_unverified`). */
@@ -162,8 +174,10 @@ export type PoolRow = {
   /** The bar's left edge and width in percent of the scale; a thin mark for fee + impact alone. */
   bar: { left: number; width: number } | null;
   trades: number;
-  /** "3,000", or "3,000+" when the count stops at the pages fetched (`tradesComplete` false). */
+  /** "2,043", or a rounded-down floor such as "3,000+" when the count stops at the pages fetched. */
   tradesText: string;
+  /** "includes 8 larger trades from earlier in the 24 hours" when the estimate used them, else null. */
+  largeTrades: string | null;
   cheapest: boolean;
 };
 
@@ -211,7 +225,8 @@ export function poolRows(pools: PretradePool[]): PoolRow[] {
       bar,
       trades: p.tradeCount,
       // A fetched pool's count stops at the pages fetched, so it is a floor (lane A, 13 Dec 2026).
-      tradesText: `${fmtCount(p.tradeCount)}${p.tradesComplete ? "" : "+"}`,
+      tradesText: tradesText(p.tradeCount, p.tradesComplete),
+      largeTrades: p.largeTradesAdded > 0 ? LARGE_TRADES(p.largeTradesAdded) : null,
       cheapest: p === cheapest,
     };
   });
