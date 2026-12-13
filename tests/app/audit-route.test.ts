@@ -25,6 +25,8 @@ const JOB = "7d0c0a8e-4a0b-4c5e-9a43-2f1d2b6e9c11";
 const get = (address: string, ip = "203.0.113.7") => GET(new Request(`http://localhost/api/audit?address=${address}`, { headers: { "x-real-ip": ip } }));
 // A real saved audit from the deployed site (tests/fixtures/api), so the route's parse sees a real shape.
 const SAVED = JSON.parse(readFileSync(join(__dirname, "..", "fixtures", "api", "audit-saved-routed.json"), "utf8")).body.audit;
+// The sample wallets' saved reports as committed (src/data/sample-audit.ts), in SAMPLE_WALLETS order.
+const COMMITTED = ["good", "average", "poor"].map((n) => JSON.parse(readFileSync(join(__dirname, "..", "fixtures", "ui", `sample-${n}.json`), "utf8")));
 
 describe("GET /api/audit starts a background job", () => {
   beforeEach(() => {
@@ -94,13 +96,33 @@ describe("GET /api/audit starts a background job", () => {
     expect(startOrJoin).not.toHaveBeenCalled();
   });
 
-  it("re-runs a sample's saved audit made with an earlier method too", async () => {
+  // Owner, 13 Dec 2026, replacing the 12 Dec rule that re-ran a sample's earlier-method audit: a sample wallet always
+  // opens its saved report and never starts a job.
+  it("serves a sample's saved audit made with an earlier method as it is, starting nothing", async () => {
     const sample = SAMPLE_WALLETS[0].address;
     savedAudit.mockResolvedValue({ ...SAVED, wallet: sample, methodVersion: METHOD_VERSION - 1 });
-    startOrJoin.mockResolvedValue({ jobId: JOB, created: false });
     const res = await get(sample);
-    expect(res.status).toBe(202);
-    expect(startOrJoin).toHaveBeenCalled();
+    expect(res.status).toBe(200);
+    expect((await res.json()).kind).toBe("saved");
+    expect(startOrJoin).not.toHaveBeenCalled();
+  });
+
+  it("when the database cannot be read, a sample serves its committed saved report; never a job", async () => {
+    for (const [i, s] of SAMPLE_WALLETS.entries()) {
+      savedAudit.mockReset().mockRejectedValue(new Error("database call took over 60 s"));
+      const res = await get(s.address);
+      expect(res.status).toBe(200);
+      const body = await res.json();
+      expect(body.kind).toBe("saved");
+      expect(body.audit.wallet).toBe(s.address);
+      expect(body.audit.createdAt).toBe(COMMITTED[i].body.createdAt);
+      expect(savedAudit).toHaveBeenCalledTimes(2);
+      // None saved in the database: the committed copy too.
+      savedAudit.mockReset().mockResolvedValue(null);
+      expect((await (await get(s.address)).json()).audit.wallet).toBe(s.address);
+    }
+    expect(startOrJoin).not.toHaveBeenCalled();
+    expect(after).not.toHaveBeenCalled();
   });
 
   it("keeps the 10-minute rule for any other wallet", async () => {

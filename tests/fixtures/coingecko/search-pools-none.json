@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "request": "/onchain/search/pools?query=zzqqxxvv&network=solana&include=base_token%2Cquote_token%2Cdex",
+    "status": 200,
+    "fetched_at": "2026-12-13T12:59:37.404Z",
+    "note": "Raw CoinGecko response saved by scripts/probe-coingecko.mjs. Real data, unedited."
+  },
+  "response": {
+    "data": [],
+    "included": []
+  }
+}

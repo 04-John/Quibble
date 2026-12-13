@@ -76,6 +76,12 @@ switch (step) {
     save(name, await call(`${N}/tokens/${mint}/pools`, { include: "base_token,quote_token,dex" }));
     break;
   }
+  case "search-pools": {
+    // Owner, 13 Dec 2026: name or symbol to Solana pools (docs.coingecko.com/reference/search-pools).
+    const [query, name = "search-pools"] = args;
+    save(name, await call(`/onchain/search/pools`, { query, network: "solana", include: "base_token,quote_token,dex" }));
+    break;
+  }
   case "token-info": {
     const [mint, name = "token-info"] = args;
     save(name, await call(`${N}/tokens/${mint}/info`));

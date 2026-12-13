@@ -9,8 +9,13 @@ on:
   workflow_dispatch:
     inputs:
       tokens:
-        description: "name=mint pairs, space-separated (names: lowercase letters, digits, dashes)"
-        required: true
+        description: "name=mint pairs, space-separated (names: lowercase letters, digits, dashes); may be empty"
+        required: false
+        default: ""
+      probe:
+        description: "Raw CoinGecko responses (scripts/probe-coingecko.mjs): step:arg:fixture-name items, space-separated"
+        required: false
+        default: ""
       size:
         description: "Size in USD"
         required: true
@@ -39,6 +44,7 @@ jobs:
       TOKENS: ${{ inputs.tokens }}
       SIZE: ${{ inputs.size }}
       SIDE: ${{ inputs.side }}
+      PROBE: ${{ inputs.probe }}
     steps:
       - name: Check secrets are set
         run: |
@@ -69,7 +75,21 @@ jobs:
           HUSKY: "0"
 
       - name: Fetch
+        if: ${{ inputs.tokens != '' }}
         run: node node_modules/tsx/dist/cli.mjs scripts/pretrade-fixture.ts fixtures "$SIZE" "$SIDE" $TOKENS
+
+      # Raw responses saved unedited (the script refuses to write a file holding the key); each item is checked
+      # against a fixed pattern before it reaches the command line.
+      - name: Probe
+        if: ${{ inputs.probe != '' }}
+        run: |
+          mkdir -p fixtures/coingecko
+          for item in $PROBE; do
+            if ! printf '%s' "$item" | grep -Eq '^(search-pools|token-pools):[A-Za-z0-9._-]{1,64}:[a-z0-9-]{1,48}$'; then echo "Bad probe item"; exit 1; fi
+            IFS=: read -r step arg name <<< "$item"
+            node scripts/probe-coingecko.mjs "$step" "$arg" "$name"
+            cp "tests/fixtures/coingecko/$name.json" fixtures/coingecko/
+          done
 
       - uses: actions/upload-artifact@v4
         with:

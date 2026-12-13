@@ -515,6 +515,32 @@ export type AuditPeer = z.infer<typeof AuditPeer>;
 export type AuditPeersResponse = z.infer<typeof AuditPeersResponse>;
 
 /** Every route's error body (SPEC 7.4): a plain message, never a stack trace. */
+/** One token a name lookup found (owner, 13 Dec 2026): its mint, symbol, name and liquidity in the matching pools. */
+export const TokenMatch = z.object({
+  mint: z.string().min(32).max(44),
+  shortMint: z.string(),
+  symbol: z.string().nullable(),
+  name: z.string().nullable(),
+  /** Sum of CoinGecko `reserve_in_usd` over the token's pools among the search results (20 pools at most). */
+  liquidityUsd: usd,
+  pools: z.number().int().positive(),
+});
+export type TokenMatch = z.infer<typeof TokenMatch>;
+
+/**
+ * GET /api/token-search?q=… (owner, 13 Dec 2026): a name, symbol or mint to Solana tokens. `match` is the mint to
+ * open at once when one token clearly leads (SPEC 4.9 "Name lookup"), else null; `matches` holds up to 5 tokens by
+ * liquidity for a pick list (empty: nothing found).
+ */
+export const TokenSearchResponse = z.object({
+  query: z.string(),
+  match: z.string().nullable(),
+  matches: z.array(TokenMatch).max(5),
+  /** UNIX seconds of the CoinGecko search behind it (kept 15 minutes); null when no call was needed (a mint). */
+  searchedAt: unix.nullable(),
+});
+export type TokenSearchResponse = z.infer<typeof TokenSearchResponse>;
+
 export const ApiError = z.object({
   error: z.enum(["invalid_input", "not_found", "rate_limited", "upstream_unavailable", "internal"]),
   message: z.string(),

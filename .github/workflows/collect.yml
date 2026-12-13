@@ -16,6 +16,8 @@ on:
 
 permissions:
   contents: read
+  # To start the index workflow when yesterday's index is missing (owner, 13 Dec 2026).
+  actions: write
 
 # Never two passes at once; a pass that is still running makes the next one wait.
 concurrency:
@@ -62,3 +64,18 @@ jobs:
       # so collector_runs shows which passes the schedule started.
       - name: Collect
         run: node node_modules/tsx/dist/cli.mjs scripts/collect.ts --trigger "github-${{ github.event_name }}"
+
+      # GitHub's schedule skipped the 01:30 index run on 13 Dec (and started 12 Dec's 14 hours late); this pass runs
+      # every 15 minutes, so it starts the index when yesterday's is missing and no index run is queued or running.
+      - name: Start the daily index if it is due
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          due=$(node node_modules/tsx/dist/cli.mjs scripts/index-due.ts) || { echo "index check failed"; exit 0; }
+          echo "$due"
+          case "$due" in due*) ;; *) exit 0 ;; esac
+          active=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow index.yml --limit 5 --json status -q '[.[] | select(.status != "completed")] | length')
+          if [ "$active" != "0" ]; then echo "an index run is already queued or running"; exit 0; fi
+          gh workflow run index.yml --repo "$GITHUB_REPOSITORY" --ref main
+          echo "index workflow started"

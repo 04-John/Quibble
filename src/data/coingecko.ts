@@ -209,6 +209,15 @@ const zPoolListResponse = z
   .object({ data: z.array(zPoolResource), included: zIncluded })
   .transform((r) => ({ pools: r.data, ...r.included }));
 
+/**
+ * `/onchain/search/pools` (owner, 13 Dec 2026: name lookup): up to 20 pools matching a pool address, token name,
+ * symbol or address. The response names no network (tests/fixtures/coingecko/search-pools-*.json), so Solana's are
+ * kept by their "solana_" id.
+ */
+const zSearchResponse = z
+  .object({ data: z.array(z.object({ id: z.string() }).passthrough()), included: z.unknown().optional() })
+  .transform((r) => zPoolListResponse.parse({ data: r.data.filter((d) => d.id.startsWith("solana_")), included: r.included }));
+
 const zTokenInfoResponse = z
   .object({ data: z.object({ id: z.string(), type: z.literal("token"), attributes: zTokenAttrs }) })
   .transform((r) => ({
@@ -233,6 +242,7 @@ export const schemas = {
   walletTradesPage: zTradesPage(zWalletTrade),
   pool: zPoolResponse,
   poolList: zPoolListResponse,
+  search: zSearchResponse,
   tokenInfo: zTokenInfoResponse,
   ohlcv: zOhlcvResponse,
 };
@@ -380,6 +390,10 @@ export function createClient(opts: ClientOptions) {
     /** `/networks/solana/tokens/{mint}/pools`: a token's top pools, 20 a page. */
     tokenPools(a: { mint: string; page?: number }) {
       return get("token_pools", `${N}/tokens/${a.mint}/pools`, { include: "base_token,quote_token,dex", page: a.page }, schemas.poolList);
+    },
+    /** `/onchain/search/pools`: pools whose token name, symbol or address matches, Solana's only, 20 at most. */
+    searchPools(a: { query: string }) {
+      return get("search_pools", `/onchain/search/pools`, { query: a.query, network: "solana", include: "base_token,quote_token,dex" }, schemas.search);
     },
     /** `/networks/solana/tokens/{mint}/info`: symbol, name, image, decimals. */
     tokenInfo(a: { mint: string }) {
