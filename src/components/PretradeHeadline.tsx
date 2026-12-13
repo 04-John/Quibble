@@ -19,11 +19,13 @@ export function PretradeHeadline({ res, name }: { res: PretradeResponse; name: s
   return (
     <div className="stack g2">
       <span className="label">Likely cost in the cheapest pool</span>
-      {h.kind === "range" ? (
+      {h.kind === "range" && h.low !== h.high ? (
         <span>
           <span className="num-xl">{h.low}</span>
           <span className="num-xl ink3"> – {h.high}</span>
         </span>
+      ) : h.kind === "range" ? (
+        <span className="num-xl">{h.low}</span>
       ) : (
         <span className="num-xl">{h.value}</span>
       )}

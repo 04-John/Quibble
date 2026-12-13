@@ -1,7 +1,7 @@
 import type { AuditResponse, PretradeResponse } from "@/types/api";
 import { mainDriver } from "./findings";
 import { fmtCount, fmtPct, fmtUsd } from "./format";
-import { cheapestPool, headline, poolLabel } from "./pretrade-data";
+import { cheapestPool, headline, poolLabel, usdRangeText } from "./pretrade-data";
 
 /**
  * The plain-language lead sentences that open each page (owner, 12 Dec 2026, night: "every page
@@ -45,7 +45,7 @@ export function pretradeLead(res: PretradeResponse, name: string): string | null
   const h = headline(res);
   const pool = cheapestPool(res.pools);
   if (h.kind === "none" || !pool) return null;
-  const likely = h.kind === "range" ? `${h.low}–${h.high}` : h.value;
+  const likely = h.kind === "range" ? usdRangeText(h.low, h.high) : h.value;
   return `Cheapest place to ${res.side} $${fmtCount(res.sizeUsd)} of ${name} right now: ${poolLabel(pool, res.pools)}, likely ${likely}${h.atLeast ? " or more" : ""}.`;
 }
 
