@@ -18,7 +18,7 @@ import { fmtDayTime } from "./format";
 /**
  * The owner's text when our own request failed (13 Dec 2026): "We couldn't load new trades just now.
  * Nothing is wrong with your wallet. You're seeing the last saved audit." The first sentence is the
- * heading; the third shows only when a saved audit is shown (lane A's suggestion, put to the owner).
+ * heading; the third shows only when a saved audit is shown (approved by the owner, 13 Dec 2026).
  */
 export const UNAVAILABLE_OURS = ["We couldn't load new trades just now.", "Nothing is wrong with your wallet.", "You're seeing the last saved audit."] as const;
 
