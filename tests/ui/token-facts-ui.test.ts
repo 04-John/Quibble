@@ -15,7 +15,8 @@ const { fetchedPretradeBody } = await import("@/data/pretrade-fetch");
 const { largestSizeUnder } = await import("@/engine/pretrade");
 const { tokenFacts, TRANSFER_FEE_NOTE } = await import("@/components/token-facts");
 const { TokenFactsStrip } = await import("@/components/TokenFactsStrip");
-const { largestLine, poolRows, LARGEST_TEXT } = await import("@/components/pretrade-data");
+const { largestLine, poolRows, LARGEST_TEXT, SIZE_BAND_EDGES, bandEdgeOf } = await import("@/components/pretrade-data");
+const { sizeBand } = await import("@/engine/indexday");
 const { PoolTable } = await import("@/components/PoolTable");
 const { PoolCards } = await import("@/components/PoolCards");
 
@@ -97,8 +98,9 @@ describe("largest trade under 1% likely cost, per pool", () => {
     // under it ($999.99, shown "$999"; it showed "$1,000", which is in the next band), and SOLO's second pool is capped
     // at $11.79, the largest size its estimate covers (it showed "at least $100").
     expect(body("fee").pools.map((p) => largestLine(p.largestUnder1Pct)?.text)).toEqual([
-      "Under 1% up to at least $999. Too few larger trades to say more.",
-      "Under 1% up to at least $999. Too few larger trades to say more.",
+      // $999.99, one cent under the $1,000 band edge, reads as the edge (owner, 13 Dec 2026).
+      "Under 1% for trades below $1,000. Too few larger trades to say more.",
+      "Under 1% for trades below $1,000. Too few larger trades to say more.",
       "Under 1% up to at least $521. Too few larger trades to say more.",
     ]);
     const solo = body("nofee").pools.map((p) => largestLine(p.largestUnder1Pct));
@@ -111,7 +113,22 @@ describe("largest trade under 1% likely cost, per pool", () => {
 
   it("rounds the shown size down, never up (lane A, 13 Dec 2026)", () => {
     expect(largestLine({ kind: "up_to", sizeUsd: 1746.99, reason: null })?.text).toBe("Under 1% up to $1,746.");
-    expect(largestLine({ kind: "at_least", sizeUsd: 99.99, reason: "band_data" })?.text).toBe("Under 1% up to at least $99.99. Too few larger trades to say more.");
+    expect(largestLine({ kind: "at_least", sizeUsd: 99.99, reason: "band_data" })?.text).toBe("Under 1% for trades below $100. Too few larger trades to say more.");
+  });
+
+  it("a cap one cent under a band edge reads as the edge; any other amount stays exact (owner, 13 Dec 2026)", () => {
+    // The edges are the engine's own: one cent under each is in a lower band than the edge itself.
+    for (const edge of SIZE_BAND_EDGES) expect(sizeBand(edge - 0.01), String(edge)).not.toBe(sizeBand(edge));
+    expect(largestLine({ kind: "at_least", sizeUsd: 9999.99, reason: "band_data" })?.text).toBe("Under 1% for trades below $10,000. Too few larger trades to say more.");
+    expect(largestLine({ kind: "up_to", sizeUsd: 999.99, reason: null })?.text).toBe("Under 1% for trades below $1,000.");
+    // Not an edge: the amount as before, rounded down.
+    expect(bandEdgeOf(999.98)).toBeNull();
+    expect(bandEdgeOf(1000)).toBeNull();
+    expect(largestLine({ kind: "at_least", sizeUsd: 999.98, reason: "largest_trade" })?.text).toBe("Under 1% up to at least $999. Too few larger trades to say more.");
+    // The number behind the line is untouched.
+    const l = { kind: "at_least" as const, sizeUsd: 999.99, reason: "band_data" as const };
+    largestLine(l);
+    expect(l.sizeUsd).toBe(999.99);
   });
 
   it("up to $X, on lane A's hand-worked engine case (tests/engine/pretrade.test.ts)", () => {

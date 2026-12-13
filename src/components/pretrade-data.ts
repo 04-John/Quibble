@@ -195,6 +195,9 @@ export type PoolRow = {
 export const LARGEST_TEXT = {
   upTo: (usd: string) => `Under 1% up to ${usd}.`,
   atLeast: (usd: string) => `Under 1% up to at least ${usd}. Too few larger trades to say more.`,
+  /** A cap one cent under a size band's edge ($999.99) reads as the edge (owner, 13 Dec 2026). */
+  below: (usd: string) => `Under 1% for trades below ${usd}.`,
+  belowAtLeast: (usd: string) => `Under 1% for trades below ${usd}. Too few larger trades to say more.`,
   feeAtLimit: "Over 1% at any size (the pool fee alone is 1%)",
   none: "None under 1%",
 } as const;
@@ -204,9 +207,20 @@ const NONE_WHY: Record<string, string> = {
   no_estimate: "This pool has no estimate.",
 };
 
+/** The SPEC 4.9 size bands' upper edges in USD, as `sizeBand` draws them ($100, $1,000, $10,000). */
+export const SIZE_BAND_EDGES = [100, 1_000, 10_000] as const;
+
+/** The band edge a size sits one cent under ($999.99 -> 1000), else null. Display only: the size itself is unchanged. */
+export function bandEdgeOf(sizeUsd: number): number | null {
+  return SIZE_BAND_EDGES.find((edge) => new Decimal(edge).minus("0.01").eq(sizeUsd)) ?? null;
+}
+
 /** A pool's size line and, for "none" other than the fee, why; null when the answer has no figure. */
 export function largestLine(l: PretradePool["largestUnder1Pct"]): PoolRow["largest"] {
   if (!l) return null;
+  // One cent under a band edge: say "below" the edge, not "$999" (owner, 13 Dec 2026). The number behind it is as sent.
+  const edge = l.sizeUsd === null ? null : bandEdgeOf(l.sizeUsd);
+  if (edge !== null) return { text: (l.kind === "at_least" ? LARGEST_TEXT.belowAtLeast : LARGEST_TEXT.below)(fmtUsd(edge)), why: null };
   // Rounded down, never up (lane A, owner's rule 13 Dec 2026): the figure typed into /check must be estimated at or
   // under 1%, and $999.99 shown as "$1,000" would be in the next size band. fmtUsd shows whole dollars from $100.
   const shown = (v: number) => fmtUsd(v >= 100 ? Math.floor(v) : v);
