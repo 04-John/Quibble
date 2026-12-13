@@ -13,8 +13,13 @@ on:
         required: true
         default: "https://quibble-rho.vercel.app"
       items:
-        description: "Space-separated name=mint:size:side (names: lowercase letters, digits, dashes)"
-        required: true
+        description: "Space-separated name=mint:size:side (names: lowercase letters, digits, dashes); may be empty"
+        required: false
+        default: ""
+      pages:
+        description: "Page checks (scripts/page-check.ts): kind:name=/path items, space-separated"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -31,6 +36,7 @@ jobs:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       BASE_URL: ${{ inputs.base_url }}
       ITEMS: ${{ inputs.items }}
+      PAGES: ${{ inputs.pages }}
     steps:
       - name: Check secrets are set
         run: |
@@ -57,7 +63,12 @@ jobs:
           HUSKY: "0"
 
       - name: Check
+        if: ${{ inputs.items != '' }}
         run: node node_modules/tsx/dist/cli.mjs scripts/pretrade-live-check.ts "$BASE_URL" live $ITEMS
+
+      - name: Pages
+        if: ${{ inputs.pages != '' }}
+        run: node node_modules/tsx/dist/cli.mjs scripts/page-check.ts "$BASE_URL" live/pages $PAGES
 
       - uses: actions/upload-artifact@v4
         if: always()
