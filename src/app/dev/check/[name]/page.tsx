@@ -32,6 +32,13 @@ import liveBonkTop1000 from "../../../../../tests/fixtures/api/pretrade-live-bon
 import liveBonkTop10000 from "../../../../../tests/fixtures/api/pretrade-live-bonk-top-10000-buy.json";
 import liveSolTop1000 from "../../../../../tests/fixtures/api/pretrade-live-sol-top-1000-buy.json";
 import liveMewTop1000 from "../../../../../tests/fixtures/api/pretrade-live-mew-top-1000-buy.json";
+import mintOpenai from "../../../../../tests/fixtures/onchain/mint-parsed-openai.json";
+import infoOpenai from "../../../../../tests/fixtures/coingecko/token-info-openai.json";
+import mintBonk from "../../../../../tests/fixtures/onchain/mint-parsed-bonk.json";
+import infoBonk from "../../../../../tests/fixtures/coingecko/token-info-bonk.json";
+import { fetchedPretradeBody, type FetchedInputs } from "@/data/pretrade-fetch";
+import { honeypotFact, mintFacts } from "@/data/token-facts";
+import type { TokenFacts } from "@/types/api";
 
 // Development only: 12 Pre-trade check against lane A's saved responses (tests/fixtures/api/pretrade-<name>.json).
 // Imported at build time: no file is read at run time. 404 in production.
@@ -83,8 +90,37 @@ export default function CheckResultPreview(props: { params: Promise<{ name: stri
   );
 }
 
+/** A token's facts as lane A's route builds them, from its saved mint account and token info (13 Dec 2026). */
+function factsOf(mint: { _meta: { fetched_at: string }; response: unknown }, info: { response: unknown }): TokenFacts {
+  const r = (mint.response as { result: { context: { slot: number }; value: { owner: string; data: unknown } | null } }).result;
+  const raw = (info.response as { data: { attributes: { is_honeypot?: unknown } } }).data.attributes.is_honeypot;
+  return { ...mintFacts({ slot: r.context.slot, value: r.value }), honeypot: honeypotFact(raw), readAt: Math.floor(Date.parse(mint._meta.fetched_at) / 1000) };
+}
+
+/**
+ * Owner's item 3 (13 Dec 2026): saved responses with the facts read for the same token, and the any-token responses
+ * rebuilt from their saved inputs, which now carry each pool's largest size under 1%.
+ */
+function withNew(name: string): PretradeResponse | null {
+  if (name === "facts-openai") return { ...PretradeResponse.parse(liveOpenai.body), tokenFacts: factsOf(mintOpenai, infoOpenai) };
+  if (name === "facts-bonk") return { ...PretradeResponse.parse(liveBonkTop1000.body), tokenFacts: factsOf(mintBonk, infoBonk) };
+  const rebuilt: Record<string, { inputs: unknown; body: unknown }> = { "sizes-fee": untrackedFee, "sizes-nofee": untrackedNofee };
+  if (!Object.hasOwn(rebuilt, name)) return null;
+  const f = rebuilt[name];
+  const b = PretradeResponse.parse(f.body);
+  return PretradeResponse.parse(fetchedPretradeBody({ inputs: f.inputs as FetchedInputs, sizeUsd: b.sizeUsd, side: b.side, now: b.asOf }));
+}
+
 async function Preview({ params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
+  const fresh = withNew(name);
+  if (fresh) {
+    return (
+      <AppShell>
+        <PretradeResult res={fresh} />
+      </AppShell>
+    );
+  }
   const saved = Object.hasOwn(FILES, name) ? FILES[name] : null;
   if (!saved) notFound();
   if (saved._meta.status === 404) {

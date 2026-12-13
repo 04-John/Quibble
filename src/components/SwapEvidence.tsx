@@ -24,6 +24,7 @@ import { LegGrade } from "./LegGrade";
 import { PeerGroup } from "./PeerGroup";
 import { SwapSkeleton } from "./SwapSkeleton";
 import { DataCredit } from "./DataCredit";
+import { NetworkFees } from "./NetworkFees";
 import { LeadLine } from "./LeadLine";
 import { EXTRA_COST, EXTRA_COST_TIP } from "./terms";
 import {
@@ -543,6 +544,7 @@ export function SwapEvidence({
                 }
               />
             ))}
+            <NetworkFees signature={signature} />
             <DataCredit />
           </div>
           <aside className="side stack g6">

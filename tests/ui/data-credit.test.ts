@@ -55,7 +55,8 @@ describe("GeckoTerminal credit directly under the main data block", () => {
   it("swap evidence: once, at the end of the main column, after every leg's evidence", () => {
     const src = readFileSync("src/components/SwapEvidence.tsx", "utf8");
     expect(src.match(/<DataCredit \/>/g)?.length).toBe(1);
-    expect(src).toMatch(/<LegEvidence[\s\S]*?\)\)\}\s*<DataCredit \/>\s*<\/div>\s*<aside/);
+    // The network fee card (owner, 13 Dec 2026) is data too: the credit stays under it, at the end of the column.
+    expect(src).toMatch(/<LegEvidence[\s\S]*?\)\)\}\s*(<NetworkFees signature=\{signature\} \/>\s*)?<DataCredit \/>\s*<\/div>\s*<aside/);
   });
 
   it("the footer keeps both attribution lines as they were", () => {

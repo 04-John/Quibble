@@ -412,8 +412,8 @@ export default function MethodPage() {
                 </li>
                 <li>A routed swap is judged leg by leg. Whether the route itself was the best one is not judged.</li>
                 <li>
-                  Priority fees and tips are network fees, outside the unexplained cost. This version does not show
-                  them.
+                  Network fees (base and priority) and tips are outside the extra cost. Each swap&apos;s evidence page shows
+                  them apart from the cost split, read from its own transaction.
                 </li>
               </ul>
             </Section>
