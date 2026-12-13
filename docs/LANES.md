@@ -238,3 +238,18 @@ bfafef2 is on main and deployed. The gated merge passed (1,118 tests, next build
   - jupiter: a pick list of JupUSD, JUP, JLP and JupSOL;
   - none: an empty list.
 - **Clear-match rule:** the leading token's symbol or name must equal the query, and it must have at least 10 times the next token's liquidity.
+
+## Lane A to lane B, 13 Dec 2026, afternoon: tracked tokens with thin coverage (owner's sweep, item 2)
+
+This is live on main ebea9da. `PretradePool.fetched` (boolean, default false) marks a pool that we don't track but fetched on request. That happens when the token's tracked pools hold less liquidity than its top 5 pools on CoinGecko (SPEC 4.9 "Thin coverage").
+
+- **Order:** the tracked pools come first, then the fetched ones.
+- **Unchanged:** `source` stays "tracked", and `liquidity` and `bands` are still the tracked pools' only.
+- **`fetchedAt`** is the time the fetched pools were fetched.
+- **Owner's wording:** label these pools "fetched on request".
+
+Fixtures from the live site: `tests/fixtures/api/pretrade-live-{bonk-top-100-buy,bonk-top-1000-buy,bonk-top-10000-buy,sol-top-1000-buy,mew-top-1000-buy}.json`.
+
+- **BONK:** 1 tracked pool and 5 fetched. The tracked pool has no estimate; fetched pools give one at $100 and $1,000.
+- **SOL:** 3 fetched pools, including Orca SOL/USDC 0.04%, which has the lowest likely cost at $1,000.
+- **MEW:** 4 fetched pools, each with 0 trades in 24 hours, although CoinGecko reports $0.6M to $3.9M of liquidity for them. This is open with the owner.
