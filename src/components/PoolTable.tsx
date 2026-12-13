@@ -63,6 +63,11 @@ export function PoolTable({ rows, scale, asOf }: { rows: PoolRow[]; scale: numbe
                 )}
                 {r.note && <span className="cap ink2">{r.note}</span>}
                 {r.partialTrades && <span className="cap ink2">{PARTIAL_TRADES}</span>}
+                {r.largest && (
+                  <span className="cap ink2" data-largest="" title={r.largest.why ?? undefined}>
+                    {r.largest.text}
+                  </span>
+                )}
               </span>
               <Cell text={r.liquidity} sub={r.age} />
               <Cell text={r.fee} sub={r.feeAtLeast ? "at least" : null} />

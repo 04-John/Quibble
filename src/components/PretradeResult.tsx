@@ -7,6 +7,7 @@ import { PoolCards } from "./PoolCards";
 import { PoolTable } from "./PoolTable";
 import { PretradeForm } from "./PretradeForm";
 import { PretradeHeadline } from "./PretradeHeadline";
+import { TokenFactsStrip } from "./TokenFactsStrip";
 import { bandBars, fmtLiquidity, poolRows, readLines, scaleMax } from "./pretrade-data";
 import { DataCredit } from "./DataCredit";
 import { LeadLine } from "./LeadLine";
@@ -78,6 +79,8 @@ export function PretradeResult({ res }: { res: PretradeResponse }) {
         </div>
         {read}
       </div>
+
+      {res.tokenFacts && <TokenFactsStrip facts={res.tokenFacts} />}
 
       <PoolTable rows={rows} scale={scale} asOf={fmtDayTime(res.asOf)} />
       <PoolCards rows={rows} scale={scale} />

@@ -1,0 +1,115 @@
+// /check's token facts strip and each pool's largest size under 1% (owner, 13 Dec 2026). Facts from lane A's reader over
+// real responses saved on 13 Dec 2026 (tests/fixtures/onchain/mint-parsed-*.json, tests/fixtures/coingecko/token-info-*.json);
+// sizes from the any-token pre-trade over its saved inputs (tests/fixtures/api/pretrade-untracked-*.json).
+import { readFileSync } from "node:fs";
+import Decimal from "decimal.js";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import type { TokenFacts } from "@/types/api";
+
+vi.mock("@/data/db", async (orig) => ({ ...(await orig<typeof import("@/data/db")>()), recordCalls: async () => undefined }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/check", useRouter: () => ({ push() {}, replace() {} }), useSearchParams: () => new URLSearchParams() }));
+const { mintFacts, honeypotFact } = await import("@/data/token-facts");
+const { fetchedPretradeBody } = await import("@/data/pretrade-fetch");
+const { largestSizeUnder } = await import("@/engine/pretrade");
+const { tokenFacts, TRANSFER_FEE_NOTE } = await import("@/components/token-facts");
+const { TokenFactsStrip } = await import("@/components/TokenFactsStrip");
+const { largestLine, poolRows, LARGEST_LABEL } = await import("@/components/pretrade-data");
+const { PoolTable } = await import("@/components/PoolTable");
+const { PoolCards } = await import("@/components/PoolCards");
+
+const raw = (dir: string, name: string) => JSON.parse(readFileSync(`tests/fixtures/${dir}/${name}.json`, "utf8"));
+/** A token's facts as lane A's route builds them, read at the time the mint account was saved. */
+function factsOf(name: string): TokenFacts {
+  const m = raw("onchain", `mint-parsed-${name}`);
+  const r = m.response.result;
+  return {
+    ...mintFacts({ slot: r.context.slot, value: r.value }),
+    honeypot: honeypotFact(raw("coingecko", `token-info-${name}`).response.data.attributes.is_honeypot),
+    readAt: Math.floor(Date.parse(m._meta.fetched_at) / 1000),
+  };
+}
+const html = (el: React.ReactElement) => renderToStaticMarkup(el).replace(/&#x27;/g, "'");
+const factText = (f: TokenFacts) => tokenFacts(f).map((x) => `${x.label}: ${x.value}.${x.text ? ` ${x.text}` : ""}`);
+
+describe("token facts, each as read and in plain words; unknown as unknown", () => {
+  it("BONK and WIF: both authorities renounced, no transfer fee, honeypot unknown (CoinGecko does not say)", () => {
+    for (const t of ["bonk", "wif"]) {
+      expect(factText(factsOf(t))).toEqual([
+        "Mint authority: renounced. No one can mint more of this token.",
+        "Freeze authority: renounced. No one can freeze token accounts.",
+        "Transfer fee: none. Transfers of this token carry no fee.",
+        "Honeypot flag: unknown.",
+      ]);
+    }
+  });
+
+  it("USDC: the owner's example wording for an active freeze authority", () => {
+    const t = factText(factsOf("usdc"));
+    expect(t[0]).toBe("Mint authority: active. The issuer can mint more of this token.");
+    expect(t[1]).toBe("Freeze authority: active. The issuer can freeze token accounts.");
+  });
+
+  it("OPENAI (Token-2022, 100 bp): the owner's transfer fee sentence", () => {
+    expect(factText(factsOf("openai"))[2]).toBe("Transfer fee: 1%. This token takes a 1% fee on every transfer. It is not included in the likely cost above.");
+    expect(TRANSFER_FEE_NOTE(100)).toBe("This token takes a 1% fee on every transfer. It is not included in the likely cost above.");
+  });
+
+  it("an unread mint shows each fact as unknown, with nothing claimed beyond it", () => {
+    const unread = { ...mintFacts(null), honeypot: honeypotFact(undefined), readAt: factsOf("bonk").readAt };
+    expect(factText(unread)).toEqual(["Mint authority: unknown.", "Freeze authority: unknown.", "Transfer fee: unknown.", "Honeypot flag: unknown."]);
+  });
+
+  it("the strip: labelled, dated, four facts; never a verdict or a score", () => {
+    const out = html(createElement(TokenFactsStrip, { facts: factsOf("openai") }));
+    expect(out).toContain('aria-label="Token facts"');
+    expect(out).toMatch(/Read \d+ \w+ 2026, \d\d:\d\d UTC/);
+    expect(out.match(/data-fact="/g)?.length).toBe(4);
+    expect(out).toContain("<b class=\"font-semibold\">Freeze authority:</b> active.");
+    expect(out).not.toMatch(/\b(safe|risky|risk|score|warning|danger|scam)\b/i);
+  });
+
+  it("sits under the likely cost it refers to, above the pool table, and only when the route sends facts", () => {
+    const page = readFileSync("src/components/PretradeResult.tsx", "utf8");
+    expect(page.indexOf("<PretradeHeadline")).toBeLessThan(page.indexOf("<TokenFactsStrip"));
+    expect(page.indexOf("<TokenFactsStrip")).toBeLessThan(page.indexOf("<PoolTable"));
+    expect(page).toContain("{res.tokenFacts && <TokenFactsStrip facts={res.tokenFacts} />}");
+  });
+});
+
+describe("largest trade under 1% likely cost, per pool", () => {
+  const body = (name: string) => {
+    const f = raw("api", `pretrade-untracked-${name}`);
+    return fetchedPretradeBody({ inputs: f.inputs, sizeUsd: f.body.sizeUsd, side: f.body.side, now: f.body.asOf });
+  };
+
+  it("at least $X and none, from the saved USELESS and SOLO inputs; why in the title", () => {
+    expect(body("fee").pools.map((p) => largestLine(p.largestUnder1Pct)?.text)).toEqual([
+      `${LARGEST_LABEL}: at least $1,000`,
+      `${LARGEST_LABEL}: at least $1,000`,
+      `${LARGEST_LABEL}: at least $521`,
+    ]);
+    const solo = body("nofee").pools.map((p) => largestLine(p.largestUnder1Pct));
+    expect(solo.map((l) => l?.text)).toEqual([`${LARGEST_LABEL}: none`, `${LARGEST_LABEL}: at least $100`, `${LARGEST_LABEL}: none`]);
+    expect(solo[2]?.why).toBe("The fee alone is 1% or more.");
+    expect(largestLine(null)).toBeNull(); // an answer from before the field
+  });
+
+  it("up to $X, on lane A's hand-worked engine case (tests/engine/pretrade.test.ts)", () => {
+    const m = (v: string) => new Decimal(v);
+    const flat = (v: string) => ({ lt100: m(v), "100to1k": m(v), "1kto10k": m(v), gte10k: m(v) });
+    const r = largestSizeUnder({ feePct: "0.25", k: "0.0001", bandMedians: flat("-0.05"), largestSeenUsd: "100000" });
+    expect(r.kind).toBe("up_to");
+    expect(largestLine({ kind: "up_to", sizeUsd: r.sizeUsd!.toNumber(), reason: null })).toEqual({ text: `${LARGEST_LABEL}: $8,000`, why: null });
+  });
+
+  it("shows under each pool's name in the desktop table and on the phone cards", () => {
+    const rows = poolRows(body("nofee").pools);
+    for (const el of [createElement(PoolTable, { rows, scale: 2, asOf: "x" }), createElement(PoolCards, { rows, scale: 2 })]) {
+      const out = html(el);
+      expect(out.match(/data-largest=""/g)?.length).toBe(3);
+      expect(out).toContain(`title="The fee alone is 1% or more.">${LARGEST_LABEL}: none<`);
+    }
+  });
+});

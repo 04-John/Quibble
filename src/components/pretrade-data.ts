@@ -182,7 +182,27 @@ export type PoolRow = {
   /** "includes 8 larger trades from earlier in the 24 hours" when the estimate used them, else null. */
   largeTrades: string | null;
   cheapest: boolean;
+  /** "Largest trade under 1% likely cost: $X" (or "at least $X", or "none"); null in an answer from before it. */
+  largest: { text: string; why: string | null } | null;
 };
+
+/** The size line under each pool (owner, 13 Dec 2026; SPEC 4.9 "Largest size under 1%"). */
+export const LARGEST_LABEL = "Largest trade under 1% likely cost";
+const LARGEST_WHY: Record<string, string> = {
+  largest_trade: "The largest trade in the last 24 hours; nothing past it is estimated.",
+  band_data: "The next size band has under 20 trades, so nothing past it is estimated.",
+  fee_at_limit: "The fee alone is 1% or more.",
+  over_at_smallest: "Even small trades are likely to cost over 1%.",
+  few_trades: "Too few small trades in the last 24 hours to tell.",
+  no_estimate: "This pool has no estimate.",
+};
+
+/** A pool's size line and, for "at least" and "none", why; null when the answer has no figure. */
+export function largestLine(l: PretradePool["largestUnder1Pct"]): PoolRow["largest"] {
+  if (!l) return null;
+  const value = l.kind === "up_to" ? fmtUsd(l.sizeUsd) : l.kind === "at_least" ? `at least ${fmtUsd(l.sizeUsd)}` : "none";
+  return { text: `${LARGEST_LABEL}: ${value}`, why: l.reason === null ? null : LARGEST_WHY[l.reason] };
+}
 
 const clampPct = (v: number) => Math.min(100, Math.max(0, v));
 
@@ -232,6 +252,7 @@ export function poolRows(pools: PretradePool[]): PoolRow[] {
       tradesText: tradesText(p.tradeCount, p.tradesComplete),
       largeTrades: p.largeTradesAdded > 0 ? LARGE_TRADES(p.largeTradesAdded) : null,
       cheapest: p === cheapest,
+      largest: largestLine(p.largestUnder1Pct),
     };
   });
 }

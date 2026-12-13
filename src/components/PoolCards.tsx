@@ -32,6 +32,11 @@ export function PoolCards({ rows, scale }: { rows: PoolRow[]; scale: number }) {
             )}
             {r.note && <span className="cap ink2">{r.note}</span>}
             {r.partialTrades && <span className="cap ink2">{PARTIAL_TRADES}</span>}
+            {r.largest && (
+              <span className="cap ink2" data-largest="" title={r.largest.why ?? undefined}>
+                {r.largest.text}
+              </span>
+            )}
             {r.fee && (
               <span className="cap ink2">
                 Fee {r.feeAtLeast ? "at least " : ""}
