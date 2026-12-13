@@ -60,6 +60,13 @@ describe("CoinGecko response schemas", () => {
     expect(r.tokens.length).toBeGreaterThan(0);
   });
 
+  it("accepts null trader counts in a pool's time buckets (tokens/{mint}/pools, 13 Dec 2026, run 49043326226)", () => {
+    const raw = structuredClone(load("pools-multi.json").response) as { data: { attributes: { transactions?: Record<string, Record<string, unknown>> } }[] };
+    const tx = raw.data[0].attributes.transactions ?? {};
+    raw.data[0].attributes.transactions = { ...tx, m5: { buys: 0, sells: 1, buyers: null, sellers: null, unique_traders: null }, m15: { buys: 2, sells: 1, buyers: null, sellers: null, unique_traders: null } };
+    expect(schemas.poolList.safeParse(raw).success).toBe(true);
+  });
+
   it("returns the paging cursor", () => {
     const r = schemas.poolTradesPage.parse(load("pool-trades.json").response);
     expect(r.trades).toHaveLength(300);
