@@ -27,6 +27,11 @@ import liveSol from "../../../../../tests/fixtures/api/pretrade-live-sol-1000-bu
 import liveMew from "../../../../../tests/fixtures/api/pretrade-live-mew-1000-buy.json";
 import liveWethLarge1000 from "../../../../../tests/fixtures/api/pretrade-live-weth-large-1000-buy.json";
 import liveWethLarge10000 from "../../../../../tests/fixtures/api/pretrade-live-weth-large-10000-buy.json";
+import liveBonkTop100 from "../../../../../tests/fixtures/api/pretrade-live-bonk-top-100-buy.json";
+import liveBonkTop1000 from "../../../../../tests/fixtures/api/pretrade-live-bonk-top-1000-buy.json";
+import liveBonkTop10000 from "../../../../../tests/fixtures/api/pretrade-live-bonk-top-10000-buy.json";
+import liveSolTop1000 from "../../../../../tests/fixtures/api/pretrade-live-sol-top-1000-buy.json";
+import liveMewTop1000 from "../../../../../tests/fixtures/api/pretrade-live-mew-top-1000-buy.json";
 
 // Development only: 12 Pre-trade check against lane A's saved responses (tests/fixtures/api/pretrade-<name>.json).
 // Imported at build time: no file is read at run time. 404 in production.
@@ -59,6 +64,12 @@ const FILES: Record<string, Saved> = {
   "live-mew": liveMew,
   "live-weth-large-1000": liveWethLarge1000,
   "live-weth-large-10000": liveWethLarge10000,
+  // Thin coverage: tracked tokens with pools fetched on request (lane A, 13 Dec 2026, runs 49114801728 and 49115093965).
+  "live-bonk-top-100": liveBonkTop100,
+  "live-bonk-top-1000": liveBonkTop1000,
+  "live-bonk-top-10000": liveBonkTop10000,
+  "live-sol-top-1000": liveSolTop1000,
+  "live-mew-top-1000": liveMewTop1000,
 };
 
 // The production check comes before params are read, and the rest is in Suspense, as /dev/skeletons/[name]

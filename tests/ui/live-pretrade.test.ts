@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ 
 
 const { PretradeResult } = await import("@/components/PretradeResult");
 const { PretradeMissing } = await import("@/components/PretradeMissing");
-const { poolRows, fmtRange, FEE_UNVERIFIED, LARGE_TRADES, tradesText } = await import("@/components/pretrade-data");
+const { poolRows, fmtRange, FEE_UNVERIFIED, LARGE_TRADES, tradesText, FETCHED_ON_REQUEST } = await import("@/components/pretrade-data");
 const { pretradeLead } = await import("@/components/leads");
 
 // Lane A's live checks at $1,000 buy with any-token pre-trade on (run 49071147408, 13 Dec 2026).
@@ -112,5 +112,36 @@ describe("a capped pool with larger trades added (lane A, 13 Dec 2026, run 49074
       expect(out).not.toMatch(/NaN|undefined|null|Infinity/);
       for (const rr of poolRows(r.pools)) expect(rr.range !== null || rr.reason !== null).toBe(true);
     }
+  });
+});
+
+describe('thin coverage: pools "fetched on request" beside tracked ones (owner, 13 Dec 2026; lane A runs 49114801728, 49115093965)', () => {
+  const top = (n: string) => PretradeResponse.parse((JSON.parse(readFileSync(`tests/fixtures/api/pretrade-live-${n}-buy.json`, "utf8")) as Saved).body);
+
+  it("each fetched pool, and only those, is labelled in the table and the phone card", () => {
+    expect(FETCHED_ON_REQUEST).toBe("Fetched on request");
+    for (const n of ["bonk-top-100", "bonk-top-1000", "bonk-top-10000", "sol-top-1000", "mew-top-1000"]) {
+      const r = top(n);
+      const rows = poolRows(r.pools);
+      r.pools.forEach((p, i) => expect(rows[i].tags.includes(FETCHED_ON_REQUEST)).toBe(p.fetched));
+      const fetched = r.pools.filter((p) => p.fetched).length;
+      expect(fetched).toBeGreaterThan(0);
+      const out = html(createElement(PretradeResult, { res: r }));
+      // Table: in the pool's tag line; phone: a line under the name. Two per fetched pool.
+      expect(out.match(/Fetched on request</g)?.length).toBe(2 * fetched);
+      expect(out).not.toMatch(/NaN|undefined|null|Infinity/);
+    }
+  });
+
+  it("the header counts tracked and fetched pools apart, and says whose liquidity it gives", () => {
+    const bonk = top("bonk-top-1000");
+    expect(bonk.pools.filter((p) => !p.fetched).length).toBe(1);
+    const out = html(createElement(PretradeResult, { res: bonk }));
+    expect(out).toMatch(/1 tracked pool and 5 fetched on request at \d{1,2} Dec 2026, \d\d:\d\d UTC · \$[\d.]+k liquidity in the tracked pool at /);
+    expect(out).not.toContain("6 tracked pools");
+    const sol = html(createElement(PretradeResult, { res: top("sol-top-1000") }));
+    expect(sol).toMatch(/3 tracked pools and 3 fetched on request at .+ liquidity in the tracked pools at /);
+    // No fetched pool: the line is as before.
+    expect(html(createElement(PretradeResult, { res: res("sol") }))).toMatch(/3 tracked pools · \$[\d.]+M liquidity at /);
   });
 });

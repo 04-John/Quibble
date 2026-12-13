@@ -1,4 +1,4 @@
-import { PARTIAL_TRADES, type PoolRow } from "./pretrade-data";
+import { FETCHED_ON_REQUEST, PARTIAL_TRADES, type PoolRow } from "./pretrade-data";
 
 /** Screen M10's pools as cards: name and tag, the range bar, the range, liquidity and trades. */
 export function PoolCards({ rows, scale }: { rows: PoolRow[]; scale: number }) {
@@ -11,6 +11,7 @@ export function PoolCards({ rows, scale }: { rows: PoolRow[]; scale: number }) {
               <span className="h3 min-w-0">{r.label}</span>
               {r.cheapest ? <span className="tag sig shrink-0">Lowest</span> : r.tags.includes("Deepest pool") && <span className="cap ink3 shrink-0">Deepest</span>}
             </div>
+            {r.tags.includes(FETCHED_ON_REQUEST) && <span className="cap ink3 -mt-2">{FETCHED_ON_REQUEST}</span>}
             {r.bar ? (
               <span className="bar range" aria-hidden="true">
                 <i className={r.cheapest ? "sig" : undefined} style={{ left: `${r.bar.left}%`, width: `${r.bar.width}%` }} />

@@ -152,7 +152,10 @@ export function scaleMax(pools: PretradePool[]): number {
   return Math.max(MIN_SCALE_PCT, Math.ceil(Math.max(0, ...highs)));
 }
 
-export type PoolTag = "Lowest likely cost" | "Deepest pool";
+export type PoolTag = "Lowest likely cost" | "Deepest pool" | typeof FETCHED_ON_REQUEST;
+
+/** A tracked token's pool that is not tracked, fetched for this check (SPEC 4.9 "Thin coverage"; owner's wording, 13 Dec 2026). */
+export const FETCHED_ON_REQUEST = "Fetched on request";
 
 export type PoolRow = {
   address: string;
@@ -194,6 +197,7 @@ export function poolRows(pools: PretradePool[]): PoolRow[] {
     const tags: PoolTag[] = [];
     if (p === cheapest) tags.push("Lowest likely cost");
     if (p === deepest && pools.length > 1) tags.push("Deepest pool");
+    if (p.fetched) tags.push(FETCHED_ON_REQUEST);
     let range: string | null = null;
     let note: string | null = null;
     let reason: string | null = null;

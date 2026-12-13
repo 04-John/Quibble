@@ -28,9 +28,15 @@ export function PretradeResult({ res }: { res: PretradeResponse }) {
   const one = res.pools.length === 1;
   const word = one ? "pool" : "pools";
   // A token quibble does not track (any-token pre-trade): its pools and trades were fetched on request.
+  // A tracked token with thin coverage (SPEC 4.9 "Thin coverage"): its tracked pools, then pools fetched on
+  // request; the liquidity figure stays the tracked pools' own, so it says so.
+  const tracked = res.pools.filter((p) => !p.fetched).length;
+  const onRequest = res.pools.length - tracked;
+  const fetchTime = res.fetchedAt === null ? "" : ` at ${fmtDayTime(res.fetchedAt)}`;
   const pools = fetched
-    ? `Not tracked: ${fmtCount(res.pools.length)} ${word} and ${one ? "its" : "their"} last 24 hours of trades fetched${res.fetchedAt === null ? "" : ` at ${fmtDayTime(res.fetchedAt)}`}`
-    : `${fmtCount(res.pools.length)} tracked ${word}`;
+    ? `Not tracked: ${fmtCount(res.pools.length)} ${word} and ${one ? "its" : "their"} last 24 hours of trades fetched${fetchTime}`
+    : `${fmtCount(tracked)} tracked ${tracked === 1 ? "pool" : "pools"}${onRequest > 0 ? ` and ${fmtCount(onRequest)} fetched on request${fetchTime}` : ""}`;
+  const liqWhere = !fetched && onRequest > 0 ? ` in the tracked ${tracked === 1 ? "pool" : "pools"}` : "";
   const lead = pretradeLead(res, name);
   const read = lines.length > 0 && (
     <section className="main card stack g3" aria-label="How to read this">
@@ -58,7 +64,7 @@ export function PretradeResult({ res }: { res: PretradeResponse }) {
         <span className="sm ink2">
           {pools}
           {/* A fetched token's liquidity is read at the fetch, whose time the line already gives. */}
-          {liq && ` · ${fmtLiquidity(liq.reserveUsd)} liquidity${fetched ? "" : ` at ${fmtDayTime(liq.snapshotAt)}`}`}
+          {liq && ` · ${fmtLiquidity(liq.reserveUsd)} liquidity${liqWhere}${fetched ? "" : ` at ${fmtDayTime(liq.snapshotAt)}`}`}
         </span>
       </div>
 
