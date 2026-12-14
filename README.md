@@ -10,15 +10,17 @@ Built for the CoinGecko "Long Tail" hackathon, Solana, Trading & Financial Marke
 
 ## Screenshots
 
-From the live site at 1440×900, 14 Dec 2026.
+The first three from the live site at 1440×900, 14 Dec 2026; the last from Claude Code.
 
 ![Wallet report for the sample wallet 812AJc: wallet grade D and its one-sentence summary, extra cost $1.05, coverage and peer rank](docs/screenshots/wallet-report.png)
-
-![One swap's evidence: BLOXIOM / SOL on PumpSwap, where the cost went, and the reference price against the fill](docs/screenshots/swap-evidence.png)
 
 ![The swap receipt for the sample wallet: fees, impact, the extra paid, the costliest swaps, coverage and the wallet grade](docs/screenshots/receipt.png)
 
 ![Pre-trade check for WIF, not tracked: token facts, each pool's likely cost for a $1,000 buy, and the largest trade under 1%](docs/screenshots/check-wif.png)
+
+![Claude Code asking quibble what $500 of WIF costs, through the MCP server](docs/screenshots/mcp.png)
+
+*Claude Code asking quibble what $500 of WIF costs, through the MCP server*
 
 ## What you can do
 
@@ -51,6 +53,10 @@ Claude Code:
 ```bash
 claude mcp add --transport http quibble https://quibble-rho.vercel.app/api/mcp
 ```
+
+![Claude Code asking quibble what $500 of WIF costs, through the MCP server](docs/screenshots/mcp.png)
+
+*Claude Code asking quibble what $500 of WIF costs, through the MCP server*
 
 Claude (desktop or web): Settings, Connectors, "Add custom connector", with the URL above.
 
