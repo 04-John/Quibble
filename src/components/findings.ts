@@ -96,8 +96,8 @@ export function mainDriver(audit: Audit): { pool: string; legs: AuditedLeg[]; us
   return { pool: `${pairOf(first)} on ${dexName(first.dex)}`, legs: d.legs, usd: d.usd, net, overNet: d.usd.gt(net) };
 }
 
-/** What swaps that cost less than expected brought the total to: "$1.05", or below zero. */
-const netText = (net: Decimal) => {
+/** What swaps that cost less than expected brought the total to: "$1.05", or below zero. The MCP answer reuses it. */
+export const netText = (net: Decimal) => {
   const shown = fmtUsd(net.abs().toNumber());
   return net.lt(0) && shown !== "$0.00" ? `brought the total below zero: ${shown} less than expected` : `brought the total down to ${fmtUsd(Math.max(0, net.toNumber()))}`;
 };

@@ -38,8 +38,18 @@ vi.mock("@/app/api/pretrade/route", () => ({
 }));
 const poor = load("tests/fixtures/ui/sample-poor.json");
 const POOR = (poor.body as { wallet: string }).wallet;
+// The three sample wallets' saved reports, by address.
+const saved = Object.fromEntries(["good", "average", "poor"].map((n) => {
+  const f = load(`tests/fixtures/ui/sample-${n}.json`);
+  return [(f.body as { wallet: string }).wallet, f.body];
+}));
+const walletOf = (n: string) => (load(`tests/fixtures/ui/sample-${n}.json`).body as { wallet: string }).wallet;
 vi.mock("@/app/api/audit/latest/route", () => ({
-  GET: async (req: Request) => (note(req), new URL(req.url).searchParams.get("address") === POOR ? json(200, poor.body) : json(404, { error: "not_found", message: "No saved report for this wallet yet." })),
+  GET: async (req: Request) => {
+    note(req);
+    const body = saved[new URL(req.url).searchParams.get("address") ?? ""];
+    return body ? json(200, body) : json(404, { error: "not_found", message: "No saved report for this wallet yet." });
+  },
 }));
 let start: Response | null = null;
 vi.mock("@/app/api/audit/route", () => ({ GET: async (req: Request) => (note(req), start!) }));
@@ -120,6 +130,26 @@ describe("check_trade_cost", () => {
 });
 
 describe("get_wallet_report", () => {
+  it("when the listed swaps come to more than the total, the report's own sentence says what brought it down (owner, 14 Dec 2026)", async () => {
+    const c = await client();
+    const text = textOf(await c.callTool({ name: "get_wallet_report", arguments: { address: POOR } }));
+    // $1.73 + $1.18 + $1.13 listed, against $1.05 in all: the page's finding says the same.
+    const line = "Swaps that cost less than expected brought the total down to $1.05, over the 50 swaps fully measured.";
+    expect(text).toContain(line);
+    expect(text.indexOf(line)).toBeGreaterThan(text.indexOf("Costliest swaps:"));
+    const { findings } = await import("@/components/findings");
+    const { AuditResponse } = await import("@/types/api");
+    const { withWalletGrade } = await import("@/data/audit-plan");
+    expect(JSON.stringify(findings(withWalletGrade(AuditResponse.parse(poor.body))))).toContain("Swaps that cost less than expected brought the total down to $1.05.");
+    // Below zero (the "Typical swaps" sample): the page's wording for a total under nothing.
+    const avg = textOf(await c.callTool({ name: "get_wallet_report", arguments: { address: walletOf("average") } }));
+    expect(avg).toMatch(/Swaps that cost less than expected brought the total below zero: \$[\d.]+ less than expected, over the \d+ swaps fully measured\./);
+    // No costly swap listed (the "Mostly low-cost swaps" sample): no sentence.
+    const good = textOf(await c.callTool({ name: "get_wallet_report", arguments: { address: walletOf("good") } }));
+    expect(good).not.toContain("Swaps that cost less than expected");
+    await c.close();
+  });
+
   it("a saved report: grade, the first sentence, extra cost, coverage and the costliest swaps, with links; no audit started", async () => {
     const c = await client();
     const r = await c.callTool({ name: "get_wallet_report", arguments: { address: POOR } });
@@ -160,9 +190,19 @@ describe("get_cost_index", () => {
     const c = await client();
     const r = await c.callTool({ name: "get_cost_index", arguments: {} });
     const text = textOf(r);
-    expect(text).toMatch(/^Median total cost per trade, every tracked pool, \d+ \w+ 2026: [\d.]+ bp, across [\d,]+ trades\./);
-    expect(text).toMatch(/Unexplained: median /);
-    expect(text).toContain("By DEX (median total cost):");
+    // Owner, 14 Dec 2026: the index day first; every breakdown is that day's; only the trade count spans the range.
+    const body = index.body as { range: { from: string; to: string }; rows: { date: string; groupType: string; tradeCount: number; pools: number | null }[] };
+    const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    const all = body.rows.find((x) => x.groupType === "all" && x.date === body.range.to)!;
+    const tracked = (JSON.parse(readFileSync("src/data/tracked-pools.json", "utf8")) as { pools: unknown[] }).pools.length;
+    const D = day(body.range.to);
+    const N = all.tradeCount.toLocaleString("en-US");
+    expect(text).toMatch(new RegExp(`^Execution-cost index for ${D}, the latest day it covers\\.`));
+    expect(text).toMatch(new RegExp(`On ${D}: median total cost per trade [\\d.]+ bp, across ${N} trades in the tracked pools\\.`));
+    expect(text).toContain(`Pools with trades on ${D}: ${all.pools} of the ${tracked} tracked pools.`);
+    expect(text).toContain(`Over the range the index covers, ${day(body.range.from)} to ${D}: `);
+    expect(text).toContain(`The breakdowns below are for ${D} alone (${N} trades). The DEXes listed are those of the ${tracked} tracked pools with trades that day`);
+    for (const g of ["By DEX", "By liquidity tier", "By trade size"]) expect(text).toContain(`${g}, ${D} only (median total cost):`);
     expect(text).toContain("/costs");
     for (const line of ATTRIBUTION) expect(text).toContain(line);
     await c.close();

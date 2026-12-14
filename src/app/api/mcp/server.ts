@@ -3,6 +3,7 @@
 // call budget are the site's own, and the figures and wording come from the same functions the pages use. No
 // new maths.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import Decimal from "decimal.js";
 import { z } from "zod";
 import { GET as auditStartRoute } from "@/app/api/audit/route";
 import { GET as auditLatestRoute } from "@/app/api/audit/latest/route";
@@ -13,7 +14,9 @@ import { siteUrl } from "@/app/site-url";
 import { isSolanaAddress } from "@/components/address";
 import { costliestSwaps } from "@/components/costliest";
 import { fmtCount, fmtDay, fmtDayTime, fmtUsd, fmtUsdSigned, shortAddress } from "@/components/format";
-import { allRow, fmtBp, fmtShare, groupItems, latestDate, tailOf, totalTrades } from "@/components/index-data";
+import { GROUP_MIN_TRADES, allRow, fmtBp, fmtShare, groupItems, latestDate, tailOf, totalTrades } from "@/components/index-data";
+import { netText } from "@/components/findings";
+import { methodData } from "@/components/method-data";
 import { pretradeLead, reportLead } from "@/components/leads";
 import { MAX_SIZE, PARTIAL_TRADES, cheapestPool, checkHref, headline, poolLabel, poolRows, readLines, usdRangeText } from "@/components/pretrade-data";
 import { coverageText } from "@/components/report-data";
@@ -160,7 +163,15 @@ export function mcpServer(headers: Headers): McpServer {
       const s = a.summary;
       const grade = s.walletGrade === null ? "Not graded: no transaction had every swap fully measured." : `${s.walletGrade}, over the ${fmtCount(s.walletGradeSwaps)} transactions with every swap fully measured.`;
       const extra = s.totalUnexplainedUsd === null ? "Not judged: no swap could be fully measured." : `${fmtUsdSigned(s.totalUnexplainedUsd)}, over the ${fmtCount(s.judgedLegs)} swaps fully measured.`;
-      const costly = costliestSwaps(a).map((c) => ({
+      const listed = costliestSwaps(a);
+      // When the listed swaps alone come to more than the total, say what brought it down, as the report's finding does
+      // (owner, 14 Dec 2026): text only, the page's own sentence and figures.
+      const listedUsd = listed.reduce((n, c) => n.plus(c.swap.unexplainedUsd), new Decimal(0));
+      const offset =
+        s.totalUnexplainedUsd !== null && listed.length > 0 && listedUsd.gt(s.totalUnexplainedUsd)
+          ? `Swaps that cost less than expected ${netText(new Decimal(s.totalUnexplainedUsd))}, over the ${fmtCount(s.judgedLegs)} swaps fully measured.`
+          : null;
+      const costly = listed.map((c) => ({
         pair: c.pair,
         extraUsd: fmtUsd(c.swap.unexplainedUsd),
         at: fmtDayTime(c.swap.timestamp),
@@ -174,6 +185,7 @@ export function mcpServer(headers: Headers): McpServer {
           `Extra cost: ${extra}`,
           `Coverage: ${coverageText(s)}`,
           ...(costly.length ? ["", "Costliest swaps:", ...costly.map((c) => `- ${c.pair}: ${c.extraUsd} extra, ${c.at} (${c.link})`)] : []),
+          offset,
           "",
           `Saved ${fmtDayTime(a.createdAt)}. Swaps made since then are not included.`,
         ],
@@ -203,17 +215,28 @@ export function mcpServer(headers: Headers): McpServer {
       const all = allRow(index, date);
       const total = fmtBp(all?.medianTotalPct ?? null);
       const tail = all ? tailOf(all) : null;
-      const dexes = groupItems(index, "dex", date).map((d) => ({ dex: d.label, medianTotal: d.total, trades: d.trades }));
+      // Every breakdown is for the index day alone; only the trade count spans the range (owner, 14 Dec 2026).
+      const group = (type: "dex" | "tier" | "size") => groupItems(index, type, date).map((d) => ({ group: d.label, medianTotal: d.total, trades: d.trades }));
+      const [dexes, tiers, sizes] = [group("dex"), group("tier"), group("size")];
+      const tracked = methodData().pools.total; // the tracked list as committed (src/data/tracked-pools.json), as /method counts it
+      const dayTrades = fmtCount(all?.tradeCount ?? 0);
+      const rows = (title: string, items: typeof dexes) =>
+        items.length ? ["", `${title}, ${day} only (median total cost):`, ...items.map((d) => `- ${d.group}: ${d.medianTotal} (${fmtCount(d.trades)} trades)`)] : [];
       return answer(
         [
-          total === null ? `No median total cost was recorded for ${day}.` : `Median total cost per trade, every tracked pool, ${day}: ${total}, across ${fmtCount(all?.tradeCount ?? 0)} trades.`,
-          tail && `Unexplained: median ${tail.median}, p90 ${tail.p90}, ${tail.cOrWorse} graded C or worse.`,
-          all?.pools != null ? `Pools with trades that day: ${fmtCount(all.pools)}. High confidence: ${fmtShare(all.highShare) ?? "not recorded"} of trades.` : null,
-          `Trades analysed from ${dayOf(index.range.from)} to ${dayOf(index.range.to)}: ${fmtCount(totalTrades(index))}.`,
-          ...(dexes.length ? ["", "By DEX (median total cost):", ...dexes.map((d) => `- ${d.dex}: ${d.medianTotal} (${fmtCount(d.trades)} trades)`)] : []),
+          `Execution-cost index for ${day}, the latest day it covers. It is rebuilt once a day.`,
+          total === null ? `No median total cost was recorded for ${day}.` : `On ${day}: median total cost per trade ${total}, across ${dayTrades} trades in the tracked pools.`,
+          tail && `The unexplained part that day: median ${tail.median}, p90 ${tail.p90}, ${tail.cOrWorse} graded C or worse.`,
+          all?.pools != null ? `Pools with trades on ${day}: ${fmtCount(all.pools)} of the ${fmtCount(tracked)} tracked pools. High confidence: ${fmtShare(all.highShare) ?? "not recorded"} of that day's trades.` : null,
+          `Over the range the index covers, ${dayOf(index.range.from)} to ${dayOf(index.range.to)}: ${fmtCount(totalTrades(index))} trades analysed. That count is the only figure here that spans the range; each day's medians stand alone.`,
+          "",
+          `The breakdowns below are for ${day} alone (${dayTrades} trades). The DEXes listed are those of the ${fmtCount(tracked)} tracked pools with trades that day; a group with fewer than ${GROUP_MIN_TRADES} trades that day is left out.`,
+          ...rows("By DEX", dexes),
+          ...rows("By liquidity tier", tiers),
+          ...rows("By trade size", sizes),
         ],
         [page],
-        { date, medianTotal: total, unexplained: tail, trades: totalTrades(index), pools: all?.pools ?? null, byDex: dexes },
+        { date, medianTotal: total, dayTrades: all?.tradeCount ?? null, unexplained: tail, range: index.range, rangeTrades: totalTrades(index), poolsWithTrades: all?.pools ?? null, trackedPools: tracked, byDex: dexes, byTier: tiers, bySize: sizes },
       );
     },
   );
