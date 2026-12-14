@@ -51,8 +51,9 @@ describe("AuditedLeg contract", () => {
 
 describe("feature flags", () => {
   // Token facts added by the owner on 13 Dec 2026 (evening list, item 2), after any-token pre-trade.
-  it("lists the five Phase 9 extras in the agreed order, then the owner's any-token pre-trade (12 Dec 2026) token facts and network fees (13 Dec 2026), each a plain boolean", () => {
-    expect(Object.keys(FEATURES)).toEqual(["jupiterHandoff", "sandwichFlag", "csvExport", "bestPool", "blink", "anyTokenPretrade", "tokenFacts", "networkFees"]);
+  // The receipt card added by the owner on 14 Dec 2026, after network fees.
+  it("lists the five Phase 9 extras in the agreed order, then the owner's any-token pre-trade (12 Dec 2026) token facts and network fees (13 Dec 2026) and receipt card (14 Dec 2026), each a plain boolean", () => {
+    expect(Object.keys(FEATURES)).toEqual(["jupiterHandoff", "sandwichFlag", "csvExport", "bestPool", "blink", "anyTokenPretrade", "tokenFacts", "networkFees", "receiptCard"]);
     for (const v of Object.values(FEATURES)) expect(typeof v).toBe("boolean");
   });
 });

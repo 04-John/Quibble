@@ -24,6 +24,7 @@ export function Dialog({
   title,
   children,
   wide = false,
+  className = "",
 }: {
   open: boolean;
   onClose: () => void;
@@ -31,6 +32,8 @@ export function Dialog({
   children: React.ReactNode;
   /** 520px instead of 430px, for a dialog that holds a card (08 Share). */
   wide?: boolean;
+  /** Extra classes on the panel (the receipt dialog scrolls when the window is short). */
+  className?: string;
 }) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
@@ -72,7 +75,7 @@ export function Dialog({
   if (!open || !mounted) return null;
   return createPortal(
     <div className="scrim" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={panel} className={`modal ${wide ? "max-w-[520px]" : ""}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div ref={panel} className={`modal ${wide ? "max-w-[520px]" : ""} ${className}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="row between head pr-2 max-sm:pr-4">
           <h2 className="h2" id={titleId}>
             {title}

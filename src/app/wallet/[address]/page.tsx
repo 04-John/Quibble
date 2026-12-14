@@ -25,7 +25,7 @@ async function Wallet({ params }: { params: Promise<{ address: string }> }) {
       return (
         <>
           {remember}
-          <WalletReport audit={audit} csvExport={isOn("csvExport")} />
+          <WalletReport audit={audit} csvExport={isOn("csvExport")} receipt={isOn("receiptCard")} />
         </>
       );
     }
@@ -33,7 +33,7 @@ async function Wallet({ params }: { params: Promise<{ address: string }> }) {
   return (
     <>
       {remember}
-      <WalletAudit key={wallet} wallet={wallet} csvExport={isOn("csvExport")} />
+      <WalletAudit key={wallet} wallet={wallet} csvExport={isOn("csvExport")} receipt={isOn("receiptCard")} />
     </>
   );
 }

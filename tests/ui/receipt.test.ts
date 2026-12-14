@@ -1,0 +1,176 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import QRCode from "qrcode";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ReceiptPaper } from "@/components/Receipt";
+import { RECEIPT_ATTRIBUTION, RECEIPT_TAGLINE, RECEIPT_X_TEXT, qrPath, receiptData, receiptShareUrl, receiptXIntent } from "@/components/receipt-data";
+import { RECEIPT_SIZE, RECEIPT_TOKENS } from "@/components/receipt-tokens";
+import { coverageText } from "@/components/report-data";
+import { withWalletGrade } from "@/data/audit-plan";
+import { AuditResponse } from "@/types/api";
+
+// "Get your receipt" (owner, 14 Dec 2026). The three sample wallets' saved reports, as saved: a positive total
+// (812AJc, "Costlier swaps"), one that rounds to zero (82ureU, "Mostly low-cost swaps") and a negative one
+// (CGMeSH, "Typical swaps").
+const audit = (name: string) => withWalletGrade(AuditResponse.parse((JSON.parse(readFileSync(`tests/fixtures/ui/sample-${name}.json`, "utf8")) as { body: unknown }).body));
+const poor = audit("poor");
+const good = audit("good");
+const average = audit("average");
+
+const flag = vi.hoisted(() => ({ on: true }));
+vi.mock("@/config/features", async (orig) => {
+  const real = await orig<typeof import("@/config/features")>();
+  return { ...real, isOn: (f: string) => (f === "receiptCard" ? flag.on : real.isOn(f as never)) };
+});
+const savedFor = vi.hoisted(() => ({ map: new Map<string, unknown>() }));
+vi.mock("@/app/r/[address]/saved-audit", () => ({ latestSavedAudit: async (w: string) => savedFor.map.get(w) ?? null }));
+
+const html = (a: AuditResponse) => renderToStaticMarkup(createElement(ReceiptPaper, { data: receiptData(a), logo: "/logo/quibble-logo-light.svg", font: "monospace" }));
+const text = (a: AuditResponse) => html(a).replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+
+describe("receipt contents, from the saved report alone", () => {
+  it("812AJc (positive total): the report's totals, the three costliest swaps and the coverage", () => {
+    expect(poor.wallet.startsWith("812AJc")).toBe(true);
+    const d = receiptData(poor);
+    const s = poor.summary;
+    expect(d.header).toEqual([
+      { label: "Wallet", value: "812A…W9nC" },
+      { label: "Period", value: expect.stringMatching(/^\d+ \w{3} 2026 – \d+ \w{3} 2026$/) },
+      // As the report says "100 most recent swaps" when the wallet has more.
+      { label: poor.notices.moreSwaps ? "Most recent swaps" : "Swaps", value: String(s.totalLegs) },
+      { label: "Fully measured", value: String(s.judgedLegs) },
+    ]);
+    expect(d.total).toEqual({ label: "Extra you paid", value: "$1.05", below: false });
+    expect(d.costs.map((c) => c.label)).toEqual([expect.stringMatching(/^Pool fees(, at least)?$/), "Price impact"]);
+    expect(d.costs[0].value).toBe(`$${s.totalFeeUsd!.toFixed(2)}`);
+    expect(d.costs[1].value).toBe(`$${s.totalImpactUsd!.toFixed(2)}`);
+    expect(d.costsNote).toBe("Over the 50 swaps fully measured.");
+    // The same three as the report's "Costliest swaps", with side and size from the saved swap and its first leg.
+    expect(d.swaps.map((x) => x.extra)).toEqual(["$1.73", "$1.18", "$1.13"]);
+    expect(d.swaps.map((x) => x.pair)).toEqual(["BLOXIOM / SOL", "BLOXIOM / SOL", "FFM / SOL"]);
+    for (const x of d.swaps) {
+      expect(x.side).toMatch(/^(Buy|Sell)$/);
+      expect(x.size).toMatch(/^\$[\d,.]+$/);
+    }
+    // Coverage: the report's own counts (coverageText says "81 of 100 … 50 fully measured, 31 judged against peers").
+    expect(coverageText(s)).toBe("81 of 100 swaps could be judged: 50 fully measured, 31 judged against peers only.");
+    expect(d.coverage).toEqual([
+      { label: "Fully measured", value: "50" },
+      { label: "Judged against peers", value: "31" },
+      { label: "Not judged", value: "19" },
+    ]);
+    expect(d.grade).toBe(s.walletGrade);
+    expect(d.grade).not.toBeNull();
+    const t = text(poor);
+    for (const w of ["SWAP RECEIPT", "Extra you paid", "$1.05", "Costliest swaps", "Wallet grade", RECEIPT_TAGLINE, RECEIPT_ATTRIBUTION]) expect(t).toContain(w);
+  });
+
+  it("82ureU (total rounds to zero): $0.00 extra, and no costliest swaps listed, as the shared report says", () => {
+    expect(good.wallet.startsWith("82ureU")).toBe(true);
+    const d = receiptData(good);
+    expect(d.total).toEqual({ label: "Extra you paid", value: "$0.00", below: false });
+    expect(d.swaps).toEqual([]);
+    expect(text(good)).toContain("No swaps cost more than expected");
+    expect(d.coverage.at(-1)).toEqual({ label: "Not judged", value: "0" });
+  });
+
+  it("CGMeSH (negative total): the report's 'less than expected' wording, never a minus sign", () => {
+    expect(average.wallet.startsWith("CGMeSH")).toBe(true);
+    const d = receiptData(average);
+    expect(d.total).toEqual({ label: "Less than expected", value: "$0.03", below: true });
+    expect(text(average)).not.toContain("−");
+    expect(text(average)).not.toContain("Extra you paid");
+  });
+
+  it("uses no wording about the person", () => {
+    for (const a of [poor, good, average]) expect(text(a)).not.toMatch(/\b(you are|you're|bad trader|good trader|smart|dumb|noob|degen|rekt)\b/i);
+  });
+
+  it("uses the design tokens' own values (light theme)", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    for (const [name, value] of Object.entries(RECEIPT_TOKENS)) expect(css.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim().toLowerCase(), name).toBe(value);
+  });
+});
+
+describe("QR code and share links", () => {
+  it("the QR code encodes the shared report's address, /r/<address>", () => {
+    const d = receiptData(poor);
+    expect(d.qr.target).toBe(receiptShareUrl(poor.wallet));
+    expect(d.qr.target).toMatch(new RegExp(`^https://[^/]+/r/${poor.wallet}$`));
+    // The drawn modules are exactly those of a QR code for that address.
+    const { modules } = QRCode.create(d.qr.target, { errorCorrectionLevel: "M" });
+    let dark = 0;
+    for (let i = 0; i < modules.data.length; i++) dark += modules.data[i] ? 1 : 0;
+    expect((d.qr.path.match(/M/g) ?? []).length).toBe(dark);
+    expect(d.qr).toEqual({ target: d.qr.target, ...qrPath(d.qr.target) });
+    expect(html(poor)).toContain(`aria-label="QR code: ${d.qr.target}"`);
+  });
+
+  it("Share on X: the owner's sentence plus the /r/ link", () => {
+    const u = new URL(receiptXIntent(poor.wallet));
+    expect(u.origin + u.pathname).toBe("https://x.com/intent/tweet");
+    expect(u.searchParams.get("text")).toBe(RECEIPT_X_TEXT);
+    expect(RECEIPT_X_TEXT).toBe("My Solana swap receipt from quibble");
+    expect(u.searchParams.get("url")).toBe(receiptShareUrl(poor.wallet));
+  });
+});
+
+describe("GET /r/[address]/receipt.png", () => {
+  beforeEach(() => {
+    flag.on = true;
+    savedFor.map = new Map([poor, good, average].map((a) => [a.wallet, a]));
+  });
+  const get = async (wallet: string) => {
+    const { GET } = await import("@/app/r/[address]/receipt.png/route");
+    return GET(new Request(`http://localhost/r/${wallet}/receipt.png`), { params: Promise.resolve({ address: wallet }) });
+  };
+
+  // One wallet per test: the renderer is slow to start when the whole suite runs at once.
+  it.each([["812AJc", poor], ["82ureU", good], ["CGMeSH", average]] as const)("returns a 1080 by 1350 PNG for %s", async (_name, a) => {
+    {
+      const r = await get(a.wallet);
+      expect(r.status).toBe(200);
+      expect(r.headers.get("content-type")).toBe("image/png");
+      const png = Buffer.from(await r.arrayBuffer());
+      expect(png.subarray(1, 4).toString()).toBe("PNG");
+      expect({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) }).toEqual(RECEIPT_SIZE);
+      if (process.env.RECEIPT_SHOTS) writeFileSync(`${process.env.RECEIPT_SHOTS}/receipt-${a.wallet.slice(0, 6)}.png`, png);
+    }
+  }, 180_000);
+
+  it("404 with the flag off, and when no report is saved", async () => {
+    expect((await get("9HkpNLjGGWtXT6gZf8zcBXUuRuqUgPjgcJbNcqTgA8T6")).status).toBe(404);
+    flag.on = false;
+    expect((await get(poor.wallet)).status).toBe(404);
+  });
+});
+
+describe("the Get your receipt button follows the receiptCard flag", () => {
+  it("is on the wallet report and the shared report only when the flag is on", async () => {
+    const { WalletReport } = await import("@/components/WalletReport");
+    const { SharedReport } = await import("@/components/SharedReport");
+    const { ToastProvider } = await import("@/components/ToastProvider");
+    const wrap = (el: ReturnType<typeof createElement>) => renderToStaticMarkup(createElement(ToastProvider, null, el));
+    expect(wrap(createElement(WalletReport, { audit: poor }))).not.toContain("Get your receipt");
+    expect(wrap(createElement(WalletReport, { audit: poor, receipt: false }))).not.toContain("data-receipt-button");
+    expect(wrap(createElement(WalletReport, { audit: poor, receipt: true }))).toContain(">Get your receipt</button>");
+    expect(renderToStaticMarkup(createElement(SharedReport, { audit: poor }))).not.toContain("Get your receipt");
+    expect(renderToStaticMarkup(createElement(SharedReport, { audit: poor, receipt: true }))).toContain(">Get your receipt</button>");
+  });
+
+  it("/r/<address> previews as the receipt with the flag on, as the card with it off", async () => {
+    const { generateMetadata } = await import("@/app/r/[address]/page");
+    const meta = () => generateMetadata({ params: Promise.resolve({ address: poor.wallet }) });
+    flag.on = true;
+    expect((await meta()).openGraph?.images).toEqual([{ url: `/r/${poor.wallet}/receipt.png`, width: 1080, height: 1350 }]);
+    expect((await meta()).twitter?.images).toEqual([{ url: `/r/${poor.wallet}/receipt.png`, width: 1080, height: 1350 }]);
+    flag.on = false;
+    expect((await meta()).openGraph?.images).toEqual([{ url: `/r/${poor.wallet}/card`, width: 1200, height: 630 }]);
+  });
+
+  it("ships as off until the owner has seen the three sample receipts", async () => {
+    const real = await vi.importActual<typeof import("@/config/features")>("@/config/features");
+    expect(real.FEATURES.receiptCard).toBe(false);
+  });
+});

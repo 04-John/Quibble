@@ -32,7 +32,7 @@ async function getJson(url: string, signal: AbortSignal): Promise<{ status: numb
  * from `GET /api/audit/latest` (which never starts an audit) and shown with the time it was saved; its
  * full report opens at `/r/[address]`.
  */
-export function WalletAudit({ wallet, csvExport = false }: { wallet: string; csvExport?: boolean }) {
+export function WalletAudit({ wallet, csvExport = false, receipt = false }: { wallet: string; csvExport?: boolean; receipt?: boolean }) {
   const [view, setView] = useState<AuditView>({ kind: "starting" });
   const [run, setRun] = useState(0);
   const [saved, setSaved] = useState<AuditResponse | null>(null);
@@ -100,7 +100,7 @@ export function WalletAudit({ wallet, csvExport = false }: { wallet: string; csv
     case "progress":
       return <AuditProgress wallet={wallet} job={view.job} />;
     case "report":
-      return <WalletReport audit={view.audit} csvExport={csvExport} />;
+      return <WalletReport audit={view.audit} csvExport={csvExport} receipt={receipt} />;
     case "empty":
       return <AuditEmpty wallet={wallet} since={view.audit.window.start} />;
     case "limited":

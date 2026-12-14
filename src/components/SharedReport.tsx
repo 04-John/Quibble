@@ -13,6 +13,7 @@ import { coverageText, feeIsLowerBound } from "./report-data";
 import { swapCountText, windowDays } from "./ShareCard";
 import { EXTRA_COST, EXTRA_COST_TIP } from "./terms";
 import { AUDIT_START } from "./last-wallet";
+import { ReceiptButton } from "./ReceiptButton";
 
 /**
  * 09 Shared report card (`/r/[address]`): what someone sees from a shared link. As the report reads
@@ -21,7 +22,8 @@ import { AUDIT_START } from "./last-wallet";
  * own wallet, with the wallet-wide cost bar from the fee, impact and unexplained USD summed over
  * judged legs (owner, 10 Dec 2026), when the audit records them.
  */
-export function SharedReport({ audit }: { audit: AuditResponse }) {
+/** `receipt`: "Get your receipt" (owner, 14 Dec 2026), shown while the `receiptCard` flag is on. */
+export function SharedReport({ audit, receipt = false }: { audit: AuditResponse; receipt?: boolean }) {
   const total = audit.summary.totalUnexplainedUsd;
   const costly = costliestSwaps(audit);
   // The wallet-wide cost bar: fee, impact and unexplained USD summed over judged legs (owner, 10 Dec 2026).
@@ -92,6 +94,12 @@ export function SharedReport({ audit }: { audit: AuditResponse }) {
             {coverageText(s)}
           </p>
         </section>
+
+        {receipt && (
+          <div className="row justify-center">
+            <ReceiptButton audit={audit} className="btn pri big max-sm:w-full" />
+          </div>
+        )}
 
         <section className="card flush" aria-label="Costliest swaps">
           <div className="head">

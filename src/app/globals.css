@@ -27,6 +27,8 @@
   --color-highlight-wash: #fff4cf;
   --color-on-highlight: #0c110e;
   --color-beige: #e9e1cf;
+  /* "Get your receipt" (owner, 14 Dec 2026): thermal paper, the same in both themes. */
+  --color-paper: #f8f5ec;
   --color-hero: #0c110e;
   --color-on-hero: #ffffff;
   --color-on-hero-muted: #a3aba6;
@@ -437,4 +439,17 @@ a.tr:hover,.tr.hov:hover{background:var(--color-soft)}
   ::view-transition-new(*){animation:fade var(--duration-fast) linear both!important}
   ::view-transition-new(site-nav),::view-transition-new(tab-bar){animation:none!important}
 }
+  /* "Get your receipt" (owner, 14 Dec 2026): the receipt prints out of a slot, sliding down about 1.2s, transform
+     only. The paper is drawn at 840px (the PNG's size) and zoomed to fit; the dialog scrolls when the window is
+     short. Reduced motion (above) shows it at once. */
+  @font-face{font-family:"Receipt Mono";src:url("/fonts/IBMPlexMono-Medium.woff") format("woff");font-weight:500;font-style:normal;font-display:swap}
+  @font-face{font-family:"Receipt Mono";src:url("/fonts/IBMPlexMono-Bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
+  .receipt-modal{max-height:calc(100dvh - 40px);overflow-y:auto}
+  .receipt-printer{display:flex;flex-direction:column;align-items:center}
+  .receipt-slot{display:block;width:100%;height:14px;border-radius:999px;background:var(--color-hero);position:relative;z-index:1}
+  .receipt-chute{display:flex;justify-content:center;width:100%;overflow:hidden;margin-top:-7px}
+  .receipt-out{zoom:.5;animation:printout 1.2s cubic-bezier(.45,.05,.3,1) both}
+  @keyframes printout{from{transform:translateY(-100%)}to{transform:none}}
+  @media (max-height:920px){.receipt-out{zoom:.45}}
+  @media (max-width:640px){.receipt-modal{max-height:100dvh}.receipt-out{zoom:.4}}
 }

@@ -31,6 +31,12 @@ export const FEATURES = {
    * and live by 13 Dec 23:00 UTC.
    */
   networkFees: true,
+  /**
+   * "Get your receipt" (owner, 14 Dec 2026): the printed swap receipt on the wallet report and /r/, its PNG at
+   * /r/[address]/receipt.png and that PNG as /r/'s og:image. Off unless live and checked by 14 Dec 18:00 UTC, and
+   * on in production only after the owner has seen the three sample receipts.
+   */
+  receiptCard: false,
 } as const;
 
 export type Feature = keyof typeof FEATURES;

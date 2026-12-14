@@ -27,6 +27,7 @@ import { PhoneLegRow } from "./PhoneLegRow";
 import { QuickAction } from "./QuickAction";
 import { avatarFor, dexBars, EMPTY_FILTER_TEXT, feeIsLowerBound, filterLegs, type LegFilter, legFilters, swapColumns } from "./report-data";
 import { Segmented } from "./Segmented";
+import { ReceiptButton } from "./ReceiptButton";
 import { ShareDialog } from "./ShareDialog";
 import { useToast } from "./ToastProvider";
 import { auditCsv, csvFileName } from "./audit-csv";
@@ -381,7 +382,8 @@ function PhoneCostliest({ audit, symbols, onAll }: { audit: AuditResponse; symbo
  * swap list with its filters. Plain-language findings, CSV export and the sandwich flag join with
  * their own items.
  */
-export function WalletReport({ audit, csvExport = false }: { audit: AuditResponse; csvExport?: boolean }) {
+/** `receipt`: "Get your receipt" (owner, 14 Dec 2026), shown while the `receiptCard` flag is on. */
+export function WalletReport({ audit, csvExport = false, receipt = false }: { audit: AuditResponse; csvExport?: boolean; receipt?: boolean }) {
   const [sharing, setSharing] = useState(false);
   const toast = useToast();
   // Export CSV (extra 3, behind `csvExport`): the file is built here from the audit; nothing is fetched.
@@ -431,6 +433,11 @@ export function WalletReport({ audit, csvExport = false }: { audit: AuditRespons
           <span className="desk-only">
             <IconButton icon="audit" label="Audit another wallet" href={AUDIT_START} />
           </span>
+          {receipt && (
+            <span className="desk-only">
+              <ReceiptButton audit={audit} />
+            </span>
+          )}
           <IconButton icon="share" label="Share report" onClick={() => setSharing(true)} />
           <span className="avatar flex-none text-[14px]" aria-hidden="true">
             {audit.wallet.slice(0, 2)}
@@ -449,6 +456,11 @@ export function WalletReport({ audit, csvExport = false }: { audit: AuditRespons
         </div>
         <Notices audit={audit} />
         <Hero audit={audit} onShare={() => setSharing(true)} onSwaps={openList} onExport={onExport} />
+        {receipt && (
+          <span className="phone-only">
+            <ReceiptButton audit={audit} className="btn m full" />
+          </span>
+        )}
         <DataCredit />
 
         <div className="row g3 flex-nowrap items-stretch phone-only">
