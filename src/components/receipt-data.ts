@@ -34,7 +34,9 @@ export type ReceiptData = {
 export const RECEIPT_TAGLINE = "Every swap comes with a receipt you never get.";
 export const RECEIPT_TITLE = "SWAP RECEIPT";
 export const RECEIPT_ATTRIBUTION = "On-chain data provided by GeckoTerminal · Powered by CoinGecko API";
-export const RECEIPT_X_TEXT = `My Solana swap receipt from ${PRODUCT_NAME}`;
+/** The link preview's headline (owner, 14 Dec 2026). */
+export const RECEIPT_PREVIEW_TITLE = "My Solana swap receipt";
+export const RECEIPT_X_TEXT = `${RECEIPT_PREVIEW_TITLE} from ${PRODUCT_NAME}`;
 export const RECEIPT_NO_SWAPS = "No swaps cost more than expected";
 /** The quiet zone a QR reader needs, in modules. */
 const QR_MARGIN = 4;

@@ -16,8 +16,9 @@ const walletOf = async (params: Params["params"]) => decodeURIComponent((await p
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const wallet = await walletOf(params);
   if (!isSolanaAddress(wallet)) return {};
-  // With "Get your receipt" on (owner, 14 Dec 2026), shared links preview as the receipt.
-  const image = isOn("receiptCard") ? { url: `/r/${wallet}/receipt.png`, width: 1080, height: 1350 } : { url: `/r/${wallet}/card`, width: 1200, height: 630 };
+  // With "Get your receipt" on (owner, 14 Dec 2026), shared links preview as the receipt, in its landscape
+  // 1200 by 630 form, which X shows whole; the portrait receipt stays the download.
+  const image = isOn("receiptCard") ? { url: `/r/${wallet}/receipt-preview.png`, width: 1200, height: 630 } : { url: `/r/${wallet}/card`, width: 1200, height: 630 };
   const title = `What ${shortAddress(wallet)}'s swaps really cost`;
   return { title, openGraph: { title, images: [image] }, twitter: { card: "summary_large_image", title, images: [image] } };
 }

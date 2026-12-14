@@ -3,9 +3,9 @@ import QRCode from "qrcode";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ReceiptPaper } from "@/components/Receipt";
-import { RECEIPT_ATTRIBUTION, RECEIPT_TAGLINE, RECEIPT_X_TEXT, qrPath, receiptData, receiptShareUrl, receiptXIntent } from "@/components/receipt-data";
-import { RECEIPT_SIZE, RECEIPT_TOKENS } from "@/components/receipt-tokens";
+import { ReceiptPaper, ReceiptPreview } from "@/components/Receipt";
+import { RECEIPT_ATTRIBUTION, RECEIPT_PREVIEW_TITLE, RECEIPT_TAGLINE, RECEIPT_X_TEXT, qrPath, receiptData, receiptShareUrl, receiptXIntent } from "@/components/receipt-data";
+import { RECEIPT_PREVIEW_SIZE, RECEIPT_SIZE, RECEIPT_TOKENS } from "@/components/receipt-tokens";
 import { coverageText } from "@/components/report-data";
 import { withWalletGrade } from "@/data/audit-plan";
 import { AuditResponse } from "@/types/api";
@@ -83,6 +83,23 @@ describe("receipt contents, from the saved report alone", () => {
     expect(text(average)).not.toContain("Extra you paid");
   });
 
+  it("the link preview: logo, wallet, the three totals with the total highlighted, the stamp, the headline and the site", () => {
+    for (const a of [poor, good, average]) {
+      const d = receiptData(a);
+      const out = renderToStaticMarkup(createElement(ReceiptPreview, { data: d, logo: "/logo/quibble-logo-light.svg", font: "monospace", headFont: "sans-serif" }));
+      const t = out.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+      expect(out).toContain('alt="quibble"');
+      expect(t).toContain(d.header[0].value);
+      for (const l of [...d.costs, d.total]) expect(t).toContain(`${l.label} ${l.value}`);
+      expect(out).toMatch(new RegExp(`background-color:${RECEIPT_TOKENS["--color-highlight"]}[^>]*>(<[^>]+>)*<span[^>]*>${d.total.label}`));
+      expect(t).toContain(`Wallet grade ${d.grade}`);
+      expect(t).toContain(RECEIPT_PREVIEW_TITLE);
+      expect(t).toContain(d.site);
+      expect(t).toContain(RECEIPT_ATTRIBUTION);
+    }
+    expect(RECEIPT_PREVIEW_TITLE).toBe("My Solana swap receipt");
+  });
+
   it("uses no wording about the person", () => {
     for (const a of [poor, good, average]) expect(text(a)).not.toMatch(/\b(you are|you're|bad trader|good trader|smart|dumb|noob|degen|rekt)\b/i);
   });
@@ -139,10 +156,23 @@ describe("GET /r/[address]/receipt.png", () => {
     }
   }, 180_000);
 
+  it.each([["812AJc", poor], ["82ureU", good], ["CGMeSH", average]] as const)("the link preview is a 1200 by 630 PNG for %s", async (_name, a) => {
+    const { GET } = await import("@/app/r/[address]/receipt-preview.png/route");
+    const r = await GET(new Request(`http://localhost/r/${a.wallet}/receipt-preview.png`), { params: Promise.resolve({ address: a.wallet }) });
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toBe("image/png");
+    const png = Buffer.from(await r.arrayBuffer());
+    expect({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) }).toEqual(RECEIPT_PREVIEW_SIZE);
+    expect(RECEIPT_PREVIEW_SIZE).toEqual({ width: 1200, height: 630 });
+    if (process.env.RECEIPT_SHOTS) writeFileSync(`${process.env.RECEIPT_SHOTS}/preview-${a.wallet.slice(0, 6)}.png`, png);
+  }, 180_000);
+
   it("404 with the flag off, and when no report is saved", async () => {
     expect((await get("9HkpNLjGGWtXT6gZf8zcBXUuRuqUgPjgcJbNcqTgA8T6")).status).toBe(404);
     flag.on = false;
     expect((await get(poor.wallet)).status).toBe(404);
+    const { GET } = await import("@/app/r/[address]/receipt-preview.png/route");
+    expect((await GET(new Request("http://localhost/x"), { params: Promise.resolve({ address: poor.wallet }) })).status).toBe(404);
   });
 });
 
@@ -163,8 +193,9 @@ describe("the Get your receipt button follows the receiptCard flag", () => {
     const { generateMetadata } = await import("@/app/r/[address]/page");
     const meta = () => generateMetadata({ params: Promise.resolve({ address: poor.wallet }) });
     flag.on = true;
-    expect((await meta()).openGraph?.images).toEqual([{ url: `/r/${poor.wallet}/receipt.png`, width: 1080, height: 1350 }]);
-    expect((await meta()).twitter?.images).toEqual([{ url: `/r/${poor.wallet}/receipt.png`, width: 1080, height: 1350 }]);
+    // The landscape preview, which X shows whole (owner, 14 Dec 2026); the portrait receipt stays the download.
+    expect((await meta()).openGraph?.images).toEqual([{ url: `/r/${poor.wallet}/receipt-preview.png`, width: 1200, height: 630 }]);
+    expect((await meta()).twitter?.images).toEqual([{ url: `/r/${poor.wallet}/receipt-preview.png`, width: 1200, height: 630 }]);
     flag.on = false;
     expect((await meta()).openGraph?.images).toEqual([{ url: `/r/${poor.wallet}/card`, width: 1200, height: 630 }]);
   });

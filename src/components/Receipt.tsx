@@ -1,6 +1,6 @@
 import type { ReceiptData, ReceiptLine } from "./receipt-data";
-import { RECEIPT_ATTRIBUTION, RECEIPT_TAGLINE, RECEIPT_TITLE } from "./receipt-data";
-import { RECEIPT_INK_FAINT as F, RECEIPT_PAPER as P, RECEIPT_SIZE, RECEIPT_TOKENS as T } from "./receipt-tokens";
+import { RECEIPT_ATTRIBUTION, RECEIPT_PREVIEW_TITLE, RECEIPT_TAGLINE, RECEIPT_TITLE } from "./receipt-data";
+import { RECEIPT_INK_FAINT as F, RECEIPT_PAPER as P, RECEIPT_PREVIEW_SIZE, RECEIPT_SIZE, RECEIPT_TOKENS as T } from "./receipt-tokens";
 
 /**
  * The swap receipt ("Get your receipt", owner, 14 Dec 2026): thermal paper with torn zigzag edges, dashed
@@ -10,24 +10,24 @@ import { RECEIPT_INK_FAINT as F, RECEIPT_PAPER as P, RECEIPT_SIZE, RECEIPT_TOKEN
  */
 
 /** The torn edge: a row of teeth, pointing up (top) or down (bottom). */
-function Edge({ side }: { side: "top" | "bottom" }) {
-  const n = Math.round(P.width / P.tooth);
+function Edge({ side, width = P.width }: { side: "top" | "bottom"; width?: number }) {
+  const n = Math.round(width / P.tooth);
   const pts: string[] = [];
   const base = side === "top" ? P.edge : 0;
   const tip = side === "top" ? 0 : P.edge;
   pts.push(`0,${base}`);
   for (let i = 0; i < n; i++) pts.push(`${i * P.tooth + P.tooth / 2},${tip}`, `${(i + 1) * P.tooth},${base}`);
-  pts.push(`${P.width},${side === "top" ? P.edge : 0}`);
-  const close = side === "top" ? `${P.width},${P.edge + 1} 0,${P.edge + 1}` : `${P.width},-1 0,-1`;
+  pts.push(`${width},${side === "top" ? P.edge : 0}`);
+  const close = side === "top" ? `${width},${P.edge + 1} 0,${P.edge + 1}` : `${width},-1 0,-1`;
   return (
-    <svg width={P.width} height={P.edge} viewBox={`0 0 ${P.width} ${P.edge}`} style={{ display: "flex" }} aria-hidden="true">
+    <svg width={width} height={P.edge} viewBox={`0 0 ${width} ${P.edge}`} style={{ display: "flex" }} aria-hidden="true">
       <polygon points={`${pts.join(" ")} ${close}`} fill={T["--color-paper"]} />
     </svg>
   );
 }
 
-function Rule() {
-  return <div style={{ display: "flex", height: 0, borderTop: `3px dashed ${F.rule}`, margin: "20px 0" }} />;
+function Rule({ gap = 20 }: { gap?: number }) {
+  return <div style={{ display: "flex", height: 0, borderTop: `3px dashed ${F.rule}`, margin: `${gap}px 0` }} />;
 }
 
 function Row({ line, size = 24, bold = false }: { line: ReceiptLine; size?: number; bold?: boolean }) {
@@ -40,15 +40,14 @@ function Row({ line, size = 24, bold = false }: { line: ReceiptLine; size?: numb
 }
 
 /** The rubber stamp: ink with a rough, uneven edge, tilted. */
-function Stamp({ grade, id }: { grade: string | null; id: string }) {
+function Stamp({ grade, id, place = { right: 6, top: 2 } }: { grade: string | null; id: string; place?: { right: number; top: number } }) {
   const w = 236;
   const h = 196;
   return (
     <div
       style={{
         position: "absolute",
-        right: 6,
-        top: 2,
+        ...place,
         width: w,
         height: h,
         display: "flex",
@@ -177,6 +176,65 @@ export function ReceiptImage({ data, logo, font }: { data: ReceiptData; logo: st
   return (
     <div style={{ ...RECEIPT_SIZE, display: "flex", alignItems: "center", justifyContent: "center", backgroundColor: T["--color-hero"] }}>
       <ReceiptPaper data={data} logo={logo} font={font} />
+    </div>
+  );
+}
+
+/** The link preview's paper: the receipt's top half, torn off below the stamp. */
+const PREVIEW_PAPER = { width: 560, height: 590 } as const;
+/** What is left beside it: 1200 less the side padding (48 + 56), the paper and the gap (56). */
+const PREVIEW_TEXT_WIDTH = RECEIPT_PREVIEW_SIZE.width - 48 - 56 - PREVIEW_PAPER.width - 56;
+
+/**
+ * The 1200 by 630 link preview (owner, 14 Dec 2026): the receipt's top half (logo, wallet, the three totals
+ * with "Extra you paid" highlighted, the grade stamp) on the left; "My Solana swap receipt" and the site
+ * address on the right. `/r/[address]/receipt-preview.png`, the og:image of `/r/` while `receiptCard` is on.
+ */
+export function ReceiptPreview({ data, logo, font, headFont }: { data: ReceiptData; logo: string; font: string; headFont: string }) {
+  return (
+    <div style={{ ...RECEIPT_PREVIEW_SIZE, display: "flex", alignItems: "center", padding: "0 56px 0 48px", backgroundColor: T["--color-hero"], gap: 56 }}>
+      <div style={{ display: "flex", flexDirection: "column", width: PREVIEW_PAPER.width, height: PREVIEW_PAPER.height, flexShrink: 0, fontFamily: font, color: T["--color-ink"] }}>
+        <Edge side="top" width={PREVIEW_PAPER.width} />
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            flexGrow: 1,
+            padding: "24px 40px 18px",
+            backgroundColor: T["--color-paper"],
+            backgroundImage: `radial-gradient(${F.grain} 1px, transparent 1.2px), radial-gradient(${F.grain2} 1px, transparent 1.2px)`,
+            backgroundSize: "7px 7px, 13px 13px",
+            backgroundPosition: "0 0, 4px 6px",
+          }}
+        >
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse draws plain img elements */}
+            <img src={logo} alt="quibble" height={38} width={140} />
+            <span style={{ fontSize: 26, fontWeight: 700, letterSpacing: 8 }}>{RECEIPT_TITLE}</span>
+          </div>
+          <Rule gap={14} />
+          <Row line={data.header[0]} size={22} />
+          <Rule gap={14} />
+          {data.costs.map((l) => (
+            <Row key={l.label} line={l} size={22} />
+          ))}
+          <div style={{ display: "flex", margin: "6px -12px 0", padding: "4px 12px", backgroundColor: T["--color-highlight"], flexDirection: "column" }}>
+            <Row line={data.total} size={26} bold />
+          </div>
+          <div style={{ display: "flex", position: "relative", flexGrow: 1 }}>
+            {data.costsNote && <span style={{ fontSize: 17, color: T["--color-muted"], marginTop: 8, width: 230 }}>{data.costsNote}</span>}
+            <Stamp grade={data.grade} id="receipt-preview-stamp" place={{ right: 0, top: 12 }} />
+          </div>
+        </div>
+        <Edge side="bottom" width={PREVIEW_PAPER.width} />
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", alignSelf: "stretch", padding: "64px 0 44px", width: PREVIEW_TEXT_WIDTH }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+          <span style={{ fontFamily: headFont, fontWeight: 800, fontSize: 76, lineHeight: 1.02, letterSpacing: -2, color: T["--color-on-hero"], width: PREVIEW_TEXT_WIDTH }}>{RECEIPT_PREVIEW_TITLE}</span>
+          <span style={{ fontFamily: font, fontWeight: 700, fontSize: 28, color: T["--color-on-hero-green"] }}>{data.site}</span>
+        </div>
+        <span style={{ fontFamily: font, fontSize: 15, lineHeight: 1.4, color: T["--color-on-hero-muted"], width: PREVIEW_TEXT_WIDTH }}>{RECEIPT_ATTRIBUTION}</span>
+      </div>
     </div>
   );
 }
