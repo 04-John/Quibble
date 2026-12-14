@@ -10,13 +10,15 @@ Built for the CoinGecko "Long Tail" hackathon, Solana, Trading & Financial Marke
 
 ## Screenshots
 
-![Home: paste a wallet; the "Costlier swaps" sample wallet's saved audit beside it](docs/screenshots/home.png)
+From the live site at 1440×900, 14 Dec 2026.
 
-![Wallet report for the "Costlier swaps" sample: unexplained cost, judged share, peer rank, findings and cost by DEX](docs/screenshots/wallet-report.png)
+![Wallet report for the sample wallet 812AJc: wallet grade D and its one-sentence summary, extra cost $1.05, coverage and peer rank](docs/screenshots/wallet-report.png)
 
-![One swap's evidence: where the cost went, the reference price and fill, and its peer group](docs/screenshots/swap-evidence.png)
+![One swap's evidence: BLOXIOM / SOL on PumpSwap, where the cost went, and the reference price against the fill](docs/screenshots/swap-evidence.png)
 
-![The execution-cost index (/costs): median total cost per trade by DEX, liquidity tier and trade size](docs/screenshots/costs.png)
+![The swap receipt for the sample wallet: fees, impact, the extra paid, the costliest swaps, coverage and the wallet grade](docs/screenshots/receipt.png)
+
+![Pre-trade check for WIF, not tracked: token facts, each pool's likely cost for a $1,000 buy, and the largest trade under 1%](docs/screenshots/check-wif.png)
 
 ## What you can do
 
