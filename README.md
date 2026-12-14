@@ -71,6 +71,8 @@ For every swap in a wallet, split into one leg per pool:
 5. **Confidence.** Every leg is high, medium or low confidence. A low-confidence leg is never given a guessed value: it is shown as "Not judged" with the reason, and left out of every total. If it has a reference trade and a peer group, it can still be "Judged against peers", because the pool fee cancels out of that comparison.
 6. **Grades.** A to F from the unexplained cost: A up to 0.10%, B up to 0.50%, C up to 1.00%, D up to 2.50%, F above.
 
+**Priority fees and tips are network fees, outside the unexplained cost.** Each swap's evidence page shows its network fee (base and priority) and any Jito tip, read from its own transaction, apart from the cost split. Why: they pay the network and the block builder, not the pool, so they are not part of the swap's price (SPEC 4.10).
+
 All the maths is in `src/engine/`, a pure module with no network or database access, tested against swaps worked out by hand. The full method is in [`docs/SPEC.md`](docs/SPEC.md), section 4, and on the [Method page](https://quibble-rho.vercel.app/method).
 
 A collector stores every trade in the 97 tracked pools every 15 minutes (GitHub Actions, started by an outside scheduler). The index is built from those stored trades. The pre-trade check uses them for tracked pools and fetches the last 24 hours of trades for any other pool when it is asked. An audit fetches what it needs for the wallet's own pools when it runs.
@@ -110,12 +112,11 @@ The method was checked before it was trusted, and the results are published whet
 - **Peer check:** the peer gap worked out from exact costs and from ratios with the fee cancelled lands in the same band for 1,862 of 1,862 swaps.
 - **Confidence:** of 1,180 audited legs, 35.3% are high, 24.7% medium and 40.1% "Not judged"; 328 of those 473 were still judged against peers.
 
-## Limits
+## Known limits, and why
 
 - **A prior trade's price stands in for the pool's mid price.** It is close to it, not the same. Why: public trade data holds fills, not the mid; a prior fill with its fee removed is the closest price on record (SPEC 4.2), and in low-fee pools it agrees with the 1-second candle within 0.1% in 67 of 67 sampled swaps (VALIDATION 3).
 - **The fitted impact is a straight line of cost against size**, which simplifies pools with concentrated liquidity. Why: it is fitted to each pool's own recent trades, the only impact evidence public data gives, with the intercept fixed at the fee (SPEC 4.4); where cost moves with size by more than 0.01 pp it rises in 32 of 34 pools (VALIDATION 2).
 - **A routed swap is judged leg by leg.** Whether the route itself was the best one is not judged, except through the best-pool comparison. Why: each leg trades in one pool, with that pool's own reference price, fee and peers (SPEC 4, "Leg"; SPEC 4.10).
-- **Priority fees and tips are network fees, outside the unexplained cost.** Each swap's evidence page shows its network fee (base and priority) and any Jito tip, read from its own transaction, apart from the cost split. Why: they pay the network and the block builder, not the pool, so they are not part of the swap's price (SPEC 4.10).
 - **A report covers the last 30 days and at most 100 pool legs.** Why: CoinGecko's wallet trades give 30 days per request (SPEC 3), and 100 legs keeps an audit within the host's function time limit (SPEC 6). Pools whose fee cannot be read or verified, and swaps with too few trades around them, are "Not judged" rather than guessed.
 - **The index covers the 97 tracked pools only.** Why: it is built from every trade those pools make, collected every 15 minutes, which the call allowance and the database size bound (SPEC 7.3, "Storage estimate"). The pre-trade check is not limited to them.
 - Estimates from public on-chain trades. Not financial advice.
