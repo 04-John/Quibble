@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/check", changeFrequency: "daily", priority: 0.8 },
     { path: "/method", changeFrequency: "monthly", priority: 0.6 },
     { path: "/method/validation", changeFrequency: "monthly", priority: 0.6 },
+    { path: "/docs", changeFrequency: "monthly", priority: 0.5 },
   ];
   return pages.map((p) => ({ url: `${base}${p.path}`, changeFrequency: p.changeFrequency, priority: p.priority }));
 }

@@ -5,6 +5,7 @@ const PATHS = {
   index: { box: 24, w: 2, el: <path d="M5 20v-8M12 20V5M19 20v-5" /> },
   check: { box: 24, w: 2, el: <><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></> },
   method: { box: 24, w: 2, el: <><path d="M6 4h9l4 4v12H6z" /><path d="M9 12h6M9 16h6" /></> },
+  docs: { box: 24, w: 2, el: <><path d="M5 5a2 2 0 012-2h11v15H7a2 2 0 00-2 2z" /><path d="M5 20a2 2 0 002 1h11M9 7h6" /></> },
   list: { box: 24, w: 2.2, el: <path d="M5 7h14M5 12h14M5 17h9" /> },
   share: { box: 24, w: 2.2, el: <path d="M12 4v11M8 8l4-4 4 4M5 14v5h14v-5" /> },
   download: { box: 24, w: 2.2, el: <path d="M12 4v11M8 11l4 4 4-4M5 19h14" /> },

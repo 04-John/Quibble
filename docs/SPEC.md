@@ -82,6 +82,7 @@ The user is an active Solana trader who swaps long-tail tokens and wants to know
 4. **Index (`/index`).** Median unexplained cost by DEX, by liquidity tier and by trade size, plus a table of tracked tokens.
 5. **Pre-trade check (`/check` to pick a token, `/check/[mint]` for the result).** That token's top pools, recent execution cost by size, and the pre-trade check. Routes follow the DESIGN.md screen map (decided 4 Dec 2026).
 6. **Method (`/method`).** How every number is calculated, in plain words, with one worked example.
+7. **Docs (`/docs`; owner, 14 Dec 2026).** One static page in the Method page's voice: what quibble does (linking to `/method` and `/method/validation`), using it from AI agents over MCP (the server URL, the Claude Code command and the three tools, wording from the README), data and limits (copied from the README, each figure read from its constant or record), and links (the GitHub repository, a sample report, `/costs`). In the main menu, the tab bar, the footer and the sitemap. No new API, data or claim.
 
 ### What the summary strip shows
 

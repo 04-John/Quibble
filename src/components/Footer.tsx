@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PRODUCT_NAME } from "@/lib/brand";
 
 /** The footer's tagline (owner, 12 Dec 2026, night). */
@@ -16,6 +17,8 @@ export function Footer({ wide = false }: { wide?: boolean }) {
           <span>Estimates from public onchain trades. Not financial advice.</span>
         </span>
         <span className="row g5 max-sm:gap-y-0">
+          {/* Docs (owner, 14 Dec 2026). */}
+          <Link href="/docs">Docs</Link>
           <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">
             On-chain data provided by GeckoTerminal
           </a>
