@@ -1,0 +1,41 @@
+name: screenshots
+
+# README screenshots from the live site at 1440×900 (owner, 14 Dec 2026). Playwright is installed on the runner only,
+# not added to the project. Sample wallets and token mints only. The images come back as the artifact "screenshots".
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Site to shoot"
+        required: true
+        default: "https://quibble-rho.vercel.app"
+      items:
+        description: "Space-separated name=/path, '#receipt' to open the receipt first"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Playwright (runner only)
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Shoot
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          ITEMS: ${{ inputs.items }}
+        run: cp scripts/screenshots.mjs /tmp/pw/ && cd /tmp/pw && node screenshots.mjs "$BASE_URL" "$GITHUB_WORKSPACE/shots" $ITEMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/

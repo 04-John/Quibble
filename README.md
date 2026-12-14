@@ -6,6 +6,8 @@ quibble shows what your Solana swaps really cost. Paste a wallet address and it 
 
 Built for the CoinGecko "Long Tail" hackathon, Solana, Trading & Financial Markets track. Nothing is signed and no wallet connection is needed: an address is enough.
 
+**For judges: [SUBMISSION.md](SUBMISSION.md)**, one page with direct links to try it in 60 seconds.
+
 ## Screenshots
 
 ![Home: paste a wallet; the "Costlier swaps" sample wallet's saved audit beside it](docs/screenshots/home.png)
@@ -171,7 +173,7 @@ You need Node.js 20, a Postgres database, a CoinGecko API key on a plan that inc
 
    An audit fetches its own data, so the wallet report works straight away. A collector pass stops after 10 minutes; on an empty database it backfills the last 14 days pool by pool, so run `npm run collect` again (or every 15 minutes, as the live site does) until every pool has caught up. `GET /api/health` lists the pools still behind. The index fills once a full day has been collected and the daily job has built it (`scripts/index-daily.ts`).
 
-Other commands: `npm test` (1,182 tests in 87 files, all passing on 13 Dec 2026), `npm run lint` (lint and type-check), `npm run checks` (the validation run over the database).
+Other commands: `npm test` (1,299 tests in 98 files, all passing on 14 Dec 2026), `npm run lint` (lint and type-check), `npm run checks` (the validation run over the database).
 
 ## Data and attribution
 
