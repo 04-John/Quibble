@@ -1,11 +1,12 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { inflateSync } from "node:zlib";
 import QRCode from "qrcode";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ReceiptPaper, ReceiptPreview } from "@/components/Receipt";
-import { RECEIPT_ATTRIBUTION, RECEIPT_PREVIEW_TITLE, RECEIPT_TAGLINE, RECEIPT_X_TEXT, qrPath, receiptData, receiptShareUrl, receiptXIntent } from "@/components/receipt-data";
-import { RECEIPT_PREVIEW_SIZE, RECEIPT_SIZE, RECEIPT_TOKENS } from "@/components/receipt-tokens";
+import { RECEIPT_ATTRIBUTION, RECEIPT_PREVIEW_TITLE, RECEIPT_TAGLINE, RECEIPT_X_TEXT, qrPath, receiptData, receiptShareUrl, receiptUsd, receiptXIntent } from "@/components/receipt-data";
+import { RECEIPT_PAPER, RECEIPT_PREVIEW_SIZE, RECEIPT_SIZE, RECEIPT_TOKENS } from "@/components/receipt-tokens";
 import { coverageText } from "@/components/report-data";
 import { withWalletGrade } from "@/data/audit-plan";
 import { AuditResponse } from "@/types/api";
@@ -25,6 +26,57 @@ vi.mock("@/config/features", async (orig) => {
 });
 const savedFor = vi.hoisted(() => ({ map: new Map<string, unknown>() }));
 vi.mock("@/app/r/[address]/saved-audit", () => ({ latestSavedAudit: async (w: string) => savedFor.map.get(w) ?? null }));
+
+/** A PNG's pixels (8-bit RGB or RGBA, not interlaced, as the image renderer writes them), decoded with zlib alone. */
+function decodePng(buf: Buffer): { width: number; height: number; at: (x: number, y: number) => [number, number, number] } {
+  const width = buf.readUInt32BE(16);
+  const height = buf.readUInt32BE(20);
+  const type = buf[25];
+  expect(buf[24]).toBe(8);
+  expect(buf[28]).toBe(0);
+  const bpp = type === 6 ? 4 : type === 2 ? 3 : 0;
+  expect(bpp).toBeGreaterThan(0);
+  const parts: Buffer[] = [];
+  for (let o = 8; o < buf.length; ) {
+    const len = buf.readUInt32BE(o);
+    if (buf.toString("latin1", o + 4, o + 8) === "IDAT") parts.push(buf.subarray(o + 8, o + 8 + len));
+    o += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(parts));
+  const stride = width * bpp;
+  const px = Buffer.alloc(height * stride);
+  for (let y = 0; y < height; y++) {
+    const f = raw[y * (stride + 1)];
+    for (let i = 0; i < stride; i++) {
+      const v = raw[y * (stride + 1) + 1 + i];
+      const a = i >= bpp ? px[y * stride + i - bpp] : 0;
+      const b = y > 0 ? px[(y - 1) * stride + i] : 0;
+      const c = i >= bpp && y > 0 ? px[(y - 1) * stride + i - bpp] : 0;
+      const p = a + b - c;
+      const pr = Math.abs(p - a) <= Math.abs(p - b) && Math.abs(p - a) <= Math.abs(p - c) ? a : Math.abs(p - b) <= Math.abs(p - c) ? b : c;
+      px[y * stride + i] = (v + [0, a, b, (a + b) >> 1, pr][f]) & 255;
+    }
+  }
+  return { width, height, at: (x, y) => [px[y * stride + x * bpp], px[y * stride + x * bpp + 1], px[y * stride + x * bpp + 2]] };
+}
+const lum = ([r, g, b]: [number, number, number]) => 0.299 * r + 0.587 * g + 0.114 * b;
+/** How often a row flips between the paper (light) and the ground (dark) from x0 to x1. */
+const changes = (img: ReturnType<typeof decodePng>, y: number, x0: number, x1: number) => {
+  let n = 0;
+  let prev = lum(img.at(x0, y)) > 128;
+  for (let x = x0 + 1; x < x1; x++) {
+    const cur = lum(img.at(x, y)) > 128;
+    if (cur !== prev) n++;
+    prev = cur;
+  }
+  return n;
+};
+/** Pixels dark enough to be text (the grain is far lighter) on one row of the paper. */
+const inkIn = (img: ReturnType<typeof decodePng>, y: number, x0: number, x1: number) => {
+  let n = 0;
+  for (let x = x0; x < x1; x++) if (lum(img.at(x, y)) < 170) n++;
+  return n;
+};
 
 const html = (a: AuditResponse) => renderToStaticMarkup(createElement(ReceiptPaper, { data: receiptData(a), logo: "/logo/quibble-logo-light.svg", font: "monospace" }));
 const text = (a: AuditResponse) => html(a).replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ");
@@ -66,10 +118,14 @@ describe("receipt contents, from the saved report alone", () => {
     for (const w of ["SWAP RECEIPT", "Extra you paid", "$1.05", "Costliest swaps", "Wallet grade", RECEIPT_TAGLINE, RECEIPT_ATTRIBUTION]) expect(t).toContain(w);
   });
 
-  it("82ureU (total rounds to zero): $0.00 extra, and no costliest swaps listed, as the shared report says", () => {
+  it("82ureU (total above zero but under a cent): 'under $0.01', and no costliest swaps listed, as the shared report says", () => {
     expect(good.wallet.startsWith("82ureU")).toBe(true);
     const d = receiptData(good);
-    expect(d.total).toEqual({ label: "Extra you paid", value: "$0.00", below: false });
+    // Owner, 14 Dec 2026: above zero but rounding to $0.00 reads "under $0.01".
+    expect(good.summary.totalUnexplainedUsd).toBeGreaterThan(0);
+    expect(d.total).toEqual({ label: "Extra you paid", value: "under $0.01", below: false });
+    expect(d.costs.map((c) => c.value)).toEqual(["under $0.01", "under $0.01"]);
+    expect(d.offset).toBeNull();
     expect(d.swaps).toEqual([]);
     expect(text(good)).toContain("No swaps cost more than expected");
     expect(d.coverage.at(-1)).toEqual({ label: "Not judged", value: "0" });
@@ -98,6 +154,28 @@ describe("receipt contents, from the saved report alone", () => {
       expect(t).toContain(RECEIPT_ATTRIBUTION);
     }
     expect(RECEIPT_PREVIEW_TITLE).toBe("My Solana swap receipt");
+  });
+
+  it("a dollar amount above zero that rounds to $0.00 reads 'under $0.01'; exactly zero stays $0.00", () => {
+    const s = good.summary;
+    for (const v of [s.totalUnexplainedUsd!, s.totalFeeUsd!, s.totalImpactUsd!]) {
+      expect(v).toBeGreaterThan(0);
+      expect(receiptUsd(v)).toBe("under $0.01");
+    }
+    expect(receiptUsd(0)).toBe("$0.00");
+    expect(receiptUsd(poor.summary.totalUnexplainedUsd!)).toBe("$1.05");
+  });
+
+  it("under the costliest swaps, when they add up to more than the total, the report's own sentence", async () => {
+    const { findings } = await import("@/components/findings");
+    // 812AJc: $1.73 + $1.18 + $1.13 listed against $1.05 in all; the report's finding says the same sentence.
+    expect(receiptData(poor).offset).toBe("Swaps that cost less than expected brought the total down to $1.05.");
+    expect(JSON.stringify(findings(poor))).toContain("Swaps that cost less than expected brought the total down to $1.05.");
+    expect(text(poor)).toContain("Swaps that cost less than expected brought the total down to $1.05.");
+    // CGMeSH, below zero: the report's own wording for a total under nothing.
+    expect(receiptData(average).offset).toBe("Swaps that cost less than expected brought the total below zero: $0.03 less than expected.");
+    // 82ureU lists no costly swap: no sentence.
+    expect(receiptData(good).offset).toBeNull();
   });
 
   it("uses no wording about the person", () => {
@@ -153,6 +231,19 @@ describe("GET /r/[address]/receipt.png", () => {
       expect(png.subarray(1, 4).toString()).toBe("PNG");
       expect({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) }).toEqual(RECEIPT_SIZE);
       if (process.env.RECEIPT_SHOTS) writeFileSync(`${process.env.RECEIPT_SHOTS}/receipt-${a.wallet.slice(0, 6)}.png`, png);
+      // Owner, 14 Dec 2026: the whole receipt inside the frame. Both torn edges are drawn (teeth alternate paper
+      // and ground along their middle row), and the last line of text, the attribution, sits clear of the bottom edge.
+      const img = decodePng(png);
+      const top = (RECEIPT_SIZE.height - RECEIPT_PAPER.height) / 2;
+      const left = (RECEIPT_SIZE.width - RECEIPT_PAPER.width) / 2;
+      const bottomEdge = top + RECEIPT_PAPER.height - RECEIPT_PAPER.edge;
+      const teeth = Math.round(RECEIPT_PAPER.width / RECEIPT_PAPER.tooth);
+      expect(changes(img, top + RECEIPT_PAPER.edge / 2, left, left + RECEIPT_PAPER.width), "top edge").toBeGreaterThanOrEqual(2 * teeth - 4);
+      expect(changes(img, bottomEdge + RECEIPT_PAPER.edge / 2, left, left + RECEIPT_PAPER.width), "bottom edge").toBeGreaterThanOrEqual(2 * teeth - 4);
+      let last = -1;
+      for (let y = bottomEdge - 1; y > top && last < 0; y--) if (inkIn(img, y, left + 20, left + RECEIPT_PAPER.width - 20) >= 3) last = y;
+      expect(bottomEdge - last, "gap between the attribution and the bottom edge").toBeGreaterThanOrEqual(10);
+      expect(bottomEdge - last, "the attribution is the last line, near the bottom").toBeLessThan(80);
     }
   }, 180_000);
 
@@ -200,8 +291,8 @@ describe("the Get your receipt button follows the receiptCard flag", () => {
     expect((await meta()).openGraph?.images).toEqual([{ url: `/r/${poor.wallet}/card`, width: 1200, height: 630 }]);
   });
 
-  it("ships as off until the owner has seen the three sample receipts", async () => {
+  it("is on: the owner turned it on after the receipt review (14 Dec 2026)", async () => {
     const real = await vi.importActual<typeof import("@/config/features")>("@/config/features");
-    expect(real.FEATURES.receiptCard).toBe(false);
+    expect(real.FEATURES.receiptCard).toBe(true);
   });
 });

@@ -18,7 +18,7 @@ export function ReceiptDialog({ audit, open, onClose }: { audit: AuditResponse; 
   if (!open) return null;
   const data = receiptData(audit);
   return (
-    <Dialog open={open} onClose={onClose} title="Your swap receipt" wide className="receipt-modal">
+    <Dialog open={open} onClose={onClose} title="Your swap receipt" className="receipt-modal max-w-[640px]">
       <div className="pad stack g4">
         <div className="receipt-printer" data-receipt="">
           <span className="receipt-slot" aria-hidden="true" />
@@ -28,7 +28,7 @@ export function ReceiptDialog({ audit, open, onClose }: { audit: AuditResponse; 
             </div>
           </div>
         </div>
-        <div className="row g2 max-sm:flex-col">
+        <div className="receipt-actions row g2 max-sm:flex-col">
           <a className="btn pri grow justify-center max-sm:w-full" href={`/r/${audit.wallet}/receipt.png`} download>
             Download PNG
           </a>

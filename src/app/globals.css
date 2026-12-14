@@ -448,8 +448,10 @@ a.tr:hover,.tr.hov:hover{background:var(--color-soft)}
   .receipt-printer{display:flex;flex-direction:column;align-items:center}
   .receipt-slot{display:block;width:100%;height:14px;border-radius:999px;background:var(--color-hero);position:relative;z-index:1}
   .receipt-chute{display:flex;justify-content:center;width:100%;overflow:hidden;margin-top:-7px}
-  .receipt-out{zoom:.5;animation:printout 1.2s cubic-bezier(.45,.05,.3,1) both}
+  /* About 640px wide on a desktop (owner, 14 Dec 2026), so the receipt's text reads at its zoom; a short window
+     scrolls the dialog, with the two buttons kept in view at its foot. */
+  .receipt-out{zoom:.68;animation:printout 1.2s cubic-bezier(.45,.05,.3,1) both}
+  .receipt-actions{position:sticky;bottom:0;z-index:2;background:var(--color-card);margin:0 -20px -20px;padding:12px 20px 20px}
   @keyframes printout{from{transform:translateY(-100%)}to{transform:none}}
-  @media (max-height:920px){.receipt-out{zoom:.45}}
   @media (max-width:640px){.receipt-modal{max-height:100dvh}.receipt-out{zoom:.4}}
 }

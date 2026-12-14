@@ -32,7 +32,7 @@ function Rule({ gap = 20 }: { gap?: number }) {
 
 function Row({ line, size = 24, bold = false }: { line: ReceiptLine; size?: number; bold?: boolean }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: size, lineHeight: 1.45, fontWeight: bold ? 700 : 500 }}>
+    <div style={{ flexShrink: 0, display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: size, lineHeight: 1.45, fontWeight: bold ? 700 : 500 }}>
       <span style={{ textTransform: "uppercase" }}>{line.label}</span>
       <span>{line.value}</span>
     </div>
@@ -93,7 +93,11 @@ export function ReceiptPaper({
   fixed?: boolean;
 }) {
   // Whole pixels per module, so every module is drawn the same size and the code scans cleanly.
-  const qrPx = data.qr.size * Math.max(3, Math.floor(180 / data.qr.size));
+  const qrPx = data.qr.size * Math.max(3, Math.floor(150 / data.qr.size));
+  // Sized for the fullest receipt (three costliest swaps, the line under them, the peers row) with room to spare
+  // inside 1350 (tests/ui/receipt.test.ts checks the bottom edge and the attribution in every sample's PNG). No
+  // child may shrink: if text ever ran long, it would push the torn edge out of the frame rather than under it.
+  const ns = { flexShrink: 0 } as const;
   return (
     <div style={{ display: "flex", flexDirection: "column", width: P.width, ...(fixed ? { height: P.height } : { minHeight: P.height }), fontFamily: font, color: T["--color-ink"] }}>
       <Edge side="top" />
@@ -102,68 +106,70 @@ export function ReceiptPaper({
           display: "flex",
           flexDirection: "column",
           flexGrow: 1,
-          padding: "40px 60px 34px",
+          padding: "30px 60px 26px",
           backgroundColor: T["--color-paper"],
           backgroundImage: `radial-gradient(${F.grain} 1px, transparent 1.2px), radial-gradient(${F.grain2} 1px, transparent 1.2px)`,
           backgroundSize: "7px 7px, 13px 13px",
           backgroundPosition: "0 0, 4px 6px",
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+        <div style={{ ...ns, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse draws plain img elements */}
-          <img src={logo} alt="quibble" height={46} width={170} />
-          <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: 10 }}>{RECEIPT_TITLE}</span>
+          <img src={logo} alt="quibble" height={42} width={155} />
+          <span style={{ fontSize: 32, fontWeight: 700, letterSpacing: 10 }}>{RECEIPT_TITLE}</span>
         </div>
-        <Rule />
+        <Rule gap={15} />
         {data.header.map((l) => (
-          <Row key={l.label} line={l} />
+          <Row key={l.label} line={l} size={22} />
         ))}
-        <Rule />
+        <Rule gap={15} />
         {data.costs.map((l) => (
-          <Row key={l.label} line={l} />
+          <Row key={l.label} line={l} size={22} />
         ))}
-        <div style={{ display: "flex", margin: "8px -14px 0", padding: "6px 14px", backgroundColor: T["--color-highlight"], flexDirection: "column" }}>
-          <Row line={data.total} size={30} bold />
+        <div style={{ ...ns, display: "flex", margin: "6px -14px 0", padding: "4px 14px", backgroundColor: T["--color-highlight"], flexDirection: "column" }}>
+          <Row line={data.total} size={28} bold />
         </div>
-        {data.costsNote && <span style={{ fontSize: 19, color: T["--color-muted"], marginTop: 8 }}>{data.costsNote}</span>}
-        <Rule />
-        <span style={{ fontSize: 24, fontWeight: 700, textTransform: "uppercase", marginBottom: 6 }}>Costliest swaps</span>
+        {data.costsNote && <span style={{ ...ns, fontSize: 18, color: T["--color-muted"], marginTop: 6 }}>{data.costsNote}</span>}
+        <Rule gap={15} />
+        <span style={{ ...ns, fontSize: 22, fontWeight: 700, textTransform: "uppercase", marginBottom: 4 }}>Costliest swaps</span>
         {data.swaps.length === 0 ? (
-          <span style={{ fontSize: 22, color: T["--color-muted"] }}>{data.noSwaps}</span>
+          <span style={{ ...ns, fontSize: 20, color: T["--color-muted"] }}>{data.noSwaps}</span>
         ) : (
           data.swaps.map((x, i) => (
-            <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginTop: i ? 8 : 0 }}>
-              <div style={{ display: "flex", flexDirection: "column", maxWidth: 520 }}>
-                <span style={{ fontSize: 24, lineHeight: 1.35 }}>{x.pair}</span>
-                <span style={{ fontSize: 19, color: T["--color-muted"] }}>{`${x.side}${x.side ? " · " : ""}${x.size}`}</span>
+            <div key={i} style={{ ...ns, display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginTop: i ? 6 : 0 }}>
+              <div style={{ display: "flex", flexDirection: "column", width: 470 }}>
+                {/* One line whatever the symbols: a long pair is cut with an ellipsis rather than wrapping. */}
+                <span style={{ fontSize: 22, lineHeight: 1.35, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{x.pair}</span>
+                <span style={{ fontSize: 17, color: T["--color-muted"] }}>{`${x.side}${x.side ? " · " : ""}${x.size}`}</span>
               </div>
-              <span style={{ fontSize: 24, lineHeight: 1.35 }}>{`${x.extra} extra`}</span>
+              <span style={{ fontSize: 22, lineHeight: 1.35 }}>{`${x.extra} extra`}</span>
             </div>
           ))
         )}
-        <Rule />
-        <div style={{ display: "flex", position: "relative", minHeight: 186 }}>
+        {data.offset && <span style={{ ...ns, fontSize: 18, lineHeight: 1.35, color: T["--color-muted"], marginTop: 8 }}>{data.offset}</span>}
+        <Rule gap={15} />
+        <div style={{ ...ns, display: "flex", position: "relative", minHeight: 176 }}>
           <div style={{ display: "flex", flexDirection: "column", width: 440 }}>
-            <span style={{ fontSize: 24, fontWeight: 700, textTransform: "uppercase", marginBottom: 6 }}>{data.coverageOf}</span>
+            <span style={{ fontSize: 22, fontWeight: 700, textTransform: "uppercase", marginBottom: 4 }}>{data.coverageOf}</span>
             {data.coverage.map((l) => (
-              <Row key={l.label} line={l} size={22} />
+              <Row key={l.label} line={l} size={20} />
             ))}
           </div>
           <Stamp grade={data.grade} id={stampId} />
         </div>
-        <div style={{ display: "flex", flexDirection: "column", marginTop: "auto" }}>
-        <Rule />
-        <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-          <svg width={qrPx} height={qrPx} viewBox={`0 0 ${data.qr.size} ${data.qr.size}`} shapeRendering="crispEdges" style={{ display: "flex", flexShrink: 0 }} role="img" aria-label={`QR code: ${data.qr.target}`}>
-            <rect width={data.qr.size} height={data.qr.size} fill={T["--color-paper"]} />
-            <path d={data.qr.path} fill={T["--color-ink"]} />
-          </svg>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10, width: P.width - 120 - qrPx - 28 }}>
-            <span style={{ fontSize: 24, lineHeight: 1.35 }}>{RECEIPT_TAGLINE}</span>
-            <span style={{ fontSize: 24, fontWeight: 700 }}>{data.site}</span>
+        <div style={{ ...ns, display: "flex", flexDirection: "column", marginTop: "auto" }}>
+          <Rule gap={15} />
+          <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
+            <svg width={qrPx} height={qrPx} viewBox={`0 0 ${data.qr.size} ${data.qr.size}`} shapeRendering="crispEdges" style={{ display: "flex", flexShrink: 0 }} role="img" aria-label={`QR code: ${data.qr.target}`}>
+              <rect width={data.qr.size} height={data.qr.size} fill={T["--color-paper"]} />
+              <path d={data.qr.path} fill={T["--color-ink"]} />
+            </svg>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, width: P.width - 120 - qrPx - 28 }}>
+              <span style={{ fontSize: 22, lineHeight: 1.35 }}>{RECEIPT_TAGLINE}</span>
+              <span style={{ fontSize: 22, fontWeight: 700 }}>{data.site}</span>
+            </div>
           </div>
-        </div>
-        <span style={{ display: "flex", justifyContent: "center", fontSize: 15, color: T["--color-muted"], marginTop: 22 }}>{RECEIPT_ATTRIBUTION}</span>
+          <span style={{ display: "flex", justifyContent: "center", fontSize: 15, color: T["--color-muted"], marginTop: 16 }}>{RECEIPT_ATTRIBUTION}</span>
         </div>
       </div>
       <Edge side="bottom" />
