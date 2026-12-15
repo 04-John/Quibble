@@ -4,7 +4,7 @@
 
 Live: <https://quibble-rho.vercel.app> · CoinGecko "Long Tail" hackathon, **Trading & Financial Markets** track, on Solana · Built during the hackathon, from 1 Dec 2026 · Full write-up: [README](README.md)
 
-Demo video: _(link to come)_
+Demo video: <https://youtu.be/eaH_DCjEIQA>
 
 ## Try it in 60 seconds
 

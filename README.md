@@ -4,6 +4,8 @@ quibble shows what your Solana swaps really cost. Paste a wallet address and it 
 
 **Live site: <https://quibble-rho.vercel.app>**
 
+**Demo video (1:18): <https://youtu.be/eaH_DCjEIQA>**
+
 Built for the CoinGecko "Long Tail" hackathon, Solana, Trading & Financial Markets track. Nothing is signed and no wallet connection is needed: an address is enough.
 
 **For judges: [SUBMISSION.md](SUBMISSION.md)**, one page with direct links to try it in 60 seconds.
